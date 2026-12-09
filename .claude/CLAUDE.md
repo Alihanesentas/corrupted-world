@@ -49,6 +49,8 @@ ve insana çelişkiyi söyle.
   Her karede `get_node`/`find_child` araması yok, referansları `@onready` ile al.
 - HUD her karede değil, sinyal geldiğinde güncellenir.
 - Tuşlar asla kodda sabit değil, hep Input Map action'ları.
+- Godot'nun ürettiği `.uid` ve `.import` dosyaları commit edilir. `.godot/` klasörü edilmez.
+- Ölçüler `docs/level-metrics.md`'ye uyar.
 
 ## Öğrenerek geliştirme (zorunlu)
 Rubrik: "Gameplay code, especially NPC and AI logic, must be written by you" ve demoda

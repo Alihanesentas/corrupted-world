@@ -20,11 +20,13 @@ Her süreç bitince: commit + push, gerekiyorsa sunum dosyası, PR, kutuyu işar
 ## Aşama 0 — Kurulum
 Herkesin aynı temelde çalışması için. Kısa ama her şey buna bağlı.
 
-- [ ] **0.1** Godot proje iskeleti: klasör yapısı, renderer seçimi (Forward+ ve M1'de performans kontrolü), `.gitignore`. **S** · Sahip: ?
-- [ ] **0.2** `project.godot` ortak ayarları: Input Map action'ları, physics layer isimleri, autoload stub'ları (`Events`, `GameState`). **S** · Sahip: ?
-- [ ] **0.3** Level metrikleri: oyuncu boyu, yürüme/koşma hızı, zıplama yüksekliği, max eğim açısı, adım yüksekliği, koridor genişliği, kamera mesafeleri. `docs/level-metrics.md`. **S** · Sahip: ?
+- [x] **0.1** Godot proje iskeleti: klasör yapısı, renderer seçimi (Forward+ ve M1'de performans kontrolü), `.gitignore`. **S** · Sahip: x
+- [x] **0.2** `project.godot` ortak ayarları: Input Map action'ları, physics layer isimleri, autoload stub'ları (`Events`, `GameState`). **S** · Sahip: x
+- [ ] **0.3** Level metrikleri: oyuncu boyu, yürüme/koşma hızı, zıplama yüksekliği, max eğim açısı, adım yüksekliği, koridor genişliği, kamera mesafeleri. `docs/level-metrics.md`. **S** · Sahip: x
   > Dünya mekaniklerden önce kurulduğu için bu şart: harita bu ölçülere göre yapılır, sonradan bozulmaz.
 - [ ] **0.4** y'nin Godot 4.7.2 kurulumu ve `CLAUDE.md`'ye Godot yolunun eklenmesi. **S** · Sahip: y
+- [ ] **0.5** Erken export denemesi: macOS export template'leri, `export_presets.cfg`, boş projeden build alıp açma. **S** · R: Build · Sahip: x
+  > Build yoksa Build kriteri 0. Export sorunları son güne kalmasın diye en başta deneniyor.
 
 ## Aşama 1 — Temel asset'ler ve dünya
 Önce görünüm ve ölçek, sonra bloklama, sonra giydirme.
@@ -39,6 +41,7 @@ Herkesin aynı temelde çalışması için. Kısa ama her şey buna bağlı.
 - [ ] **1.8** Işık ve ortam: `WorldEnvironment`, bölge ışıkları, oyuncuyu yönlendiren ışıklar, gölge ayarları (performans). **M** · R: Level · Sahip: ?
 - [ ] **1.9** Collision ve layer ataması (statik dünya = layer 1). **S** · R: Fizik · Sahip: ?
 - [ ] **1.10** NavMesh: `NavigationRegion3D`, agent yarıçap/yükseklik, tüm level bake, kopuk alan kontrolü. **M** · [P] · R: AI, Level · Sahip: ?
+- [ ] **1.12** Kaba ASCII shader denemesi: greybox'ın üstünde ilk versiyon. Renk ve kontrast kararları (1.1, 1.7, 1.8) shader altında doğrulansın. Sonra 2.2'de düzgün hali yazılır. **S** · Sahip: ?
 - [ ] **1.11** Dolaşma testi: basit kapsül kontrolcüsü ile tüm haritada yürüme ve ölçek kontrolü. **S** · Sahip: ?
 
 ## Aşama 2 — Shader ve görsel katman
