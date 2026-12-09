@@ -10,6 +10,7 @@ shader_parameter/cell_size = 10.0
 shader_parameter/glyph_count = 10
 shader_parameter/blend = 1.0
 shader_parameter/brightness_boost = 1.4
+shader_parameter/monochrome = true
 
 [node name="AsciiOverlay" type="CanvasLayer"]
 layer = 10

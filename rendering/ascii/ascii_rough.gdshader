@@ -11,6 +11,8 @@ uniform int glyph_count = 10;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 // Lifts dim cells so dark but coloured areas still show their glyph.
 uniform float brightness_boost : hint_range(0.5, 3.0) = 1.4;
+// Black and white look: glyphs are drawn white instead of in the cell's hue.
+uniform bool monochrome = false;
 
 void fragment() {
 	vec2 screen_size = 1.0 / SCREEN_PIXEL_SIZE;
@@ -31,7 +33,8 @@ void fragment() {
 	float glyph = texture(glyph_atlas, vec2((idx + local.x) / float(glyph_count), local.y)).r;
 	float peak = max(cell_col.r, max(cell_col.g, cell_col.b));
 	vec3 hue = cell_col / max(peak, 0.001);
-	vec3 ascii = glyph * hue * min(1.0, lum * brightness_boost + 0.35);
+	vec3 tint = monochrome ? vec3(1.0) : hue;
+	vec3 ascii = glyph * tint * min(1.0, lum * brightness_boost + 0.35);
 	vec3 normal = texture(screen_tex, SCREEN_UV).rgb;
 	COLOR = vec4(mix(normal, ascii, blend), 1.0);
 }

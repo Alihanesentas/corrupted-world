@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c22k4gj3j2csk"
-path="res://.godot/imported/Knight.glb-a1261179e0caef0ff90aa2d088fd9d6c.scn"
+uid="uid://cglduiuc7k0mj"
+path="res://.godot/imported/samurai.glb-18eb5858f1c54f8193177d66b5725f3c.scn"
 
 [deps]
 
-source_file="res://assets/models/kaykit/Knight.glb"
-dest_files=["res://.godot/imported/Knight.glb-a1261179e0caef0ff90aa2d088fd9d6c.scn"]
+source_file="res://assets/models/grab3d/samurai.glb"
+dest_files=["res://.godot/imported/samurai.glb-18eb5858f1c54f8193177d66b5725f3c.scn"]
 
 [params]
 

@@ -55,7 +55,8 @@ func _add_lighting(root: Node3D) -> void:
 func _process(_delta: float) -> bool:
 	frames += 1
 	if frames == 3:
-		print("model height: %.2f m" % _body_height(first_instance))
+		print("model height: %.2f m (mesh box), %.2f m (highest bone)" % [
+				_body_height(first_instance), _bone_height(first_instance)])
 	if frames == 10:
 		get_root().get_texture().get_image().save_png(out_path)
 		print("saved ", out_path)
@@ -75,6 +76,17 @@ func _body_height(inst: Node3D) -> float:
 		box = b if first else box.merge(b)
 		first = false
 	return box.size.y
+
+
+## Height of the highest bone above the model's origin. The mesh box is wrong for
+## models whose armature is scaled (e.g. 0.01) and skinned back to full size.
+func _bone_height(inst: Node3D) -> float:
+	var top := 0.0
+	for skel: Skeleton3D in inst.find_children("*", "Skeleton3D", true, false):
+		for i in skel.get_bone_count():
+			var y := (skel.global_transform * skel.get_bone_global_pose(i)).origin.y
+			top = maxf(top, y - inst.global_position.y)
+	return top
 
 
 func _is_wrapper_attachment(node: Node, inst: Node3D) -> bool:

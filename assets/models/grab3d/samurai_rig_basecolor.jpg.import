@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dekmijcq5f0hf"
-path="res://.godot/imported/Knight_knight_texture.png-ba97040289ad677bd1e0dd98f7dc79ca.ctex"
+uid="uid://cgl3touopcg5i"
+path="res://.godot/imported/samurai_rig_basecolor.jpg-4e65621b2b2f5aa48a97c412044d5954.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "af4707185c3e9844f7ed166c1a2e24f8"
+"md5": "af6dc8d2af8aa09b5f98c3f1edd50464"
 }
 
 [deps]
 
-source_file="res://assets/models/kaykit/Knight_knight_texture.png"
-dest_files=["res://.godot/imported/Knight_knight_texture.png-ba97040289ad677bd1e0dd98f7dc79ca.ctex"]
+source_file="res://assets/models/grab3d/samurai_rig_basecolor.jpg"
+dest_files=["res://.godot/imported/samurai_rig_basecolor.jpg-4e65621b2b2f5aa48a97c412044d5954.ctex"]
 
 [params]
 

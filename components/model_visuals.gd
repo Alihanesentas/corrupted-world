@@ -9,6 +9,9 @@ extends Node
 @export var hidden_meshes: Array[StringName] = []
 ## Replaces the model's palette texture. Leave empty to keep the original.
 @export var palette_texture: Texture2D
+## Replaces every visible mesh's material (e.g. a value_lift shader). Wins over
+## palette_texture.
+@export var override_material: Material
 ## Animations that should loop (idle, walk, run).
 @export var looping_animations: Array[StringName] = []
 
@@ -22,10 +25,11 @@ func _ready() -> void:
 
 
 func _apply_meshes() -> void:
-	var material: StandardMaterial3D = null
-	if palette_texture:
-		material = StandardMaterial3D.new()
-		material.albedo_texture = palette_texture
+	var material: Material = override_material
+	if material == null and palette_texture:
+		var palette := StandardMaterial3D.new()
+		palette.albedo_texture = palette_texture
+		material = palette
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if mesh.name in hidden_meshes:
 			mesh.visible = false

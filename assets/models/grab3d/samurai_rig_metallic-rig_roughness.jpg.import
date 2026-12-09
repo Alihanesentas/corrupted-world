@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmompqsb8bm48"
-path="res://.godot/imported/samurai_texture.png-8a8172cb652b2d39ffe77cf4f4283c26.ctex"
+uid="uid://dl6qe0plrsxp2"
+path="res://.godot/imported/samurai_rig_metallic-rig_roughness.jpg-716f76665cc1e510def06bfc57a05fe3.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "83ebdf0066c8662904a4f4abb027f3a3"
 }
 
 [deps]
 
-source_file="res://assets/models/kaykit/samurai_texture.png"
-dest_files=["res://.godot/imported/samurai_texture.png-8a8172cb652b2d39ffe77cf4f4283c26.ctex"]
+source_file="res://assets/models/grab3d/samurai_rig_metallic-rig_roughness.jpg"
+dest_files=["res://.godot/imported/samurai_rig_metallic-rig_roughness.jpg-716f76665cc1e510def06bfc57a05fe3.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
