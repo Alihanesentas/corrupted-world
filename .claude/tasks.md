@@ -10,7 +10,7 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | # | Aşama | Durum | Biten | Dosya |
 |---|---|---|---|---|
 | 0 | Kurulum | bitti (0.4 y'de) | 4/5 | `stages/00-kurulum.md` |
-| 1 | Temel asset'ler ve dünya | aktif | 0/12 | `stages/01-asset-dunya.md` |
+| 1 | Temel asset'ler ve dünya | aktif | 3/12 | `stages/01-asset-dunya.md` |
 | 2 | Shader ve görsel katman | bekliyor | 0/7 | `stages/02-shader.md` |
 | 3 | Temel component'ler ve altyapı | bekliyor | 0/8 | `stages/03-componentler.md` |
 | 4 | Oyuncu mekanikleri | bekliyor | 0/10 | `stages/04-oyuncu.md` |
