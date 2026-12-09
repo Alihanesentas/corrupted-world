@@ -10,7 +10,7 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · 
   > Ara not: samuray = KayKit Knight (76 animasyon: 2H saldırılar, 4 yönlü dodge, zıplama, hit, death). Kalkan ve tek el kılıçlar gizlenir, katana primitive'lerden, palet `tools/recolor_samurai.gd` ile fildişi/lake/altın. Guide = Mage, sakinler = Rogue_Hooded (renk değişimiyle). Bug/Worm/Helper/boss = primitive + prosedürel animasyon. Model repoda, wrapper `player/samurai_model.tscn` (1,80 m, katana + altın kask süsü).
 - [ ] **1.3** Çevre asset araştırması: modüler tech/sci-fi kit, prop'lar (terminal, kapı, kutu, pickup, kablo, sunucu rafı). **M** · Sahip: y
 - [x] **1.4** Import hattı: glTF import ayarları, ölçek kontrolü, collision üretimi, materyal düzeni, klasör yerleşimi. **S** · Sahip: x
-- [ ] **1.5** Harita layout taslağı: hub + Memory + Network + Storage + Core, yol akışı, landmark'lar, düşman ve NPC yerleri, 5-10 dk oynanış. Diyagram. **M** · [P] · R: Level · Sahip: x
+- [x] **1.5** Harita layout taslağı: hub + Memory + Network + Storage + Core, yol akışı, landmark'lar, düşman ve NPC yerleri, 5-10 dk oynanış. Diyagram. **M** · [P] · R: Level · Sahip: x
 - [ ] **1.6** Greybox: CSG/GridMap ile bloklama, metriklere göre. Eğimler, platformlar, engeller. **L** · R: Level · Sahip: y
 - [ ] **1.7** Bölge giydirme: modüler asset yerleşimi, her bölgeye ayırt edici kimlik. **L** · R: Level · Sahip: y (Memory, Network) + x (Storage, Core)
 - [ ] **1.8** Işık ve ortam: `WorldEnvironment`, bölge ışıkları, oyuncuyu yönlendiren ışıklar, gölge ayarları (performans). **M** · R: Level · Sahip: x
