@@ -7,17 +7,17 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ```
 project.godot
 autoload/        events.gd, game_state.gd
-components/      health_component.gd, hitbox.gd, hurtbox.gd
+components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd
 player/          samurai.tscn, samurai.gd, states/
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          combo_data.gd, attacks/*.tres
 progression/     stats.gd, skill_data.gd, skills/*.tres
 rendering/       ascii/ascii.gdshader, vfx/
-ai/              state_machine.gd, state.gd, perception.gd, alert_bus.gd
-enemies/         bug/, worm/, trojan/   virus_boss/
+ai/              perception.gd, navigation.gd, alert_bus.gd
+enemies/         bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn, regions/, interactables/
-ui/              hud/, menus/   world_ui/
+ui/              hud/, menus/, world_ui/
 intro/           intro.tscn
 audio/           music/, sfx/, buses
 assets/          models/, textures/, fonts/, CREDITS.md
