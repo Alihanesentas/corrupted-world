@@ -11,7 +11,7 @@ ve insana çelişkiyi söyle.
   Ayrıntı: `docs/design.md`, teknik: `docs/technical-plan.md`.
 - Notlandırma: `.claude/rubric.md` (her özellik buna göre önceliklenir).
 - Mimari sözleşmeler: `.claude/architecture.md` (klasörler, layer'lar, sinyaller).
-- Görev panosu: `.claude/tasks.md`.
+- Süreç planı ve görev panosu: `.claude/tasks.md` (sıralı aşamalar, sahiplik orada).
 
 ## Kişiler
 - **x** = repo sahibi. **y** = ekip arkadaşı.
