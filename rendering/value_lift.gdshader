@@ -3,7 +3,8 @@ shader_type spatial;
 // turns the texture to grey, lifts it into a bright value range (so the player sits
 // on top of the brightness ladder) and adds a rim light that outlines the silhouette.
 
-uniform sampler2D albedo_texture : source_color, filter_linear_mipmap;
+// Untextured models (e.g. the mannequin) leave this empty: it then reads as white.
+uniform sampler2D albedo_texture : source_color, hint_default_white, filter_linear_mipmap;
 // Darkest and brightest grey the texture is mapped to.
 uniform float min_value : hint_range(0.0, 1.0) = 0.55;
 uniform float max_value : hint_range(0.0, 1.0) = 1.0;
