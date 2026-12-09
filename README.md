@@ -3,9 +3,11 @@
 A 3D action game with light open-world mechanics, rendered as ASCII. You are a repair
 program inside a collapsing computer system.
 
-**Engine:** Godot 4 (standard build, GDScript)
+**Engine:** Godot 4.7.2 (standard build, GDScript)
 
-**Status:** Planning. No game code yet.
+**Track:** 3D
+
+**Status:** Planning. No game code yet. Team rules and tasks live in `.claude/`.
 
 ## Documents
 
