@@ -1,26 +1,49 @@
 # Game design
 
 ## Concept
-The player is a samurai repair program in a computer world that is breaking down. The
+The player is a repair program in a computer world that is breaking down. The
 ASCII look is part of the story: the world and every entity in it are made of symbols.
 The game is a small, free-roaming action RPG: no inventory, the character grows through
 stats, skills and combos instead.
+
+**Tone (decided 9 Dec 2026): dystopian.** The machine is old, half dead and lonely, more
+abandoned facility than neon cyberspace. Inspiration for mood: SOMA (machines that are not
+sure what they are). Quiet, dark spaces, a few dim lights, sparse dialogue. Nothing is
+cheerful; repairs bring the world back to a calm, dim normal, not to a bright one.
+
+**Player (decided 9 Dec 2026):** a light, agile figure, not a samurai. It fights with
+**data cables and software attack tools** instead of a sword. The figure is small on
+screen, so it is read by its silhouette: trailing cables, a long scarf or coat, a clear
+head shape. Name and final look are still open (working name: *the process*).
 
 ## Story draft
 A virus is corrupting the system. An intro shows the crash, then hands control to the
 player. The player repairs three regions (Memory, Network, Storage) in any order, then
 faces the virus in the Core. The full scenario is still to be written.
 
-## Zoom reveal
-At normal camera distance the game reads as regular 3D, so combat is always readable.
-Zooming in blends smoothly into ASCII and reveals that everything is made of symbols.
-Enemies get their own character sets (for example `# % &`).
+## Camera and view (decided 9 Dec 2026)
+- **High, iso-like camera.** Looks down at about 50°, follows the player smoothly from
+  about 12-18 m with a narrow field of view (about 30°), so the view feels close to
+  isometric but keeps depth. No free mouse orbit; rotation, if any, in fixed 45° steps.
+- **ASCII is always on.** The whole screen is drawn in symbols at every distance. (This
+  replaces the old "zoom reveal", where far away was plain 3D.) Zoom changes the *detail*:
+  closer means bigger cells and readable glyphs, farther means a dense glyph texture.
+- **Controls:** WASD to move, mouse to aim. Cable attacks go toward the cursor.
+- Walls between the camera and the player fade out, so tall walls never hide the player.
+
+Enemies, materials and regions get their own character sets (for example `# % &` for
+enemies), so things are told apart by glyph shape, not only by colour.
 
 Idea to evaluate: zooming in on an enemy reveals its weak point.
 
-## Combat
-Light attack combo (3 hits), heavy attack, dodge, jump and a "repair" strike. Hits have
-hitstop, camera shake and symbol particles. Defeated enemies scatter into symbols.
+## Combat (decided 9 Dec 2026, details open)
+Combos are the core of the fun. The weapon is a set of **data cables** plus software
+attack tools. Cable attacks (lash, stab, pull) are drawn and simulated by our own code,
+not taken from an animation pack; the body only plays generic strike and cast animations.
+Baseline moveset to design in stage 4: light cable combo (3 hits), heavy attack, dodge,
+jump and a "repair" strike. Hits have hitstop, camera shake and symbol particles.
+Defeated enemies scatter into symbols. The exact tools (for example a hook that pulls,
+a "kill" spike, a firewall shield) are a design decision still to make.
 
 ## Progression (draft)
 - **XP** from enemies, pickups and region repairs. Each level gives one stat point.
@@ -28,7 +51,7 @@ hitstop, camera shake and symbol particles. Defeated enemies scatter into symbol
 - **Skills:** each repaired region unlocks one skill:
   - Memory: *Cache Dash*, a dash strike through enemies
   - Network: *Ping*, a pulse that reveals and staggers nearby enemies
-  - Storage: *Defrag Slash*, a spinning area attack
+  - Storage: *Defrag Sweep*, a spinning cable area attack
 - **Combos:** extra combo routes unlock with levels.
 
 ## Enemies

@@ -41,10 +41,11 @@ x = -80                   ║ Core gate (3 lock lights)            x = 80
 Corridors from the hub edge to each region are about 25 m long and at least 5 m wide.
 
 ## How the layout guides the player
-- **Light, not text:** each corridor has a floor strip in the region's accent colour. Repaired
-  regions turn their strip steady; unrepaired ones flicker magenta.
-- **Landmarks:** every region has one tall glowing object visible from the hub (Memory: green
-  slab tower, Network: cyan router tower, Storage: amber archive spire).
+- **Light, not text:** each corridor has a dim floor strip with the region's glyph texture.
+  Repaired regions turn their strip steady; unrepaired ones flicker with broken glyphs.
+- **Landmarks:** every region has one tall glowing object visible from the hub (Memory: slab
+  tower, Network: router tower, Storage: archive spire). From the high camera they read by
+  brightness and shape, not by colour (see `docs/art-direction.md`, 9 Dec 2026 change).
 - **Core gate:** three lock lights, one per region, light up as regions are repaired.
 - **Terminals** are the brightest objects in each region (art direction brightness ladder).
 

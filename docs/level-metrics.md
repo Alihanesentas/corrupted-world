@@ -8,14 +8,15 @@ team decision before it changes.
 ## Player
 | Metric | Value | Notes |
 |---|---|---|
-| Height / capsule radius | 1.8 / 0.35 | Samurai model is scaled to this |
+| Height / capsule radius | 1.8 / 0.35 | Player model is scaled to this |
 | Top speed | 6 m/s | Walk/run blend comes from acceleration and analog input |
 | Jump height | 1.2 m | Gravity ≈ 19.6 m/s², jump velocity ≈ 6.9 m/s (apex ≈ 0.35 s) |
 | Max floor slope | 40° | `floor_max_angle` |
 | Highest jumpable ledge | 1.0 m | Anything taller blocks the player |
 | Widest jumpable gap | 3 m | |
 | Dodge distance | 4 m | *start* |
-| Light / heavy attack reach | 2 m / 2.5 m | *start* |
+| Light / heavy attack reach | 2 m / 2.5 m | *start*, melee strikes |
+| Cable lash reach | 4-6 m | *start*, decided in stage 4 |
 
 **Stairs:** `CharacterBody3D` does not step up on its own. Use ramps (≤ 35°), or stairs whose
 collision is a hidden ramp.
@@ -28,7 +29,8 @@ collision is a hidden ramp.
 | Combat arena (region) | 15-25 m across |
 | Boss arena (Core) | ~30 m across |
 | Door opening | 2 m wide, 2.5 m high |
-| Wall height that reads as a wall | ≥ 3 m |
+| Wall height that reads as a wall | ≥ 3 m; walls in front of the player fade out, so keep the side facing the camera simple |
+| Low cover / maze walls (Storage) | 1.5-2.5 m, so the player stays visible from above |
 
 ## Map
 | Metric | Value |
@@ -44,12 +46,20 @@ Target play time is 5-10 minutes, mostly combat, dialogue and repairs, not walki
 ## Camera
 | Metric | Value |
 |---|---|
-| Default distance (`SpringArm3D` length) | 5 m |
-| Zoom range | 1.2-8 m |
-| ASCII fully on / fully off | ≤ 2 m / ≥ 4 m (*start*, tuned in 2.3) |
-| Pitch limits | -60° to +25° |
+High, iso-like follow camera (decided 9 Dec 2026, see `docs/design.md`).
 
-Leave at least 1.5 m above the player's head in indoor spaces so the camera has room.
+| Metric | Value |
+|---|---|
+| Pitch (looking down) | about 50° (*start*) |
+| Default distance | 15 m (*start*) |
+| Zoom range | 9-18 m (*start*) |
+| Field of view | about 30° (*start*) |
+| Yaw | fixed; optional 45° steps |
+| ASCII | always on; zoom changes cell size (*start*: 8 px close, 5 px far) |
+| What fits on screen | about 25 × 15 m of ground at default distance |
+
+Walls between the camera and the player fade out (see Spaces). No ceilings over walkable
+areas, or they are hidden from the camera.
 
 ## Navigation
 | Metric | Value |
