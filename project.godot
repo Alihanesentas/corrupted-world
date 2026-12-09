@@ -134,3 +134,7 @@ open_progression={
 3d_physics/layer_7="hurtbox"
 3d_physics/layer_8="interactable"
 3d_physics/layer_9="physics_prop"
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true
