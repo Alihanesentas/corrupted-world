@@ -7,6 +7,7 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · 
 
 - [x] **1.1** Art direction: bölge renk paletleri (Memory/Network/Storage/Core), ASCII karakter setleri, monospace font seçimi (lisanslı). `docs/art-direction.md`. **S** · Sahip: x
 - [ ] **1.2** Karakter asset araştırması: samuray (rigged, idle/walk/run/attack/dodge/hit/death), Bug, Worm, Helper NPC, guide, Virus boss. Yoksa primitive/prosedürel alternatif. Lisanslar `assets/CREDITS.md`'ye. **M** · Sahip: x
+  > Ara not: samuray = KayKit Knight (76 animasyon: 2H saldırılar, 4 yönlü dodge, zıplama, hit, death). Kalkan ve tek el kılıçlar gizlenir, katana primitive'lerden, palet `tools/recolor_samurai.gd` ile fildişi/lake/altın. Guide = Mage, sakinler = Rogue_Hooded (renk değişimiyle). Bug/Worm/Helper/boss = primitive + prosedürel animasyon. Kalan: render onayı, modellerin repoya eklenmesi (1.4).
 - [ ] **1.3** Çevre asset araştırması: modüler tech/sci-fi kit, prop'lar (terminal, kapı, kutu, pickup, kablo, sunucu rafı). **M** · Sahip: y
 - [ ] **1.4** Import hattı: glTF import ayarları, ölçek kontrolü, collision üretimi, materyal düzeni, klasör yerleşimi. **S** · Sahip: x
 - [ ] **1.5** Harita layout taslağı: hub + Memory + Network + Storage + Core, yol akışı, landmark'lar, düşman ve NPC yerleri, 5-10 dk oynanış. Diyagram. **M** · [P] · R: Level · Sahip: x
