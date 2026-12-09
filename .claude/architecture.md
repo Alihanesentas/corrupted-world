@@ -1,26 +1,26 @@
 # Mimari sözleşmeler
 
 x ve y paralel çalışabilsin diye ortak kurallar. Değiştirmeden önce diğer kişiye haber ver.
-İlk kurulumu x yapar (görev X0). y bu dosyadaki isimlere güvenerek kendi tarafına başlayabilir.
+Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md`'de yazar.
 
 ## Klasör yapısı (repo kökü = Godot projesi)
 ```
 project.godot
 autoload/        events.gd, game_state.gd
-components/      health_component.gd, hitbox.gd, hurtbox.gd   (ortak)
-player/          samurai.tscn, samurai.gd, states/            (x)
-camera/          camera_rig.tscn, camera_rig.gd                (x)
-combat/          combo_data.gd, attacks/*.tres                 (x)
-progression/     stats.gd, skill_data.gd, skills/*.tres        (x)
-rendering/       ascii/ascii.gdshader, vfx/                    (x)
-ai/              state_machine.gd, state.gd, perception.gd, alert_bus.gd   (y)
-enemies/         bug/, worm/, trojan/  (y)   virus_boss/ (x)
-npcs/            helper/, guide/, residents/, dialogue/        (y)
-world/           world.tscn, regions/, interactables/          (y)
-ui/              hud/, menus/ (x)   world_ui/ (y)
-intro/           intro.tscn                                    (y)
-audio/           music/, sfx/, buses                           (herkes)
-assets/          models/, textures/, fonts/, CREDITS.md        (herkes)
+components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd
+player/          samurai.tscn, samurai.gd, states/
+camera/          camera_rig.tscn, camera_rig.gd
+combat/          combo_data.gd, attacks/*.tres
+progression/     stats.gd, skill_data.gd, skills/*.tres
+rendering/       ascii/ascii.gdshader, vfx/
+ai/              perception.gd, navigation.gd, alert_bus.gd
+enemies/         bug/, worm/, trojan/, virus_boss/
+npcs/            helper/, guide/, residents/, dialogue/
+world/           world.tscn, regions/, interactables/
+ui/              hud/, menus/, world_ui/
+intro/           intro.tscn
+audio/           music/, sfx/, buses
+assets/          models/, textures/, fonts/, CREDITS.md
 pres/            sunum dosyaları (bkz. CLAUDE.md)
 docs/            tasarım dokümanları
 ```
@@ -63,7 +63,7 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`.
 
-## Ortak component'ler (x, X0'da yazar)
+## Ortak component'ler (Aşama 3)
 - `HealthComponent` (Node): `@export max_hp`, `take_damage(amount, source)`,
   sinyaller `damaged(current, max)`, `died`.
 - `Hitbox` (Area3D): `@export damage`, `@export knockback`. Aktif/pasif açılıp kapanır.
@@ -76,7 +76,7 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
 `zoom_in`, `zoom_out`, `pause`, `open_progression`.
 
 ## Veri (Resource) tipleri
-- `EnemyData` (y): hp, hız, görüş açısı/mesafesi, duyma yarıçapı, saldırı hasarı, xp.
-- `AttackData` (x): hasar, süre, hitbox aktif penceresi, combo sonraki adım.
-- `SkillData` (x): id, isim, açıklama, cooldown, açılma koşulu.
-- `StatBlock` (x): integrity (HP), power (hasar), clock (hız).
+- `EnemyData`: hp, hız, görüş açısı/mesafesi, duyma yarıçapı, saldırı hasarı, xp.
+- `AttackData`: hasar, süre, hitbox aktif penceresi, combo sonraki adım.
+- `SkillData`: id, isim, açıklama, cooldown, açılma koşulu.
+- `StatBlock`: integrity (HP), power (hasar), clock (hız).
