@@ -5,7 +5,7 @@ Görsel kaynak kararı: **hibrit**. Karakterler (rig + animasyon) hazır CC0 pak
 
 Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · (1.4 + 1.6) → 1.7 → 1.8
 
-- [ ] **1.1** Art direction: bölge renk paletleri (Memory/Network/Storage/Core), ASCII karakter setleri, monospace font seçimi (lisanslı). `docs/art-direction.md`. **S** · Sahip: x
+- [x] **1.1** Art direction: bölge renk paletleri (Memory/Network/Storage/Core), ASCII karakter setleri, monospace font seçimi (lisanslı). `docs/art-direction.md`. **S** · Sahip: x
 - [ ] **1.2** Karakter asset araştırması: samuray (rigged, idle/walk/run/attack/dodge/hit/death), Bug, Worm, Helper NPC, guide, Virus boss. Yoksa primitive/prosedürel alternatif. Lisanslar `assets/CREDITS.md`'ye. **M** · Sahip: x
 - [ ] **1.3** Çevre asset araştırması: modüler tech/sci-fi kit, prop'lar (terminal, kapı, kutu, pickup, kablo, sunucu rafı). **M** · Sahip: y
 - [ ] **1.4** Import hattı: glTF import ayarları, ölçek kontrolü, collision üretimi, materyal düzeni, klasör yerleşimi. **S** · Sahip: x
