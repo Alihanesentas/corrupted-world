@@ -66,3 +66,14 @@ no rounded panels. World-space prompts use the same font.
 - **Environment and props:** built from Godot primitives and CSG (boxes, cylinders,
   extruded paths) plus emissive materials. Server racks, cables, terminals and data
   pillars are simple to model this way and look right through the filter.
+
+## Shader check (stage 1.12)
+Rough shader on `rendering/ascii/ascii_test.tscn` (Memory palette, cell 10 px):
+- The brightness ladder works: terminal reads as `@`, the samurai as `#`/`*` with the gold
+  cape separate, the floor strip as `#`, the floor as `.`.
+- **Enemies need more light.** A magenta enemy with emission 0.6 only reaches `=`. Use
+  emission ≥ 1.2 or a lighter magenta so enemies sit second on the ladder.
+- **Architecture needs emissive edges.** Dark walls turn into dots, and unlit faces into
+  black holes. Every wall, slab and platform gets an emissive trim in the region accent.
+- Screen-texture mipmaps in Godot are blurred, so the shader averages a few sharp samples
+  per cell instead of reading a mip level.
