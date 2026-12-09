@@ -1,0 +1,9 @@
+## Aşama 11 — Cila, test ve teslim
+
+- [ ] **11.1** Playtest ve denge: zorluk artışı, hasar/can değerleri. **M** · Sahip: x+y
+- [ ] **11.2** Bug düzeltme turu. **M** · Sahip: x+y
+- [ ] **11.3** Profiler ile performans kontrolü, ekran görüntüsü. **S** · R: Build · Sahip: ?
+- [ ] **11.4** macOS export, konsolda hata kontrolü. **S** · R: Build · Sahip: ?
+- [ ] **11.5** README: kontroller, 3D track, özellik → rubrik eşlemesi, credit'ler. **S** · Sahip: ?
+- [ ] **11.6** 2-3 dk oynanış videosu: her rubrik kriteri görünsün. **M** · Sahip: x+y
+- [ ] **11.7** `pres/` son gözden geçirme ve demo provası. Herkes diğerinin sistemini de anlatabilsin. **M** · Sahip: x+y
