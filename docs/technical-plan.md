@@ -1,11 +1,12 @@
 # Technical plan
 
 ## Project requirements
-- Must use Unity, Godot or Unreal Engine. Godot was chosen.
-- 3D view.
-- Asset use is mandatory.
+- Course project, 3D track. Godot 4.7.2 is approved by the instructor.
+- Team of two, one shared project.
+- Asset use is mandatory; third-party assets must be credited.
 - Some open-world mechanics.
-- Enemy AI is graded.
+- NPC and enemy AI carries the most weight. Classic game AI is enough, no machine learning.
+- Grading checklist and team rules: `.claude/rubric.md`, `.claude/CLAUDE.md`.
 
 ## Godot building blocks
 
@@ -13,6 +14,7 @@
 |-----------------|---------------------------------------------|
 | ASCII look      | Full-screen shader                          |
 | Smooth zoom     | `SpringArm3D` camera plus shader parameter  |
+| Perception      | Vision cone, line-of-sight raycast, noise events |
 | Pathfinding     | `NavigationRegion3D`, `NavigationAgent3D`   |
 | Enemy decisions | State machines in GDScript                  |
 | Boss            | Simple adaptation to player behaviour       |
@@ -36,11 +38,12 @@ Quaternius. Level geometry can use Godot primitives. Check each licence before a
 Apple M1, 8 GB RAM, about 18 GB free disk (December 2026). Keep the project light.
 
 ## Roadmap
-1. Prototype: ground, cubes, capsule character, WASD, scroll zoom, ASCII shader
-2. Character, camera, combat
-3. Bug enemy, then the other enemy types
-4. Map, repair objectives, NPCs, boss
+Detailed task board: `.claude/tasks.md`.
+1. Setup: project skeleton, shared contracts
+2. Vertical slice: samurai, camera, ASCII shader, combat, Bug enemy
+3. Content: progression, Worm, helper NPCs, map, interactables, menus
+4. Boss and polish
+5. Build, README, video, presentation
 
 ## Open questions
-- Is classic game AI enough for grading, or is machine learning required?
-- Deadline and team size.
+- Exact deadline.
