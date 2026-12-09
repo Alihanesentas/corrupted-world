@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kaykit/Knight.glb" id="1_knight"]
+[ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
+[ext_resource type="Texture2D" path="res://assets/models/kaykit/samurai_texture.png" id="3_tex"]
+[ext_resource type="PackedScene" path="res://combat/katana.tscn" id="4_katana"]
+
+[sub_resource type="StandardMaterial3D" id="crest_mat"]
+albedo_color = Color(1, 0.82, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.82, 0.4, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="BoxMesh" id="horn_mesh"]
+material = SubResource("crest_mat")
+size = Vector3(0.06, 0.55, 0.04)
+
+[node name="SamuraiModel" type="Node3D"]
+
+[node name="Knight" parent="." instance=ExtResource("1_knight")]
+scale = Vector3(0.73, 0.73, 0.73)
+
+[node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("2_visuals")
+model = NodePath("../Knight")
+hidden_meshes = Array[StringName]([&"1H_Sword_Offhand", &"Badge_Shield", &"Rectangle_Shield", &"Round_Shield", &"Spike_Shield", &"1H_Sword", &"2H_Sword"])
+palette_texture = ExtResource("3_tex")
+looping_animations = Array[StringName]([&"Idle", &"2H_Melee_Idle", &"Walking_A", &"Walking_Backwards", &"Running_A", &"Running_Strafe_Left", &"Running_Strafe_Right", &"Jump_Idle", &"Blocking"])
+
+[node name="KatanaSlot" type="BoneAttachment3D" parent="."]
+bone_name = "handslot.r"
+use_external_skeleton = true
+external_skeleton = NodePath("../Knight/Rig/Skeleton3D")
+
+[node name="Katana" parent="KatanaSlot" instance=ExtResource("4_katana")]
+
+[node name="CrestSlot" type="BoneAttachment3D" parent="."]
+bone_name = "head"
+use_external_skeleton = true
+external_skeleton = NodePath("../Knight/Rig/Skeleton3D")
+
+[node name="HornLeft" type="MeshInstance3D" parent="CrestSlot"]
+position = Vector3(-0.16, 1.0, 0.62)
+rotation = Vector3(0, 0, 0.611)
+mesh = SubResource("horn_mesh")
+
+[node name="HornRight" type="MeshInstance3D" parent="CrestSlot"]
+position = Vector3(0.16, 1.0, 0.62)
+rotation = Vector3(0, 0, -0.611)
+mesh = SubResource("horn_mesh")
