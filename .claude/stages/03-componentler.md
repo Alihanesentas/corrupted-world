@@ -8,7 +8,8 @@ Mekaniklerin ve AI'ın üstüne kurulacağı ortak parçalar.
   > Takım ayrımı layer/mask ile, bir açılışta tek vuruş, i-frame `invulnerable_time`. Test: `tools/tests/test_health_hitbox.gd` (12/12). Sunum: `pres/02-sinyaller-ve-hasar`.
 - [x] **3.4** Veri Resource'ları: `EnemyData`, `AttackData`, `SkillData`, `StatBlock`. **S** · R: Mimari · Sahip: x
   > `EnemyData` içinde `StatBlock` var (zorluk = puan), combo `AttackData.next_attack` zinciri, süreler saniye. Test: `tools/tests/test_data_resources.gd` (19/19).
-- [ ] **3.5** `StateMachine` + `State` temel sınıfı (oyuncu ve AI ortak kullanır). **M** · [P] · R: AI, Mimari · Sahip: ?
+- [x] **3.5** `StateMachine` + `State` temel sınıfı (oyuncu ve AI ortak kullanır). **M** · [P] · R: AI, Mimari · Sahip: x
+  > Node tabanlı düz FSM, geçişi state ister (`request`), veri `enter(from, data)` ile, makine önceki state'i hatırlar. `GameState` enum'u `Phase` oldu (isim çakışması). Test: `tools/tests/test_state_machine.gd` (17/17). Sunum: `pres/03-state-machine`.
 - [ ] **3.6** `Interactable` temeli: Area3D, prompt metni, `interact()`. **S** · R: Fizik · Sahip: ?
 - [ ] **3.7** `NoiseEmitter`: ses olayı yayar (duyma için). **S** · R: AI · Sahip: ?
 - [ ] **3.8** Debug araçları: kafa üstü state etiketi, görüş konisi ve duyma yarıçapı çizimi, FPS göstergesi. Tek tuşla aç/kapa. **M** · Sahip: ?

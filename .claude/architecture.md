@@ -31,7 +31,7 @@ docs/            tasarım dokümanları
   farklı sistemlerdeyse (dövüş → HUD, düşman → ilerleme, her şey → ses) `Events`. Aynı sahnede
   ya da ebeveyn/çocuk ilişkisindeyse (Hurtbox → HealthComponent) node'un kendi sinyali.
   Her sinyalin yayan/dinleyen listesi `events.gd`'de yorum olarak durur.
-- `GameState` (`autoload/game_state.gd`): oyun durumu (MENU, INTRO, PLAYING, PAUSED,
+- `GameState` (`autoload/game_state.gd`): oyun durumu, `enum Phase` (MENU, INTRO, PLAYING, PAUSED,
   GAME_OVER, VICTORY), bölge/görev bayrakları, sahne geçişleri.
 
 ### Başlangıç sinyalleri (`Events`)
@@ -73,6 +73,13 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
 - `Hitbox` (Area3D): `@export damage`, `@export knockback`. Aktif/pasif açılıp kapanır.
 - `Hurtbox` (Area3D): Hitbox girince sahibinin `HealthComponent`'ine iletir,
   sinyal `hit(hitbox)`.
+- `StateMachine` (Node, 3.5): düz FSM, child `State` node'ları state'lerdir, tek biri aktif.
+  `@export initial_state` (boşsa ilk child), `@export actor` (boşsa parent). Sinyal
+  `state_changed(from, to)`, alan `previous_state`. Oyuncu ve bütün AI'lar bunu kullanır.
+- `State` (Node, 3.5): `enter(previous, data)`, `exit()`, `update`, `physics_update`,
+  `handle_input`. Geçişe state kendisi karar verir: `request(&"NodeAdi", {veri})`.
+  Aktif olmayan state'in isteği yok sayılır. Hit gibi kısa state'ler `previous_state()`'e döner.
+  State script'leri sahibin klasöründe: `player/states/`, `enemies/bug/states/` …
 
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
