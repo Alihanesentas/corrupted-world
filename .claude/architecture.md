@@ -16,7 +16,7 @@ rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
-world/           world.tscn, regions/, interactables/
+world/           world.tscn, regions/, interactables/, props/ (decor pieces + materials/)
 ui/              hud/, menus/, world_ui/
 intro/           intro.tscn
 audio/           music/, sfx/, buses
