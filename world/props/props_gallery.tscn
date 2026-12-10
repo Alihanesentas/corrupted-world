@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
 [ext_resource type="PackedScene" path="res://world/interactables/switch.tscn" id="p_switch"]
 [ext_resource type="PackedScene" path="res://world/interactables/pushable_block.tscn" id="p_pushable_block"]
+[ext_resource type="PackedScene" path="res://world/interactables/pickup.tscn" id="p_pickup"]
+[ext_resource type="PackedScene" path="res://world/interactables/pickup_heal.tscn" id="p_pickup_heal"]
 [ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
 
 [sub_resource type="Environment" id="env"]
@@ -152,6 +154,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 6)
 
 [node name="PushableBlock" parent="Props" instance=ExtResource("p_pushable_block")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 6)
+
+[node name="Pickup" parent="Props" instance=ExtResource("p_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 6)
+
+[node name="PickupHeal" parent="Props" instance=ExtResource("p_pickup_heal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 6)
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 11.49, 9.64)
