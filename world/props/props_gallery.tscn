@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
 [ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
 [ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_interact"]
+[ext_resource type="PackedScene" path="res://world/interactables/terminal.tscn" id="p_terminal"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -81,6 +82,9 @@ mesh = SubResource("swatch_mesh")
 surface_material_override/0 = ExtResource("m_interact")
 
 [node name="Props" type="Node3D" parent="."]
+
+[node name="Terminal" parent="Props" instance=ExtResource("p_terminal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.6428, -0.766, 0, 0.766, 0.6428, 0, 11.49, 9.64)
