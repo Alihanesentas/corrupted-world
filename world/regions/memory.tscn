@@ -180,11 +180,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -16)
 size = Vector3(8, 2, 8)
 material = ExtResource("m_body")
 
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/TerminalPlatform"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 4.02)
-size = Vector3(8, 0.1, 0.04)
-material = ExtResource("m_trim")
-
 [node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Platforms/TerminalPlatform"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 0.95, 0)
 size = Vector3(0.04, 0.1, 8)

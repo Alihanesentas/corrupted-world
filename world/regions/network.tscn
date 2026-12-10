@@ -115,11 +115,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 3.02)
 size = Vector3(6, 0.1, 0.04)
 material = ExtResource("m_trim")
 
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 6)
-material = ExtResource("m_trim")
-
 [node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 1.45, 0)
 size = Vector3(0.04, 0.1, 6)
@@ -163,11 +158,6 @@ material = ExtResource("m_trim")
 [node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/RouterSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 3.02)
 size = Vector3(6, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Platforms/RouterSouth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 6)
 material = ExtResource("m_trim")
 
 [node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Platforms/RouterSouth"]
@@ -284,11 +274,6 @@ material = ExtResource("m_trim")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.5, 0)
 size = Vector3(5, 3, 4)
 material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Platforms/ShortcutLedge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -2.02)
-size = Vector3(5, 0.1, 0.04)
-material = ExtResource("m_trim")
 
 [node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/ShortcutLedge"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 2.02)
