@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/scifi_essentials/enemy_quadshell.glb" id="1_model"]
+[ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
+[ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/quaternius/scifi_essentials/t_enemies_basecolor.png" id="4_tex"]
+
+[sub_resource type="ShaderMaterial" id="shell_mat"]
+shader = ExtResource("3_shader")
+shader_parameter/albedo_texture = ExtResource("4_tex")
+shader_parameter/min_value = 0.12
+shader_parameter/max_value = 0.4
+shader_parameter/tint = Color(0.9, 0.7, 0.66, 1)
+shader_parameter/self_light = 0.3
+shader_parameter/rim_strength = 1.0
+
+[sub_resource type="SphereMesh" id="core_mesh"]
+radius = 0.22
+height = 0.44
+
+[sub_resource type="StandardMaterial3D" id="core_mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.8, 1)
+emission_enabled = true
+emission = Color(1, 0.75, 0.7, 1)
+emission_energy_multiplier = 2.0
+
+[node name="VirusBossModel" type="Node3D"]
+
+[node name="QuadShell" parent="." instance=ExtResource("1_model")]
+scale = Vector3(3, 3, 3)
+
+[node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("2_visuals")
+model = NodePath("../QuadShell")
+override_material = SubResource("shell_mat")
+looping_animations = Array[StringName]([&"Idle", &"Walk", &"Run", &"Charge"])
+
+[node name="CoreAttachment" type="BoneAttachment3D" parent="."]
+bone_name = "Body"
+use_external_skeleton = true
+external_skeleton = NodePath("../QuadShell/Rig/Skeleton3D")
+
+[node name="Core" type="MeshInstance3D" parent="CoreAttachment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("core_mesh")
+surface_material_override/0 = SubResource("core_mat")
