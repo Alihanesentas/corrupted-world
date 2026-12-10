@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+
+[sub_resource type="BoxMesh" id="socket_mesh"]
+size = Vector3(8.4, 0.4, 0.9)
+
+[sub_resource type="BoxMesh" id="socket_trim_mesh"]
+size = Vector3(8.44, 0.04, 0.94)
+
+[sub_resource type="BoxMesh" id="board_mesh"]
+size = Vector3(8, 2.6, 0.4)
+
+[sub_resource type="BoxMesh" id="top_trim_mesh"]
+size = Vector3(8, 0.05, 0.42)
+
+[sub_resource type="BoxMesh" id="clip_mesh"]
+size = Vector3(0.25, 1.2, 0.7)
+
+[sub_resource type="BoxMesh" id="clip_trim_mesh"]
+size = Vector3(0.27, 0.04, 0.72)
+
+[sub_resource type="BoxMesh" id="contact_mesh"]
+size = Vector3(0.12, 0.35, 0.02)
+
+[sub_resource type="MultiMesh" id="contacts_mm"]
+transform_format = 1
+instance_count = 60
+mesh = SubResource("contact_mesh")
+buffer = PackedFloat32Array(1, 0, 0, -3.8, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -3.8, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -3.54, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -3.54, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -3.28, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -3.28, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -3.02, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -3.02, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -2.76, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -2.76, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -2.5, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -2.5, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -2.24, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -2.24, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -1.98, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -1.98, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -1.72, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -1.72, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -1.46, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -1.46, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -1.2, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -1.2, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -0.94, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -0.94, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -0.68, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -0.68, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -0.42, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -0.42, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, -0.16, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, -0.16, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 0.1, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 0.1, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 0.36, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 0.36, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 0.62, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 0.62, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 0.88, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 0.88, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 1.14, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 1.14, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 1.4, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 1.4, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 1.66, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 1.66, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 1.92, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 1.92, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 2.18, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 2.18, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 2.44, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 2.44, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 2.7, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 2.7, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 2.96, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 2.96, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 3.22, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 3.22, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 3.48, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 3.48, 0, 1, 0, 0.6, 0, 0, 1, -0.21, 1, 0, 0, 3.74, 0, 1, 0, 0.6, 0, 0, 1, 0.21, 1, 0, 0, 3.74, 0, 1, 0, 0.6, 0, 0, 1, -0.21)
+
+[sub_resource type="BoxMesh" id="chip_mesh"]
+size = Vector3(0.7, 0.9, 0.08)
+
+[sub_resource type="MultiMesh" id="chips_mm"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("chip_mesh")
+buffer = PackedFloat32Array(1, 0, 0, -3.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, -3.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24, 1, 0, 0, -2.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, -2.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24, 1, 0, 0, -1.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, -1.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24, 1, 0, 0, -0.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, -0.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24, 1, 0, 0, 0.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, 0.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24, 1, 0, 0, 1.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, 1.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24, 1, 0, 0, 2.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, 2.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24, 1, 0, 0, 3.5, 0, 1, 0, 1.95, 0, 0, 1, 0.24, 1, 0, 0, 3.5, 0, 1, 0, 1.95, 0, 0, 1, -0.24)
+
+[sub_resource type="BoxMesh" id="label_mesh"]
+size = Vector3(0.4, 0.04, 0.01)
+
+[sub_resource type="MultiMesh" id="labels_mm"]
+transform_format = 1
+instance_count = 16
+mesh = SubResource("label_mesh")
+buffer = PackedFloat32Array(1, 0, 0, -3.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, -3.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285, 1, 0, 0, -2.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, -2.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285, 1, 0, 0, -1.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, -1.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285, 1, 0, 0, -0.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, -0.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285, 1, 0, 0, 0.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, 0.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285, 1, 0, 0, 1.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, 1.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285, 1, 0, 0, 2.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, 2.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285, 1, 0, 0, 3.5, 0, 1, 0, 2.38, 0, 0, 1, 0.285, 1, 0, 0, 3.5, 0, 1, 0, 2.38, 0, 0, 1, -0.285)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(8.4, 3, 0.9)
+
+[node name="MemorySlab" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Socket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("socket_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="SocketTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("socket_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("board_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="TopTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.975, 0)
+mesh = SubResource("top_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="ClipLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 0.6, 0)
+mesh = SubResource("clip_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="ClipLeftTrim" type="MeshInstance3D" parent="ClipLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("clip_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="ClipRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 0.6, 0)
+mesh = SubResource("clip_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="ClipRightTrim" type="MeshInstance3D" parent="ClipRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("clip_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Contacts" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("m_trim")
+multimesh = SubResource("contacts_mm")
+
+[node name="Chips" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("m_chip")
+multimesh = SubResource("chips_mm")
+
+[node name="ChipLabels" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("m_trim")
+multimesh = SubResource("labels_mm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("body_shape")
