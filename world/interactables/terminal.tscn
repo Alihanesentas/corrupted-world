@@ -71,7 +71,7 @@ mesh = SubResource("base_trim_mesh")
 surface_material_override/0 = ExtResource("m_trim")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.94, -0.342, 0, 0.342, 0.94, 0, 0.93, -0.15)
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 0.93, -0.15)
 mesh = SubResource("head_mesh")
 surface_material_override/0 = ExtResource("m_body")
 
@@ -81,7 +81,7 @@ mesh = SubResource("screen_mesh")
 surface_material_override/0 = ExtResource("m_interact")
 
 [node name="Keyboard" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.978, 0.208, 0, -0.208, 0.978, 0, 0.75, 0.22)
+transform = Transform3D(1, 0, 0, 0, 0.978, -0.208, 0, 0.208, 0.978, 0, 0.75, 0.22)
 mesh = SubResource("keyboard_mesh")
 surface_material_override/0 = ExtResource("m_body")
 
