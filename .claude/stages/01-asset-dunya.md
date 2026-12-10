@@ -3,7 +3,8 @@
 Görsel kaynak kararı: **hibrit**. Karakterler (rig + animasyon) hazır CC0 paketlerden,
 çevre ve prop'lar primitive/prosedürel. Bölge sahneleri ayrı: `world/regions/<bölge>.tscn`.
 
-Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · (1.4 + 1.6) → 1.7 → 1.8
+Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** → (1.9, 1.10) · (1.4 + 1.13) → 1.7 → 1.8
+(10 Ara 2026: 1.13 harita genişletmesi giydirme, collision ve NavMesh'ten önce gelir, yoksa o iş tekrar yapılır.)
 
 - [x] **1.1** Art direction: bölge renk paletleri (Memory/Network/Storage/Core), ASCII karakter setleri, monospace font seçimi (lisanslı). `docs/art-direction.md`. **S** · Sahip: x
 - [x] **1.2** Karakter asset araştırması: oyuncu (hafif figür; rigged, idle/walk/run/attack/dodge/hit/death), Bug, Worm, Helper NPC, guide, Virus boss. Yoksa primitive/prosedürel alternatif. Lisanslar `assets/CREDITS.md`'ye. **M** · Sahip: x
@@ -30,3 +31,9 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · 
   > Sonuç `docs/art-direction.md` → "Shader check": düşmanlara daha fazla emission, mimariye parlayan kenar şeritleri (1.6 ve 1.7'de uygulanmalı).
 - [x] **1.11** Dolaşma testi: basit kapsül kontrolcüsü ile tüm haritada yürüme ve ölçek kontrolü. **S** · Sahip: y
   > Sonuç: `world/walk_test/walk_test.tscn` (F6): `world.tscn`'i değiştirmeden içine alır; geçici kapsül oyuncu (1,8 / 0,35 m, 6 m/s, 1,2 m zıplama, g 19,6, 40°), yüksek takip kamerası (eğim/uzaklık/FOV Inspector'dan, tekerle 30°/45°), ekranda yerde görünen metreler. Gerçek oyuncu (4.1) ve itme (4.8) değil. Bulunan hata: rampanın bağlandığı platform yüzündeki kenar şeridi 2 cm basamak yapıyordu, kapsül takılıyordu (düzeltildi, `e23c93d`). Otomatik test: bütün rampalar çıkılıyor, 1,8 m çıkıntıya kutusuz çıkılamıyor, kutu + çıkıntı çalışıyor, 2,5 m kestirme atlanıyor. Zıplama 60 Hz adım yüzünden 1,26 m. Kamera 50°/15 m: FOV 30° → oyuncu hizasında 14,3 m genişlik, önde 6,8 m; FOV 45° → 22,1 m, önde 12,4 m.
+- [ ] **1.13** Harita genişletme ve keşif tasarımı (açık dünya). **L** · R: Level · Sahip: y (tasarım x + y birlikte)
+  > 10 Ara 2026 (x, walk test sonrası): greybox oyuncu için çok küçük. Harita oyuncunun kendi keşfedeceği ve keşfederken
+  > eğleneceği şekilde büyür: mevcut hâli genişletilir ya da yeniden tasarlanır (karar x + y). Düşünülecekler: bölgeler arası
+  > açık alan, isteğe bağlı yollar ve gizli köşeler, kestirmeler, uzaktan görünen landmark'lar, yan görev (7.7) noktaları.
+  > Core kapısı son aşamada açılır (7.1). Yeni ölçüler `docs/level-metrics.md`'ye, akış `docs/design.md`'ye yazılır.
+  > M1 8 GB: büyüyen harita için performans 2.7'de kontrol edilir.

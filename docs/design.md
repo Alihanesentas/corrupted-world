@@ -21,6 +21,10 @@ A virus is corrupting the system. An intro shows the crash, then hands control t
 player. The player repairs three regions (Memory, Network, Storage) in any order, then
 faces the virus in the Core. The full scenario is still to be written.
 
+**Decided 10 Dec 2026 (x):** the boss is the final mission. The Core door opens only at
+the last stage, after the main missions; killing the boss ends the game (Victory). Side
+missions off the main path reward exploration (stage 7.7).
+
 ## Camera and view (decided 9 Dec 2026)
 - **High, iso-like camera.** Looks down at about 50°, follows the player smoothly from
   about 12-18 m with a narrow field of view (about 30°), so the view feels close to
@@ -76,5 +80,7 @@ Repair terminals (switches that repair a region), data pickups (XP or health), p
 blocks and the Core gate, which opens when all three regions are repaired.
 
 ## Scope
-One level with a hub, three regions and the Core, about 5-10 minutes of play. One boss.
-No inventory system.
+One level with a hub, three regions and the Core. One boss. No inventory system.
+**Changed 10 Dec 2026 (x):** the first greybox felt too small. The map grows into a small
+open world the player explores and enjoys exploring (task 1.13), so play time goes beyond
+the old 5-10 minute target; the new target is set with the map design.
