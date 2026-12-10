@@ -1,9 +1,9 @@
 extends Node3D
 ## Shows every character model side by side, each playing its idle loop.
-## The interact action toggles the ASCII overlay to compare both looks.
+## The interact action toggles the ASCII post-process to compare both looks.
 
 @onready var _models: Node3D = $Models
-@onready var _overlay: CanvasLayer = $AsciiOverlay
+@onready var _ascii: Node3D = $AsciiPost
 
 
 func _ready() -> void:
@@ -28,4 +28,4 @@ func _find_idle(anim_player: AnimationPlayer) -> StringName:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
-		_overlay.visible = not _overlay.visible
+		_ascii.visible = not _ascii.visible

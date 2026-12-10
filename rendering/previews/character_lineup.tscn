@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://enemies/bug/bug_model.tscn" id="5_bug"]
 [ext_resource type="PackedScene" path="res://enemies/worm/worm_model.tscn" id="6_worm"]
 [ext_resource type="PackedScene" path="res://enemies/virus_boss/virus_boss_model.tscn" id="7_boss"]
-[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_overlay.tscn" id="8_overlay"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="8_overlay"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -95,4 +95,4 @@ billboard = 1
 text = "Virus (boss)"
 font_size = 40
 
-[node name="AsciiOverlay" parent="." instance=ExtResource("8_overlay")]
+[node name="AsciiPost" parent="." instance=ExtResource("8_overlay")]
