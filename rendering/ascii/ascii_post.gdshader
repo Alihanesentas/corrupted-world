@@ -1,0 +1,114 @@
+shader_type spatial;
+// ASCII post-process with depth (stages 2.2 + 2.8). Drawn on a full-screen quad,
+// so unlike the old canvas overlay it can read the depth buffer:
+// - silhouettes: a cell whose neighbours are much farther away is an outline,
+//   so models stand out from the floor even when both are equally dark;
+// - depth fade: far cells get dimmer, near cells stay bright.
+// Brightness picks the glyph, as before, after exposure and gamma lift darks.
+render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+
+uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+uniform sampler2D glyph_atlas : filter_linear;
+uniform int glyph_count = 10;
+uniform float blend : hint_range(0.0, 1.0) = 1.0;
+
+group_uniforms cells;
+// Cell size in screen pixels. Smaller = more glyphs per object.
+uniform float cell_size : hint_range(3.0, 32.0) = 5.0;
+// Brightens averaged glyphs: small cells make strokes thinner than a pixel.
+uniform float glyph_gain : hint_range(1.0, 3.0) = 1.8;
+
+group_uniforms brightness;
+// Overall ASCII brightness before the glyph is picked.
+uniform float exposure : hint_range(0.5, 4.0) = 1.6;
+// Below 1 lifts dark models into brighter glyphs.
+uniform float gamma : hint_range(0.3, 1.5) = 0.75;
+// Dimmest a glyph is drawn, so dark cells still show their shape.
+uniform float min_intensity : hint_range(0.0, 1.0) = 0.3;
+// How much of the cell's hue the glyph keeps: 0 = black and white, 1 = full colour.
+uniform float tint_saturation : hint_range(0.0, 1.0) = 0.35;
+
+group_uniforms depth;
+// Metres from the camera where fading starts and where it is full.
+uniform float fade_start = 10.0;
+uniform float fade_end = 45.0;
+// How much far cells dim (0 = no fade).
+uniform float depth_fade : hint_range(0.0, 1.0) = 0.6;
+// Relative depth jump to a neighbour that counts as an outline (0.05 = 5 %).
+uniform float edge_threshold : hint_range(0.005, 0.5) = 0.05;
+// Brightness an outline cell gets (1 = brightest glyph).
+uniform float edge_strength : hint_range(0.0, 1.0) = 0.85;
+group_uniforms;
+
+
+void vertex() {
+	// Cover the whole screen whatever the camera does.
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+}
+
+
+float linear_depth(vec2 uv, mat4 inv_proj) {
+	float raw = texture(depth_tex, uv).r;
+	vec4 view = inv_proj * vec4(uv * 2.0 - 1.0, raw, 1.0);
+	return -view.z / view.w;
+}
+
+
+vec3 cell_colour(vec2 c_uv, vec2 q) {
+	// Average of five sharp samples inside the cell.
+	return (textureLod(screen_tex, c_uv, 0.0).rgb
+		+ textureLod(screen_tex, c_uv + vec2(-q.x, -q.y), 0.0).rgb
+		+ textureLod(screen_tex, c_uv + vec2(q.x, -q.y), 0.0).rgb
+		+ textureLod(screen_tex, c_uv + vec2(-q.x, q.y), 0.0).rgb
+		+ textureLod(screen_tex, c_uv + vec2(q.x, q.y), 0.0).rgb) / 5.0;
+}
+
+
+float glyph_at(float idx, vec2 local) {
+	// The atlas glyph is shrunk to the cell, so average a 3x3 grid to keep thin strokes.
+	float step_px = 1.0 / (3.0 * cell_size);
+	float g = 0.0;
+	for (int i = -1; i <= 1; i++) {
+		for (int j = -1; j <= 1; j++) {
+			vec2 l = clamp(local + vec2(float(i), float(j)) * step_px, 0.0, 0.999);
+			g += texture(glyph_atlas, vec2((idx + l.x) / float(glyph_count), l.y)).r;
+		}
+	}
+	return min(g / 9.0 * glyph_gain, 1.0);
+}
+
+
+void fragment() {
+	vec2 px = SCREEN_UV * VIEWPORT_SIZE;
+	vec2 cell = floor(px / cell_size);
+	vec2 cell_uv = cell_size / VIEWPORT_SIZE;
+	vec2 c_uv = (cell + 0.5) * cell_uv;
+
+	// The screen texture is linear (before tonemapping); convert to perceived value.
+	vec3 col = clamp(cell_colour(c_uv, 0.25 * cell_uv), 0.0, 1.0);
+	float lum = pow(dot(col, vec3(0.2126, 0.7152, 0.0722)), 1.0 / 2.2);
+	float value = pow(clamp(lum * exposure, 0.0, 1.0), gamma);
+
+	// Outline: this cell is in front and a neighbour is clearly farther behind.
+	float d = linear_depth(c_uv, INV_PROJECTION_MATRIX);
+	float d_max = max(
+		max(linear_depth(c_uv + vec2(cell_uv.x, 0.0), INV_PROJECTION_MATRIX),
+			linear_depth(c_uv - vec2(cell_uv.x, 0.0), INV_PROJECTION_MATRIX)),
+		max(linear_depth(c_uv + vec2(0.0, cell_uv.y), INV_PROJECTION_MATRIX),
+			linear_depth(c_uv - vec2(0.0, cell_uv.y), INV_PROJECTION_MATRIX)));
+	float edge = smoothstep(edge_threshold, edge_threshold * 2.0, (d_max - d) / max(d, 0.001));
+	value = max(value, edge * edge_strength);
+
+	float near = 1.0 - depth_fade * smoothstep(fade_start, fade_end, d);
+	float idx = min(floor(value * float(glyph_count)), float(glyph_count - 1));
+	float glyph = glyph_at(idx, fract(px / cell_size));
+
+	float peak = max(col.r, max(col.g, col.b));
+	vec3 hue = col / max(peak, 0.001);
+	vec3 tint = mix(vec3(1.0), hue, tint_saturation);
+	vec3 ascii = glyph * tint * mix(min_intensity, 1.0, value) * near;
+	vec3 normal = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
+	// Back to linear: the tonemapper runs after this pass.
+	ALBEDO = mix(normal, pow(ascii, vec3(2.2)), blend);
+}

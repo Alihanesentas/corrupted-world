@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/walk_test/walk_test.tscn" id="1_walk"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="2_overlay"]
+
+[node name="AsciiMapPreview" type="Node3D"]
+
+[node name="WalkTest" parent="." instance=ExtResource("1_walk")]
+
+[node name="AsciiPost" parent="." instance=ExtResource("2_overlay")]
+
