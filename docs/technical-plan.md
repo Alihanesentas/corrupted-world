@@ -13,7 +13,7 @@
 | Need            | Approach                                    |
 |-----------------|---------------------------------------------|
 | ASCII look      | Full-screen shader                          |
-| Smooth zoom     | `SpringArm3D` camera plus shader parameter  |
+| Smooth zoom     | High follow camera plus shader cell size    |
 | Perception      | Vision cone, line-of-sight raycast, noise events |
 | Pathfinding     | `NavigationRegion3D`, `NavigationAgent3D`   |
 | Enemy decisions | State machines in GDScript                  |
@@ -40,7 +40,7 @@ Apple M1, 8 GB RAM, about 18 GB free disk (December 2026). Keep the project ligh
 ## Roadmap
 Detailed task board: `.claude/tasks.md`.
 1. Setup: project skeleton, shared contracts
-2. Vertical slice: samurai, camera, ASCII shader, combat, Bug enemy
+2. Vertical slice: player (light figure), camera, ASCII shader, cable combat, Bug enemy
 3. Content: progression, Worm, helper NPCs, map, interactables, menus
 4. Boss and polish
 5. Build, README, video, presentation

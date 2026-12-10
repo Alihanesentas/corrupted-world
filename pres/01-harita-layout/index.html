@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Harita yerleşimi</title>
+<meta name="claude:search" content="Oyunun tek levelinin yukarıdan görünüşlü harita yerleşimini anlatan slayt sunumu. Ortada güvenli bir merkez, etrafında üç bölge ve kapı arkasında boss arenası var. Koyu terminal görünümlü, bölge renkleriyle çizilmiş bir harita ve ok tuşlarıyla geçilen slaytlar içerir. Level tasarımı sunumu, oyun haritası planı.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a terminal screen inside the game's computer world, map drawn as a system diagram
+   PICTURE top-down map of hub, three regions and Core, drawn in region colours
+   COLOUR fixed night palette: ground #0A0F14, ink #E6F1FF, region greens/cyan/amber/red
+   TYPE system monospace for labels and titles, system sans for body
+   LAYOUT one slide per screen, sideways deck; map large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--mem:#33FF66;--net:#2EC5FF;--sto:#FFB000;--core:#FF2E63;--cor:#FF2EC4;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,48px);align-items:center;height:100%}
+.map{width:100%;max-height:calc(100svh - 140px);aspect-ratio:1}
+.map text{font-family:ui-monospace,Menlo,monospace;paint-order:stroke;stroke:var(--bg);stroke-width:1.2px}
+.lede{color:var(--dim);font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+ul{margin:0 0 12px;padding-left:20px;max-width:66ch}
+li{margin-bottom:8px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.strip{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.strip{animation:none}.deck{scroll-behavior:auto}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);height:auto}.map{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+  <div class="two">
+    <div>
+      <h1>Harita yerleşimi</h1>
+      <p class="lede">Tek level, ortada güvenli bir merkez, üç bölge ve kapı arkasında boss arenası. Oyuncu bölgeleri istediği sırayla tamir eder.</p>
+      <div class="facts">
+        <div class="fact"><b>160 m</b><span>haritanın bir kenarı</span></div>
+        <div class="fact"><b>~30 sn</b><span>baştan sona yürüyüş</span></div>
+        <div class="fact"><b>5–10 dk</b><span>hedef oynanış</span></div>
+      </div>
+    </div>
+    <svg class="map" viewBox="-86 -86 172 172" role="img" aria-label="Yukarıdan harita: merkezde Hub, kuzeyde Memory, doğuda Network, batıda Storage, güneyde Core">
+      <defs>
+        <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#16212c" stroke-width=".4"/></pattern>
+      </defs>
+      <rect x="-86" y="-86" width="172" height="172" fill="url(#grid)"/>
+      <!-- corridors -->
+      <g fill="#141d27" stroke="#22303d" stroke-width=".5">
+        <rect x="-2.5" y="-41" width="5" height="27"/><rect x="14" y="-2.5" width="27" height="5"/>
+        <rect x="-41" y="-2.5" width="27" height="5"/><rect x="-2.5" y="14" width="5" height="32"/>
+      </g>
+      <g stroke-width="1.2" class="strip">
+        <line x1="0" y1="-15" x2="0" y2="-40" stroke="var(--mem)"/>
+        <line x1="15" y1="0" x2="40" y2="0" stroke="var(--net)"/>
+        <line x1="-15" y1="0" x2="-40" y2="0" stroke="var(--sto)"/>
+      </g>
+      <!-- Memory: RAM slabs -->
+      <rect x="-20" y="-80" width="40" height="40" fill="#0B1F12" stroke="var(--mem)" stroke-width=".8"/>
+      <g fill="#1d5a30"><rect x="-15" y="-72" width="2.5" height="24"/><rect x="-8" y="-72" width="2.5" height="24"/><rect x="5.5" y="-72" width="2.5" height="24"/><rect x="12.5" y="-72" width="2.5" height="24"/></g>
+      <rect x="-5" y="-78" width="10" height="5" fill="#1d5a30"/>
+      <!-- Network: pillars and bridges -->
+      <rect x="40" y="-20" width="40" height="40" fill="#08131F" stroke="var(--net)" stroke-width=".8"/>
+      <g stroke="#2a6f91" stroke-width="1.4"><line x1="48" y1="-12" x2="60" y2="0"/><line x1="72" y1="-12" x2="60" y2="0"/><line x1="48" y1="12" x2="60" y2="0"/><line x1="72" y1="12" x2="60" y2="0"/></g>
+      <g fill="#123a52" stroke="var(--net)" stroke-width=".5"><circle cx="48" cy="-12" r="3"/><circle cx="72" cy="-12" r="3"/><circle cx="48" cy="12" r="3"/><circle cx="72" cy="12" r="3"/><circle cx="60" cy="0" r="4.5"/></g>
+      <!-- Storage: shelf maze -->
+      <rect x="-80" y="-20" width="40" height="40" fill="#1F1608" stroke="var(--sto)" stroke-width=".8"/>
+      <g fill="#5a4210"><rect x="-75" y="-8" width="14" height="2.5"/><rect x="-58" y="-15" width="2.5" height="16"/><rect x="-70" y="5" width="2.5" height="11"/><rect x="-62" y="8" width="16" height="2.5"/><rect x="-50" y="-12" width="2.5" height="14"/></g>
+      <rect x="-78" y="-18" width="10" height="8" fill="none" stroke="var(--sto)" stroke-width=".6" stroke-dasharray="1.2 1"/>
+      <!-- Hub -->
+      <circle cx="0" cy="0" r="15" fill="#0f1720" stroke="var(--ink)" stroke-width=".8"/>
+      <!-- Core -->
+      <rect x="-6" y="21" width="12" height="2" fill="var(--core)"/>
+      <g fill="var(--core)"><circle cx="-3.5" cy="25" r=".9"/><circle cx="0" cy="25" r=".9"/><circle cx="3.5" cy="25" r=".9"/></g>
+      <circle cx="0" cy="60" r="15" fill="#1A0710" stroke="var(--core)" stroke-width=".8"/>
+      <g fill="#4a1426"><circle cx="-8" cy="52" r="2"/><circle cx="8" cy="52" r="2"/><circle cx="-8" cy="68" r="2"/><circle cx="8" cy="68" r="2"/></g>
+      <!-- terminals -->
+      <g fill="var(--ink)"><rect x="-1.5" y="-77" width="3" height="3"/><rect x="58.5" y="-1.5" width="3" height="3"/><rect x="-74.5" y="-15.5" width="3" height="3"/></g>
+      <!-- labels -->
+      <g font-size="5.6" text-anchor="middle">
+        <text x="0" y="-31" fill="var(--mem)" transform="translate(9 0)">MEMORY</text>
+        <text x="60" y="27" fill="var(--net)">NETWORK</text>
+        <text x="-60" y="27" fill="var(--sto)">STORAGE</text>
+        <text x="0" y="1.8" fill="var(--ink)">HUB</text>
+        <text x="0" y="62" fill="var(--core)">CORE</text>
+      </g>
+      <g font-size="3.8" fill="var(--dim)" text-anchor="middle">
+        <text x="0" y="-83">kolay</text><text x="60" y="-23">orta</text><text x="-60" y="-23">zor</text><text x="15" y="31">kapı</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Bu yerleşim neyi çözüyor?</h2>
+  <ul>
+    <li><b>Serbest sıra:</b> üç bölge de merkeze eşit mesafede, oyuncu nereden başlayacağını kendisi seçer.</li>
+    <li><b>Kısa ama dolu oynanış:</b> rubrik 5–10 dakika öneriyor. Yürüme yerine dövüş, tamir ve diyalog için yer var: merkezden bir bölgeye 5–8 saniye.</li>
+    <li><b>Rubrikteki "ayrı alanlar":</b> her bölgenin kendi rengi, mimarisi ve düşman karışımı var.</li>
+    <li><b>NavMesh tek parça:</b> bütün alanlar koridorlarla bağlı yürünebilir zemin, düşmanlar her yere yol bulabilir.</li>
+    <li><b>Net bir hedef:</b> üç terminal tamir edilir → Core kapısı açılır → boss.</li>
+  </ul>
+  <p>Kaynak: <code>docs/map-layout.md</code> · ölçüler: <code>docs/level-metrics.md</code></p>
+</section>
+
+<section class="slide">
+  <h2>Beş alan, beş karakter</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Alan</th><th>Merkez · boyut</th><th>Mimari fikir</th><th>Düşmanlar</th><th>Etkileşim</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sw" style="background:var(--ink)"></span>Hub</td><td>(0, 0) · Ø30 m</td><td>Yuvarlak meydan, bölgelere giden renkli zemin şeritleri</td><td>Yok (güvenli)</td><td>Guide, Helper, Core kapısı</td></tr>
+      <tr><td><span class="sw" style="background:var(--mem)"></span>Memory</td><td>(0, −60) · 40×40 m</td><td>RAM bloklarından paralel koridorlar, rampalı terminal platformu</td><td>4 Bug</td><td>Terminal, itilebilir blok, pickup</td></tr>
+      <tr><td><span class="sw" style="background:var(--net)"></span>Network</td><td>(60, 0) · 40×40 m</td><td>Router sütunları ve kablo köprüleri, alt kat, yükseklik farkı</td><td>2 Bug + Worm sürüsü</td><td>Terminal, pickup</td></tr>
+      <tr><td><span class="sw" style="background:var(--sto)"></span>Storage</td><td>(−60, 0) · 40×40 m</td><td>Arşiv rafı labirenti, kör köşeler, kasa odası</td><td>3 Bug + Worm (+Trojan)</td><td>Şalter, kasa kapısı, terminal</td></tr>
+      <tr><td><span class="sw" style="background:var(--core)"></span>Core</td><td>(0, 60) · Ø30 m</td><td>Siper sütunlu dairesel arena</td><td>Virus boss</td><td>Kapı</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="slide">
+  <h2>Oyuncuyu metin değil ışık yönlendirir</h2>
+  <ul>
+    <li><b>Zemin şeritleri:</b> her koridorda bölgenin renginde bir şerit. Tamir edilmemiş bölgenin şeridi magenta titrer, tamirden sonra sabit yanar.</li>
+    <li><b>Landmark'lar:</b> her bölgede merkezden görülen tek bir yüksek, parlayan obje (yeşil blok kulesi, camgöbeği router kulesi, amber arşiv kulesi).</li>
+    <li><b>Kapı ışıkları:</b> Core kapısında üç ışık, her tamirde biri yanar. İlerleme oyunun içinde görünür.</li>
+    <li><b>Parlaklık sırası:</b> terminaller bölgedeki en parlak obje. ASCII filtresi parlaklığa göre karakter seçtiği için uzaktan bile <code>@</code> ve <code>#</code> olarak öne çıkar.</li>
+  </ul>
+  <p>Bu madde rubrikte "Lighting guides the player" ve "The player is guided by the layout, not by text" ifadelerini karşılıyor.</p>
+</section>
+
+<section class="slide">
+  <h2>Zorluk ve açık soru</h2>
+  <p>Bölgelerin zorluğu farklı: Memory kolay, Network orta, Storage zor. Guide bu sırayı önerir ama oyuncu serbest.</p>
+  <p><b>Açık soru:</b> rubrik zorluğun kademeli artmasını istiyor. Önerimiz her tamirden sonra yükselen bir <b>sistem alarm seviyesi</b>: kalan bölgelere düşman eklenir. Böylece hangi sırada oynanırsa oynansın zorluk artar.</p>
+  <h2 style="margin-top:28px">Demoda nasıl gösterilir?</h2>
+  <ul>
+    <li>Hub'da dönerek üç landmark'ı ve renkli şeritleri göster.</li>
+    <li>Bir bölgeyi tamir et: şerit magentadan bölge rengine döner, kapıda bir ışık yanar.</li>
+    <li>Üç ışık yanınca kapının açıldığını göster.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Hocanın sorabileceği sorular</h2>
+  <div class="qa">
+    <div><b>Neden tek level?</b>Rubrik 3D track'te bir tam level istiyor. Bölgeler ayrı sahneler (<code>world/regions/*.tscn</code>), ama hepsi tek dünyada.</div>
+    <div><b>Ölçüleri nereden belirlediniz?</b>Oyuncu hızı (6 m/s), zıplama (1,2 m) ve kamera mesafesinden. Koridorlar dövüş için en az 5 m geniş. Hepsi <code>docs/level-metrics.md</code>'de.</div>
+    <div><b>Düşmanlar takılmıyor mu?</b>Bütün alanlar koridorlarla bağlı tek bir NavMesh. Merdiven yerine rampa kullanıyoruz, çünkü CharacterBody3D basamak çıkamıyor.</div>
+    <div><b>Oyuncu nereye gideceğini nasıl biliyor?</b>Işık: renkli şeritler, landmark'lar ve kapıdaki üç ışık. Guide sadece ilk yönü söyler.</div>
+  </div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 6</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
