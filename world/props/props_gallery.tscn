@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://world/props/memory_slab.tscn" id="p_memory_slab"]
 [ext_resource type="PackedScene" path="res://world/props/pillar.tscn" id="p_pillar"]
 [ext_resource type="PackedScene" path="res://world/props/shelf_rack.tscn" id="p_shelf_rack"]
+[ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -36,6 +38,14 @@ height = 1.8
 
 [sub_resource type="BoxMesh" id="swatch_mesh"]
 size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="Curve3D" id="floor_cable_curve"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.6, 0, 0.3, -2.5, 0.04, 0, -0.6, 0, 0.4, 0.6, 0, -0.4, -0.5, 0.04, 0.4, -0.5, 0, -0.3, 0.5, 0, 0.3, 1.2, 0.04, -0.3, -0.4, 0, -0.2, 0, 0, 0, 2.5, 0.04, 0.3),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
 
 [node name="PropsGallery" type="Node3D"]
 
@@ -97,6 +107,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -3)
 
 [node name="ShelfRack" parent="Props" instance=ExtResource("p_shelf_rack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 0)
+
+[node name="CableHanging" parent="Props" instance=ExtResource("p_cable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="CableFloor" parent="Props" instance=ExtResource("p_cable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.5)
+curve = SubResource("floor_cable_curve")
+line_material = ExtResource("m_line_yellow")
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 11.49, 9.64)
