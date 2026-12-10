@@ -1,0 +1,40 @@
+class_name AttackData
+extends Resource
+## One attack as data: damage, timing and the combo step that may follow it.
+## Shared by the player (cable combo) and enemies (Bug bite). All times are in
+## seconds from the moment the attack starts.
+
+@export var id: StringName
+## Generic body animation to play (strike, cast). Cable motion is our own code.
+@export var animation: StringName
+
+@export_group("Damage")
+## Base damage before the attacker's StatBlock power multiplier.
+@export var damage: int = 10
+## Push strength given to the target's Hitbox (see Hitbox.knockback).
+@export var knockback: float = 4.0
+## How far the attack reaches in metres. AI uses it to decide when to swing.
+@export var reach: float = 2.0
+
+@export_group("Timing")
+## Total length of the attack; the attacker is busy until this ends.
+@export var duration: float = 0.5
+## Hitbox is switched on between these two times (the "active frames").
+@export var active_start: float = 0.15
+@export var active_end: float = 0.3
+
+@export_group("Combo")
+## Attack that follows if attack is pressed again in time. Null = combo ends.
+@export var next_attack: AttackData
+## Seconds after duration during which the next press still chains the combo.
+@export var combo_window: float = 0.25
+
+
+## True while the hitbox should be on, t = seconds since the attack started.
+func is_active_at(t: float) -> bool:
+	return t >= active_start and t < active_end
+
+
+## True if a press at time t continues into next_attack.
+func can_chain_at(t: float) -> bool:
+	return next_attack != null and t >= active_start and t <= duration + combo_window
