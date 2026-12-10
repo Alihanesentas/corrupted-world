@@ -1,0 +1,267 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Script" path="res://world/props/cable_mesh.gd" id="s_cable"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
+[ext_resource type="Material" path="res://world/props/materials/beacon.tres" id="m_beacon"]
+[ext_resource type="Material" path="res://world/props/materials/cable_body.tres" id="m_cable"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_blue.tres" id="m_line_blue"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_green.tres" id="m_line_green"]
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="TorusMesh" id="ring1_mesh"]
+inner_radius = 2.118
+outer_radius = 2.218
+rings = 32
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="ring2_mesh"]
+inner_radius = 1.577
+outer_radius = 1.677
+rings = 32
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="dish_mesh"]
+top_radius = 0.55
+bottom_radius = 0.12
+height = 0.3
+radial_segments = 12
+rings = 1
+
+[sub_resource type="TorusMesh" id="dish_rim_mesh"]
+inner_radius = 0.52
+outer_radius = 0.58
+rings = 16
+ring_segments = 4
+
+[sub_resource type="CylinderMesh" id="holder_mesh"]
+top_radius = 0.3
+bottom_radius = 0.38
+height = 0.15
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="lamp_mesh"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.5
+radial_segments = 12
+rings = 1
+
+[sub_resource type="TorusMesh" id="cage_ring_mesh"]
+inner_radius = 0.335
+outer_radius = 0.385
+rings = 12
+ring_segments = 4
+
+[sub_resource type="CylinderMesh" id="cap_mesh"]
+top_radius = 0.12
+bottom_radius = 0.45
+height = 0.18
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxShape3D" id="plinth_shape"]
+size = Vector3(3.5, 0.4, 3.5)
+
+[sub_resource type="BoxShape3D" id="foot_shape"]
+size = Vector3(0.5, 1.6, 0.5)
+
+[sub_resource type="Curve3D" id="curve_CableBlue"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.7, 0.25, -0.15, 11.05, 0.6, 0, 0.7, 0.25, 0, -0.7, 0.25, -0.25, 8.4, 0.8775, 0, 0.7, 0.25, 0, -0.7, 0.25, -0.25, 5.8, 1.135, 0, 0.7, 0.25, 0, -0.7, 0.25, -0.25, 3.2, 1.393, 0, 0.7, 0.25, 0, 0, 0, -0.25, 0.43, 1.67),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="curve_CableYellow"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.7, 0.25, 0.18, 11.05, 0.6, 0, 0.7, 0.25, 0, -0.7, 0.25, 0.3, 8.4, 0.8775, 0, 0.7, 0.25, 0, -0.7, 0.25, 0.3, 5.8, 1.135, 0, 0.7, 0.25, 0, -0.7, 0.25, 0.3, 3.2, 1.393, 0, 0.7, 0.25, 0, 0, 0, 0.3, 0.43, 1.67),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="curve_CableGreen"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.25, -0.7, 0, -0.6, 11.05, 0.06, -0.25, 0.7, 0, -0.25, -0.7, 0, -0.8775, 8.4, 0.1, -0.25, 0.7, 0, -0.25, -0.7, 0, -1.135, 5.8, 0.1, -0.25, 0.7, 0, -0.25, -0.7, 0, -1.393, 3.2, 0.1, -0.25, 0.7, 0, 0, 0, 0, -1.67, 0.43, 0.1),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[node name="LandmarkTower" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.5, 0, 0, 0, 0.4, 0, 0, 0, 3.5, 0, 0.2, 0)
+mesh = SubResource("unit_box_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="PlinthTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.54, 0, 0, 0, 0.04, 0, 0, 0, 3.54, 0, 0.38, 0)
+mesh = SubResource("unit_box_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Feet" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_body")
+transforms = Array[Transform3D]([Transform3D(0.5, 0, 0, 0, 0.3, 0, 0, 0, 0.5, 1.55, 0.55, 1.55), Transform3D(0.5, 0, 0, 0, 0.3, 0, 0, 0, 0.5, 1.55, 0.55, -1.55), Transform3D(0.5, 0, 0, 0, 0.3, 0, 0, 0, 0.5, -1.55, 0.55, -1.55), Transform3D(0.5, 0, 0, 0, 0.3, 0, 0, 0, 0.5, -1.55, 0.55, 1.55)])
+
+[node name="Legs" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_body")
+transforms = Array[Transform3D]([Transform3D(0.1393, -1.05, -0.001354, 0.0138, 10.6, 0.01367, -0, -1.05, 0.1393, 1.025, 5.7, 1.025), Transform3D(0.1393, -1.05, 0.001354, 0.0138, 10.6, -0.01367, -0, 1.05, 0.1393, 1.025, 5.7, -1.025), Transform3D(0.1393, 1.05, -0.001354, -0.0138, 10.6, -0.01367, 0, 1.05, 0.1393, -1.025, 5.7, -1.025), Transform3D(0.1393, 1.05, 0.001354, -0.0138, 10.6, 0.01367, 0, -1.05, 0.1393, -1.025, 5.7, 1.025)])
+
+[node name="HorizontalBraces" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_body")
+transforms = Array[Transform3D]([Transform3D(0, 0, 0.09, -0.09, 0, 0, 0, -3.06, 0, 1.53, 0.6, 0), Transform3D(0, -3.06, 0, 0.09, 0, 0, -0, 0, 0.09, 0, 0.6, -1.53), Transform3D(0, 0, 0.09, 0.09, 0, 0, 0, 3.06, 0, -1.53, 0.6, 0), Transform3D(0, 3.06, -0, -0.09, 0, 0, 0, 0, 0.09, 0, 0.6, 1.53), Transform3D(0, 0, 0.09, -0.09, 0, 0, 0, -2.545, 0, 1.273, 3.2, 0), Transform3D(0, -2.545, 0, 0.09, 0, 0, -0, 0, 0.09, 0, 3.2, -1.273), Transform3D(0, 0, 0.09, 0.09, 0, 0, 0, 2.545, 0, -1.273, 3.2, 0), Transform3D(0, 2.545, -0, -0.09, 0, 0, 0, 0, 0.09, 0, 3.2, 1.273), Transform3D(0, 0, 0.09, -0.09, 0, 0, 0, -2.03, 0, 1.015, 5.8, 0), Transform3D(0, -2.03, 0, 0.09, 0, 0, -0, 0, 0.09, 0, 5.8, -1.015), Transform3D(0, 0, 0.09, 0.09, 0, 0, 0, 2.03, 0, -1.015, 5.8, 0), Transform3D(0, 2.03, -0, -0.09, 0, 0, 0, 0, 0.09, 0, 5.8, 1.015), Transform3D(0, 0, 0.09, -0.09, 0, 0, 0, -1.515, 0, 0.7575, 8.4, 0), Transform3D(0, -1.515, 0, 0.09, 0, 0, -0, 0, 0.09, 0, 8.4, -0.7575), Transform3D(0, 0, 0.09, 0.09, 0, 0, 0, 1.515, 0, -0.7575, 8.4, 0), Transform3D(0, 1.515, -0, -0.09, 0, 0, 0, 0, 0.09, 0, 8.4, 0.7575), Transform3D(0, 0, 0.09, -0.09, 0, 0, 0, -1, 0, 0.5, 11, 0), Transform3D(0, -1, 0, 0.09, 0, 0, -0, 0, 0.09, 0, 11, -0.5), Transform3D(0, 0, 0.09, 0.09, 0, 0, 0, 1, 0, -0.5, 11, 0), Transform3D(0, 1, -0, -0.09, 0, 0, 0, 0, 0.09, 0, 11, 0.5)])
+
+[node name="DiagonalBraces" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_body")
+transforms = Array[Transform3D]([Transform3D(0.06966, -0.2575, -0.005047, 0.0069, 2.6, 0.05095, -0, -2.803, 0.04773, 1.401, 1.9, 0.1288), Transform3D(0.04761, 2.803, -0.003449, -0.05132, 2.6, -0.0032, 0, 0.2575, 0.06984, -0.1288, 1.9, -1.401), Transform3D(0.06966, 0.2575, -0.005047, -0.0069, 2.6, -0.05095, 0, 2.803, 0.04773, -1.401, 1.9, -0.1288), Transform3D(0.04761, -2.803, -0.003449, 0.05132, 2.6, 0.0032, -0, -0.2575, 0.06984, 0.1288, 1.9, 1.401), Transform3D(0.06966, -0.2575, 0.004546, 0.0069, 2.6, -0.04589, -0, 2.288, 0.05266, 1.144, 4.5, -0.1288), Transform3D(0.05255, -2.288, 0.003429, 0.04624, 2.6, -0.003897, -0, 0.2575, 0.06981, 0.1288, 4.5, -1.144), Transform3D(0.06966, 0.2575, 0.004546, -0.0069, 2.6, 0.04589, 0, -2.288, 0.05266, -1.144, 4.5, 0.1288), Transform3D(0.05255, 2.288, 0.003429, -0.04624, 2.6, 0.003897, 0, -0.2575, 0.06981, -0.1288, 4.5, 1.144), Transform3D(0.06966, -0.2575, -0.003874, 0.0069, 2.6, 0.03911, -0, -1.773, 0.05793, 0.8863, 7.1, 0.1288), Transform3D(0.05784, 1.773, -0.003217, -0.03943, 2.6, -0.004718, 0, 0.2575, 0.06977, -0.1288, 7.1, -0.8863), Transform3D(0.06966, 0.2575, -0.003874, -0.0069, 2.6, -0.03911, 0, 1.773, 0.05793, -0.8863, 7.1, -0.1288), Transform3D(0.05784, -1.773, -0.003217, 0.03943, 2.6, 0.004718, -0, -0.2575, 0.06977, 0.1288, 7.1, 0.8863), Transform3D(0.06966, -0.2575, 0.002993, 0.0069, 2.6, -0.03021, -0, 1.258, 0.06307, 0.6288, 9.7, -0.1288), Transform3D(0.06302, -1.258, 0.002707, 0.03048, 2.6, -0.005597, -0, 0.2575, 0.06972, 0.1288, 9.7, -0.6288), Transform3D(0.06966, 0.2575, 0.002993, -0.0069, 2.6, 0.03021, 0, -1.258, 0.06307, -0.6288, 9.7, 0.1288), Transform3D(0.06302, 1.258, 0.002707, -0.03048, 2.6, 0.005597, 0, -0.2575, 0.06972, -0.1288, 9.7, 0.6288)])
+
+[node name="DataLines" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_guide")
+transforms = Array[Transform3D]([Transform3D(0.06966, -1.05, -0.0006769, 0.0069, 10.6, 0.006833, -0, -1.05, 0.06966, 1.106, 5.7, 1.106), Transform3D(0.06966, -1.05, 0.0006769, 0.0069, 10.6, -0.006833, -0, 1.05, 0.06966, 1.106, 5.7, -1.106), Transform3D(0.06966, 1.05, -0.0006769, -0.0069, 10.6, -0.006833, 0, 1.05, 0.06966, -1.106, 5.7, -1.106), Transform3D(0.06966, 1.05, 0.0006769, -0.0069, 10.6, 0.006833, 0, -1.05, 0.06966, -1.106, 5.7, 1.106)])
+
+[node name="SignalRing1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+mesh = SubResource("ring1_mesh")
+surface_material_override/0 = ExtResource("m_guide")
+
+[node name="SignalRing2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+mesh = SubResource("ring2_mesh")
+surface_material_override/0 = ExtResource("m_guide")
+
+[node name="Dishes" type="Node3D" parent="."]
+
+[node name="DishArms" type="Node3D" parent="Dishes"]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_body")
+transforms = Array[Transform3D]([Transform3D(0, 0.35, -0, -0.07, 0, 0, 0, 0, 0.07, 1.378, 3.9, 0), Transform3D(0, 0, 0.07, -0.07, 0, 0, 0, -0.35, 0, 0, 6.9, -1.081)])
+
+[node name="Dish1" type="MeshInstance3D" parent="Dishes"]
+transform = Transform3D(0.3387, 0.9409, -0, -0.9409, 0.3387, 0, 0, 0, 1, 1.694, 3.951, 0)
+mesh = SubResource("dish_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Dish1Rim" type="MeshInstance3D" parent="Dishes"]
+transform = Transform3D(0.3387, 0.9409, -0, -0.9409, 0.3387, 0, 0, 0, 1, 1.836, 4.002, 0)
+mesh = SubResource("dish_rim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Dish2" type="MeshInstance3D" parent="Dishes"]
+transform = Transform3D(0, 0, 1, -0.9409, 0.3387, 0, -0.3387, -0.9409, 0, 0, 6.951, -1.397)
+mesh = SubResource("dish_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Dish2Rim" type="MeshInstance3D" parent="Dishes"]
+transform = Transform3D(0, 0, 1, -0.9409, 0.3387, 0, -0.3387, -0.9409, 0, 0, 7.002, -1.538)
+mesh = SubResource("dish_rim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Cables" type="Node3D" parent="."]
+
+[node name="CableBlue" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_CableBlue")
+radius = 0.03
+line_width = 0.016
+hanging_side = Vector3(0, 0, 1)
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_blue")
+
+[node name="CableYellow" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_CableYellow")
+radius = 0.03
+line_width = 0.016
+hanging_side = Vector3(0, 0, 1)
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_yellow")
+
+[node name="CableGreen" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_CableGreen")
+radius = 0.03
+line_width = 0.016
+hanging_side = Vector3(-1, 0, 0)
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_green")
+
+[node name="TopPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.1, 0, 0, 0, 1.2, 0, 11.05, 0)
+mesh = SubResource("unit_box_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="SignalLamp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.1, 0)
+
+[node name="Holder" type="MeshInstance3D" parent="SignalLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("holder_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Beacon" type="MeshInstance3D" parent="SignalLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("lamp_mesh")
+surface_material_override/0 = ExtResource("m_beacon")
+
+[node name="CageBars" type="Node3D" parent="SignalLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.1, 0)
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_body")
+transforms = Array[Transform3D]([Transform3D(0.035, 0, 0, 0, 0.6, 0, 0, 0, 0.035, 0.36, 11.55, 0), Transform3D(0.035, 0, 0, 0, 0.6, 0, 0, 0, 0.035, 0.18, 11.55, 0.3118), Transform3D(0.035, 0, 0, 0, 0.6, 0, 0, 0, 0.035, -0.18, 11.55, 0.3118), Transform3D(0.035, 0, 0, 0, 0.6, 0, 0, 0, 0.035, -0.36, 11.55, 4.409e-17), Transform3D(0.035, 0, 0, 0, 0.6, 0, 0, 0, 0.035, -0.18, 11.55, -0.3118), Transform3D(0.035, 0, 0, 0, 0.6, 0, 0, 0, 0.035, 0.18, 11.55, -0.3118)])
+
+[node name="CageRingLow" type="MeshInstance3D" parent="SignalLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+mesh = SubResource("cage_ring_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="CageRingHigh" type="MeshInstance3D" parent="SignalLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, 0)
+mesh = SubResource("cage_ring_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Cap" type="MeshInstance3D" parent="SignalLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+mesh = SubResource("cap_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="PlinthCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("plinth_shape")
+
+[node name="FootCollision1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.2, 1.5)
+shape = SubResource("foot_shape")
+
+[node name="FootCollision2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.2, -1.5)
+shape = SubResource("foot_shape")
+
+[node name="FootCollision3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.2, -1.5)
+shape = SubResource("foot_shape")
+
+[node name="FootCollision4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.2, 1.5)
+shape = SubResource("foot_shape")

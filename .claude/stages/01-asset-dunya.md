@@ -16,7 +16,8 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · 
   > - Trojan ([K]) = sahnedeki bir prop'un kendisi. Sci-Fi Essentials'ta `Enemy_EyeDrone` da var (indirildi, repoya alınmadı).
   > - Guide = UAL mankeni, soluk yeşil ton + güçlü rim → `npcs/guide/guide_model.tscn` (1,80 m). Anim: oyuncuyla aynı (Idle_Talking, Spell_Simple_Idle, Interact).
   > - Not: Godot import'ta `_Loop` ekini siler (`Idle_Loop` → `Idle`), döngü listelerinde import edilmiş isim kullanılır.
-- [ ] **1.3** Çevre asset araştırması: modüler tech/sci-fi kit, prop'lar (terminal, kapı, kutu, pickup, kablo, sunucu rafı). **M** · Sahip: y
+- [x] **1.3** Çevre asset araştırması: modüler tech/sci-fi kit, prop'lar (terminal, kapı, kutu, pickup, kablo, sunucu rafı). **M** · Sahip: y
+  > Sonuç: dış paket yok, hepsi primitive + kendi malzemeler. Süs parçaları `world/props/` (memory_slab, pillar, shelf_rack, cable, cable_bridge, landmark_tower, floor_strip), etkileşimliler `world/interactables/` (terminal, door, switch, pushable_block, pickup, pickup_heal). Hepsi `world/props/props_gallery.tscn`'de yan yana. Hareket edecek parçalar ayrı adlı (Screen, Panel, Lock, Lever, StatusLight, Signal, Beacon), etkileşim kodu yok. Yardımcı betikler: `cable_mesh.gd` (eğri kablo), `repeat_mesh.gd` (tekrarlı detay; kayıtlı MultiMesh editör yeniden yüklemesinde hata veriyor). Not: `.tscn` dönüşleri satır satır yazılır.
 - [x] **1.4** Import hattı: glTF import ayarları, ölçek kontrolü, collision üretimi, materyal düzeni, klasör yerleşimi. **S** · Sahip: x
 - [x] **1.5** Harita layout taslağı: hub + Memory + Network + Storage + Core, yol akışı, landmark'lar, düşman ve NPC yerleri, 5-10 dk oynanış. Diyagram. **M** · [P] · R: Level · Sahip: x
 - [ ] **1.6** Greybox: CSG/GridMap ile bloklama, metriklere göre. Eğimler, platformlar, engeller. **L** · R: Level · Sahip: y

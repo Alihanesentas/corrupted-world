@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
+
+[sub_resource type="BoxMesh" id="side_mesh"]
+size = Vector3(0.06, 2, 0.8)
+
+[sub_resource type="BoxMesh" id="top_mesh"]
+size = Vector3(2, 0.06, 0.8)
+
+[sub_resource type="BoxMesh" id="plinth_mesh"]
+size = Vector3(2, 0.12, 0.8)
+
+[sub_resource type="BoxMesh" id="back_mesh"]
+size = Vector3(1.88, 1.82, 0.04)
+
+[sub_resource type="BoxMesh" id="board_mesh"]
+size = Vector3(1.88, 0.04, 0.76)
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="light_mesh"]
+size = Vector3(0.05, 0.05, 0.02)
+
+[sub_resource type="BoxMesh" id="sled_line_mesh"]
+size = Vector3(0.55, 0.014, 0.012)
+
+[sub_resource type="BoxMesh" id="trim_mesh"]
+size = Vector3(2, 0.03, 0.02)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(2, 2, 0.8)
+
+[node name="ShelfRack" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.97, 1, 0)
+mesh = SubResource("side_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.97, 1, 0)
+mesh = SubResource("side_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.97, 0)
+mesh = SubResource("top_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("plinth_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="BackPanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+mesh = SubResource("back_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("board_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
+mesh = SubResource("board_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("board_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="EdgeTrims" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("trim_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, -0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, -0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.97, 0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.97, -0.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.4)])
+
+[node name="Boxes" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_chip")
+transforms = Array[Transform3D]([Transform3D(0.2848, 0, 0, 0, 0.3381, 0, 0, 0, 0.34, -0.7676, 0.2891, 0.2), Transform3D(0.2275, 0, 0, 0, 0.2684, 0, 0, 0, 0.34, -0.09575, 0.2542, 0.2), Transform3D(0.3455, 0, 0, 0, 0.3293, 0, 0, 0, 0.34, 0.675, 0.2846, 0.2), Transform3D(0.3789, 0, 0, 0, 0.2893, 0, 0, 0, 0.34, -0.7206, 0.7446, -0.2), Transform3D(0.395, 0, 0, 0, 0.2946, 0, 0, 0, 0.34, -0.2721, 0.7473, -0.2), Transform3D(0.3036, 0, 0, 0, 0.2782, 0, 0, 0, 0.34, 0.1143, 0.7391, -0.2), Transform3D(0.3536, 0, 0, 0, 0.3288, 0, 0, 0, 0.34, 0.4753, 0.7644, -0.2), Transform3D(0.3389, 0, 0, 0, 0.3147, 0, 0, 0, 0.34, -0.7406, 1.217, 0.2), Transform3D(0.3148, 0, 0, 0, 0.2673, 0, 0, 0, 0.34, -0.327, 1.194, 0.2), Transform3D(0.4186, 0, 0, 0, 0.2942, 0, 0, 0, 0.34, 0.1085, 1.207, 0.2), Transform3D(0.2245, 0, 0, 0, 0.2802, 0, 0, 0, 0.34, 0.5002, 1.2, 0.2), Transform3D(0.3378, 0, 0, 0, 0.2605, 0, 0, 0, 0.34, -0.7411, 1.65, -0.2), Transform3D(0.3333, 0, 0, 0, 0.3429, 0, 0, 0, 0.34, -0.3534, 1.691, -0.2), Transform3D(0.376, 0, 0, 0, 0.3557, 0, 0, 0, 0.34, 0.5075, 1.698, -0.2)])
+
+[node name="LightsLit" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("light_mesh")
+material = ExtResource("m_guide")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6852, 0.3981, 0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.042, 0.3284, 0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5525, 1.28, 0.38)])
+
+[node name="LightsDim" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("light_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7877, 0.3893, 0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5911, 0.8293, -0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1346, 0.8346, -0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2061, 0.8182, -0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5921, 0.8688, -0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6311, 1.315, 0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2296, 1.267, 0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2578, 1.294, 0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6322, 1.72, -0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2468, 1.803, -0.38), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6355, 1.816, -0.38)])
+
+[node name="DiskSleds" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_chip")
+transforms = Array[Transform3D]([Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.16, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.24, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.32, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.4, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.48, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.16, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.24, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.32, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.4, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.48, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.64, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.72, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.8, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.88, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 0.96, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.64, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.72, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.8, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.88, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 0.96, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.1, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.18, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.26, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.34, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.42, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.1, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.18, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.26, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.34, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.42, -0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.56, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.64, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.72, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.8, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, -0.46, 1.88, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.56, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.64, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.72, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.8, 0.2), Transform3D(0.9, 0, 0, 0, 0.06, 0, 0, 0, 0.34, 0.46, 1.88, 0.2)])
+
+[node name="DiskLinesLit" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("sled_line_mesh")
+material = ExtResource("m_guide")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.24, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.32, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.4, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.48, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.24, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.72, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.8, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.88, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.72, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.96, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.1, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.18, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.42, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.56, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.56, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.64, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.72, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.8, 0.376)])
+
+[node name="DiskLinesDim" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("sled_line_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.16, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.16, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.32, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.4, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.48, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.64, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 0.96, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.64, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.8, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 0.88, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.26, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.34, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.1, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.18, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.26, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.34, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.42, -0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.64, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.72, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.8, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.568, 1.88, 0.376), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.352, 1.88, 0.376)])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("body_shape")

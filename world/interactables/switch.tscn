@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_interact"]
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="pedestal_mesh"]
+size = Vector3(0.4, 0.9, 0.3)
+
+[sub_resource type="BoxMesh" id="head_mesh"]
+size = Vector3(0.5, 0.2, 0.4)
+
+[sub_resource type="BoxMesh" id="slot_mesh"]
+size = Vector3(0.1, 0.02, 0.3)
+
+[sub_resource type="BoxMesh" id="handle_mesh"]
+size = Vector3(0.06, 0.35, 0.06)
+
+[sub_resource type="SphereMesh" id="knob_mesh"]
+radius = 0.07
+height = 0.14
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="status_mesh"]
+size = Vector3(0.3, 0.05, 0.02)
+
+[sub_resource type="CylinderMesh" id="pad_mesh"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.024
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(0.5, 1.1, 0.4)
+
+[sub_resource type="SphereShape3D" id="interaction_shape"]
+radius = 1.5
+
+[node name="Switch" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="BaseTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.44, 0, 0, 0, 0.03, 0, 0, 0, 0.34, 0, 0.015, 0)
+mesh = SubResource("unit_box_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("pedestal_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("head_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="HeadTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.52, 0, 0, 0, 0.03, 0, 0, 0, 0.42, 0, 1.085, 0)
+mesh = SubResource("unit_box_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Slot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.105, 0)
+mesh = SubResource("slot_mesh")
+surface_material_override/0 = ExtResource("m_chip")
+
+[node name="StatusLight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.21)
+mesh = SubResource("status_mesh")
+surface_material_override/0 = ExtResource("m_interact")
+
+[node name="Lever" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866, 0.5, 0, -0.5, 0.866, 0, 1.1, 0)
+
+[node name="Handle" type="MeshInstance3D" parent="Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
+mesh = SubResource("handle_mesh")
+surface_material_override/0 = ExtResource("m_chip")
+
+[node name="Knob" type="MeshInstance3D" parent="Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("knob_mesh")
+surface_material_override/0 = ExtResource("m_interact")
+
+[node name="FrontTraces" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(0, -0.04, 0, 0.59, 0, 0, 0, 0, 0.012, -0.12, 0.275, 0.156), Transform3D(0.09828, -0.02828, 0, 0.09828, 0.02828, 0, 0, 0, 0.012, -0.085, 0.585, 0.156), Transform3D(0, -0.04, 0, 0.22, 0, 0, 0, 0, 0.012, -0.05, 0.71, 0.156), Transform3D(0, -0.04, 0, 0.49, 0, 0, 0, 0, 0.012, 0.12, 0.225, 0.156), Transform3D(-0.09828, -0.02828, 0, 0.09828, -0.02828, 0, 0, 0, 0.012, 0.085, 0.485, 0.156), Transform3D(0, -0.04, 0, 0.22, 0, 0, 0, 0, 0.012, 0.05, 0.61, 0.156)])
+
+[node name="FrontPads" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("pad_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.05, 0.8, 0.162), Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.05, 0.7, 0.162)])
+
+[node name="DoorTrace" type="Node3D" parent="."]
+
+[node name="Traces" type="Node3D" parent="DoorTrace"]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(0.04, 0, 0, 0, 0.012, 0, 0, 0, 1, -0.28, 0.006, -0.7), Transform3D(0.04, 0, 0, 0, 0.012, 0, 0, 0, 1, 0, 0.006, -0.7), Transform3D(0.04, 0, 0, 0, 0.012, 0, 0, 0, 1, 0.28, 0.006, -0.7)])
+
+[node name="Pads" type="Node3D" parent="DoorTrace"]
+script = ExtResource("s_repeat")
+mesh = SubResource("pad_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.012, -0.25), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -0.25), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.012, -0.25)])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("body_shape")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("interaction_shape")

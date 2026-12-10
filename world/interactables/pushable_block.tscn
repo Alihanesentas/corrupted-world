@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_interact"]
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(1, 1, 1)
+
+[node name="PushableBlock" type="RigidBody3D"]
+collision_layer = 256
+collision_mask = 263
+mass = 20.0
+axis_lock_angular_x = true
+axis_lock_angular_z = true
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.98, 0, 0, 0, 0.98, 0, 0, 0, 0.98, 0, 0.5, 0)
+mesh = SubResource("unit_box_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Edges" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_interact")
+transforms = Array[Transform3D]([Transform3D(0.06, 0, 0, 0, 1, 0, 0, 0, 0.06, 0.47, 0.5, 0.47), Transform3D(1, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0, 0.97, 0.47), Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 1, 0.47, 0.97, 0), Transform3D(0.06, 0, 0, 0, 1, 0, 0, 0, 0.06, 0.47, 0.5, -0.47), Transform3D(1, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0, 0.97, -0.47), Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 1, 0.47, 0.03, 0), Transform3D(0.06, 0, 0, 0, 1, 0, 0, 0, 0.06, -0.47, 0.5, 0.47), Transform3D(1, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0, 0.03, 0.47), Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 1, -0.47, 0.97, 0), Transform3D(0.06, 0, 0, 0, 1, 0, 0, 0, 0.06, -0.47, 0.5, -0.47), Transform3D(1, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0, 0.03, -0.47), Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 1, -0.47, 0.03, 0)])
+
+[node name="FaceChips" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_chip")
+transforms = Array[Transform3D]([Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.02, 0, 0.5, 0.51), Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.02, 0, 0.5, -0.51), Transform3D(0.02, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0.51, 0.5, 0), Transform3D(0.02, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -0.51, 0.5, 0), Transform3D(0.55, 0, 0, 0, 0.02, 0, 0, 0, 0.55, 0, 1.01, 0)])
+
+[node name="FaceDots" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.02, 0, 0.5, 0.53), Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.02, 0, 0.5, -0.53), Transform3D(0.02, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0.53, 0.5, 0), Transform3D(0.02, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -0.53, 0.5, 0), Transform3D(0.1, 0, 0, 0, 0.02, 0, 0, 0, 0.1, 0, 1.03, 0)])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("body_shape")
