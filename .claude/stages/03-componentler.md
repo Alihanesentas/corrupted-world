@@ -6,7 +6,8 @@ Mekaniklerin ve AI'ın üstüne kurulacağı ortak parçalar.
 - [ ] **3.2** `GameState` iskeleti: state enum, sahne geçiş fonksiyonu (akışı Aşama 8'de doluyor). **S** · R: Core loop · Sahip: ?
 - [x] **3.3** `HealthComponent`, `Hitbox`, `Hurtbox`. **M** · [P] · R: Fizik, Mimari · Sahip: x
   > Takım ayrımı layer/mask ile, bir açılışta tek vuruş, i-frame `invulnerable_time`. Test: `tools/tests/test_health_hitbox.gd` (12/12). Sunum: `pres/02-sinyaller-ve-hasar`.
-- [ ] **3.4** Veri Resource'ları: `EnemyData`, `AttackData`, `SkillData`, `StatBlock`. **S** · R: Mimari · Sahip: ?
+- [x] **3.4** Veri Resource'ları: `EnemyData`, `AttackData`, `SkillData`, `StatBlock`. **S** · R: Mimari · Sahip: x
+  > `EnemyData` içinde `StatBlock` var (zorluk = puan), combo `AttackData.next_attack` zinciri, süreler saniye. Test: `tools/tests/test_data_resources.gd` (19/19).
 - [ ] **3.5** `StateMachine` + `State` temel sınıfı (oyuncu ve AI ortak kullanır). **M** · [P] · R: AI, Mimari · Sahip: ?
 - [ ] **3.6** `Interactable` temeli: Area3D, prompt metni, `interact()`. **S** · R: Fizik · Sahip: ?
 - [ ] **3.7** `NoiseEmitter`: ses olayı yayar (duyma için). **S** · R: AI · Sahip: ?
