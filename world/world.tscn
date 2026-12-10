@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
 [ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
+[ext_resource type="PackedScene" path="res://world/regions/memory.tscn" id="p_memory"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -32,6 +33,9 @@ height = 1.8
 [node name="Hub" parent="Navigation" instance=ExtResource("p_hub")]
 
 [node name="Corridors" parent="Navigation" instance=ExtResource("p_corridors")]
+
+[node name="Memory" parent="Navigation" instance=ExtResource("p_memory")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -60)
 
 [node name="GreyboxPreview" type="Node3D" parent="."]
 
