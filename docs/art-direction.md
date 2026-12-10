@@ -77,6 +77,10 @@ Each kind of surface gets its own set, ordered dark → bright (stage 2.6, now c
 | Player (strokes) | ` .-/\|#@` |
 | Region textures | see the Colour table |
 
+Distinguishing models (10 Dec 2026): colour stays faint; each kind of model gets its own
+character set instead. A mask pass tells the ASCII shader which set a cell uses (stage 2.6).
+Cell size is 8 px: silhouettes read clearly and glyphs are still recognisable.
+
 ## Font
 **JetBrains Mono** (SIL Open Font License 1.1). Used for the ASCII glyph atlas and the UI.
 Alternatives if it reads badly at small cell sizes: IBM Plex Mono or Source Code Pro (both OFL).

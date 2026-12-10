@@ -6,7 +6,7 @@
 [sub_resource type="ShaderMaterial" id="ascii_mat"]
 shader = ExtResource("1_shader")
 shader_parameter/glyph_atlas = ExtResource("2_atlas")
-shader_parameter/cell_size = 10.0
+shader_parameter/cell_size = 8.0
 shader_parameter/glyph_count = 10
 shader_parameter/blend = 1.0
 shader_parameter/brightness_boost = 1.4

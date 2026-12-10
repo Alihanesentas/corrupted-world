@@ -11,6 +11,8 @@ uniform int glyph_count = 10;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 // Lifts dim cells so dark but coloured areas still show their glyph.
 uniform float brightness_boost : hint_range(0.5, 3.0) = 1.4;
+// Brightens averaged glyphs: small cells make strokes thinner than a pixel.
+uniform float glyph_gain : hint_range(1.0, 3.0) = 1.6;
 // How much of the cell's hue the glyph keeps: 0 = black and white, 1 = full colour.
 uniform float tint_saturation : hint_range(0.0, 1.0) = 0.35;
 
@@ -30,7 +32,18 @@ void fragment() {
 	float lum = dot(cell_col, vec3(0.299, 0.587, 0.114));
 	float idx = min(floor(lum * float(glyph_count)), float(glyph_count - 1));
 	vec2 local = fract(px / cell_size);
-	float glyph = texture(glyph_atlas, vec2((idx + local.x) / float(glyph_count), local.y)).r;
+	// The atlas glyph (32 px) is shrunk to cell_size, so one screen pixel covers
+	// several atlas pixels. A single sample would skip thin strokes (e.g. '.'), so
+	// average a 3x3 grid across the pixel's footprint, kept inside the cell.
+	float step_px = 1.0 / (3.0 * cell_size);
+	float glyph = 0.0;
+	for (int i = -1; i <= 1; i++) {
+		for (int j = -1; j <= 1; j++) {
+			vec2 l = clamp(local + vec2(float(i), float(j)) * step_px, 0.0, 0.999);
+			glyph += texture(glyph_atlas, vec2((idx + l.x) / float(glyph_count), l.y)).r;
+		}
+	}
+	glyph = min(glyph / 9.0 * glyph_gain, 1.0);
 	float peak = max(cell_col.r, max(cell_col.g, cell_col.b));
 	vec3 hue = cell_col / max(peak, 0.001);
 	vec3 tint = mix(vec3(1.0), hue, tint_saturation);

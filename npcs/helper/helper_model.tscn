@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/animated_robot/robot.fbx" id="1_model"]
+[ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
+[ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="lift_mat"]
+shader = ExtResource("3_shader")
+shader_parameter/min_value = 0.4
+shader_parameter/max_value = 0.7
+shader_parameter/tint = Color(0.86, 0.94, 1, 1)
+shader_parameter/self_light = 0.5
+
+[node name="HelperModel" type="Node3D"]
+
+[node name="Robot" parent="." instance=ExtResource("1_model")]
+scale = Vector3(0.243, 0.243, 0.243)
+
+[node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("2_visuals")
+model = NodePath("../Robot")
+override_material = SubResource("lift_mat")
+looping_animations = Array[StringName]([&"RobotArmature|Robot_Idle", &"RobotArmature|Robot_Walking", &"RobotArmature|Robot_Running"])

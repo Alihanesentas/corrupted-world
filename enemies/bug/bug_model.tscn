@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/scifi_essentials/enemy_trilobite.glb" id="1_model"]
+[ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
+[ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/quaternius/scifi_essentials/t_enemies_large_basecolor.png" id="4_tex"]
+
+[sub_resource type="ShaderMaterial" id="lift_mat"]
+shader = ExtResource("3_shader")
+shader_parameter/albedo_texture = ExtResource("4_tex")
+shader_parameter/min_value = 0.5
+shader_parameter/max_value = 0.9
+shader_parameter/tint = Color(1, 0.84, 0.76, 1)
+shader_parameter/self_light = 1.2
+
+[node name="BugModel" type="Node3D"]
+
+[node name="Trilobite" parent="." instance=ExtResource("1_model")]
+scale = Vector3(0.4, 0.4, 0.4)
+
+[node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("2_visuals")
+model = NodePath("../Trilobite")
+override_material = SubResource("lift_mat")
+looping_animations = Array[StringName]([&"Idle", &"Walk", &"Run"])

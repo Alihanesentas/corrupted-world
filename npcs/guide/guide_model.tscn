@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/ual1_standard.glb" id="1_model"]
+[ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
+[ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="lift_mat"]
+shader = ExtResource("3_shader")
+shader_parameter/max_value = 0.8
+shader_parameter/tint = Color(0.8, 1, 0.86, 1)
+shader_parameter/self_light = 0.9
+shader_parameter/rim_strength = 1.2
+
+[node name="GuideModel" type="Node3D"]
+
+[node name="Mannequin" parent="." instance=ExtResource("1_model")]
+scale = Vector3(0.9836, 0.9836, 0.9836)
+
+[node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("2_visuals")
+model = NodePath("../Mannequin")
+override_material = SubResource("lift_mat")
+looping_animations = Array[StringName]([&"Idle", &"Walk", &"Spell_Simple_Idle", &"Idle_Talking"])

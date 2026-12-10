@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/easy_enemy/snake.fbx" id="1_model"]
+[ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
+[ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="lift_mat"]
+shader = ExtResource("3_shader")
+shader_parameter/max_value = 0.85
+shader_parameter/tint = Color(1, 0.84, 0.76, 1)
+shader_parameter/self_light = 1.2
+
+[node name="WormModel" type="Node3D"]
+
+[node name="Snake" parent="." instance=ExtResource("1_model")]
+scale = Vector3(0.2, 0.2, 0.2)
+
+[node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("2_visuals")
+model = NodePath("../Snake")
+override_material = SubResource("lift_mat")
+looping_animations = Array[StringName]([&"SnakeArmature|Snake_Idle", &"SnakeArmature|Snake_Walk"])
