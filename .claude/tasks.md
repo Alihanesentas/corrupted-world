@@ -12,7 +12,7 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 0 | Kurulum | bitti | 5/5 | `stages/00-kurulum.md` |
 | 1 | Temel asset'ler ve dünya | aktif | 4/12 | `stages/01-asset-dunya.md` |
 | 2 | Shader ve görsel katman | bekliyor | 0/7 | `stages/02-shader.md` |
-| 3 | Temel component'ler ve altyapı | aktif | 2/8 | `stages/03-componentler.md` |
+| 3 | Temel component'ler ve altyapı | aktif | 3/8 | `stages/03-componentler.md` |
 | 4 | Oyuncu mekanikleri | bekliyor | 0/10 | `stages/04-oyuncu.md` |
 | 5 | Düşman NPC'ler | bekliyor | 0/10 | `stages/05-dusmanlar.md` |
 | 6 | Bizim NPC'ler | bekliyor | 0/5 | `stages/06-npcler.md` |
@@ -24,6 +24,28 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 
 **Etiketler:** Boyut **S** ≈ 1-2 saat, **M** ≈ yarım gün, **L** ≈ 1 gün+ · **[P]** sunum dosyası
 gerekir · **[K]** kesilebilir · **R:** rubrik kriteri · **Sahip:** `x`, `y` veya `?` (atanmadı)
+
+## İş bölümü ve sıra — ÖNERİ (x, 10 Ara 2026, y onaylayınca Sahip alanlarına işlenir)
+Alana göre bölüm. Boyut puanı S=1, M=2, L=4; kalan iş ~125, kişi başı ~62. Öncelik rubriğe göre:
+AI 25, oyuncu+kamera 15, level 10, core loop 10. Shader cilası sonraya.
+
+- **x: görsel + oyuncu + müttefikler + boss + UI:** 1.7 (Storage, Core), 1.8 · 2.1-2.7 ·
+  3.1, 3.2, 3.3, 3.4, 3.5 · 4.1-4.10 · 6.2 Helper, 6.3 Guide · 8.1-8.4 · 9.3, 9.4 · 11.4
+- **y: dünya + düşmanlar + ilerleme + ses:** 1.3, 1.6, 1.7 (Memory, Network), 1.9-1.11 ·
+  3.6, 3.7, 3.8 · 5.1-5.10 · 6.1, 6.4, 6.5 · 7.1-7.6 · 9.1, 9.2 · 10.1-10.3 · 11.3, 11.5
+- **Birlikte:** 11.1, 11.2, 11.6, 11.7
+- AI demosu bölünür: x Helper + boss, y Bug + Worm (+ Trojan).
+
+| Dönem | x | y |
+|---|---|---|
+| 10-12 Ara | 3.1 → 3.3 → 3.4 → 3.5 → 3.2 → 4.1 kontrolcü, 4.2 kamera (test sahnesinde) | 1.6 greybox → 1.9 → 1.10 → 1.11, araya 1.3 |
+| 13-15 Ara | 4.3-4.6 animasyon ve dövüş, 2.1 + 2.2 shader, 1.8 ışık | 3.7, 5.1 Perception, 5.2 Nav, 5.4 Bug, 1.7 (Memory, Network) |
+| 16-18 Ara | 6.2 Helper, 6.3 Guide, 2.6 setler, 1.7 (Storage, Core), 4.7-4.9 | 5.3 alarm, 5.5 Worm, 5.7-5.9, 6.1, 3.6, 7.1 |
+| 19-21 Ara | 9.3 boss, 9.4, 8.1-8.4, 2.3-2.5, 2.7 | 7.2-7.6, 5.10, 9.1, 9.2, 10.x |
+| 22-23 Ara | 11.1, 11.2, 11.6, 11.7 birlikte | aynı |
+
+Darboğaz: 1.6 → 1.9 → 1.10 gelmeden 5.x başlayamaz. 3.5 `StateMachine` ve 3.3 Health erken
+biter ki y'nin düşmanları hazır altyapıya otursun.
 
 ## Kesme sırası (zaman yetmezse)
 1. 2.6 düşmana özel karakter setleri
