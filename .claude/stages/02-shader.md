@@ -9,4 +9,7 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: ?
 - [ ] **2.6** Malzeme/düşman/bölgeye özel karakter setleri (mask pass): zemin dokusu, düşman "bozuk" seti, bölge setleri. 9 Ara 2026: renk soluklaştığı için artık çekirdek özellik, kesilmez. **L** · Sahip: x
   > 10 Ara 2026 kararı (x): **maske geçişi.** İkinci kamera her modeli düz bir kimlik rengiyle hücre çözünürlüğünde (~200×112) bir SubViewport'a çizer; ASCII shader hücrenin kimliğine göre seti seçer. Renk tonuna göre seçim reddedildi (ışık/bölge renkleri karıştırır).
+  > 10 Ara 2026 (x, harita önizlemesi sonrası): her model (oyuncu, Bug, Worm, Helper, Guide, boss) kendi ASCII karakterleriyle çizilir, modeller glif şeklinden ayırt edilir.
 - [ ] **2.7** Performans kontrolü: shader + ışık ile M1'de FPS. **S** · R: Build · Sahip: ?
+- [ ] **2.8** Derinlik ve parlaklık: ASCII görüntüye derinlik hissi (depth buffer: uzak yüzeyler daha sönük/seyrek glif, yakın kenarlar belirgin) ve genel ASCII parlaklığının ayarı. Inspector'dan ayarlanır. **M** · R: Görsel · Sahip: x
+  > 10 Ara 2026 (x, harita önizlemesi sonrası): şu anki görüntü düz ve sönük. Önizleme: `rendering/ascii/ascii_map_preview.tscn`.
