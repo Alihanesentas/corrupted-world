@@ -1,9 +1,11 @@
 ## Aşama 3 — Temel component'ler ve altyapı
 Mekaniklerin ve AI'ın üstüne kurulacağı ortak parçalar.
 
-- [ ] **3.1** `Events` sinyal otobüsü (bkz. `architecture.md`). **S** · [P] · R: Mimari · Sahip: ?
+- [x] **3.1** `Events` sinyal otobüsü (bkz. `architecture.md`). **S** · [P] · R: Mimari · Sahip: x
+  > Her sinyalin yayan/dinleyeni `events.gd`'de; otobüs mü node sinyali mi kuralı `architecture.md`'de. Sunum: `pres/02-sinyaller-ve-hasar`.
 - [ ] **3.2** `GameState` iskeleti: state enum, sahne geçiş fonksiyonu (akışı Aşama 8'de doluyor). **S** · R: Core loop · Sahip: ?
-- [ ] **3.3** `HealthComponent`, `Hitbox`, `Hurtbox`. **M** · [P] · R: Fizik, Mimari · Sahip: ?
+- [x] **3.3** `HealthComponent`, `Hitbox`, `Hurtbox`. **M** · [P] · R: Fizik, Mimari · Sahip: x
+  > Takım ayrımı layer/mask ile, bir açılışta tek vuruş, i-frame `invulnerable_time`. Test: `tools/tests/test_health_hitbox.gd` (12/12). Sunum: `pres/02-sinyaller-ve-hasar`.
 - [ ] **3.4** Veri Resource'ları: `EnemyData`, `AttackData`, `SkillData`, `StatBlock`. **S** · R: Mimari · Sahip: ?
 - [ ] **3.5** `StateMachine` + `State` temel sınıfı (oyuncu ve AI ortak kullanır). **M** · [P] · R: AI, Mimari · Sahip: ?
 - [ ] **3.6** `Interactable` temeli: Area3D, prompt metni, `interact()`. **S** · R: Fizik · Sahip: ?
