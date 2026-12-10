@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+
+[node name="Hub" type="Node3D"]
+
+[node name="Geometry" type="CSGCombiner3D" parent="."]
+use_collision = true
+collision_layer = 1
+
+[node name="Floor" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Walls" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Ramps" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Platforms" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="HubFloor" type="CSGCylinder3D" parent="Geometry/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+radius = 15.5
+height = 0.2
+sides = 48
+material = ExtResource("m_floor")
+
+[node name="RingWall" type="CSGCylinder3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+radius = 15.5
+height = 3
+sides = 48
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGCylinder3D" parent="Geometry/Walls/RingWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+radius = 15.5
+height = 0.06
+sides = 48
+material = ExtResource("m_trim")
+
+[node name="InnerCut" type="CSGCylinder3D" parent="Geometry/Walls/RingWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+radius = 15
+height = 3.4
+sides = 48
+operation = 2
+material = ExtResource("m_body")
+
+[node name="OpeningNorth" type="CSGBox3D" parent="Geometry/Walls/RingWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.25)
+size = Vector3(6, 3.4, 2)
+operation = 2
+material = ExtResource("m_body")
+
+[node name="OpeningSouth" type="CSGBox3D" parent="Geometry/Walls/RingWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.25)
+size = Vector3(6, 3.4, 2)
+operation = 2
+material = ExtResource("m_body")
+
+[node name="OpeningEast" type="CSGBox3D" parent="Geometry/Walls/RingWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.25, 0, 0)
+size = Vector3(2, 3.4, 6)
+operation = 2
+material = ExtResource("m_body")
+
+[node name="OpeningWest" type="CSGBox3D" parent="Geometry/Walls/RingWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.25, 0, 0)
+size = Vector3(2, 3.4, 6)
+operation = 2
+material = ExtResource("m_body")
+
+[node name="PlayerStart" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="GuideSpot" type="Marker3D" parent="Markers"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, -5, 0, -5)
+
+[node name="HelperSpot" type="Marker3D" parent="Markers"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 5, 0, -5)
+
+[node name="CoreGate" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15)
