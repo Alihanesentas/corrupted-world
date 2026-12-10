@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>State machine</title>
+<meta name="claude:search" content="Bir Godot oyununda oyuncu ve düşman yapay zekâsının ortak kullandığı düz sonlu durum makinesini (FSM) anlatan slayt sunumu. Sahne ağacındaki state node'larını, örnek bir düşmanın durum geçiş grafiğini ve bir geçişin adım adım akışını diyagramlarla gösterir; kod parçaları, Inspector ayarları, tasarım kararları ve olası sınav soruları içerir. Koyu terminal görünümlü, ok tuşlarıyla geçilen slaytlar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a state diagram on a terminal screen inside the game's computer world
+   PICTURE the scene tree of states beside the graph they form, one state lit as active
+   COLOUR fixed night palette shared with decks 01-02: ground #0A0F14, ink #E6F1FF, green active state, cyan machine, gold requests
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .zone{font-size:12px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+.tree text{font-family:ui-monospace,Menlo,monospace}
+.dim{color:var(--dim)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>State machine</h1>
+<p class="lede">Oyuncu, Bug, Worm, Helper ve boss aynı anda sadece bir şey yapar: devriye, kovalama, saldırı… Süreç 3.5: <code>StateMachine</code> ve <code>State</code>.</p>
+<p>Her state sahne ağacında ayrı bir node ve ayrı bir dosya. <span style="color:var(--node)">Aktif state</span> çıkışına kendisi karar verir, <span style="color:var(--bus)">makine</span> sadece geçişi yapar.</p>
+<div class="facts">
+<div class="fact"><b>2</b><span>sınıf, 135 satır</span></div>
+<div class="fact"><b>1</b><span>aktif state</span></div>
+<div class="fact"><b class="pass">17/17</b><span>test geçti</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 960 400" role="img" aria-label="Solda Bug'ın sahne ağacı: StateMachine'in altında Patrol, Investigate, Chase, Attack ve Return state node'ları. Sağda bu state'lerin geçiş grafiği: Patrol gürültü duyunca Investigate'e, oyuncuyu görünce Chase'e geçer; Chase menzildeyse Attack'a, oyuncuyu kaybederse Return'e geçer; Return eve varınca Patrol'e döner.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs>
+<rect x="10" y="30" width="235" height="350" fill="none" stroke="var(--bus)" stroke-opacity=".45" stroke-dasharray="4 5"/>
+<rect x="265" y="30" width="685" height="350" fill="none" stroke="var(--node)" stroke-opacity=".45" stroke-dasharray="4 5"/>
+<text class="zone" x="22" y="52">Sahne ağacı</text>
+<text class="zone" x="277" y="52">Geçişler · örnek: Bug (kesin hâli 5.4'te)</text>
+<g class="tree">
+<text x="28" y="100">Bug</text><text class="sub" x="66" y="100">CharacterBody3D</text>
+<text x="40" y="136" style="fill:var(--bus)">└ StateMachine</text>
+<text x="64" y="172" style="fill:var(--node)">├ Patrol</text><text class="sub" x="150" y="172">aktif</text>
+<text x="64" y="204">├ Investigate</text>
+<text x="64" y="236">├ Chase</text>
+<text x="64" y="268">├ Attack</text>
+<text x="64" y="300">└ Return</text>
+<text class="sub" x="28" y="348">her satır = bir .gd dosyası</text>
+</g>
+<g stroke-width="1.5" fill="var(--panel)">
+<rect x="300" y="80" width="130" height="48" stroke="var(--node)" stroke-width="2.5"/>
+<rect x="560" y="80" width="130" height="48" stroke="var(--line)"/>
+<rect x="560" y="250" width="130" height="48" stroke="var(--line)"/>
+<rect x="800" y="250" width="130" height="48" stroke="var(--line)"/>
+<rect x="300" y="250" width="130" height="48" stroke="var(--line)"/>
+</g>
+<text x="316" y="109" style="fill:var(--node)">Patrol</text>
+<text x="576" y="109">Investigate</text>
+<text x="576" y="279">Chase</text>
+<text x="816" y="279">Attack</text>
+<text x="316" y="279">Return</text>
+<g fill="none" stroke="var(--gold)" stroke-width="2" marker-end="url(#ah)">
+<path class="pulse" d="M430 104H556"/>
+<path d="M430 124L556 252"/>
+<path d="M625 128V246"/>
+<path d="M690 266H796"/>
+<path d="M800 286H694"/>
+<path d="M560 274H434"/>
+<path d="M365 250V132"/>
+</g>
+<text class="lab" x="493" y="94" text-anchor="middle">duydu {target}</text>
+<text class="lab" x="482" y="200" text-anchor="end">gördü</text>
+<text class="lab" x="635" y="192">gördü</text>
+<text class="lab" x="745" y="256" text-anchor="middle">menzilde</text>
+<text class="lab" x="745" y="314" text-anchor="middle">vuruş bitti</text>
+<text class="lab" x="497" y="264" text-anchor="middle">kaybetti</text>
+<text class="lab" x="355" y="194" text-anchor="end">eve vardı</text>
+</svg>
+<figcaption>Her altın ok, aktif state'in <code>request(to, data)</code> çağrısı. Süslü parantez, geçişle giden veri.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem: bir karakter aynı anda tek şey yapar</h2>
+<div class="half">
+<div>
+<p>Bug ya devriye gezer, ya kovalar, ya ısırır. Hepsini tek bir <code>_physics_process</code> içinde <code>if</code> zinciriyle yazarsak her yeni davranış eski koşulları bozar, dosya yüzlerce satırlık bir god class olur.</p>
+<p>State machine bunu böler: her davranış kendi state'inde, kendi giriş (<code>enter</code>) ve çıkışıyla (<code>exit</code>). Aynı anda sadece biri çalışır.</p>
+<p>Oyuncu (Idle, Move, Attack, Dodge, Hit) ve bütün AI'lar <strong>aynı iki sınıfı</strong> kullanır. y'nin düşmanları bu altyapının üstüne kurulur.</p>
+</div>
+<div>
+<pre><span class="c"># yerine: tek dosyada</span>
+if sees_player and in_reach: ...
+elif sees_player: ...
+elif heard_noise: ...
+else: ...
+
+<span class="c"># şunu: her state ayrı dosya</span>
+Patrol.gd   Chase.gd   Attack.gd</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<figure>
+<svg class="flow" viewBox="0 0 960 230" role="img" aria-label="Aktif Patrol request çağırır ve transition_requested yayar. StateMachine gönderenin aktif state olup olmadığını kontrol eder; değilse yok sayar. Evetse Patrol.exit, sonra Chase.enter(Patrol, data) çağrılır ve state_changed yayılır.">
+<defs>
+<marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs>
+<g stroke-width="1.5" fill="var(--panel)">
+<rect x="10" y="40" width="160" height="64" stroke="var(--node)"/>
+<rect x="210" y="40" width="170" height="64" stroke="var(--bus)"/>
+<rect x="420" y="40" width="150" height="64" stroke="var(--line)"/>
+<rect x="610" y="40" width="160" height="64" stroke="var(--node)"/>
+<rect x="810" y="40" width="140" height="64" stroke="var(--bus)"/>
+</g>
+<text x="26" y="68" style="fill:var(--node)">Patrol</text><text class="sub" x="26" y="88">request(&amp;"Chase")</text>
+<text x="226" y="68" style="fill:var(--bus)">StateMachine</text><text class="sub" x="226" y="88">sender == current?</text>
+<text x="436" y="68">Patrol.exit()</text><text class="sub" x="436" y="88">timer'ları temizle</text>
+<text x="626" y="68" style="fill:var(--node)">Chase.enter()</text><text class="sub" x="626" y="88">from, data</text>
+<text x="826" y="68" style="fill:var(--bus)">state_changed</text><text class="sub" x="826" y="88">from, to</text>
+<g fill="none" stroke-width="2" marker-end="url(#ah2)">
+<path d="M170 72H206" stroke="var(--gold)"/>
+<path d="M380 72H416" stroke="var(--node)"/>
+<path d="M570 72H606" stroke="var(--node)"/>
+<path d="M770 72H806" stroke="var(--bus)"/>
+<path d="M295 104V160" stroke="var(--hit)"/>
+</g>
+<text class="lab" x="398" y="62" text-anchor="middle">evet</text>
+<text class="lab" x="305" y="140">hayır</text>
+<text x="210" y="184" style="fill:var(--hit)">yok say</text><text class="sub" x="210" y="204">geç kalan timer geçişi bozamaz</text>
+<text class="sub" x="950" y="130" text-anchor="end">dinleyen: debug etiketi (3.8),</text><text class="sub" x="950" y="148" text-anchor="end">animasyon, boss</text>
+</svg>
+</figure>
+<ol>
+<li><strong>Başlangıç:</strong> <code>_ready</code> child'lardaki her <code>State</code>'i toplar, <code>actor</code> ve <code>machine</code> referansını verir, sinyaline bağlanır. İlk state bir adım ertelenerek (<code>call_deferred</code>) girilir, çünkü child'lar karakterden önce hazır olur.</li>
+<li><strong>Her kare:</strong> makine <code>_process</code>, <code>_physics_process</code> ve <code>_unhandled_input</code>'u sadece aktif state'e iletir (<code>update</code>, <code>physics_update</code>, <code>handle_input</code>).</li>
+<li><strong>Geçiş:</strong> aktif state <code>request(to, data)</code> der. Makine göndereni kontrol eder, eskisinin <code>exit()</code>'ini, yenisinin <code>enter(from, data)</code>'sını çağırır, <code>previous_state</code>'i saklar ve <code>state_changed</code> yayar.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<p><code>components/state_machine.gd</code></p>
+<pre>func transition_to(to: StringName, data := {}) -&gt; void:
+	var from := get_current_name()
+	if current:
+		current.exit()
+	previous_state = from
+	current = _states[to]
+	current.enter(from, data)
+	state_changed.emit(from, to)
+
+func _on_transition_requested(to, data, sender: State):
+	<span class="c"># A late timer in an old state must not switch.</span>
+	if sender != current:
+		return
+	transition_to(to, data)</pre>
+</div>
+<div>
+<p><code>components/state.gd</code></p>
+<pre>signal transition_requested(to: StringName, data: Dictionary)
+
+func request(to: StringName, data := {}) -&gt; void:
+	transition_requested.emit(to, data)</pre>
+<p class="dim">Bir state böyle yazılır (örnek, gerçek hâli 5.4'te):</p>
+<pre>extends State
+<span class="c"># enemies/bug/states/chase.gd</span>
+func physics_update(delta: float) -&gt; void:
+	if not actor.can_see_player():
+		request(&amp;"Return", {"last_seen": actor.last_seen})</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Alan</th><th>Nerede</th><th>Boşsa</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>initial_state</code></td><td>StateMachine</td><td>ilk State child</td><td>Sahne açılınca girilecek state. Bug için Patrol, oyuncu için Idle.</td></tr>
+<tr><td><code>actor</code></td><td>StateMachine</td><td>parent node</td><td>State'lerin kontrol ettiği karakter, her state'te <code>actor</code> olarak gelir.</td></tr>
+<tr><td>node adı</td><td>her State</td><td>-</td><td>Geçişte kullanılan isim: <code>request(&amp;"Chase")</code> node adı "Chase" olan state'e gider.</td></tr>
+<tr><td><code>@export</code> alanları</td><td>her State</td><td>-</td><td>State'e özel ayarlar (ör. Investigate bekleme süresi) o state'in kendi script'inde.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:18px">Kurulum: karaktere <code>StateMachine</code> node'u ekle, altına her davranış için <code>State</code>'ten türeyen script'li bir node ekle. Kod değişmeden yeni state eklemek = yeni child node.</p>
+</section>
+
+<section class="slide">
+<h2>Tasarım kararları</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Karar</th><th>Seçilen</th><th>Alternatif</th><th>Neden</th></tr></thead>
+<tbody>
+<tr><td>Temsil</td><td>Node tabanlı</td><td>enum + match</td><td>Her state küçük bir dosya, sahne ağacında görünür, <code>@export</code> alabilir.</td></tr>
+<tr><td>Geçiş kararı</td><td>State kendisi ister</td><td>Merkezi tablo</td><td>Çıkış koşulu, onu bilen state'in içinde durur. Makine hiçbir AI'a özel değildir.</td></tr>
+<tr><td>Veri aktarımı</td><td><code>enter(from, data)</code></td><td>Ortak blackboard</td><td>Tek seferlik ve açık: kim neyi gönderdi, çağrıda görünür.</td></tr>
+<tr><td>Tür</td><td>Düz FSM + önceki state</td><td>Pushdown yığın</td><td>Hit bitince <code>previous_state()</code>'e döner, yığın karmaşası yok.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:18px" class="dim">Yan etki: <code>GameState</code>'teki <code>enum State</code>, global <code>State</code> sınıfını gölgelediği için <code>enum Phase</code> oldu.</p>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><strong>Test:</strong> <code>"$GODOT" --headless --path . --script tools/tests/test_state_machine.gd</code> → <span class="pass">17 PASS</span>. Başlangıç, veri aktarımı, aktif olmayanın yok sayılması, Hit sonrası geri dönüş ve kendine geçiş tek tek kontrol ediliyor.</li>
+<li><strong>Remote sahne ağacı:</strong> oyun çalışırken Godot'da Remote sekmesinde Bug'ın altındaki state node'ları görünür.</li>
+<li><strong>Kafa üstü etiket (3.8):</strong> <code>state_changed</code> sinyaline bağlanır, Bug'ın üstünde "Patrol → Chase" yazar. AI'ın ne düşündüğü canlı görünür.</li>
+<li><strong>Anlatım:</strong> Bug'a gürültü yap, etiket Investigate olur; görünce Chase, kaybedince Return. Her geçiş bir dosyadaki tek bir <code>request</code> satırı.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Neden enum + match değil?</b>Bug'ın 5 state'i tek dosyada büyür, god class olur. Node tabanlıda her davranış ayrı dosya, eklemek için mevcut kodu açmak gerekmez.</div>
+<div><b>Eski state'in timer'ı geç tetiklenirse?</b>Makine her isteğin göndereni ile aktif state'i karşılaştırır. Aktif olmayan state'in isteği yok sayılır.</div>
+<div><b>Hit bitince nereye dönülüyor?</b>Makine önceki state'in adını saklar. Hit, <code>request(previous_state())</code> ile girdiği yere döner.</div>
+<div><b>İlk state neden ertelenerek giriliyor?</b>Godot'da child'lar parent'tan önce hazır olur. Ertelemeden girseydik state, karakterin <code>_ready</code>'si çalışmadan onu kullanırdı.</div>
+<div><b>Bir state kendine geçebilir mi?</b>Evet: <code>exit</code> ve <code>enter</code> tekrar çalışır. Yeni bir saldırıyı baştan başlatmak için kullanışlı.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 8</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
