@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rendering/previews/character_lineup.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://player/player_model.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://npcs/guide/guide_model.tscn" id="3_guide"]
+[ext_resource type="PackedScene" path="res://npcs/helper/helper_model.tscn" id="4_helper"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug_model.tscn" id="5_bug"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm_model.tscn" id="6_worm"]
+[ext_resource type="PackedScene" path="res://enemies/virus_boss/virus_boss_model.tscn" id="7_boss"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_overlay.tscn" id="8_overlay"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.04, 0.06, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.6, 0.7, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="PlaneMesh" id="floor"]
+size = Vector2(30, 12)
+
+[node name="CharacterLineup" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 8, 0)
+light_energy = 1.2
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+mesh = SubResource("floor")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.991, 0.131, 0, -0.131, 0.991, 6, 3.2, 13)
+current = true
+fov = 45.0
+
+[node name="Models" type="Node3D" parent="."]
+
+[node name="Player" parent="Models" instance=ExtResource("2_player")]
+
+[node name="Guide" parent="Models" instance=ExtResource("3_guide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 0)
+
+[node name="Helper" parent="Models" instance=ExtResource("4_helper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 0)
+
+[node name="Bug" parent="Models" instance=ExtResource("5_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 0)
+
+[node name="Worm" parent="Models" instance=ExtResource("6_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 0)
+
+[node name="VirusBoss" parent="Models" instance=ExtResource("7_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -1)
+
+[node name="Labels" type="Node3D" parent="."]
+
+[node name="Player" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+billboard = 1
+text = "Oyuncu"
+font_size = 40
+
+[node name="Guide" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.2, 0)
+billboard = 1
+text = "Guide"
+font_size = 40
+
+[node name="Helper" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.6, 0)
+billboard = 1
+text = "Helper"
+font_size = 40
+
+[node name="Bug" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.4, 0)
+billboard = 1
+text = "Bug"
+font_size = 40
+
+[node name="Worm" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 1.0, 0)
+billboard = 1
+text = "Worm"
+font_size = 40
+
+[node name="VirusBoss" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.0, -1)
+billboard = 1
+text = "Virus (boss)"
+font_size = 40
+
+[node name="AsciiOverlay" parent="." instance=ExtResource("8_overlay")]
