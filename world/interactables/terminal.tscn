@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_interact"]
+[ext_resource type="Script" path="res://world/props/cable_mesh.gd" id="s_cable"]
+[ext_resource type="Material" path="res://world/props/materials/cable_body.tres" id="m_cable"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_blue.tres" id="m_line_blue"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_green.tres" id="m_line_green"]
+
+[sub_resource type="BoxMesh" id="pedestal_mesh"]
+size = Vector3(0.7, 0.7, 0.6)
+
+[sub_resource type="BoxMesh" id="base_trim_mesh"]
+size = Vector3(0.74, 0.04, 0.64)
+
+[sub_resource type="BoxMesh" id="head_mesh"]
+size = Vector3(0.8, 0.45, 0.5)
+
+[sub_resource type="BoxMesh" id="screen_mesh"]
+size = Vector3(0.66, 0.33, 0.02)
+
+[sub_resource type="BoxMesh" id="keyboard_mesh"]
+size = Vector3(0.68, 0.1, 0.2)
+
+[sub_resource type="BoxMesh" id="keyboard_trim_mesh"]
+size = Vector3(0.69, 0.03, 0.03)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(0.8, 1.23, 0.8)
+
+[sub_resource type="SphereShape3D" id="interaction_shape"]
+radius = 2.0
+
+[sub_resource type="Curve3D" id="curve_blue"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -0.2, -0.18, 0.9, -0.37, 0, 0.2, 0.05, 0, -0.15, -0.05, -0.22, 0.35, -0.58, 0.1, 0, 0.1, -0.15, 0, -0.15, -0.35, 0.025, -0.83, 0.2, 0, 0.05, -0.2, 0, -0.05, -0.9, 0.025, -1.03, -0.1, 0, -0.15, 0, 0, 0, -1.3, 0.025, -0.78),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="curve_yellow"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -0.25, 0, 0.85, -0.37, 0, 0.2, 0, 0, -0.12, -0.05, 0.02, 0.3, -0.7, 0, 0, 0.15, 0, 0, -0.2, 0.05, 0.025, -1.03, -0.1, 0, 0.15, 0.1, 0, -0.15, 0.3, 0.025, -1.48, 0.1, 0, 0.1, 0, 0, 0, 0.15, 0.025, -1.93),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="curve_green"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.05, 0, -0.2, 0.18, 0.92, -0.37, 0, 0.2, 0, 0, -0.15, 0, 0.3, 0.4, -0.56, -0.1, 0, -0.05, 0.15, 0, 0.05, 0.45, 0.025, -0.68, -0.2, 0, -0.1, 0.15, 0, 0.1, 0.95, 0.025, -0.48, -0.05, 0, -0.15, 0, 0, 0, 1.2, 0.025, -0.08),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[node name="Terminal" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.025)
+mesh = SubResource("pedestal_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="BaseTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.025)
+mesh = SubResource("base_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 0.93, -0.15)
+mesh = SubResource("head_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Screen" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.255)
+mesh = SubResource("screen_mesh")
+surface_material_override/0 = ExtResource("m_interact")
+
+[node name="Keyboard" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978, -0.208, 0, 0.208, 0.978, 0, 0.75, 0.22)
+mesh = SubResource("keyboard_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="KeyboardTrim" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.09)
+mesh = SubResource("keyboard_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Cables" type="Node3D" parent="."]
+
+[node name="CableBlue" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_blue")
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_blue")
+
+[node name="CableYellow" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_yellow")
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_yellow")
+
+[node name="CableGreen" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_green")
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_green")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.615, -0.065)
+shape = SubResource("body_shape")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("interaction_shape")

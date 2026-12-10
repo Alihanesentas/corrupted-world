@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Script" path="res://world/props/cable_mesh.gd" id="s_cable"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
+[ext_resource type="Material" path="res://world/props/materials/cable_body.tres" id="m_cable"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_blue.tres" id="m_line_blue"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_green.tres" id="m_line_green"]
+
+[sub_resource type="BoxMesh" id="deck_mesh"]
+size = Vector3(6, 0.3, 3.4)
+
+[sub_resource type="BoxMesh" id="edge_long_mesh"]
+size = Vector3(6, 0.04, 0.06)
+
+[sub_resource type="BoxMesh" id="edge_end_mesh"]
+size = Vector3(0.04, 0.04, 3.4)
+
+[sub_resource type="BoxMesh" id="beam_mesh"]
+size = Vector3(6, 0.3, 0.2)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+size = Vector3(0.08, 0.5, 0.08)
+
+[sub_resource type="BoxMesh" id="rail_mesh"]
+size = Vector3(6, 0.06, 0.08)
+
+[sub_resource type="BoxShape3D" id="deck_shape"]
+size = Vector3(6, 0.3, 3.4)
+
+[sub_resource type="BoxShape3D" id="rail_shape"]
+size = Vector3(6, 0.6, 0.1)
+
+[sub_resource type="Curve3D" id="curve_CableLeftA"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.35, 0, 0, -2.9, 0.4, 1.53, -0.35, 0, 0, 0.35, 0, 0, -2.175, 0.28, 1.53, -0.35, 0, 0, 0.35, 0, 0, -1.45, 0.4, 1.53, -0.35, 0, 0, 0.35, 0, 0, -0.725, 0.28, 1.53, -0.35, 0, 0, 0.35, 0, 0, 0, 0.4, 1.53, -0.35, 0, 0, 0.35, 0, 0, 0.725, 0.28, 1.53, -0.35, 0, 0, 0.35, 0, 0, 1.45, 0.4, 1.53, -0.35, 0, 0, 0.35, 0, 0, 2.175, 0.28, 1.53, -0.35, 0, 0, 0, 0, 0, 2.9, 0.4, 1.53),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="curve_CableLeftB"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.35, 0, 0, -2.9, 0.34, 1.47, -0.35, 0, 0, 0.35, 0, 0, -2.175, 0.25, 1.47, -0.35, 0, 0, 0.35, 0, 0, -1.45, 0.34, 1.47, -0.35, 0, 0, 0.35, 0, 0, -0.725, 0.25, 1.47, -0.35, 0, 0, 0.35, 0, 0, 0, 0.34, 1.47, -0.35, 0, 0, 0.35, 0, 0, 0.725, 0.25, 1.47, -0.35, 0, 0, 0.35, 0, 0, 1.45, 0.34, 1.47, -0.35, 0, 0, 0.35, 0, 0, 2.175, 0.25, 1.47, -0.35, 0, 0, 0, 0, 0, 2.9, 0.34, 1.47),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="curve_CableRightA"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.35, 0, 0, -2.9, 0.4, -1.53, -0.35, 0, 0, 0.35, 0, 0, -2.175, 0.28, -1.53, -0.35, 0, 0, 0.35, 0, 0, -1.45, 0.4, -1.53, -0.35, 0, 0, 0.35, 0, 0, -0.725, 0.28, -1.53, -0.35, 0, 0, 0.35, 0, 0, 0, 0.4, -1.53, -0.35, 0, 0, 0.35, 0, 0, 0.725, 0.28, -1.53, -0.35, 0, 0, 0.35, 0, 0, 1.45, 0.4, -1.53, -0.35, 0, 0, 0.35, 0, 0, 2.175, 0.28, -1.53, -0.35, 0, 0, 0, 0, 0, 2.9, 0.4, -1.53),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="curve_CableRightB"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.35, 0, 0, -2.9, 0.34, -1.47, -0.35, 0, 0, 0.35, 0, 0, -2.175, 0.25, -1.47, -0.35, 0, 0, 0.35, 0, 0, -1.45, 0.34, -1.47, -0.35, 0, 0, 0.35, 0, 0, -0.725, 0.25, -1.47, -0.35, 0, 0, 0.35, 0, 0, 0, 0.34, -1.47, -0.35, 0, 0, 0.35, 0, 0, 0.725, 0.25, -1.47, -0.35, 0, 0, 0.35, 0, 0, 1.45, 0.34, -1.47, -0.35, 0, 0, 0.35, 0, 0, 2.175, 0.25, -1.47, -0.35, 0, 0, 0, 0, 0, 2.9, 0.34, -1.47),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[node name="CableBridge" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Deck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+mesh = SubResource("deck_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="EdgeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 1.68)
+mesh = SubResource("edge_long_mesh")
+surface_material_override/0 = ExtResource("m_guide")
+
+[node name="EdgeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -1.68)
+mesh = SubResource("edge_long_mesh")
+surface_material_override/0 = ExtResource("m_guide")
+
+[node name="EdgeStart" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.98, -0.02, 0)
+mesh = SubResource("edge_end_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="EdgeEnd" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.98, -0.02, 0)
+mesh = SubResource("edge_end_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="BeamLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 1.1)
+mesh = SubResource("beam_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="BeamRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, -1.1)
+mesh = SubResource("beam_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Posts" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("post_mesh")
+material = ExtResource("m_body")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.25, 1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.25, 1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.25, 1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.25, 1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.25, -1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.25, -1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.25, -1.62), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.25, -1.62)])
+
+[node name="RailLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 1.62)
+mesh = SubResource("rail_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="RailRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1.62)
+mesh = SubResource("rail_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Cables" type="Node3D" parent="."]
+
+[node name="CableLeftA" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_CableLeftA")
+radius = 0.03
+line_width = 0.014
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_blue")
+
+[node name="CableLeftB" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_CableLeftB")
+radius = 0.03
+line_width = 0.014
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_green")
+
+[node name="CableRightA" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_CableRightA")
+radius = 0.03
+line_width = 0.014
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_yellow")
+
+[node name="CableRightB" type="Node3D" parent="Cables"]
+script = ExtResource("s_cable")
+curve = SubResource("curve_CableRightB")
+radius = 0.03
+line_width = 0.014
+body_material = ExtResource("m_cable")
+line_material = ExtResource("m_line_blue")
+
+[node name="DeckCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+shape = SubResource("deck_shape")
+
+[node name="RailCollisionLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 1.62)
+shape = SubResource("rail_shape")
+
+[node name="RailCollisionRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -1.62)
+shape = SubResource("rail_shape")

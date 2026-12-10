@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "chip_body"
+albedo_color = Color(0.1, 0.103, 0.108, 1)
+roughness = 0.45
