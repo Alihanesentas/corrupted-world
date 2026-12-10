@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sinyaller ve hasar</title>
+<meta name="claude:search" content="Bir Godot oyununda global sinyal otobüsünü ve hasar sistemini anlatan slayt sunumu. Hitbox, Hurtbox ve can bileşeni arasındaki akışı bir diyagramla gösterir, kod parçaları, Inspector ayarları, test sonuçları ve olası sınav soruları içerir. Koyu terminal görünümlü, ok tuşlarıyla geçilen slaytlar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a system diagram on a terminal screen inside the game's computer world
+   PICTURE the hit route: Hitbox -> Hurtbox -> HealthComponent -> owner -> Events -> HUD, in two zones
+   COLOUR fixed night palette shared with deck 01: ground #0A0F14, ink #E6F1FF, red attacker, green node signals, cyan bus
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .zone{font-size:12px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Sinyaller ve hasar</h1>
+<p class="lede">Bir vuruş, saldıranın Hitbox'ından HUD'daki can barına kadar nasıl gider? Süreç 3.1 (<code>Events</code>) ve 3.3 (<code>HealthComponent</code>, <code>Hitbox</code>, <code>Hurtbox</code>).</p>
+<p>Kural basit: aynı sahnedeki parçalar <span style="color:var(--node)">node sinyalleriyle</span> konuşur, birbirini tanımaması gereken sistemler <span style="color:var(--bus)">Events otobüsüyle</span>.</p>
+<div class="facts">
+<div class="fact"><b>3</b><span>component</span></div>
+<div class="fact"><b>11</b><span>global sinyal</span></div>
+<div class="fact"><b class="pass">12/12</b><span>test geçti</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 960 420" role="img" aria-label="Hitbox Hurtbox'a çarpar, Hurtbox HealthComponent'e take_damage çağırır, HealthComponent damaged sinyaliyle oyuncuya haber verir, oyuncu Events.player_damaged yayınlar, HUD ve kamera dinler.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs>
+<rect x="10" y="30" width="205" height="370" fill="none" stroke="var(--hit)" stroke-opacity=".45" stroke-dasharray="4 5"/>
+<rect x="235" y="30" width="445" height="370" fill="none" stroke="var(--node)" stroke-opacity=".45" stroke-dasharray="4 5"/>
+<rect x="700" y="30" width="250" height="370" fill="none" stroke="var(--bus)" stroke-opacity=".45" stroke-dasharray="4 5"/>
+<text class="zone" x="22" y="52">Saldıran (düşman)</text>
+<text class="zone" x="247" y="52">Oyuncu sahnesi · node sinyalleri</text>
+<text class="zone" x="712" y="52">Events · sistemler arası</text>
+<g stroke-width="1.5" fill="var(--panel)">
+<rect x="30" y="150" width="165" height="64" stroke="var(--hit)"/>
+<rect x="265" y="150" width="155" height="64" stroke="var(--node)"/>
+<rect x="475" y="150" width="185" height="64" stroke="var(--node)"/>
+<rect x="365" y="300" width="200" height="64" stroke="var(--node)"/>
+<rect x="725" y="150" width="200" height="64" stroke="var(--bus)"/>
+<rect x="725" y="300" width="92" height="56" stroke="var(--bus)"/>
+<rect x="833" y="300" width="92" height="56" stroke="var(--bus)"/>
+</g>
+<text x="46" y="178">Hitbox</text><text class="sub" x="46" y="198">layer 6, damage 10</text>
+<text x="281" y="178">Hurtbox</text><text class="sub" x="281" y="198">mask 6</text>
+<text x="491" y="178">HealthComponent</text><text class="sub" x="491" y="198">hp 100 → 90</text>
+<text x="381" y="328">Player script</text><text class="sub" x="381" y="348">geri tepme, animasyon</text>
+<text x="741" y="178">Events</text><text class="sub" x="741" y="198">player_damaged</text>
+<text x="741" y="333">HUD</text>
+<text x="849" y="333">Kamera</text>
+<g fill="none" stroke-width="2" marker-end="url(#ah)">
+<path class="pulse" d="M195 182H263" stroke="var(--hit)"/>
+<path d="M420 182H473" stroke="var(--node)"/>
+<path d="M560 214L520 298" stroke="var(--node)"/>
+<path d="M342 214L405 298" stroke="var(--node)"/>
+<path d="M565 332H690V182H723" stroke="var(--bus)"/>
+<path d="M775 214V298" stroke="var(--bus)"/>
+<path d="M879 214V298" stroke="var(--bus)"/>
+</g>
+<text class="lab" x="229" y="170" text-anchor="middle">çakışma</text>
+<text class="lab" x="447" y="140" text-anchor="middle">take_damage()</text>
+<text class="lab" x="548" y="262">damaged</text>
+<text class="lab" x="364" y="262" text-anchor="end">hit(hitbox)</text>
+<text class="lab" x="628" y="322" text-anchor="middle">emit()</text>
+</svg>
+<figcaption>Kırmızı: saldırı alanı. Yeşil: aynı sahnede node sinyalleri. Mavi: global otobüs, birbirini tanımayan sistemler.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem: kim kime haber verir?</h2>
+<div class="half">
+<div>
+<p>Oyuncu vurulduğunda can düşmeli, geri tepme olmalı, HUD'daki bar küçülmeli, kamera sarsılmalı, belki ses çalmalı. Bunların her biri farklı bir sistem.</p>
+<p>Oyuncu kodu HUD'u, kamerayı ve ses yöneticisini doğrudan tutarsa her şey birbirine bağlanır: HUD'u değiştirmek oyuncuyu bozar, testte HUD olmadan oyuncu çalışmaz. Bu, rubriğin "god class yok, sistemler event ile konuşur" maddesine aykırı.</p>
+</div>
+<div>
+<p>Hasarda üç ayrı problem daha var:</p>
+<ul>
+<li><b>Takım:</b> oyuncunun saldırısı oyuncuyu, düşmanınki düşmanları vurmamalı.</li>
+<li><b>Tek vuruş:</b> kılıç 10 kare boyunca düşmanın içinde kalsa da hasar bir kez sayılmalı.</li>
+<li><b>Dokunulmazlık:</b> oyuncu art arda iki saldırıyla aynı anda eritilmemeli.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<div class="half">
+<ol>
+<li>Saldırı animasyonunun etkin karelerinde saldıran <code>hitbox.set_active(true)</code> der. Hitbox artık "görünür" (<code>monitorable</code>).</li>
+<li>Hedefin Hurtbox'ı sürekli bakar (<code>monitoring</code>). Maskesindeki layer'dan bir Hitbox girince <code>area_entered</code> tetiklenir.</li>
+<li>Hurtbox, sahibinin <code>HealthComponent</code>'ine <code>take_damage(hitbox.damage)</code> çağırır.</li>
+<li>Can azaldıysa <code>damaged</code>, sıfıra indiyse <code>died</code> sinyali; Hurtbox da <code>hit(hitbox)</code> yayınlar. Sahip geri teper, animasyon oynatır.</li>
+<li>Sahip oyuncuysa, sonucu <code>Events.player_damaged</code> ile tüm oyuna duyurur. HUD ve kamera bunu dinler, oyuncuyu tanımaz.</li>
+</ol>
+<div class="scroll">
+<table>
+<thead><tr><th>Alan</th><th>Layer</th><th>Mask</th></tr></thead>
+<tbody>
+<tr><td>Oyuncu Hitbox</td><td><code>5 player_hitbox</code></td><td>yok</td></tr>
+<tr><td>Düşman Hitbox</td><td><code>6 enemy_hitbox</code></td><td>yok</td></tr>
+<tr><td>Oyuncu Hurtbox</td><td><code>7 hurtbox</code></td><td><code>6</code></td></tr>
+<tr><td>Düşman Hurtbox</td><td><code>7 hurtbox</code></td><td><code>5</code></td></tr>
+</tbody>
+</table>
+<p style="margin-top:12px">Takım ayrımı kodda <code>if</code> ile değil, maskelerle yapılır: oyuncunun Hurtbox'ı oyuncu Hitbox'ını hiç görmez. Tek vuruş da doğal: Hitbox açıldığında içindeki her Hurtbox bir kez "girer", kapanıp yeniden açılana kadar tekrar girmez.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<pre><span class="c"># components/hurtbox.gd</span>
+func _on_area_entered(area: Area3D) -> void:
+	var hitbox := area as Hitbox
+	if hitbox == null or health == null:
+		return
+	if health.take_damage(hitbox.damage, hitbox):
+		hit.emit(hitbox)</pre>
+<p><code>take_damage</code> uygulandıysa <code>true</code> döner. Böylece dokunulmazken geri tepme de olmaz.</p>
+</div>
+<div>
+<pre><span class="c"># components/health_component.gd</span>
+func take_damage(amount: int, _source: Node = null) -> bool:
+	if amount &lt;= 0 or is_dead() or _is_invulnerable():
+		return false
+	current_hp = maxi(current_hp - amount, 0)
+	_invulnerable_until_ms = Time.get_ticks_msec() \
+		+ int(invulnerable_time * 1000.0)
+	damaged.emit(current_hp, max_hp)
+	if current_hp == 0:
+		died.emit()
+	return true</pre>
+<p>Dosyalar: <code>autoload/events.gd</code>, <code>components/health_component.gd</code>, <code>components/hitbox.gd</code>, <code>components/hurtbox.gd</code>. Her sinyalin yayan ve dinleyeni <code>events.gd</code>'de yorum olarak yazılı.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Değer</th><th>Nerede</th><th>Varsayılan</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>max_hp</code></td><td>HealthComponent</td><td>100</td><td>Toplam can. Bug için az, boss için çok.</td></tr>
+<tr><td><code>invulnerable_time</code></td><td>HealthComponent</td><td>0 s</td><td>Vuruştan sonra hasarın yok sayıldığı süre. Oyuncuda kısa bir pencere, düşmanlarda 0.</td></tr>
+<tr><td><code>damage</code></td><td>Hitbox</td><td>10</td><td>Bu saldırının verdiği hasar.</td></tr>
+<tr><td><code>knockback</code></td><td>Hitbox</td><td>4</td><td>Hedefin ne kadar itileceği. Yönü <code>Hurtbox.knockback_from()</code> hesaplar.</td></tr>
+<tr><td><code>active_on_start</code></td><td>Hitbox</td><td>kapalı</td><td>Sürekli hasar veren tehlikeler (ör. kıvılcım saçan kablo) için açık başlar.</td></tr>
+<tr><td><code>health</code></td><td>Hurtbox</td><td>boş</td><td>Hasarın gideceği HealthComponent. Inspector'da sürükle bırak.</td></tr>
+<tr><td>Layer / Mask</td><td>Hitbox, Hurtbox</td><td>tablodaki gibi</td><td>Kimin kimi vurabileceği.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<div class="half">
+<div>
+<p>Gerçek fizikle çalışan headless test, iki saniyede bütün kuralları gösterir:</p>
+<pre>"$GODOT" --headless --path . \
+  --script tools/tests/test_health_hitbox.gd</pre>
+<p>Oyuncu (4.1) ve dövüş (4.5) gelince aynı zincir oyunda görünür: Bug'a vur, can barı düşsün, Bug geri tepsin.</p>
+</div>
+<pre><span class="pass">PASS</span> starts full
+<span class="pass">PASS</span> damage applied
+<span class="pass">PASS</span> zero damage ignored
+<span class="pass">PASS</span> heal clamps to max
+<span class="pass">PASS</span> hp never below 0
+<span class="pass">PASS</span> died emitted once
+<span class="pass">PASS</span> no damage when dead
+<span class="pass">PASS</span> i-frames block second hit
+<span class="pass">PASS</span> inactive hitbox does nothing
+<span class="pass">PASS</span> active hitbox hits once
+<span class="pass">PASS</span> re-activation hits again
+<span class="pass">PASS</span> own team's hitbox ignored
+RESULT: OK</pre>
+</div>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Neden her şey Events üzerinden değil?</b>İki Bug aynı otobüse <code>damaged</code> yayınlasa, her Bug'ın can barı diğerinin hasarını da duyardı. Aynı sahnedeki ilişki node sinyaliyle, sistemler arası ilişki otobüsle.</div>
+<div><b>Hitbox neden hedefi kendisi aramıyor?</b>Hasarı alan taraf karar verir: dokunulmaz mı, ölü mü, kimin canı? Hitbox sadece "buradayım, şu kadar hasar" der. Böylece aynı Hitbox her hedefte çalışır.</div>
+<div><b>Bir kılıç darbesi neden bir kez sayılıyor?</b><code>area_entered</code> sadece giriş anında tetiklenir. Hitbox açık kaldıkça içerideki hedef tekrar "girmez". Yeni darbe Hitbox'ı kapatıp açar.</div>
+<div><b>set_active neden deferred?</b>Saldırılar çoğu zaman fizik callback'i içinde açılıp kapanır. Fizik adımı sürerken alan ayarını değiştirmek Godot'da hata verir, bu yüzden bir sonraki güvenli ana ertelenir.</div>
+<div><b>Takımlar nasıl ayrılıyor?</b>Physics layer ve mask ile. Oyuncunun Hurtbox'ı sadece layer 6'yı (düşman saldırısı) görür. Kodda takım kontrolü yok.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 7</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
