@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://world/interactables/terminal.tscn" id="p_terminal"]
 [ext_resource type="PackedScene" path="res://world/props/memory_slab.tscn" id="p_memory_slab"]
 [ext_resource type="PackedScene" path="res://world/props/pillar.tscn" id="p_pillar"]
+[ext_resource type="PackedScene" path="res://world/props/shelf_rack.tscn" id="p_shelf_rack"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -93,6 +94,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -3)
 
 [node name="Pillar" parent="Props" instance=ExtResource("p_pillar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -3)
+
+[node name="ShelfRack" parent="Props" instance=ExtResource("p_shelf_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 0)
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 11.49, 9.64)
