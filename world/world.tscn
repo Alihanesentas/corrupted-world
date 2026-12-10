@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/regions/hub.tscn" id="p_hub"]
+[ext_resource type="PackedScene" path="res://world/regions/corridors.tscn" id="p_corridors"]
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
+[ext_resource type="PackedScene" path="res://world/regions/memory.tscn" id="p_memory"]
+[ext_resource type="PackedScene" path="res://world/regions/network.tscn" id="p_network"]
+[ext_resource type="PackedScene" path="res://world/regions/storage.tscn" id="p_storage"]
+[ext_resource type="PackedScene" path="res://world/regions/core.tscn" id="p_core"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.047, 0.051, 0.055, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.57, 0.6, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="ref_mat"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="CapsuleMesh" id="ref_mesh"]
+material = SubResource("ref_mat")
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxMesh" id="unit_box"]
+
+[node name="World" type="Node3D"]
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+
+[node name="Hub" parent="Navigation" instance=ExtResource("p_hub")]
+
+[node name="Corridors" parent="Navigation" instance=ExtResource("p_corridors")]
+
+[node name="Memory" parent="Navigation" instance=ExtResource("p_memory")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -60)
+
+[node name="Network" parent="Navigation" instance=ExtResource("p_network")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 0)
+
+[node name="Storage" parent="Navigation" instance=ExtResource("p_storage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 0)
+
+[node name="Core" parent="Navigation" instance=ExtResource("p_core")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 60)
+
+[node name="GreyboxPreview" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="GreyboxPreview"]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="GreyboxPreview"]
+transform = Transform3D(0.86603, -0.40958, 0.28679, 0, 0.57358, 0.81915, -0.5, -0.70941, 0.49673, 0, 20, 0)
+light_energy = 0.8
+
+[node name="Camera" type="Camera3D" parent="GreyboxPreview"]
+transform = Transform3D(1, 0, 0, 0, 0.64279, 0.76604, 0, -0.76604, 0.64279, 0, 11.49, 13.64)
+current = true
+fov = 30.0
+
+[node name="PlayerReference" type="MeshInstance3D" parent="GreyboxPreview"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 4)
+mesh = SubResource("ref_mesh")
+
+[node name="Ruler" type="Node3D" parent="GreyboxPreview"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 4)
+
+[node name="MinorLines" type="Node3D" parent="GreyboxPreview/Ruler"]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -14), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -13), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -12), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -11), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -9), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -8), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -7), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -6), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -4), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -3), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -2), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, -1), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 1), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 2), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 3), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 4), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 6), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 7), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 8), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 9), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 11), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 12), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 13), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.03, 0, 0, 14), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -14, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -13, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -12, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -11, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -9, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -8, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -7, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -6, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -4, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -3, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -2, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, -1, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 1, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 2, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 3, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 4, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 6, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 7, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 8, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 9, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 11, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 12, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 13, 0, 0), Transform3D(0.03, 0, 0, 0, 0.01, 0, 0, 0, 30, 14, 0, 0)])
+
+[node name="MajorLines" type="Node3D" parent="GreyboxPreview/Ruler"]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box")
+material = ExtResource("m_guide")
+transforms = Array[Transform3D]([Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.08, 0, 0, -15), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.08, 0, 0, -10), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.08, 0, 0, -5), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.08, 0, 0, 0), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.08, 0, 0, 5), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.08, 0, 0, 10), Transform3D(30, 0, 0, 0, 0.01, 0, 0, 0, 0.08, 0, 0, 15), Transform3D(0.08, 0, 0, 0, 0.01, 0, 0, 0, 30, -15, 0, 0), Transform3D(0.08, 0, 0, 0, 0.01, 0, 0, 0, 30, -10, 0, 0), Transform3D(0.08, 0, 0, 0, 0.01, 0, 0, 0, 30, -5, 0, 0), Transform3D(0.08, 0, 0, 0, 0.01, 0, 0, 0, 30, 0, 0, 0), Transform3D(0.08, 0, 0, 0, 0.01, 0, 0, 0, 30, 5, 0, 0), Transform3D(0.08, 0, 0, 0, 0.01, 0, 0, 0, 30, 10, 0, 0), Transform3D(0.08, 0, 0, 0, 0.01, 0, 0, 0, 30, 15, 0, 0)])
+
+[node name="LabelZm15" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.6, 0.01, -15)
+text = "ileri 15 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelXm15" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -15, 0.01, 0.6)
+text = "sol 15 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelZm10" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.6, 0.01, -10)
+text = "ileri 10 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelXm10" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -10, 0.01, 0.6)
+text = "sol 10 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelZm5" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.6, 0.01, -5)
+text = "ileri 5 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelXm5" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -5, 0.01, 0.6)
+text = "sol 5 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelZp5" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.6, 0.01, 5)
+text = "geri 5 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelXp5" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 5, 0.01, 0.6)
+text = "sag 5 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelZp10" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.6, 0.01, 10)
+text = "geri 10 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelXp10" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 10, 0.01, 0.6)
+text = "sag 10 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelZp15" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.6, 0.01, 15)
+text = "geri 15 m"
+font_size = 56
+outline_size = 0
+
+[node name="LabelXp15" type="Label3D" parent="GreyboxPreview/Ruler"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 15, 0.01, 0.6)
+text = "sag 15 m"
+font_size = 56
+outline_size = 0

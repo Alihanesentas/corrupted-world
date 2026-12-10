@@ -14,3 +14,4 @@ Every third-party or generated asset gets a row. Required by the rubric (README 
 | Environment props (terminal, memory slab, router pillar, shelf rack, cable, cable bridge, signal tower, floor strip, door, switch, pushable block, pickups) | own/generated | CC0 | `world/props/`, `world/interactables/` | Reusable level pieces built from Godot primitives |
 | Prop materials | own/generated | CC0 | `world/props/materials/` | Shared body, trim, glow, cable, chip, beacon and pickup materials |
 | cable_mesh.gd, repeat_mesh.gd | own/generated | CC0 | `world/props/` | Curved cable meshes and repeated prop details built at load time |
+| Greybox level (hub, corridors, Memory, Network, Storage, Core) and greybox_floor material | own/generated | CC0 | `world/world.tscn`, `world/regions/` | CSG block-out of the whole map |
