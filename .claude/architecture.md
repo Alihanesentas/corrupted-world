@@ -10,11 +10,11 @@ autoload/        events.gd, game_state.gd
 components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
-combat/          combo_data.gd, attacks/*.tres
-progression/     stats.gd, skill_data.gd, skills/*.tres
+combat/          attack_data.gd, attacks/*.tres
+progression/     stat_block.gd, skill_data.gd, skills/*.tres
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
-enemies/         bug/, worm/, trojan/, virus_boss/
+enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn, regions/, interactables/, props/ (decor pieces + materials/)
 ui/              hud/, menus/, world_ui/
@@ -27,6 +27,10 @@ docs/            tasarım dokümanları
 
 ## Autoload'lar
 - `Events` (`autoload/events.gd`): global sinyal otobüsü. Sadece ekleme yapılır.
+  **Ne zaman otobüs, ne zaman node sinyali:** gönderen ve dinleyen birbirini bilmemesi gereken
+  farklı sistemlerdeyse (dövüş → HUD, düşman → ilerleme, her şey → ses) `Events`. Aynı sahnede
+  ya da ebeveyn/çocuk ilişkisindeyse (Hurtbox → HealthComponent) node'un kendi sinyali.
+  Her sinyalin yayan/dinleyen listesi `events.gd`'de yorum olarak durur.
 - `GameState` (`autoload/game_state.gd`): oyun durumu (MENU, INTRO, PLAYING, PAUSED,
   GAME_OVER, VICTORY), bölge/görev bayrakları, sahne geçişleri.
 
@@ -75,8 +79,16 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
 `zoom_in`, `zoom_out`, `pause`, `open_progression`.
 
-## Veri (Resource) tipleri
-- `EnemyData`: hp, hız, görüş açısı/mesafesi, duyma yarıçapı, saldırı hasarı, xp.
-- `AttackData`: hasar, süre, hitbox aktif penceresi, combo sonraki adım.
-- `SkillData`: id, isim, açıklama, cooldown, açılma koşulu.
-- `StatBlock`: integrity (HP), power (hasar), clock (hız).
+## Veri (Resource) tipleri (3.4)
+Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.
+- `AttackData` (`combat/attack_data.gd`): damage, knockback, reach, duration, hitbox penceresi
+  `active_start`/`active_end` (saniye), combo: `next_attack` + `combo_window`.
+  `is_active_at(t)`, `can_chain_at(t)`. Oyuncu ve düşman aynı tipi kullanır.
+- `StatBlock` (`progression/stat_block.gd`): puanlar integrity/power/clock + formül
+  (`max_hp()`, `damage_multiplier()`, `speed_multiplier()`, `scale_damage()`). Puan
+  `add_point(stat)` ile harcanır, `changed` sinyali yayılır.
+- `EnemyData` (`enemies/enemy_data.gd`): `stats: StatBlock` (zorluk = daha çok puan),
+  `attack: AttackData`, xp_reward, patrol/chase hızı (clock ile ölçeklenir), görüş
+  mesafesi/açısı, duyma yarıçapı.
+- `SkillData` (`progression/skill_data.gd`): id, isim, açıklama, cooldown, opsiyonel
+  `attack`, açılma koşulu `unlock_region` + `required_level`, `is_unlocked()`.

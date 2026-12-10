@@ -1,17 +1,35 @@
 extends Node
 ## Global signal bus. Systems talk through these signals instead of holding
 ## references to each other. Rule: only add signals, never rename or change one.
+##
+## When to use the bus: the sender and the listeners live in different systems
+## that should not know about each other (combat -> HUD, enemy -> progression,
+## anything -> audio). Parent/child or same-scene links (Hurtbox -> Health,
+## Health -> its own enemy) use the node's own signals instead.
+##
+## Each signal lists who emits it and who is expected to listen.
 
+## Emitter: player HealthComponent owner. Listeners: HUD health bar, camera shake.
 signal player_damaged(current_hp: int, max_hp: int)
+## Emitter: player. Listeners: GameState (respawn or game over), HUD, audio.
 signal player_died
+## Emitter: enemy on death. Listeners: progression (XP), quest state, VFX.
 signal enemy_killed(enemy_id: StringName, xp: int, position: Vector3)
-## Emitted by anything that makes a sound enemies can hear.
+## Emitted by anything that makes a sound enemies can hear (steps, hits, alarms).
+## Listeners: enemy Perception (hearing check against radius).
 signal noise_emitted(position: Vector3, radius: float, source: Node3D)
+## Emitter: progression. Listeners: HUD XP bar.
 signal xp_changed(current: int, to_next: int, level: int)
+## Emitter: progression. Listeners: HUD, progression screen, audio.
 signal level_up(new_level: int)
+## Emitter: progression. Listeners: player skill slots, HUD.
 signal skill_unlocked(skill_id: StringName)
 ## region_id is &"memory", &"network" or &"storage".
+## Emitter: repair terminal. Listeners: GameState flags, region visuals (calm the
+## corruption), Core door, music.
 signal region_repaired(region_id: StringName)
+## Emitter: dialogue system. Listeners: player input (lock/unlock), HUD.
 signal dialogue_started(npc_id: StringName)
 signal dialogue_finished(npc_id: StringName)
+## Emitter: Virus boss. Listeners: GameState (VICTORY), music.
 signal boss_defeated
