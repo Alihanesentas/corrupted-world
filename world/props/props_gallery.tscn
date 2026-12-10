@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://world/props/shelf_rack.tscn" id="p_shelf_rack"]
 [ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
 [ext_resource type="PackedScene" path="res://world/props/cable_bridge.tscn" id="p_cable_bridge"]
+[ext_resource type="PackedScene" path="res://world/props/landmark_tower.tscn" id="p_landmark_tower"]
 [ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
 
 [sub_resource type="Environment" id="env"]
@@ -119,6 +120,9 @@ line_material = ExtResource("m_line_yellow")
 
 [node name="CableBridge" parent="Props" instance=ExtResource("p_cable_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -9)
+
+[node name="LandmarkTower" parent="Props" instance=ExtResource("p_landmark_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -8)
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 11.49, 9.64)
