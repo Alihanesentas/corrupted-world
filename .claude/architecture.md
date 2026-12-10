@@ -8,7 +8,7 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 project.godot
 autoload/        events.gd, game_state.gd
 components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd
-player/          samurai.tscn, samurai.gd, states/
+player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          combo_data.gd, attacks/*.tres
 progression/     stats.gd, skill_data.gd, skills/*.tres
