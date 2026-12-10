@@ -6,7 +6,7 @@ Görsel kaynak kararı: **hibrit**. Karakterler (rig + animasyon) hazır CC0 pak
 Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · (1.4 + 1.6) → 1.7 → 1.8
 
 - [x] **1.1** Art direction: bölge renk paletleri (Memory/Network/Storage/Core), ASCII karakter setleri, monospace font seçimi (lisanslı). `docs/art-direction.md`. **S** · Sahip: x
-- [ ] **1.2** Karakter asset araştırması: oyuncu (hafif figür; rigged, idle/walk/run/attack/dodge/hit/death), Bug, Worm, Helper NPC, guide, Virus boss. Yoksa primitive/prosedürel alternatif. Lisanslar `assets/CREDITS.md`'ye. **M** · Sahip: x
+- [x] **1.2** Karakter asset araştırması: oyuncu (hafif figür; rigged, idle/walk/run/attack/dodge/hit/death), Bug, Worm, Helper NPC, guide, Virus boss. Yoksa primitive/prosedürel alternatif. Lisanslar `assets/CREDITS.md`'ye. **M** · Sahip: x
   > **Oyuncu (bitti, 9 Ara 2026):** Quaternius UAL Standard mankeni (CC0, 13,7k üçgen, yüzsüz, 43 animasyon: idle/walk/jog/sprint, Roll, Punch_Jab/Cross, Sword_Attack, Spell_Simple_*, Pistol_Aim_*, Hit_Chest/Head, Death01, Jump_*, Fixing_Kneeling, Interact). Wrapper `player/player_model.tscn` 1,80 m, `value_lift` ile açık gri. Kablo gibi siluet parçaları primitive olarak eklenecek. (Önceki KayKit Knight ve Grab3D samuray denemeleri kaldırıldı.)
   > **Düşman/NPC modelleri (10 Ara 2026, hepsi CC0, x seçti):** wrapper'lar `value_lift` (+ yeni `tint`) ile, ölçü `docs/level-metrics.md`'ye göre.
   > - Bug = Sci-Fi Essentials `Enemy_Trilobite` → `enemies/bug/bug_model.tscn` (1,0 m). Anim: Idle, Walk, Run, Look (Investigate), Attack, AttackAuto, Hit, TurnOff (ölüm), Hanging.
@@ -14,7 +14,8 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · 
   > - Helper = Animated Robot `Robot` → `npcs/helper/helper_model.tscn` (1,2 m, orta değer, soğuk ton). Anim: `RobotArmature|Robot_*` Idle, Walking, Running, Wave, Yes, No, ThumbsUp, Sitting (saklanma), Death vb.
   > - Virus boss = Sci-Fi Essentials `Enemy_QuadShell` ×3 (4,6 m, koyu kabuk) + `Body` kemiğine bağlı parlayan çekirdek → `enemies/virus_boss/virus_boss_model.tscn`. Anim: Idle, Walk, Run, Charge, Attack, Hit, Look, TurnOff. Faz efektleri 9. aşamada.
   > - Trojan ([K]) = sahnedeki bir prop'un kendisi. Sci-Fi Essentials'ta `Enemy_EyeDrone` da var (indirildi, repoya alınmadı).
-  > - **Kalan: Guide** (öneri: UAL mankeni farklı ton/emission ile, ya da repodaki KayKit Mage).
+  > - Guide = UAL mankeni, soluk yeşil ton + güçlü rim → `npcs/guide/guide_model.tscn` (1,80 m). Anim: oyuncuyla aynı (Idle_Talking, Spell_Simple_Idle, Interact).
+  > - Not: Godot import'ta `_Loop` ekini siler (`Idle_Loop` → `Idle`), döngü listelerinde import edilmiş isim kullanılır.
 - [ ] **1.3** Çevre asset araştırması: modüler tech/sci-fi kit, prop'lar (terminal, kapı, kutu, pickup, kablo, sunucu rafı). **M** · Sahip: y
 - [x] **1.4** Import hattı: glTF import ayarları, ölçek kontrolü, collision üretimi, materyal düzeni, klasör yerleşimi. **S** · Sahip: x
 - [x] **1.5** Harita layout taslağı: hub + Memory + Network + Storage + Core, yol akışı, landmark'lar, düşman ve NPC yerleri, 5-10 dk oynanış. Diyagram. **M** · [P] · R: Level · Sahip: x
