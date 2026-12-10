@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://world/regions/memory.tscn" id="p_memory"]
 [ext_resource type="PackedScene" path="res://world/regions/network.tscn" id="p_network"]
 [ext_resource type="PackedScene" path="res://world/regions/storage.tscn" id="p_storage"]
+[ext_resource type="PackedScene" path="res://world/regions/core.tscn" id="p_core"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -44,6 +45,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 0)
 
 [node name="Storage" parent="Navigation" instance=ExtResource("p_storage")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 0)
+
+[node name="Core" parent="Navigation" instance=ExtResource("p_core")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 60)
 
 [node name="GreyboxPreview" type="Node3D" parent="."]
 
