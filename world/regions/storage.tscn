@@ -1,0 +1,925 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+
+[node name="Storage" type="Node3D"]
+
+[node name="Geometry" type="CSGCombiner3D" parent="."]
+use_collision = true
+collision_layer = 1
+
+[node name="Floor" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Walls" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Ramps" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Platforms" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="RegionFloor" type="CSGBox3D" parent="Geometry/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+size = Vector3(41, 0.2, 41)
+material = ExtResource("m_floor")
+
+[node name="OuterWallNorth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -20.25)
+size = Vector3(41, 3.5, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+size = Vector3(41, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="OuterWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 20.25)
+size = Vector3(41, 3.5, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+size = Vector3(41, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="OuterWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.25, 1.75, 0)
+size = Vector3(0.5, 3.5, 41)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+size = Vector3(0.5, 0.06, 41)
+material = ExtResource("m_trim")
+
+[node name="OuterWallEastA" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.25, 1.75, -11.75)
+size = Vector3(0.5, 3.5, 17.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallEastA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+size = Vector3(0.5, 0.06, 17.5)
+material = ExtResource("m_trim")
+
+[node name="OuterWallEastB" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.25, 1.75, 11.75)
+size = Vector3(0.5, 3.5, 17.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallEastB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+size = Vector3(0.5, 0.06, 17.5)
+material = ExtResource("m_trim")
+
+[node name="Note" type="Node" parent="."]
+editor_description = "Greybox by y (1.6). Dressing in 1.7 is x's. Maze walls: 3 shelf-sized pieces per edge, 2 m tall, 0.8 m deep, 5 m corridors. Measurements: docs/level-metrics.md."
+
+[node name="MazeWalls" type="CSGCombiner3D" parent="Geometry/Walls"]
+
+[node name="VaultRoom" type="CSGCombiner3D" parent="Geometry/Walls"]
+
+[node name="WallV03a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, -2.20952)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV03a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV03b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 0)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV03b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV03c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 2.20952)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV03c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV04a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV04a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV04b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV04b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV04c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV04c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV05a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 9.44762)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV05a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV05b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 11.65714)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV05b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV05c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 13.86667)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV05c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV06a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 15.14286)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV06a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallV06b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 17.08571)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV06b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallV06c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.57143, 1, 19.02857)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV06c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallV12a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, -8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV12a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV12b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, -5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV12b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV12c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, -3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV12c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV14a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, 3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV14a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV14b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, 5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV14b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV14c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, 8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV14c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV15a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, 9.44762)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV15a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV15b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, 11.65714)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV15b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV15c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1, 13.86667)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV15c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV20a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.91429, 1, -19.02857)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV20a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallV20b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.91429, 1, -17.08571)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV20b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallV20c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.91429, 1, -15.14286)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV20c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallH22a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0381, 1, -2.91429)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH22a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH22b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82857, 1, -2.91429)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH22b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH22c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.61905, 1, -2.91429)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH22c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH24a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0381, 1, 8.74286)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH24a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH24b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82857, 1, 8.74286)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH24b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH24c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.61905, 1, 8.74286)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH24c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallV24a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.91429, 1, 3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV24a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV24b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.91429, 1, 5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV24b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV24c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.91429, 1, 8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV24c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallH31a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.20952, 1, -8.74286)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH31a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH31b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -8.74286)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH31b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH31c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.20952, 1, -8.74286)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH31c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallV32a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, -8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV32a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV32b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, -5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV32b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV32c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, -3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV32c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV33a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, -2.20952)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV33a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV33b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 0)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV33b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV33c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 2.20952)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV33c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV34a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV34a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV34b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV34b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV34c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV34c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallH35a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.20952, 1, 14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH35a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH35b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH35b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH35c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.20952, 1, 14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH35c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallV35a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 9.44762)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV35a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV35b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 11.65714)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV35b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV35c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.91429, 1, 13.86667)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV35c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallH40a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.61905, 1, -14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH40a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH40b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.82857, 1, -14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH40b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH40c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0381, 1, -14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH40c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallV42a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.74286, 1, -8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV42a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV42b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.74286, 1, -5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV42b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV42c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.74286, 1, -3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV42c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV43a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.74286, 1, -2.20952)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV43a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV43b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.74286, 1, 0)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV43b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV43c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.74286, 1, 2.20952)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV43c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallH45a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.61905, 1, 14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH45a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH45b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.82857, 1, 14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH45b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH45c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0381, 1, 14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH45c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH50a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.44762, 1, -14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH50a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH50b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65714, 1, -14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH50b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH50c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.86667, 1, -14.57143)
+size = Vector3(2.20952, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH50c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(2.20952, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallV52a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, -8.0381)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV52a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV52b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, -5.82857)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV52b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV52c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, -3.61905)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV52c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV55a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, 9.44762)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV55a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV55b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, 11.65714)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV55b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV55c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, 13.86667)
+size = Vector3(0.8, 2, 2.20952)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV55c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 2.20952)
+material = ExtResource("m_trim")
+
+[node name="WallV56a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, 15.14286)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV56a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallV56b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, 17.08571)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV56b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallV56c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.57143, 1, 19.02857)
+size = Vector3(0.8, 2, 1.94286)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallV56c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 1.94286)
+material = ExtResource("m_trim")
+
+[node name="WallH62a" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.14286, 1, -2.91429)
+size = Vector3(1.94286, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH62a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(1.94286, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH62b" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.08571, 1, -2.91429)
+size = Vector3(1.94286, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH62b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(1.94286, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="WallH62c" type="CSGBox3D" parent="Geometry/Walls/MazeWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.02857, 1, -2.91429)
+size = Vector3(1.94286, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/MazeWalls/WallH62c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(1.94286, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="VaultWallEast" type="CSGBox3D" parent="Geometry/Walls/VaultRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 1.75, -14.17143)
+size = Vector3(0.8, 3.5, 11.65714)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/VaultRoom/VaultWallEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+size = Vector3(0.8, 0.06, 11.65714)
+material = ExtResource("m_trim")
+
+[node name="DoorCut" type="CSGBox3D" parent="Geometry/Walls/VaultRoom/VaultWallEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 2.51429)
+size = Vector3(1.2, 2.6, 2)
+operation = 2
+material = ExtResource("m_body")
+
+[node name="VaultWallSouth" type="CSGBox3D" parent="Geometry/Walls/VaultRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.17143, 1.75, -8.74286)
+size = Vector3(11.65714, 3.5, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/VaultRoom/VaultWallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+size = Vector3(11.65714, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="Terminal" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.5, 0, -11.65714)
+
+[node name="VaultDoor" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.74286, 0, -11.65714)
+
+[node name="LandmarkTower" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -17.5)
+
+[node name="Switch" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.48571, 0, 18.48571)
+
+[node name="BugSpawn1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.82857, 0, -11.65714)
+
+[node name="BugSpawn2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.82857)
+
+[node name="BugSpawn3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.65714, 0, 11.65714)
+
+[node name="WormSwarmSpawn1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65714, 0, 11.65714)
+
+[node name="TrojanSpawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48571, 0, 17.48571)
+
+[node name="PickupXP1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82857, 0, 5.82857)
+
+[node name="PickupXP2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48571, 0, -5.82857)
+
+[node name="PickupHeal1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82857, 0, -17.48571)
