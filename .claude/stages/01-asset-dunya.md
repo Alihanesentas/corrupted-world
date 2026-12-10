@@ -8,15 +8,13 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.9, 1.10, 1.11, 1.12) · 
 - [x] **1.1** Art direction: bölge renk paletleri (Memory/Network/Storage/Core), ASCII karakter setleri, monospace font seçimi (lisanslı). `docs/art-direction.md`. **S** · Sahip: x
 - [ ] **1.2** Karakter asset araştırması: oyuncu (hafif figür; rigged, idle/walk/run/attack/dodge/hit/death), Bug, Worm, Helper NPC, guide, Virus boss. Yoksa primitive/prosedürel alternatif. Lisanslar `assets/CREDITS.md`'ye. **M** · Sahip: x
   > **Oyuncu (bitti, 9 Ara 2026):** Quaternius UAL Standard mankeni (CC0, 13,7k üçgen, yüzsüz, 43 animasyon: idle/walk/jog/sprint, Roll, Punch_Jab/Cross, Sword_Attack, Spell_Simple_*, Pistol_Aim_*, Hit_Chest/Head, Death01, Jump_*, Fixing_Kneeling, Interact). Wrapper `player/player_model.tscn` 1,80 m, `value_lift` ile açık gri. Kablo gibi siluet parçaları primitive olarak eklenecek. (Önceki KayKit Knight ve Grab3D samuray denemeleri kaldırıldı.)
-  > **Kalanlar için Quaternius adayları (10 Ara 2026, hepsi CC0, henüz indirilmedi):**
-  > - Bug → Easy Enemy Pack `Spider.fbx` (yedek: `Wasp.fbx`). https://quaternius.com/packs/easyenemy.html
-  > - Worm → Easy Enemy Pack `Snake.fbx` / `Snake_angry.fbx` (sürü için küçük ölçek).
-  > - Helper → Animated Robot Pack `Robot.fbx` (tek, "cute" robot). https://quaternius.com/packs/animatedrobot.html
-  > - Guide → UAL mankeni farklı ton/emission ile (aynı iskelet, ek indirme yok) veya repodaki KayKit Mage.
-  > - Virus boss → primitive + prosedürel (art direction: koyu kabuk, parlak çekirdek). Hazır yedek: Ultimate Monsters `Dragon_Evolved` / `BlueDemon` (glTF). https://quaternius.com/packs/ultimatemonsters.html
-  > - Trojan ([K]) → sahnedeki bir prop'un kendisi (kutu/terminal), ayrı model gerekmez.
-  > - Bakılacak: Sci-Fi Essentials Kit (itch, ücretsiz Standard 159 MB) "animated robot enemies" içeriyor ama model isimleri görülemedi; Bug/Trojan için daha uygun olabilir.
-  > Easy Enemy ve Robot paketlerinde glTF yok, FBX var (Godot 4 FBX'i doğrudan import eder). Sadece kullanılan `.fbx` dosyaları `assets/models/quaternius/` altına eklenecek.
+  > **Düşman/NPC modelleri (10 Ara 2026, hepsi CC0, x seçti):** wrapper'lar `value_lift` (+ yeni `tint`) ile, ölçü `docs/level-metrics.md`'ye göre.
+  > - Bug = Sci-Fi Essentials `Enemy_Trilobite` → `enemies/bug/bug_model.tscn` (1,0 m). Anim: Idle, Walk, Run, Look (Investigate), Attack, AttackAuto, Hit, TurnOff (ölüm), Hanging.
+  > - Worm = Easy Enemy `Snake` → `enemies/worm/worm_model.tscn` (0,6 m, sürü). Anim: `SnakeArmature|Snake_*` Idle, Walk, Attack, Jump. Death yok → ölüm efekti shader/dağılma.
+  > - Helper = Animated Robot `Robot` → `npcs/helper/helper_model.tscn` (1,2 m, orta değer, soğuk ton). Anim: `RobotArmature|Robot_*` Idle, Walking, Running, Wave, Yes, No, ThumbsUp, Sitting (saklanma), Death vb.
+  > - Virus boss = Sci-Fi Essentials `Enemy_QuadShell` ×3 (4,6 m, koyu kabuk) + `Body` kemiğine bağlı parlayan çekirdek → `enemies/virus_boss/virus_boss_model.tscn`. Anim: Idle, Walk, Run, Charge, Attack, Hit, Look, TurnOff. Faz efektleri 9. aşamada.
+  > - Trojan ([K]) = sahnedeki bir prop'un kendisi. Sci-Fi Essentials'ta `Enemy_EyeDrone` da var (indirildi, repoya alınmadı).
+  > - **Kalan: Guide** (öneri: UAL mankeni farklı ton/emission ile, ya da repodaki KayKit Mage).
 - [ ] **1.3** Çevre asset araştırması: modüler tech/sci-fi kit, prop'lar (terminal, kapı, kutu, pickup, kablo, sunucu rafı). **M** · Sahip: y
 - [x] **1.4** Import hattı: glTF import ayarları, ölçek kontrolü, collision üretimi, materyal düzeni, klasör yerleşimi. **S** · Sahip: x
 - [x] **1.5** Harita layout taslağı: hub + Memory + Network + Storage + Core, yol akışı, landmark'lar, düşman ve NPC yerleri, 5-10 dk oynanış. Diyagram. **M** · [P] · R: Level · Sahip: x
