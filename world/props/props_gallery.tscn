@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
+[ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_interact"]
+[ext_resource type="PackedScene" path="res://world/interactables/terminal.tscn" id="p_terminal"]
+[ext_resource type="PackedScene" path="res://world/props/memory_slab.tscn" id="p_memory_slab"]
+[ext_resource type="PackedScene" path="res://world/props/pillar.tscn" id="p_pillar"]
+[ext_resource type="PackedScene" path="res://world/props/shelf_rack.tscn" id="p_shelf_rack"]
+[ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
+[ext_resource type="PackedScene" path="res://world/props/cable_bridge.tscn" id="p_cable_bridge"]
+[ext_resource type="PackedScene" path="res://world/props/landmark_tower.tscn" id="p_landmark_tower"]
+[ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_floor_strip"]
+[ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
+[ext_resource type="PackedScene" path="res://world/interactables/switch.tscn" id="p_switch"]
+[ext_resource type="PackedScene" path="res://world/interactables/pushable_block.tscn" id="p_pushable_block"]
+[ext_resource type="PackedScene" path="res://world/interactables/pickup.tscn" id="p_pickup"]
+[ext_resource type="PackedScene" path="res://world/interactables/pickup_heal.tscn" id="p_pickup_heal"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.047, 0.051, 0.055, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.57, 0.6, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.18, 0.185, 0.19, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("floor_mat")
+size = Vector3(60, 0.2, 24)
+
+[sub_resource type="StandardMaterial3D" id="ref_mat"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="CapsuleMesh" id="ref_mesh"]
+material = SubResource("ref_mat")
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxMesh" id="swatch_mesh"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="Curve3D" id="floor_cable_curve"]
+bake_interval = 0.02
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.6, 0, 0.3, -2.5, 0.04, 0, -0.6, 0, 0.4, 0.6, 0, -0.4, -0.5, 0.04, 0.4, -0.5, 0, -0.3, 0.5, 0, 0.3, 1.2, 0.04, -0.3, -0.4, 0, -0.2, 0, 0, 0, 2.5, 0.04, 0.3),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(60, 0.2, 24)
+
+[node name="PropsGallery" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 0)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("floor_mesh")
+
+[node name="FloorBody" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("floor_shape")
+
+[node name="PlayerReference" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.9, 0)
+mesh = SubResource("ref_mesh")
+
+[node name="PlayerReferenceLabel" type="Label3D" parent="PlayerReference"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+billboard = 1
+text = "player 1.8 m"
+font_size = 48
+
+[node name="MaterialSwatches" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 3)
+
+[node name="Body" type="MeshInstance3D" parent="MaterialSwatches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.4, 0)
+mesh = SubResource("swatch_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="TrimDim" type="MeshInstance3D" parent="MaterialSwatches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.4, 0)
+mesh = SubResource("swatch_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="GlowGuide" type="MeshInstance3D" parent="MaterialSwatches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.4, 0)
+mesh = SubResource("swatch_mesh")
+surface_material_override/0 = ExtResource("m_guide")
+
+[node name="GlowInteract" type="MeshInstance3D" parent="MaterialSwatches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.4, 0)
+mesh = SubResource("swatch_mesh")
+surface_material_override/0 = ExtResource("m_interact")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Terminal" parent="Props" instance=ExtResource("p_terminal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="MemorySlab" parent="Props" instance=ExtResource("p_memory_slab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -3)
+
+[node name="Pillar" parent="Props" instance=ExtResource("p_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -3)
+
+[node name="ShelfRack" parent="Props" instance=ExtResource("p_shelf_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 0)
+
+[node name="CableHanging" parent="Props" instance=ExtResource("p_cable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="CableFloor" parent="Props" instance=ExtResource("p_cable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.5)
+curve = SubResource("floor_cable_curve")
+line_material = ExtResource("m_line_yellow")
+
+[node name="CableBridge" parent="Props" instance=ExtResource("p_cable_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -9)
+
+[node name="LandmarkTower" parent="Props" instance=ExtResource("p_landmark_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -8)
+
+[node name="FloorStrip1" parent="Props" instance=ExtResource("p_floor_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2)
+
+[node name="FloorStrip2" parent="Props" instance=ExtResource("p_floor_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 6)
+
+[node name="Door" parent="Props" instance=ExtResource("p_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 3)
+
+[node name="Switch" parent="Props" instance=ExtResource("p_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 6)
+
+[node name="PushableBlock" parent="Props" instance=ExtResource("p_pushable_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 6)
+
+[node name="Pickup" parent="Props" instance=ExtResource("p_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 6)
+
+[node name="PickupHeal" parent="Props" instance=ExtResource("p_pickup_heal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 6)
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 11.49, 9.64)
+fov = 30.0
+current = true

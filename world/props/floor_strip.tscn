@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="m_guide"]
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="via_mesh"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.024
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="pad_mesh"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.024
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="packet_mesh"]
+size = Vector3(0.07, 0.028, 0.28)
+
+[node name="FloorStrip" type="Node3D"]
+
+[node name="Traces" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(0.04, 0, 0, 0, 0.012, 0, -0, 0, 4, -0.28, 0.006, 0), Transform3D(0.04, 0, 0, 0, 0.012, 0, -0, 0, 4, 0, 0.006, 0), Transform3D(0.04, 0, 0, 0, 0.012, 0, -0, 0, 4, 0.28, 0.006, 0), Transform3D(0.02828, 0, -0.1683, 0, 0.012, 0, 0.02828, 0, 0.1683, -0.35, 0.006, -1.67), Transform3D(0.04, 0, 0, 0, 0.012, 0, -0, 0, 1.04, -0.42, 0.006, -1.1), Transform3D(0.02828, 0, 0.1683, 0, 0.012, 0, -0.02828, 0, 0.1683, 0.35, 0.006, 0.32), Transform3D(0.04, 0, 0, 0, 0.012, 0, -0, 0, 1, 0.42, 0.006, 0.87), Transform3D(0.02828, 0, 0.1683, 0, 0.012, 0, -0.02828, 0, 0.1683, 0.07, 0.006, -0.23), Transform3D(0.04, 0, 0, 0, 0.012, 0, -0, 0, 0.75, 0.14, 0.006, 0.195)])
+
+[node name="Pads" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("pad_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.012, -0.6), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.012, -1.74), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.012, 1.35), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.012, 0.25), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.012, 0.55), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -0.3)])
+
+[node name="Vias" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("via_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.012, -0.9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.012, 0.9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.012, -1.2), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.012, -0.2)])
+
+[node name="Signal" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("packet_mesh")
+material = ExtResource("m_guide")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -1.333), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 1.333)])
