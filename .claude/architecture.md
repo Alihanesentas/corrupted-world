@@ -27,6 +27,10 @@ docs/            tasarım dokümanları
 
 ## Autoload'lar
 - `Events` (`autoload/events.gd`): global sinyal otobüsü. Sadece ekleme yapılır.
+  **Ne zaman otobüs, ne zaman node sinyali:** gönderen ve dinleyen birbirini bilmemesi gereken
+  farklı sistemlerdeyse (dövüş → HUD, düşman → ilerleme, her şey → ses) `Events`. Aynı sahnede
+  ya da ebeveyn/çocuk ilişkisindeyse (Hurtbox → HealthComponent) node'un kendi sinyali.
+  Her sinyalin yayan/dinleyen listesi `events.gd`'de yorum olarak durur.
 - `GameState` (`autoload/game_state.gd`): oyun durumu (MENU, INTRO, PLAYING, PAUSED,
   GAME_OVER, VICTORY), bölge/görev bayrakları, sahne geçişleri.
 
