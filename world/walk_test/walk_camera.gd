@@ -34,18 +34,18 @@ func _process(_delta: float) -> void:
 ## under the target. Returns width at the far edge, at the player and at the near edge, plus metres
 ## visible ahead of and behind the player.
 func ground_footprint() -> Dictionary:
-	var size := get_viewport().get_visible_rect().size
+	var view_size := get_viewport().get_visible_rect().size
 	var floor_y := target.global_position.y if target else 0.0
 	var p := func(screen: Vector2) -> Vector3:
 		var o := project_ray_origin(screen)
 		var n := project_ray_normal(screen)
 		return o + n * ((floor_y - o.y) / n.y)
 	var far_l: Vector3 = p.call(Vector2(0, 0))
-	var far_r: Vector3 = p.call(Vector2(size.x, 0))
-	var near_l: Vector3 = p.call(Vector2(0, size.y))
-	var near_r: Vector3 = p.call(Vector2(size.x, size.y))
-	var mid_l: Vector3 = p.call(Vector2(0, size.y / 2))
-	var mid_r: Vector3 = p.call(Vector2(size.x, size.y / 2))
+	var far_r: Vector3 = p.call(Vector2(view_size.x, 0))
+	var near_l: Vector3 = p.call(Vector2(0, view_size.y))
+	var near_r: Vector3 = p.call(Vector2(view_size.x, view_size.y))
+	var mid_l: Vector3 = p.call(Vector2(0, view_size.y / 2))
+	var mid_r: Vector3 = p.call(Vector2(view_size.x, view_size.y / 2))
 	var feet := target.global_position if target else Vector3.ZERO
 	return {
 		"far_width": far_l.distance_to(far_r),
