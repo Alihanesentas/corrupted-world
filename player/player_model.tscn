@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
 [ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
 [ext_resource type="AnimationNodeBlendTree" path="res://player/player_anim_tree.tres" id="4_tree"]
+[ext_resource type="PackedScene" path="res://combat/katana.tscn" id="5_katana"]
 
 [sub_resource type="ShaderMaterial" id="lift_mat"]
 shader = ExtResource("3_shader")
@@ -13,12 +14,6 @@ shader_parameter/max_value = 0.9
 
 [node name="Mannequin" parent="." instance=ExtResource("1_model")]
 scale = Vector3(0.9836, 0.9836, 0.9836)
-
-[node name="LeftHand" type="BoneAttachment3D" parent="Mannequin/Armature/Skeleton3D"]
-bone_name = "hand_l"
-
-[node name="RightHand" type="BoneAttachment3D" parent="Mannequin/Armature/Skeleton3D"]
-bone_name = "hand_r"
 
 [node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("2_visuals")
@@ -30,3 +25,16 @@ looping_animations = Array[StringName]([&"Idle", &"Walk", &"Jog_Fwd", &"Sprint",
 root_node = NodePath("../Mannequin")
 tree_root = ExtResource("4_tree")
 anim_player = NodePath("../Mannequin/AnimationPlayer")
+
+[node name="LeftHand" type="BoneAttachment3D" parent="."]
+bone_name = "hand_l"
+use_external_skeleton = true
+external_skeleton = NodePath("../Mannequin/Armature/Skeleton3D")
+
+[node name="RightHand" type="BoneAttachment3D" parent="."]
+bone_name = "hand_r"
+use_external_skeleton = true
+external_skeleton = NodePath("../Mannequin/Armature/Skeleton3D")
+
+[node name="KillBlade" parent="RightHand" instance=ExtResource("5_katana")]
+transform = Transform3D(0.7, 0, 0, 0, 0, -0.7, 0, 0.7, 0, 0, 0.08, 0)

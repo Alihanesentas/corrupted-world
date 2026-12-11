@@ -115,7 +115,7 @@ left_weapon = ExtResource("16_blade")
 right_weapon = ExtResource("17_cable")
 
 [node name="Cable" parent="." node_paths=PackedStringArray("anchor") instance=ExtResource("18_cable_scene")]
-anchor = NodePath("../PlayerModel/Mannequin/Armature/Skeleton3D/LeftHand")
+anchor = NodePath("../PlayerModel/LeftHand")
 
 [node name="CableHitbox" type="Area3D" parent="."]
 top_level = true
