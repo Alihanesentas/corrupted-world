@@ -4,7 +4,7 @@
 animation = &"Jump"
 
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_1ie0b"]
-xfade_time = 0.1
+xfade_time = 0.2
 input_0/name = "Land"
 input_0/auto_advance = true
 input_0/break_loop_at_end = false

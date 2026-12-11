@@ -9,11 +9,11 @@ extends CharacterBody3D
 ## Top speed in m/s (docs/level-metrics.md).
 @export var max_speed: float = 6.0
 ## Seconds from standing to top speed.
-@export var accel_time: float = 0.1
+@export var accel_time: float = 0.18
 ## Seconds from top speed to standing when the stick is let go.
-@export var decel_time: float = 0.08
+@export var decel_time: float = 0.14
 ## Turn speed toward the movement direction (higher = snappier).
-@export var turn_speed: float = 14.0
+@export var turn_speed: float = 10.0
 
 @export_group("Air")
 ## Jump apex in metres (docs/level-metrics.md).
