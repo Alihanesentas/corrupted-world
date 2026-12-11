@@ -9,6 +9,9 @@
 - [x] **4.4** Dodge: i-frame, cooldown. **S** · R: Kontrol · Sahip: x
   > **Bitti (11 Ara 2026):** `player/states/dodge.gd`. Kararlar (x): WASD yönü, yoksa ileri; yerde, ayrıca havada zıplama başına 1 kez (11 Ara, yerçekimi dash sırasında da işler, i-frame aynı); 4 m / 0,35 sn; i-frame ilk 0,25 sn (`HealthComponent.make_invulnerable`); cooldown 0,6 sn; tuş tamponu 0,1 sn. Test: `tools/tests/test_player_dodge.gd`.
 - [ ] **4.5** Dövüş: veri kablosu ve yazılım araçlarıyla combo'lar (hafif 3 vuruş, ağır saldırı), mouse yönüne saldırı, kablonun prosedürel çizimi ve fiziği (kendi kodumuz), input buffer, hitbox açık pencereleri (`AttackData`). Araç seti tasarım kararı (insana sorulur). **L** · [P] · R: Kontrol, Görsel · Sahip: x
+  > Kararlar (x, 11 Ara): 4 silah (kablo, kill blade, fetch kancası, format çekici), sol/sağ tık 2 slot, combo'lar silah başına (zincir 4-5 vuruş + diğer silahtan bağlantı vuruşları), saldırırken yavaş yürüme, fareye dönme, dodge iptal eder. Kablo + blade baştan, kanca + çekiç dünyada bulunur (yer: y ile). Detay: `docs/design.md` Weapons and combos. Sıra: PR1 çekirdek (WeaponData, combo, Attack state, hitbox, manken, animasyon, kablo + blade verisi) → PR2 kablo fiziği → PR3 envanter (4.11) → PR4 kanca + çekiç (4.12).
+- [ ] **4.11** Envanter ekranı (`I`): 4 silahı gösterir, sol/sağ tık slotlarına takar (`WeaponInventory` component). **M** · R: UI · Sahip: x
+- [ ] **4.12** Fetch kancası ve format çekici (combo verisi + kendi mekanikleri); bulunma yerleri y ile. **M** · [K] · Sahip: x
 - [ ] **4.6** Repair strike: düşmana ekstra hasar, terminali tamir eder. **S** · Sahip: x
 - [ ] **4.7** Game feel: hitstop, kamera sarsıntısı, knockback. **M** · R: Görsel · Sahip: x
 - [ ] **4.8** Etkileşim: `interact` ile terminal/NPC, `RigidBody3D` kutuları itme. **S** · R: Fizik · Sahip: x
