@@ -14,6 +14,12 @@ shader_parameter/max_value = 0.9
 [node name="Mannequin" parent="." instance=ExtResource("1_model")]
 scale = Vector3(0.9836, 0.9836, 0.9836)
 
+[node name="LeftHand" type="BoneAttachment3D" parent="Mannequin/Armature/Skeleton3D"]
+bone_name = "hand_l"
+
+[node name="RightHand" type="BoneAttachment3D" parent="Mannequin/Armature/Skeleton3D"]
+bone_name = "hand_r"
+
 [node name="ModelVisuals" type="Node" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("2_visuals")
 model = NodePath("../Mannequin")

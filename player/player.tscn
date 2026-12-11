@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://components/hitbox.gd" id="15_hitbox"]
 [ext_resource type="Resource" path="res://combat/weapons/kill_blade.tres" id="16_blade"]
 [ext_resource type="Resource" path="res://combat/weapons/data_cable.tres" id="17_cable"]
+[ext_resource type="PackedScene" path="res://combat/cable/data_cable.tscn" id="18_cable_scene"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -106,3 +107,7 @@ hitbox = NodePath("../AttackHitbox")
 hitbox_shape = NodePath("../AttackHitbox/CollisionShape3D")
 left_weapon = ExtResource("16_blade")
 right_weapon = ExtResource("17_cable")
+
+[node name="Cable" parent="." node_paths=PackedStringArray("anchor") instance=ExtResource("18_cable_scene")]
+anchor = NodePath("../PlayerModel/Mannequin/Armature/Skeleton3D/LeftHand")
+length = 0.75
