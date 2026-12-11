@@ -15,10 +15,10 @@
 - [ ] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
   > 11 Ara 2026 (y): ölü bağlantı odasının ödülü (`RewardClock`) kalıcı Clock +1 ("bant genişliği yükseltmesi"), yanında XP.
   > 11 Ara 2026 (y): Geri Dönüşüm Kutusunun ödülü (`RewardSignature`) kalıcı Integrity +1 ("antivirüs imzası").
-- [ ] **7.3** Skill'ler: Cache Dash, Ping, Defrag Slash (bölge tamiriyle açılır). **L** · Sahip: ?
-- [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: ?
-- [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: ?
-- [ ] **7.6** Pickup'lar: data (XP), heal. **S** · R: Fizik · Sahip: ?
+- [ ] **7.3** Skill'ler: Cache Dash, Ping, Defrag Slash (bölge tamiriyle açılır). **L** · Sahip: y
+- [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
+- [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y
+- [ ] **7.6** Pickup'lar: data (XP), heal. **S** · R: Fizik · Sahip: y
 - [ ] **7.7** Yan görevler: ana yoldan sapınca bulunan isteğe bağlı görevler (ör. kayıp veri toplama, gizli terminal, bir NPC'nin isteği). Ödül XP, skill ya da kestirme. Görev listesi HUD'da. **M** · R: Core loop, Level · Sahip: ?
   > 10 Ara 2026 (x): açık dünya keşfini ödüllendirmek için. Yerleri 1.13 harita tasarımıyla birlikte seçilir.
   > 11 Ara 2026 (y): ilk yan görev yeri karantina odası (`world/regions/quarantine.tscn`): 3 veri parçası, Worm sürüsü alarmı,
