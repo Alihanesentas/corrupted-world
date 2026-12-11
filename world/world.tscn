@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://world/regions/core.tscn" id="p_core"]
 [ext_resource type="PackedScene" path="res://world/regions/quarantine.tscn" id="p_quarantine"]
 [ext_resource type="PackedScene" path="res://world/regions/dead_link.tscn" id="p_dead_link"]
+[ext_resource type="PackedScene" path="res://world/regions/recycle_bin.tscn" id="p_recycle_bin"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -56,6 +57,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -42)
 
 [node name="DeadLink" parent="Navigation" instance=ExtResource("p_dead_link")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 34)
+
+[node name="RecycleBin" parent="Navigation" instance=ExtResource("p_recycle_bin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 34)
 
 [node name="GreyboxPreview" type="Node3D" parent="."]
 
