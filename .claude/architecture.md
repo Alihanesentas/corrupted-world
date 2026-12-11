@@ -83,6 +83,14 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
   Aktif olmayan state'in isteği yok sayılır. Hit gibi kısa state'ler `previous_state()`'e döner.
   State script'leri sahibin klasöründe: `player/states/`, `enemies/bug/states/` …
 
+## Kamera ve duvar deliği (4.2)
+- `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
+  yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`.
+- Dünyadaki duvar/prop materyalleri `rendering/cutout/world_cutout.gdshader` kullanır
+  (`albedo_color`, `roughness_value`, `emission_color`, `emission_energy`). Yeni duvar
+  materyali de bunu kullanmalı, yoksa oyuncunun önünde delik açılmaz. Global shader
+  parametreleri (`project.godot`): `cutout_center`, `cutout_radius`.
+
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,

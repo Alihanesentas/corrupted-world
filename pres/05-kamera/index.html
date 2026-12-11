@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kamera rig</title>
+<meta name="claude:search" content="Bir Godot oyununda yüksek, izometriğe yakın takip kamerasını anlatan slayt sunumu. Yandan bir kesit diyagramıyla kamera eğimini, zoom mesafesini, fareye doğru kaymayı, fare ışınının zemine düştüğü nişan noktasını ve oyuncunun önündeki duvarda açılan deliği gösterir; kod parçaları, Inspector ayarları, tasarım kararları ve olası sınav soruları içerir. Koyu terminal görünümlü, ok tuşlarıyla geçilen slaytlar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a side-section engineering drawing on a terminal screen inside the game's computer world
+   PICTURE side view: camera on its 50 degree line, wall with a hole, player, look-ahead and the mouse ray hitting the ground
+   COLOUR fixed night palette shared with decks 01-04: ground #0A0F14, ink #E6F1FF, green player, gold hole, cyan mouse ray
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .zone{font-size:12px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+.tree text{font-family:ui-monospace,Menlo,monospace}
+.dim{color:var(--dim)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Kamera rig</h1>
+<p class="lede">Oyuncuyu yukarıdan, izometriğe yakın bir açıyla izleyen kamera. Süreç 4.2: <code>CameraRig</code> ve duvar deliği shader'ı.</p>
+<p>Kamera oyuncuyu yumuşakça takip ediyor, <span style="color:var(--bus)">farenin gösterdiği yere</span> biraz kayıyor, tekerle yaklaşıp uzaklaşıyor. Önündeki duvarda <span style="color:var(--gold)">delik</span> açıyor.</p>
+<div class="facts">
+<div class="fact"><b>50°</b><span>eğim, 30° FOV</span></div>
+<div class="fact"><b>9-18 m</b><span>zoom</span></div>
+<div class="fact"><b class="pass">10/10</b><span>test geçti</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 960 400" role="img" aria-label="Yandan kesit: kamera rig noktasından 50 derece eğimle 15 metre geride. Oyuncu ile kamera arasındaki duvarda görüş çizgisinin geçtiği yerde bir delik var. Rig noktası oyuncudan fareye doğru en fazla 2 metre kaymış. Fare ışını kameradan zemine iniyor ve nişan noktasını veriyor.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs>
+<line x1="40" y1="330" x2="920" y2="330" stroke="var(--dim)" stroke-width="1.5"/>
+<text class="zone" x="48" y="320">zemin</text>
+<rect x="330" y="26" width="52" height="26" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="392" y="44">kamera</text>
+<line x1="356" y1="39" x2="600" y2="330" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="356" y1="39" x2="560" y2="292" stroke="var(--node)" stroke-width="1" stroke-dasharray="3 4"/>
+<line class="pulse" x1="356" y1="39" x2="760" y2="330" stroke="var(--bus)" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="512" y="216" width="16" height="12" fill="var(--panel)" stroke="var(--dim)"/>
+<rect x="512" y="268" width="16" height="62" fill="var(--panel)" stroke="var(--dim)"/>
+<rect x="509" y="228" width="22" height="40" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="552" y="262" width="16" height="68" rx="8" fill="var(--panel)" stroke="var(--node)" stroke-width="2"/>
+<circle cx="600" cy="330" r="5" fill="var(--ink)"/>
+<path d="M752 322L768 338M768 322L752 338" stroke="var(--bus)" stroke-width="2"/>
+<g fill="none" stroke-width="2" marker-end="url(#ah)">
+<path d="M560 346H596" stroke="var(--gold)"/>
+</g>
+<text class="lab" x="440" y="180" text-anchor="end">15 m, 50° · zoom 9-18 m</text>
+<text class="lab" x="520" y="206" text-anchor="middle">duvar</text>
+<text class="lab" x="503" y="262" text-anchor="end" style="fill:var(--gold)">delik</text>
+<text class="lab" x="560" y="252" text-anchor="middle" style="fill:var(--node)">oyuncu</text>
+<text class="lab" x="606" y="318">rig</text>
+<text class="lab" x="580" y="366" text-anchor="middle">≤ 2 m</text>
+<text class="lab" x="640" y="200" style="fill:var(--bus)">fare ışını</text>
+<text class="lab" x="760" y="360" text-anchor="middle">nişan noktası</text>
+</svg>
+<figcaption>Kamera oyuncuya değil rig noktasına bakar. Rig, oyuncudan nişan noktasına doğru yolun dörtte biri kadar (en fazla 2 m) kayar. Yeşil kesikli çizgi oyuncuya giden görüş çizgisi, duvarda açılan delikten geçiyor.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem: oyuncu hep görünmeli, ileri de görülmeli</h2>
+<div class="half">
+<div>
+<p>Kamera oyuncuya sabit bağlı olursa her adımda sarsılır. Çok geriden gelirse oyuncu ekrandan kaçar. Oyuncu tam ortada kalırsa saldıracağın yönü az görürsün.</p>
+<p>Harita duvarlarla dolu ve bölgeler <code>CSGCombiner3D</code>: bir bölgenin bütün duvarları tek bir mesh. Tek bir duvarı saydam yapmak mümkün değil. Oyuncu duvar dibine girince kaybolur.</p>
+</div>
+<div>
+<p>Kararlar (x, 11 Ara 2026):</p>
+<ul>
+<li><strong>Zoom uzaklığı değiştirir</strong> (9-18 m), FOV 30° sabit.</li>
+<li><strong>Yön sabit</strong>, harita bu açıya göre tasarlandı.</li>
+<li><strong>Fareye doğru kayma</strong>, en fazla 2 m.</li>
+<li><strong>Duvarda delik</strong>: oyuncu etrafında, piksel bazında.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<ol>
+<li><strong>Nişan noktası:</strong> her karede farenin ekran konumundan bir ışın çıkar (<code>project_ray_origin/normal</code>), oyuncunun ayak yüksekliğindeki düz zemin düzlemiyle kesişir. 4.5'te kablo saldırıları buraya gidecek.</li>
+<li><strong>Fareye kayma:</strong> odak = oyuncu + (nişan − oyuncu) × 0,25, uzunluğu en fazla 2 m.</li>
+<li><strong>Yumuşak takip:</strong> rig odağa <code>lerp</code> ile yaklaşır. Oran <code>1 − exp(−k·dt)</code>, yani 60 ve 120 fps'te aynı gecikme.</li>
+<li><strong>Kamera yerleşimi:</strong> kamera rig'in <code>(0, sin 50°, cos 50°) × uzaklık</code> kadar gerisinde, −50° eğik.</li>
+<li><strong>Zoom:</strong> teker hedef uzaklığı 1,5 m değiştirir, 9-18 m'de sınırlanır, gerçek uzaklık hedefe yumuşakça gider. <code>zoom_changed</code> sinyali 2.3 için.</li>
+<li><strong>Duvar deliği:</strong> rig her karede oyuncunun göğüs noktasını iki <em>global shader parametresine</em> yazar. Duvar materyalinin shader'ı her pikselde sorar: ekranda oyuncuya yakın mıyım ve oyuncudan en az 1 m kameraya daha mı yakınım? İkisi de doğruysa piksel çizilmez (kenarda gürültüyle yumuşar).</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<p><code>camera/camera_rig.gd</code></p>
+<pre>func _process(delta: float) -&gt; void:
+	var feet := target.global_position
+	aim_point = ground_point(get_viewport().get_mouse_position(), feet.y)
+	var focus := feet + look_ahead_offset(feet, aim_point)
+	global_position = global_position.lerp(focus,
+		1.0 - exp(-follow_speed * delta))
+	...
+	RenderingServer.global_shader_parameter_set(
+		&amp;"cutout_center", feet + Vector3.UP * cutout_height)
+
+func ground_point(screen_pos, height) -&gt; Vector3:
+	var from := camera.project_ray_origin(screen_pos)
+	var dir := camera.project_ray_normal(screen_pos)
+	return Plane(Vector3.UP, height).intersects_ray(from, dir)</pre>
+</div>
+<div>
+<p><code>rendering/cutout/world_cutout.gdshader</code></p>
+<pre>vec3 player_view = (VIEW_MATRIX * vec4(cutout_center, 1.0)).xyz;
+float player_depth = -player_view.z;
+float depth = -VERTEX.z;
+if (depth &lt; player_depth - cutout_margin) {
+	vec2 here = VERTEX.xy / depth;
+	vec2 centre = player_view.xy / player_depth;
+	float r = cutout_radius / player_depth;
+	float cut = 1.0 - smoothstep(r * 0.6, r,
+		length(here - centre));
+	if (noise &lt; cut) { discard; }
+}</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Alan</th><th>Değer</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>pitch_degrees</code></td><td>50°</td><td>Aşağı bakma açısı. Büyüdükçe tepeden bakış.</td></tr>
+<tr><td><code>distance</code>, <code>min/max_distance</code></td><td>15, 9-18 m</td><td>Varsayılan uzaklık ve zoom sınırları.</td></tr>
+<tr><td><code>zoom_step</code> / <code>zoom_speed</code></td><td>1,5 m / 10</td><td>Teker adımı ve geçiş yumuşaklığı.</td></tr>
+<tr><td><code>follow_speed</code></td><td>8</td><td>Takip sıkılığı. Küçültmek daha fazla gecikme verir.</td></tr>
+<tr><td><code>look_ahead_ratio</code> / <code>look_ahead_max</code></td><td>0,25 / 2 m</td><td>Fareye kayma oranı ve sınırı.</td></tr>
+<tr><td><code>cutout_radius</code> / <code>cutout_height</code></td><td>1,6 m / 1 m</td><td>Delik büyüklüğü ve merkezi (göğüs). 0 = kapalı.</td></tr>
+<tr><td><code>cutout_margin</code> (materyal)</td><td>1 m</td><td>Sadece oyuncunun bu kadar önündeki yüzeyler kesilir, ayak altı zemin kalır.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:18px" class="dim"><code>project.godot</code> → <code>[shader_globals]</code>: <code>cutout_center</code>, <code>cutout_radius</code>. Duvar materyalleri <code>prop_body</code> ve <code>trim_dim</code> aynı renklerle bu shader'a çevrildi, dosya yolları aynı.</p>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><strong>Haritada:</strong> <code>player/player_test.tscn</code> → F6. Yürü, fareyi ekranın kenarına götür, kameranın o yöne kaydığını göster.</li>
+<li><strong>Zoom:</strong> tekerle 9 m'ye kadar yaklaş, 18 m'ye kadar uzaklaş.</li>
+<li><strong>Duvar deliği:</strong> bir duvarın hemen arkasına (kameradan uzak tarafına) yürü. Duvarda oyuncunun etrafında delik açılır, oyuncu görünür kalır.</li>
+<li><strong>Remote Inspector:</strong> <code>cutout_radius</code>'u 0 yap, delik kapanır, oyuncu duvarın arkasında kaybolur. Farkı göster.</li>
+<li><strong>Test:</strong> <code>"$GODOT" --headless --path . --script tools/tests/test_camera_rig.gd</code> → <span class="pass">10 PASS</span>.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Neden kamera oyuncunun child'ı değil?</b>Child olsaydı oyuncuyla birlikte anında hareket eder, sarsılırdı. Ayrı bir rig olunca yumuşak takip ve fareye kayma mümkün oluyor.</div>
+<div><b>Nişan için neden fizik raycast değil?</b>Düz bir düzlemle kesişim her karede çok ucuz ve duvar üstlerine takılmaz. Saldırı yönü için oyuncunun yüksekliğindeki düzlem yeterli.</div>
+<div><b>Duvarı neden saydam yapmadınız?</b>Bölge duvarları CSG ile tek mesh. Delik piksel bazında açıldığı için mesh yapısından bağımsız çalışıyor.</div>
+<div><b>Delik neden zemini kesmiyor?</b>Sadece oyuncudan en az 1 m kameraya daha yakın pikseller kesiliyor. Ayak çevresindeki zemin bu şartı sağlamıyor.</div>
+<div><b>Gölgeler neden bozulmuyor?</b>Gölge geçişinde ışığın kamerası ortografik. Shader projeksiyon matrisine bakıp o geçişte deliği atlıyor.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 7</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

@@ -138,3 +138,14 @@ open_progression={
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+cutout_center={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}
+cutout_radius={
+"type": "float",
+"value": 0.0
+}
