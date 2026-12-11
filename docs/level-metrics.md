@@ -75,7 +75,11 @@ areas, or they are hidden from the camera.
 |---|---|
 | Agent radius / height | 0.4 / 1.8 |
 | Max climb / max slope | 0.25 m / 40° |
-| Navmesh cell size / height | 0.25 / 0.25 (Godot default) |
+| Navmesh cell size / height | 0.1 / 0.05 (also the map's, `project.godot` → `navigation/3d`) |
+| Smallest kept island | `region_min_size` 25 → 25² cells = 6.25 m² (pillar, box and wall tops vanish) |
+| Walkable width left | 2 m door or gap → about 1.1-1.2 m; 3 m path → about 2.2 m |
+
+Rebuilding the walk map (one command, when to run it, doors): `world/navigation/README.md`.
 
 ## Props and characters
 | Thing | Size |
