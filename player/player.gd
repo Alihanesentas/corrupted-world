@@ -1,0 +1,105 @@
+class_name Player
+extends CharacterBody3D
+## The player's body: movement settings and the helpers its states use
+## (player/states/). It does not decide anything itself; the StateMachine's
+## active state calls these helpers every physics frame.
+## Layer: player (2). Mask: world (1), enemy (3), npc (4), physics_prop (9).
+
+@export_group("Ground")
+## Top speed in m/s (docs/level-metrics.md).
+@export var max_speed: float = 6.0
+## Seconds from standing to top speed.
+@export var accel_time: float = 0.1
+## Seconds from top speed to standing when the stick is let go.
+@export var decel_time: float = 0.08
+## Turn speed toward the movement direction (higher = snappier).
+@export var turn_speed: float = 14.0
+
+@export_group("Air")
+## Jump apex in metres (docs/level-metrics.md).
+@export var jump_height: float = 1.2
+@export var gravity: float = 19.6
+## Share of ground acceleration available in the air.
+@export_range(0.0, 1.0) var air_control: float = 0.6
+## Vertical speed kept when jump is released early (short hop).
+@export_range(0.0, 1.0) var jump_cut: float = 0.45
+## Seconds after leaving a ledge during which a jump still works.
+@export var coyote_time: float = 0.1
+## Seconds a jump press is remembered before landing.
+@export var jump_buffer: float = 0.12
+
+@onready var health: HealthComponent = $HealthComponent
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var state_machine: StateMachine = $StateMachine
+
+var _last_on_floor_ms: int = -100000
+var _jump_pressed_ms: int = -100000
+
+
+func _ready() -> void:
+	floor_max_angle = deg_to_rad(40.0)
+	floor_snap_length = 0.3
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Remembered here, not in a state, so a press during a fall still counts on landing.
+	if event.is_action_pressed("jump"):
+		_jump_pressed_ms = Time.get_ticks_msec()
+
+
+## Speed needed to reach jump_height: v = sqrt(2 g h).
+func jump_velocity() -> float:
+	return sqrt(2.0 * gravity * jump_height)
+
+
+## WASD as a flat world direction, relative to the camera's yaw (W = up on screen).
+func input_direction() -> Vector3:
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var dir := Vector3(input.x, 0.0, input.y)
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		dir = dir.rotated(Vector3.UP, cam.global_rotation.y)
+	return dir.limit_length(1.0)
+
+
+## Moves horizontal velocity toward dir * max_speed. control < 1 in the air.
+func accelerate(dir: Vector3, delta: float, control: float = 1.0) -> void:
+	var target := dir * max_speed
+	var rate := max_speed / (accel_time if dir != Vector3.ZERO else decel_time)
+	var flat := Vector2(velocity.x, velocity.z).move_toward(Vector2(target.x, target.z), rate * control * delta)
+	velocity.x = flat.x
+	velocity.z = flat.y
+
+
+func apply_gravity(delta: float) -> void:
+	velocity.y -= gravity * delta
+
+
+## Turns the body smoothly toward dir (models face +Z).
+func face(dir: Vector3, delta: float) -> void:
+	if dir.length_squared() < 0.0001:
+		return
+	var yaw := atan2(dir.x, dir.z)
+	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
+
+
+## move_and_slide plus the floor timer used for coyote time.
+func move() -> void:
+	move_and_slide()
+	if is_on_floor():
+		_last_on_floor_ms = Time.get_ticks_msec()
+
+
+func jump_buffered() -> bool:
+	return Time.get_ticks_msec() - _jump_pressed_ms <= int(jump_buffer * 1000.0)
+
+
+func in_coyote_time() -> bool:
+	return Time.get_ticks_msec() - _last_on_floor_ms <= int(coyote_time * 1000.0)
+
+
+## Starts a jump and uses up the buffered press so it cannot fire twice.
+func start_jump() -> void:
+	velocity.y = jump_velocity()
+	_jump_pressed_ms = -100000
+	_last_on_floor_ms = -100000
