@@ -25,7 +25,7 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 **Etiketler:** Boyut **S** ≈ 1-2 saat, **M** ≈ yarım gün, **L** ≈ 1 gün+ · **[P]** sunum dosyası
 gerekir · **[K]** kesilebilir · **R:** rubrik kriteri · **Sahip:** `x`, `y` veya `?` (atanmadı)
 
-## İş bölümü ve sıra — ÖNERİ (x, 10 Ara 2026, y onaylayınca Sahip alanlarına işlenir)
+## İş bölümü ve sıra — ONAYLI (x, 11 Ara 2026; Sahip alanlarına işlendi, 7.7 hâlâ açık)
 Alana göre bölüm. Boyut puanı S=1, M=2, L=4; kalan iş ~125, kişi başı ~62. Öncelik rubriğe göre:
 AI 25, oyuncu+kamera 15, level 10, core loop 10. Shader cilası sonraya.
 
