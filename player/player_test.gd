@@ -1,6 +1,6 @@
 extends Node3D
-## Player test (4.1): the real player in y's greybox map, with the walk test
-## camera until the real camera rig (4.2) exists. Falling off the map resets.
+## Player test (4.1, 4.2): the real player and camera rig in y's greybox map.
+## Falling off the map resets.
 
 @onready var _world: Node3D = $World
 @onready var _player: Player = $Player
