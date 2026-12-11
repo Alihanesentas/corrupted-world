@@ -6,6 +6,7 @@
 [sub_resource type="Resource" id="Resource_7uap0"]
 script = ExtResource("1_apo2b")
 id = &"cable_lash_1"
+cable_move = 1
 animation = &"Punch_Jab"
 damage = 6
 knockback = 3.0
@@ -18,6 +19,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="Resource_xiku3"]
 script = ExtResource("1_apo2b")
 id = &"cable_lash_2"
+cable_move = 2
 animation = &"Punch_Cross"
 damage = 6
 knockback = 3.0
@@ -30,6 +32,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="Resource_fwjvj"]
 script = ExtResource("1_apo2b")
 id = &"cable_stab"
+cable_move = 3
 animation = &"Spell_Simple_Shoot"
 damage = 9
 reach = 6.0
@@ -40,6 +43,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="Resource_clsn6"]
 script = ExtResource("1_apo2b")
 id = &"cable_sweep"
+cable_move = 4
 animation = &"Sword_Attack"
 damage = 12
 knockback = 7.0
@@ -52,6 +56,7 @@ active_end = 0.42
 [sub_resource type="Resource" id="Resource_8iwag"]
 script = ExtResource("1_apo2b")
 id = &"cable_snap"
+cable_move = 2
 animation = &"Punch_Jab"
 damage = 8
 knockback = 3.0
@@ -64,6 +69,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="Resource_tdfnx"]
 script = ExtResource("1_apo2b")
 id = &"cable_spear"
+cable_move = 3
 animation = &"Spell_Simple_Shoot"
 knockback = 5.0
 reach = 6.0
@@ -74,6 +80,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="Resource_yl0m4"]
 script = ExtResource("1_apo2b")
 id = &"cable_storm"
+cable_move = 4
 animation = &"Sword_Attack"
 damage = 16
 knockback = 8.0

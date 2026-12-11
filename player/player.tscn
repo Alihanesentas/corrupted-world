@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://components/hitbox.gd" id="15_hitbox"]
 [ext_resource type="Resource" path="res://combat/weapons/kill_blade.tres" id="16_blade"]
 [ext_resource type="Resource" path="res://combat/weapons/data_cable.tres" id="17_cable"]
+[ext_resource type="PackedScene" path="res://combat/cable/data_cable.tscn" id="18_cable_scene"]
+[ext_resource type="Script" path="res://combat/cable/cable_driver.gd" id="19_driver"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -24,6 +26,10 @@ height = 1.8
 
 [sub_resource type="BoxShape3D" id="attack_shape"]
 size = Vector3(1.6, 1.6, 1.8)
+
+[sub_resource type="CapsuleShape3D" id="cable_hit_shape"]
+radius = 0.45
+height = 1.5
 
 [sub_resource type="CapsuleShape3D" id="hurt_shape"]
 radius = 0.4
@@ -99,10 +105,32 @@ script = ExtResource("15_hitbox")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.9)
 shape = SubResource("attack_shape")
 
-[node name="PlayerCombat" type="Node" parent="." node_paths=PackedStringArray("body", "hitbox", "hitbox_shape")]
+[node name="PlayerCombat" type="Node" parent="." node_paths=PackedStringArray("body", "hitbox", "hitbox_shape", "cable_hitbox")]
 script = ExtResource("14_combat")
 body = NodePath("..")
 hitbox = NodePath("../AttackHitbox")
 hitbox_shape = NodePath("../AttackHitbox/CollisionShape3D")
+cable_hitbox = NodePath("../CableHitbox")
 left_weapon = ExtResource("16_blade")
 right_weapon = ExtResource("17_cable")
+
+[node name="Cable" parent="." node_paths=PackedStringArray("anchor") instance=ExtResource("18_cable_scene")]
+anchor = NodePath("../PlayerModel/LeftHand")
+
+[node name="CableHitbox" type="Area3D" parent="."]
+top_level = true
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("15_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CableHitbox"]
+shape = SubResource("cable_hit_shape")
+
+[node name="CableDriver" type="Node" parent="." node_paths=PackedStringArray("rope", "combat", "body", "tip_hitbox", "tip_shape")]
+script = ExtResource("19_driver")
+rope = NodePath("../Cable")
+combat = NodePath("../PlayerCombat")
+body = NodePath("..")
+tip_hitbox = NodePath("../CableHitbox")
+tip_shape = NodePath("../CableHitbox/CollisionShape3D")

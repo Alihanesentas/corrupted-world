@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/cable/cable_rope.gd" id="1_rope"]
+[ext_resource type="Script" path="res://combat/cable/cable_mesh.gd" id="2_mesh"]
+[ext_resource type="Material" path="res://combat/cable/data_cable_mat.tres" id="3_mat"]
+
+[node name="DataCable" type="Node3D"]
+script = ExtResource("1_rope")
+
+[node name="CableMesh" type="MeshInstance3D" parent="." node_paths=PackedStringArray("rope")]
+cast_shadow = 0
+script = ExtResource("2_mesh")
+rope = NodePath("..")
+material = ExtResource("3_mat")
