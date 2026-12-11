@@ -21,6 +21,9 @@ A virus is corrupting the system. An intro shows the crash, then hands control t
 player. The player repairs three regions (Memory, Network, Storage) in any order, then
 faces the virus in the Core. The full scenario is still to be written.
 
+**Decided 11 Dec 2026 (x):** no game over on death: the player continues from the last
+checkpoint or save point (task 4.9).
+
 **Decided 10 Dec 2026 (x):** the boss is the final mission. The Core door opens only at
 the last stage, after the main missions; killing the boss ends the game (Victory). Side
 missions off the main path reward exploration (stage 7.7).
