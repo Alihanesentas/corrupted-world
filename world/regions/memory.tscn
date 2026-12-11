@@ -75,6 +75,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
 size = Vector3(0.5, 0.06, 41)
 material = ExtResource("m_trim")
 
+[node name="HiddenWallCut" type="CSGBox3D" parent="Geometry/Walls/OuterWallEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 14)
+size = Vector3(1.2, 2.6, 2)
+operation = 2
+material = ExtResource("m_body")
+
 [node name="Slab11" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1.5, 0)
 size = Vector3(0.9, 3, 8)
@@ -249,3 +255,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 17)
 
 [node name="PickupHeal1" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+
+[node name="HiddenWall" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.25, 0, 14)
+
+[node name="HiddenWallSwitch" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 0, 11.5)

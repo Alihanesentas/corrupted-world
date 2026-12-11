@@ -37,3 +37,7 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > açık alan, isteğe bağlı yollar ve gizli köşeler, kestirmeler, uzaktan görünen landmark'lar, yan görev (7.7) noktaları.
   > Core kapısı son aşamada açılır (7.1). Yeni ölçüler `docs/level-metrics.md`'ye, akış `docs/design.md`'ye yazılır.
   > M1 8 GB: büyüyen harita için performans 2.7'de kontrol edilir.
+  > **İlk parça: Memory → Network gizli yol ve karantina odası** (11 Ara 2026, y, branch `y/map-expansion`):
+  > `world/regions/quarantine.tscn` (16 × 16 m oda, 3 m yollar, 26,6° rampa, 3 alçak engel, kapıda 2 router sütunu),
+  > Memory doğu duvarında gizli açıklık, Network kuzey duvarında 3 m'de geçiş + RouterNorth'a köprü. Kapsül iki yönde
+  > takılmadan yürüyor. Haritanın geri kalanı sürüyor.

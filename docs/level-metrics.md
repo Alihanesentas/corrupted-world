@@ -31,6 +31,9 @@ collision is a hidden ramp.
 | Door opening | 2 m wide, 2.5 m high |
 | Wall height that reads as a wall | ≥ 3 m; walls in front of the player fade out, so keep the side facing the camera simple |
 | Low cover / maze walls (Storage) | 1.5-2.5 m, so the player stays visible from above |
+| Hidden path (Memory → quarantine room → Network) | 3 m wide, 3 m walls; doors at both ends 2 × 2.5 m |
+| Hidden path exit ramp | 6 m run, 3 m rise (26.6°), no steps; side walls stay ≥ 3 m above the walking surface (6 m), so nobody falls off the map |
+| Side room (quarantine room) | 16 × 16 m inside, 3 m walls; three 1.5 m low covers; two router pillars (r 0.95 m, 4 m) frame the exit door |
 
 ## Map
 | Metric | Value |

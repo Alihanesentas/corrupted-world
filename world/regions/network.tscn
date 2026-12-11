@@ -35,6 +35,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
 size = Vector3(41, 0.06, 0.5)
 material = ExtResource("m_trim")
 
+[node name="ShortcutCut" type="CSGBox3D" parent="Geometry/Walls/OuterWallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+size = Vector3(3, 1, 1.2)
+operation = 2
+material = ExtResource("m_body")
+
 [node name="OuterWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 20.25)
 size = Vector3(41, 3.5, 0.5)
@@ -105,9 +111,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -13)
 size = Vector3(6, 3, 6)
 material = ExtResource("m_body")
 
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -3.02)
-size = Vector3(6, 0.1, 0.04)
+[node name="EdgeTrimNorthA" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 1.45, -3.02)
+size = Vector3(1.3, 0.1, 0.04)
+material = ExtResource("m_trim")
+
+[node name="EdgeTrimNorthB" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 1.45, -3.02)
+size = Vector3(1.3, 0.1, 0.04)
 material = ExtResource("m_trim")
 
 [node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
@@ -188,6 +199,31 @@ material = ExtResource("m_body")
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/BridgeNorthRailB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 size = Vector3(0.1, 0.06, 6)
+material = ExtResource("m_trim")
+
+[node name="BridgeShortcut" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -18)
+size = Vector3(3.4, 0.3, 4.2)
+material = ExtResource("m_body")
+
+[node name="BridgeShortcutRailA" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 3.5, -18)
+size = Vector3(0.1, 1, 4)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/BridgeShortcutRailA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+size = Vector3(0.1, 0.06, 4)
+material = ExtResource("m_trim")
+
+[node name="BridgeShortcutRailB" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 3.5, -18)
+size = Vector3(0.1, 1, 4)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/BridgeShortcutRailB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+size = Vector3(0.1, 0.06, 4)
 material = ExtResource("m_trim")
 
 [node name="BridgeEast" type="CSGBox3D" parent="Geometry/Platforms"]

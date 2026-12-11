@@ -79,6 +79,24 @@ Dialogue is short, pre-written text that changes with quest state.
 Repair terminals (switches that repair a region), data pickups (XP or health), pushable
 blocks and the Core gate, which opens when all three regions are repaired.
 
+## Hidden path: Memory → Network (map expansion, first piece, 11 Dec 2026)
+First optional route of the bigger map (task 1.13), greybox in `world/regions/quarantine.tscn`.
+1. In Memory, one piece of the east wall looks different, with a small switch next to it.
+   The switch opens the wall; a narrow 31 m path leads east to the **quarantine room**.
+2. The virus locked a hidden door to Network here and split its key into 3 data shards
+   (a corrupted file), spread over the room's corners. The HUD counts 1/3, 2/3, 3/3.
+3. Picking up the 2nd or 3rd shard sounds an alarm and wakes a small Worm swarm.
+   An optional log terminal gives a hint about the virus and the boss.
+4. With all three shards the door at the far end opens, framed by two router pillars,
+   with an XP and a heal pickup in front of it. A ramp climbs 3 m and a short bridge
+   lands on Network's north upper platform, so the player enters Network from above
+   without going back to the hub.
+5. The entrance stays open, so a player who cannot find all shards walks back to
+   Memory. Once open, the exit door works both ways. Players who never find the path
+   reach Network through the hub corridor as before.
+
+Door, switch and shard logic come in 7.1; the quest itself is the first side quest (7.7).
+
 ## Scope
 One level with a hub, three regions and the Core. One boss. No inventory system.
 **Changed 10 Dec 2026 (x):** the first greybox felt too small. The map grows into a small
