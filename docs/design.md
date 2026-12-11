@@ -63,6 +63,10 @@ Defeated enemies scatter into symbols.
   whatever two weapons are equipped.
 - **Moving while attacking:** slow walk (about 30 % speed); the body faces the mouse.
   Dodge cancels an attack.
+- **Kill cam:** when the last hit of a combo kills an enemy and no other enemy is near,
+  the camera cuts close and time slows for a moment.
+- **Data blood:** deaths are a little gory in the game's own terms: red/magenta corrupted
+  glyphs spray out and leave short-lived glyph stains on the floor.
 
 ## Progression (draft)
 - **XP** from enemies, pickups and region repairs. Each level gives one stat point.

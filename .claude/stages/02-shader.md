@@ -7,6 +7,7 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
 - [ ] **2.3** Zoom'a bağlı ayrıntı: ASCII her zaman açık, yakınlaşınca hücre büyür (karakterler okunur), uzaklaşınca yoğun doku. Yumuşak geçiş. (9 Ara 2026: eski "uzakta normal 3D" fikri kalktı.) **M** · R: Görsel · Sahip: x
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
+  > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
 - [ ] **2.6** Malzeme/düşman/bölgeye özel karakter setleri (mask pass): zemin dokusu, düşman "bozuk" seti, bölge setleri. 9 Ara 2026: renk soluklaştığı için artık çekirdek özellik, kesilmez. **L** · Sahip: x
   > 10 Ara 2026 kararı (x): **maske geçişi.** İkinci kamera her modeli düz bir kimlik rengiyle hücre çözünürlüğünde (~200×112) bir SubViewport'a çizer; ASCII shader hücrenin kimliğine göre seti seçer. Renk tonuna göre seçim reddedildi (ışık/bölge renkleri karıştırır).
   > 10 Ara 2026 (x, harita önizlemesi sonrası): her model (oyuncu, Bug, Worm, Helper, Guide, boss) kendi ASCII karakterleriyle çizilir, modeller glif şeklinden ayırt edilir.
