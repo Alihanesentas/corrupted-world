@@ -63,7 +63,7 @@ animation = &"Jog_Fwd"
 
 [sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_rb4ul"]
 min_space = 0.0
-max_space = 6.0
+max_space = 4.5
 value_label = "speed m/s"
 sync_mode = 1
 blend_point_0/node = SubResource("AnimationNodeAnimation_xn8lg")
@@ -73,7 +73,7 @@ blend_point_1/node = SubResource("AnimationNodeAnimation_eiv28")
 blend_point_1/pos = 1.5
 blend_point_1/name = &"Walk"
 blend_point_2/node = SubResource("AnimationNodeAnimation_q6vf3")
-blend_point_2/pos = 6.0
+blend_point_2/pos = 4.5
 blend_point_2/name = &"Jog"
 
 [resource]

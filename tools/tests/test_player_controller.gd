@@ -63,7 +63,7 @@ func _run() -> void:
 	_press(&"move_right", true)
 	await _frames(15)
 	_check("Move state while holding input", _state() == &"Move")
-	_check("reaches top speed 6 m/s", absf(_speed() - 6.0) < 0.1)
+	_check("reaches top speed (max_speed)", absf(_speed() - player.max_speed) < 0.1)
 	_check("faces the movement direction (+X)", absf(angle_difference(player.rotation.y, PI / 2.0)) < 0.2)
 	_press(&"move_right", false)
 	await _frames(10)

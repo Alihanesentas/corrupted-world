@@ -9,12 +9,12 @@ team decision before it changes.
 | Metric | Value | Notes |
 |---|---|---|
 | Height / capsule radius | 1.8 / 0.35 | Player model is scaled to this |
-| Top speed | 6 m/s | Walk/run blend comes from acceleration and analog input |
+| Top speed | 4.5 m/s | Was 6; lowered 11 Dec 2026 (x) because the map went by too fast. Walk/run blend comes from acceleration and analog input |
 | Jump height | 1.2 m | Gravity ≈ 19.6 m/s², jump velocity ≈ 6.9 m/s (apex ≈ 0.35 s) |
 | Max floor slope | 40° | `floor_max_angle` |
 | Highest jumpable ledge | 1.0 m | Anything taller blocks the player |
-| Widest jumpable gap | 3 m | |
-| Dodge distance | 4 m | *start* |
+| Widest jumpable gap | 3 m | A full run jump carries ~3.15 m at 4.5 m/s; an air dodge adds more, but do not build gaps that need it |
+| Dodge distance | 4 m | *start*; also once in the air per jump (gravity keeps working) |
 | Light / heavy attack reach | 2 m / 2.5 m | *start*, melee strikes |
 | Cable lash reach | 4-6 m | *start*, decided in stage 4 |
 

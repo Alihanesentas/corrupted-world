@@ -10,6 +10,9 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 
 
 func physics_update(delta: float) -> void:
+	if player.can_dodge():
+		request(&"Dodge")  # air dodge keeps the jump's rise, gravity bends it
+		return
 	var dir := player.input_direction()
 	player.accelerate(dir, delta, player.air_control)
 	player.face(dir, delta)

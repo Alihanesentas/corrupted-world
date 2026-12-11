@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless physics test for the dodge (4.4): direction, distance, i-frame
-## window, cooldown, ground-only and falling off a ledge.
+## window, cooldown, one air dodge per jump and falling off a ledge.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_player_dodge.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -54,6 +54,14 @@ func _until_dodge_ends() -> int:
 		await physics_frame
 		n += 1
 	return n
+
+
+## Waits until the body stands on the floor again.
+func _until_landed() -> void:
+	var n := 0
+	while not player.is_on_floor() and n < 240:
+		await physics_frame
+		n += 1
 
 
 func _run() -> void:
@@ -122,19 +130,45 @@ func _run() -> void:
 	_press(&"move_right", false)
 	await _frames(40)
 
-	# Ground only: a press at the top of a jump is ignored.
+	# Air dodge: one per jump, gravity keeps working during it.
 	player.global_position = Vector3(0, 0.05, 0)
-	await _frames(5)
+	await _frames(40)
 	_press(&"jump", true)
 	await _frames(15)
-	_tap(&"dodge")
-	var saw_dodge := false
-	for i in 50:
-		await physics_frame
-		saw_dodge = saw_dodge or _state() == &"Dodge"
 	_press(&"jump", false)
-	_check("no dodge in the air", not saw_dodge)
-	await _frames(30)
+	var vy_before := player.velocity.y
+	_tap(&"dodge")
+	await _frames(1)
+	_check("dodge works in the air", _state() == &"Dodge" and not player.is_on_floor())
+	await _frames(10)
+	_check("gravity bends the air dodge (rise slows)", player.velocity.y < vy_before - 1.0)
+	await _until_dodge_ends()
+	await _until_landed()
+	await _frames(40)
+
+	# Long fall: a second air dodge is refused even after the cooldown.
+	player.global_position = Vector3(0, 15.0, 0)
+	player.velocity = Vector3.ZERO
+	await _frames(3)
+	_tap(&"dodge")
+	await _frames(1)
+	_check("first air dodge in a long fall", _state() == &"Dodge")
+	await _until_dodge_ends()
+	await _frames(25)  # past the 0.6 s cooldown, still falling
+	_tap(&"dodge")
+	var saw_second := false
+	for i in 5:
+		await physics_frame
+		saw_second = saw_second or _state() == &"Dodge"
+	_check("still in the air for the second press", not player.is_on_floor())
+	_check("only one air dodge per jump", not saw_second)
+	await _until_landed()
+	await _frames(5)
+	_tap(&"dodge")
+	await _frames(1)
+	_check("landing gives the dodge back", _state() == &"Dodge")
+	await _until_dodge_ends()
+	await _frames(40)
 
 	# Off a ledge: the dodge keeps gravity and hands over to Fall.
 	player.global_position = Vector3(8.5, 0.05, 0)
