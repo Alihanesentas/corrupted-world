@@ -12,10 +12,18 @@
 [ext_resource type="Script" path="res://player/states/dodge.gd" id="10_dodge"]
 [ext_resource type="Script" path="res://player/player_animator.gd" id="11_animator"]
 [ext_resource type="Script" path="res://player/body_lean.gd" id="12_lean"]
+[ext_resource type="Script" path="res://player/states/attack.gd" id="13_attack"]
+[ext_resource type="Script" path="res://player/player_combat.gd" id="14_combat"]
+[ext_resource type="Script" path="res://components/hitbox.gd" id="15_hitbox"]
+[ext_resource type="Resource" path="res://combat/weapons/kill_blade.tres" id="16_blade"]
+[ext_resource type="Resource" path="res://combat/weapons/data_cable.tres" id="17_cable"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
 height = 1.8
+
+[sub_resource type="BoxShape3D" id="attack_shape"]
+size = Vector3(1.6, 1.6, 1.8)
 
 [sub_resource type="CapsuleShape3D" id="hurt_shape"]
 radius = 0.4
@@ -65,14 +73,36 @@ script = ExtResource("9_fall")
 [node name="Dodge" type="Node" parent="StateMachine"]
 script = ExtResource("10_dodge")
 
-[node name="PlayerAnimator" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine", "health", "animation_tree")]
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("13_attack")
+
+[node name="PlayerAnimator" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine", "health", "animation_tree", "combat")]
 script = ExtResource("11_animator")
 player = NodePath("..")
 state_machine = NodePath("../StateMachine")
 health = NodePath("../HealthComponent")
 animation_tree = NodePath("../PlayerModel/AnimationTree")
+combat = NodePath("../PlayerCombat")
 
 [node name="BodyLean" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
 script = ExtResource("12_lean")
 body = NodePath("..")
 model = NodePath("../PlayerModel")
+
+[node name="AttackHitbox" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("15_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.9)
+shape = SubResource("attack_shape")
+
+[node name="PlayerCombat" type="Node" parent="." node_paths=PackedStringArray("body", "hitbox", "hitbox_shape")]
+script = ExtResource("14_combat")
+body = NodePath("..")
+hitbox = NodePath("../AttackHitbox")
+hitbox_shape = NodePath("../AttackHitbox/CollisionShape3D")
+left_weapon = ExtResource("16_blade")
+right_weapon = ExtResource("17_cable")

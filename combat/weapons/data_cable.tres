@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="1_apo2b"]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="2_qryv8"]
+
+[sub_resource type="Resource" id="Resource_7uap0"]
+script = ExtResource("1_apo2b")
+id = &"cable_lash_1"
+animation = &"Punch_Jab"
+damage = 6
+knockback = 3.0
+reach = 4.5
+width = 3.0
+duration = 0.45
+active_end = 0.28
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_xiku3"]
+script = ExtResource("1_apo2b")
+id = &"cable_lash_2"
+animation = &"Punch_Cross"
+damage = 6
+knockback = 3.0
+reach = 4.5
+width = 3.0
+duration = 0.45
+active_end = 0.28
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_fwjvj"]
+script = ExtResource("1_apo2b")
+id = &"cable_stab"
+animation = &"Spell_Simple_Shoot"
+damage = 9
+reach = 6.0
+width = 1.0
+active_start = 0.18
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_clsn6"]
+script = ExtResource("1_apo2b")
+id = &"cable_sweep"
+animation = &"Sword_Attack"
+damage = 12
+knockback = 7.0
+reach = 4.5
+width = 5.0
+duration = 0.7
+active_start = 0.26
+active_end = 0.42
+
+[sub_resource type="Resource" id="Resource_8iwag"]
+script = ExtResource("1_apo2b")
+id = &"cable_snap"
+animation = &"Punch_Jab"
+damage = 8
+knockback = 3.0
+reach = 4.5
+width = 2.0
+duration = 0.45
+active_end = 0.28
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_tdfnx"]
+script = ExtResource("1_apo2b")
+id = &"cable_spear"
+animation = &"Spell_Simple_Shoot"
+knockback = 5.0
+reach = 6.0
+width = 1.0
+active_start = 0.18
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_yl0m4"]
+script = ExtResource("1_apo2b")
+id = &"cable_storm"
+animation = &"Sword_Attack"
+damage = 16
+knockback = 8.0
+reach = 5.0
+width = 5.5
+duration = 0.75
+active_start = 0.3
+active_end = 0.46
+
+[resource]
+script = ExtResource("2_qryv8")
+id = &"data_cable"
+display_name = "Data Cable"
+description = "A live data line used as a whip. Long reach, wide arcs, light damage."
+chain = Array[ExtResource("1_apo2b")]([SubResource("Resource_7uap0"), SubResource("Resource_xiku3"), SubResource("Resource_fwjvj"), SubResource("Resource_clsn6")])
+links = Array[ExtResource("1_apo2b")]([SubResource("Resource_8iwag"), SubResource("Resource_tdfnx"), SubResource("Resource_yl0m4")])

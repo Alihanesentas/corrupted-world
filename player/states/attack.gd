@@ -1,0 +1,68 @@
+extends PlayerState
+## One hit of a combo. Slow walk, the body turns to the mouse, the hitbox is on
+## only in the attack's active window. A press after active_start queues the
+## next hit, which starts when this one ends. Only dodge cuts a hit short.
+## enter() data: {"slot": 0 or 1}.
+
+var _attack: AttackData
+var _t: float = 0.0
+var _queued_slot: int = -1
+
+
+func enter(_previous: StringName, data: Dictionary) -> void:
+	_begin(data.get("slot", 0))
+
+
+func exit() -> void:
+	player.combat.set_hitbox_active(false)
+
+
+func physics_update(delta: float) -> void:
+	if _attack == null:  # nothing to start (empty slot, combo over)
+		_leave()
+		return
+	if player.can_dodge():
+		player.combat.cancel_attack()
+		request(&"Dodge")
+		return
+	_t += delta
+	_move(delta)
+	player.combat.set_hitbox_active(_attack.is_active_at(_t))
+	_read_press()
+	if _t < _attack.duration:
+		return
+	if _queued_slot != -1 and player.combat.next_attack_for(_queued_slot) != null:
+		_begin(_queued_slot)
+		return
+	player.combat.finish_attack()
+	_leave()
+
+
+func _begin(slot: int) -> void:
+	_attack = player.combat.start_attack(slot)
+	_t = 0.0
+	_queued_slot = -1
+	player.face_now(player.combat.aim_direction())
+
+
+## Slow walk with WASD while still turning toward the mouse.
+func _move(delta: float) -> void:
+	var combat := player.combat
+	player.accelerate(player.input_direction() * combat.move_scale, delta)
+	player.face(combat.aim_direction(), delta)
+	player.apply_gravity(delta)
+	player.move()
+
+
+## Presses before active_start are dropped, so mashing does not run the combo.
+func _read_press() -> void:
+	var slot := player.combat.take_press()
+	if slot != -1 and _t >= _attack.active_start:
+		_queued_slot = slot
+
+
+func _leave() -> void:
+	if not player.is_on_floor():
+		request(&"Fall")
+	else:
+		request(&"Move" if player.input_direction() != Vector3.ZERO else &"Idle")

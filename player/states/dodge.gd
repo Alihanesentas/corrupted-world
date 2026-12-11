@@ -9,7 +9,7 @@ var _time_left := 0.0
 func enter(_previous: StringName, _data: Dictionary) -> void:
 	var input := player.input_direction()
 	_dir = input.normalized() if input != Vector3.ZERO else player.forward()
-	player.rotation.y = atan2(_dir.x, _dir.z)  # snap, no turn-in delay
+	player.face_now(_dir)  # snap, no turn-in delay
 	_time_left = player.dodge_duration
 	player.start_dodge()
 

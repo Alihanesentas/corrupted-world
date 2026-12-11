@@ -47,10 +47,26 @@ Idea to evaluate: zooming in on an enemy reveals its weak point.
 Combos are the core of the fun. The weapon is a set of **data cables** plus software
 attack tools. Cable attacks (lash, stab, pull) are drawn and simulated by our own code,
 not taken from an animation pack; the body only plays generic strike and cast animations.
-Baseline moveset to design in stage 4: light cable combo (3 hits), heavy attack, dodge,
-jump and a "repair" strike. Hits have hitstop, camera shake and symbol particles.
-Defeated enemies scatter into symbols. The exact tools (for example a hook that pulls,
-a "kill" spike, a firewall shield) are a design decision still to make.
+Baseline moveset: two-slot weapon combos (below), dodge, jump and a "repair" strike. Hits have hitstop, camera shake and symbol particles.
+Defeated enemies scatter into symbols.
+
+### Weapons and combos (decided by x, 11 Dec 2026)
+- **Four weapons:** *data cable* (whip, 4-6 m, wide fast arcs, low damage), *kill blade*
+  (`kill -9`, short, fast, high damage), *fetch hook* (pulls an enemy in) and *format hammer*
+  (slow, heavy, area damage). Cable and blade are owned from the start; hook and hammer are
+  found in the world (where: with y). Hook and hammer can be cut if time runs out.
+- **Two slots:** left click and right click. The inventory screen (`I`) shows all weapons
+  and puts any two into the slots.
+- **Combos per weapon, not per pair:** each weapon has a *chain* (4-5 hits when its button
+  is pressed again and again) and *links* (the hit it opens with when its button comes in
+  after hit n of the other weapon). So left-left-right and left-right-right play differently
+  whatever two weapons are equipped.
+- **Moving while attacking:** slow walk (about 30 % speed); the body faces the mouse.
+  Dodge cancels an attack.
+- **Kill cam:** when the last hit of a combo kills an enemy and no other enemy is near,
+  the camera cuts close and time slows for a moment.
+- **Data blood:** deaths are a little gory in the game's own terms: red/magenta corrupted
+  glyphs spray out and leave short-lived glyph stains on the floor.
 
 ## Progression (draft)
 - **XP** from enemies, pickups and region repairs. Each level gives one stat point.

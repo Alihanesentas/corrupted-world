@@ -13,7 +13,7 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 1 | Temel asset'ler ve dünya | aktif | 11/13 | `stages/01-asset-dunya.md` |
 | 2 | Shader ve görsel katman | bekliyor | 0/8 | `stages/02-shader.md` |
 | 3 | Temel component'ler ve altyapı | aktif | 5/8 | `stages/03-componentler.md` |
-| 4 | Oyuncu mekanikleri | aktif | 4/10 | `stages/04-oyuncu.md` |
+| 4 | Oyuncu mekanikleri | aktif | 4/13 | `stages/04-oyuncu.md` |
 | 5 | Düşman NPC'ler | bekliyor | 0/10 | `stages/05-dusmanlar.md` |
 | 6 | Bizim NPC'ler | bekliyor | 0/5 | `stages/06-npcler.md` |
 | 7 | İlerleme ve görevler | bekliyor | 0/7 | `stages/07-ilerleme.md` |
@@ -30,7 +30,7 @@ Alana göre bölüm. Boyut puanı S=1, M=2, L=4; kalan iş ~125, kişi başı ~6
 AI 25, oyuncu+kamera 15, level 10, core loop 10. Shader cilası sonraya.
 
 - **x: görsel + oyuncu + müttefikler + boss + UI:** 1.7 (Storage, Core), 1.8 · 2.1-2.8 ·
-  3.1, 3.2, 3.3, 3.4, 3.5 · 4.1-4.10 · 6.2 Helper, 6.3 Guide · 8.1-8.4 · 9.3, 9.4 · 11.4
+  3.1, 3.2, 3.3, 3.4, 3.5 · 4.1-4.13 · 6.2 Helper, 6.3 Guide · 8.1-8.4 · 9.3, 9.4 · 11.4
 - **y: dünya + düşmanlar + ilerleme + ses:** 1.3, 1.6, 1.7 (Memory, Network), 1.9-1.11, 1.13 (tasarım x ile) ·
   3.6, 3.7, 3.8 · 5.1-5.10 · 6.1, 6.4, 6.5 · 7.1-7.6 · 9.1, 9.2 · 10.1-10.3 · 11.3, 11.5
 - **Birlikte:** 11.1, 11.2, 11.6, 11.7

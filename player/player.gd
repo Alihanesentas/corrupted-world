@@ -43,6 +43,7 @@ extends CharacterBody3D
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var state_machine: StateMachine = $StateMachine
+@onready var combat: PlayerCombat = $PlayerCombat
 
 var _last_on_floor_ms: int = -100000
 var _jump_pressed_ms: int = -100000
@@ -140,6 +141,12 @@ func start_dodge() -> void:
 	if not is_on_floor():
 		_air_dodge_used = true
 	health.make_invulnerable(dodge_iframes)
+
+
+## Turns the body to dir at once (dodge, attack start).
+func face_now(dir: Vector3) -> void:
+	if dir.length_squared() > 0.0001:
+		rotation.y = atan2(dir.x, dir.z)
 
 
 ## The way the body faces, flat (models face +Z).
