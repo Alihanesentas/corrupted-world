@@ -3,6 +3,18 @@
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cv4g8"]
 animation = &"Jump"
 
+[sub_resource type="AnimationNodeAnimation" id="attack_a"]
+animation = &"Sword_Attack"
+use_custom_timeline = true
+timeline_length = 0.45
+stretch_time_scale = true
+
+[sub_resource type="AnimationNodeAnimation" id="attack_b"]
+animation = &"Sword_Attack"
+use_custom_timeline = true
+timeline_length = 0.45
+stretch_time_scale = true
+
 [sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_1ie0b"]
 xfade_time = 0.2
 input_0/name = "Land"
@@ -25,6 +37,14 @@ input_4/name = "Dodge"
 input_4/auto_advance = false
 input_4/break_loop_at_end = false
 input_4/reset = true
+input_5/name = "AttackA"
+input_5/auto_advance = false
+input_5/break_loop_at_end = false
+input_5/reset = true
+input_6/name = "AttackB"
+input_6/auto_advance = false
+input_6/break_loop_at_end = false
+input_6/reset = true
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ofjee"]
 animation = &"Roll"
@@ -88,10 +108,14 @@ nodes/Air/node = SubResource("AnimationNodeAnimation_cv4g8")
 nodes/Air/position = Vector2(-500, 220)
 nodes/Dodge/node = SubResource("AnimationNodeAnimation_ofjee")
 nodes/Dodge/position = Vector2(-500, 360)
+nodes/AttackA/node = SubResource("attack_a")
+nodes/AttackA/position = Vector2(-500, 500)
+nodes/AttackB/node = SubResource("attack_b")
+nodes/AttackB/position = Vector2(-500, 640)
 nodes/Body/node = SubResource("AnimationNodeTransition_1ie0b")
 nodes/Body/position = Vector2(-200, 60)
 nodes/HitAnim/node = SubResource("AnimationNodeAnimation_clqvw")
 nodes/HitAnim/position = Vector2(-200, 300)
 nodes/Hit/node = SubResource("AnimationNodeOneShot_wa6cs")
 nodes/Hit/position = Vector2(60, 60)
-node_connections = [&"output", 0, &"Hit", &"Body", 0, &"Land", &"Body", 1, &"Locomotion", &"Body", 2, &"JumpStart", &"Body", 3, &"Air", &"Body", 4, &"Dodge", &"Hit", 0, &"Body", &"Hit", 1, &"HitAnim"]
+node_connections = [&"output", 0, &"Hit", &"Body", 0, &"Land", &"Body", 1, &"Locomotion", &"Body", 2, &"JumpStart", &"Body", 3, &"Air", &"Body", 4, &"Dodge", &"Body", 5, &"AttackA", &"Body", 6, &"AttackB", &"Hit", 0, &"Body", &"Hit", 1, &"HitAnim"]

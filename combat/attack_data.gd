@@ -15,6 +15,8 @@ extends Resource
 @export var knockback: float = 4.0
 ## How far the attack reaches in metres. AI uses it to decide when to swing.
 @export var reach: float = 2.0
+## Side-to-side size of the hit area in metres (wide sweeps, narrow stabs).
+@export var width: float = 1.5
 
 @export_group("Timing")
 ## Total length of the attack; the attacker is busy until this ends.

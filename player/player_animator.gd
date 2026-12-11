@@ -17,16 +17,20 @@ const STATE_TO_ANIM: Dictionary[StringName, StringName] = {
 @export var state_machine: StateMachine
 @export var health: HealthComponent
 @export var animation_tree: AnimationTree
+@export var combat: PlayerCombat
 ## Seconds the locomotion blend takes to catch up with the speed (higher = softer).
 @export var blend_smoothing: float = 0.15
 
 var _blend_speed: float = 0.0
+## Hits alternate between two tree slots so each one cross-fades from the last.
+var _attack_slot: StringName = &"AttackB"
 
 
 func _ready() -> void:
 	_fit_dodge_to_duration()
 	state_machine.state_changed.connect(_on_state_changed)
 	health.damaged.connect(_on_damaged)
+	combat.attack_started.connect(_on_attack_started)
 
 
 func _physics_process(delta: float) -> void:
@@ -49,6 +53,8 @@ func _fit_dodge_to_duration() -> void:
 
 
 func _on_state_changed(from: StringName, to: StringName) -> void:
+	if to == &"Attack":
+		return  # _on_attack_started picks the clip, once per hit
 	var anim: StringName = STATE_TO_ANIM.get(to, &"Locomotion")
 	# Landing without input plays Land; it auto-advances to Locomotion.
 	# Landing while running skips it so the legs keep going.
@@ -59,3 +65,13 @@ func _on_state_changed(from: StringName, to: StringName) -> void:
 
 func _on_damaged(_current_hp: int, _max_hp: int) -> void:
 	animation_tree.set(&"parameters/Hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+## Puts the hit's clip into the free attack slot, fitted to the hit's duration.
+func _on_attack_started(attack: AttackData) -> void:
+	_attack_slot = &"AttackA" if _attack_slot == &"AttackB" else &"AttackB"
+	var tree := animation_tree.tree_root as AnimationNodeBlendTree
+	var clip := tree.get_node(_attack_slot) as AnimationNodeAnimation
+	clip.animation = attack.animation
+	clip.timeline_length = attack.duration
+	animation_tree.set(&"parameters/Body/transition_request", _attack_slot)

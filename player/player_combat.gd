@@ -1,0 +1,141 @@
+class_name PlayerCombat
+extends Node
+## The player's weapons and combo bookkeeping: which weapon sits in each slot,
+## the remembered attack press, the combo window and lock, the attack hitbox
+## and where the mouse aims. The Attack state runs the hit itself.
+## Slot 0 = left click (attack_light), slot 1 = right click (attack_heavy).
+
+## A hit started: animation and effects listen to this.
+signal attack_started(attack: AttackData)
+
+@export var body: Player
+@export var hitbox: Hitbox
+## The box shape inside the hitbox; resized to each attack's reach and width.
+@export var hitbox_shape: CollisionShape3D
+## Gives the mouse aim point. Found from the active camera if left empty.
+@export var camera_rig: CameraRig
+@export var left_weapon: WeaponData
+@export var right_weapon: WeaponData
+
+@export_group("Feel")
+## Seconds a press is remembered while not attacking (e.g. just before landing).
+@export var attack_buffer: float = 0.15
+## Seconds after a finisher before a new combo can start.
+@export var combo_end_lock: float = 0.3
+## Walk speed while attacking, as a share of max_speed.
+@export_range(0.0, 1.0) var move_scale: float = 0.3
+
+var tracker := ComboTracker.new()
+var current: AttackData = null
+
+var _press_slot: int = -1
+var _press_ms: int = -100000
+var _window_end_ms: int = -100000
+var _lock_until_ms: int = -100000
+
+
+func _ready() -> void:
+	hitbox.set_active(false)
+	if camera_rig == null:
+		_find_camera_rig.call_deferred()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("attack_light"):
+		_remember_press(0)
+	elif event.is_action_pressed("attack_heavy"):
+		_remember_press(1)
+
+
+func weapon_in(slot: int) -> WeaponData:
+	return left_weapon if slot == 0 else right_weapon
+
+
+## Slot of a fresh press that can start or continue a combo now, else -1.
+## Used by Idle and Move; does not use the press up.
+func wants_attack() -> int:
+	var now := Time.get_ticks_msec()
+	if _press_slot == -1 or now - _press_ms > int(attack_buffer * 1000.0):
+		return -1
+	if now < _lock_until_ms:
+		return -1
+	return _press_slot if next_attack_for(_press_slot) != null else -1
+
+
+## Uses up and returns the remembered press (-1 if none). The Attack state
+## calls this every frame, so presses too early in a hit are dropped.
+func take_press() -> int:
+	var slot := _press_slot
+	_press_slot = -1
+	return slot
+
+
+## The hit a press of `slot` would start now (a combo window that ran out starts over).
+func next_attack_for(slot: int) -> AttackData:
+	if tracker.step > 0 and current == null and Time.get_ticks_msec() > _window_end_ms:
+		tracker.reset()
+	return tracker.next_attack(weapon_in(slot))
+
+
+## Starts the next hit for `slot`, sets up the hitbox and returns the attack.
+func start_attack(slot: int) -> AttackData:
+	var attack := next_attack_for(slot)
+	if attack == null:
+		return null
+	tracker.advance(weapon_in(slot))
+	current = attack
+	_press_slot = -1
+	hitbox.damage = attack.damage
+	hitbox.knockback = attack.knockback
+	var box := hitbox_shape.shape as BoxShape3D
+	box.size = Vector3(attack.width, box.size.y, attack.reach)
+	hitbox_shape.position.z = attack.reach * 0.5  # body faces +Z
+	attack_started.emit(attack)
+	return attack
+
+
+## The hit ended normally: open the combo window, or lock if the combo is over.
+func finish_attack() -> void:
+	var window := current.combo_window if current else 0.0
+	current = null
+	set_hitbox_active(false)
+	var now := Time.get_ticks_msec()
+	if tracker.next_attack(left_weapon) == null and tracker.next_attack(right_weapon) == null:
+		tracker.reset()
+		_lock_until_ms = now + int(combo_end_lock * 1000.0)
+	else:
+		_window_end_ms = now + int(window * 1000.0)
+
+
+## The hit was cut short (dodge): the combo is dropped.
+func cancel_attack() -> void:
+	current = null
+	set_hitbox_active(false)
+	tracker.reset()
+
+
+func set_hitbox_active(on: bool) -> void:
+	if hitbox.is_active() != on:
+		hitbox.set_active(on)
+
+
+## Flat direction from the body to the mouse aim; the facing if there is no aim.
+func aim_direction() -> Vector3:
+	if camera_rig:
+		var to_aim := camera_rig.aim_point - body.global_position
+		to_aim.y = 0.0
+		if to_aim.length_squared() > 0.01:
+			return to_aim.normalized()
+	return body.forward()
+
+
+func _remember_press(slot: int) -> void:
+	_press_slot = slot
+	_press_ms = Time.get_ticks_msec()
+
+
+func _find_camera_rig() -> void:
+	var node: Node = get_viewport().get_camera_3d()
+	while node and not node is CameraRig:
+		node = node.get_parent()
+	camera_rig = node as CameraRig

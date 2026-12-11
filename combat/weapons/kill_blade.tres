@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="1_typwj"]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="2_ixdh5"]
+
+[sub_resource type="Resource" id="Resource_87j64"]
+script = ExtResource("1_typwj")
+id = &"blade_cut_1"
+animation = &"Sword_Attack"
+damage = 12
+knockback = 3.0
+reach = 1.8
+width = 1.6
+duration = 0.45
+active_start = 0.14
+active_end = 0.26
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_h7wx2"]
+script = ExtResource("1_typwj")
+id = &"blade_cut_2"
+animation = &"Sword_Attack"
+damage = 12
+knockback = 3.0
+reach = 1.8
+width = 1.6
+duration = 0.45
+active_start = 0.14
+active_end = 0.26
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_kfyvg"]
+script = ExtResource("1_typwj")
+id = &"blade_pommel"
+animation = &"Punch_Cross"
+knockback = 5.0
+reach = 1.4
+width = 1.2
+duration = 0.4
+active_start = 0.12
+active_end = 0.22
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_csaje"]
+script = ExtResource("1_typwj")
+id = &"blade_terminate"
+animation = &"Sword_Attack"
+damage = 26
+knockback = 8.0
+width = 2.0
+duration = 0.7
+active_start = 0.28
+active_end = 0.4
+
+[sub_resource type="Resource" id="Resource_r6ody"]
+script = ExtResource("1_typwj")
+id = &"blade_lunge"
+animation = &"Punch_Jab"
+damage = 14
+knockback = 3.0
+reach = 2.4
+width = 1.2
+duration = 0.45
+active_start = 0.12
+active_end = 0.24
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_kebav"]
+script = ExtResource("1_typwj")
+id = &"blade_cross_cut"
+animation = &"Sword_Attack"
+damage = 16
+reach = 1.8
+width = 2.2
+active_start = 0.16
+combo_window = 0.3
+
+[sub_resource type="Resource" id="Resource_q57wv"]
+script = ExtResource("1_typwj")
+id = &"blade_execute"
+animation = &"Sword_Attack"
+damage = 30
+knockback = 9.0
+width = 2.0
+duration = 0.75
+active_start = 0.3
+active_end = 0.42
+
+[resource]
+script = ExtResource("2_ixdh5")
+id = &"kill_blade"
+display_name = "Kill Blade"
+description = "kill -9. Short, fast and deadly up close."
+chain = Array[ExtResource("1_typwj")]([SubResource("Resource_87j64"), SubResource("Resource_h7wx2"), SubResource("Resource_kfyvg"), SubResource("Resource_csaje")])
+links = Array[ExtResource("1_typwj")]([SubResource("Resource_r6ody"), SubResource("Resource_kebav"), SubResource("Resource_q57wv")])
