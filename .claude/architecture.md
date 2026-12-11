@@ -32,7 +32,9 @@ docs/            tasarım dokümanları
   ya da ebeveyn/çocuk ilişkisindeyse (Hurtbox → HealthComponent) node'un kendi sinyali.
   Her sinyalin yayan/dinleyen listesi `events.gd`'de yorum olarak durur.
 - `GameState` (`autoload/game_state.gd`): oyun durumu, `enum Phase` (MENU, INTRO, PLAYING, PAUSED,
-  GAME_OVER, VICTORY), bölge/görev bayrakları, sahne geçişleri.
+  GAME_OVER, VICTORY), bölge/görev bayrakları (7.1), sahne geçişleri. API (3.2):
+  `change_state(phase)`, `toggle_pause()`, `change_scene(path, phase) -> bool`; sinyaller
+  `state_changed(previous, current)`, `scene_change_started(path)`. Pause sadece PLAYING'den.
 
 ### Başlangıç sinyalleri (`Events`)
 ```gdscript

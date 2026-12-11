@@ -3,7 +3,8 @@ Mekaniklerin ve AI'ın üstüne kurulacağı ortak parçalar.
 
 - [x] **3.1** `Events` sinyal otobüsü (bkz. `architecture.md`). **S** · [P] · R: Mimari · Sahip: x
   > Her sinyalin yayan/dinleyeni `events.gd`'de; otobüs mü node sinyali mi kuralı `architecture.md`'de. Sunum: `pres/02-sinyaller-ve-hasar`.
-- [ ] **3.2** `GameState` iskeleti: state enum, sahne geçiş fonksiyonu (akışı Aşama 8'de doluyor). **S** · R: Core loop · Sahip: ?
+- [x] **3.2** `GameState` iskeleti: state enum, sahne geçiş fonksiyonu (akışı Aşama 8'de doluyor). **S** · R: Core loop · Sahip: x
+  > `enum Phase`, `change_state`, `toggle_pause` (sadece PLAYING'den, `pause` action'ı), `change_scene(path, phase)`, `boss_defeated` → VICTORY. Bölge/görev bayrakları 7.1'de (y), `player_died` tepkisi 4.9'da. Test: `tools/tests/test_game_state.gd` (15/15).
 - [x] **3.3** `HealthComponent`, `Hitbox`, `Hurtbox`. **M** · [P] · R: Fizik, Mimari · Sahip: x
   > Takım ayrımı layer/mask ile, bir açılışta tek vuruş, i-frame `invulnerable_time`. Test: `tools/tests/test_health_hitbox.gd` (12/12). Sunum: `pres/02-sinyaller-ve-hasar`.
 - [x] **3.4** Veri Resource'ları: `EnemyData`, `AttackData`, `SkillData`, `StatBlock`. **S** · R: Mimari · Sahip: x
