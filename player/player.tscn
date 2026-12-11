@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://player/states/fall.gd" id="9_fall"]
 [ext_resource type="Script" path="res://player/states/dodge.gd" id="10_dodge"]
 [ext_resource type="Script" path="res://player/player_animator.gd" id="11_animator"]
+[ext_resource type="Script" path="res://player/body_lean.gd" id="12_lean"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -70,3 +71,8 @@ player = NodePath("..")
 state_machine = NodePath("../StateMachine")
 health = NodePath("../HealthComponent")
 animation_tree = NodePath("../PlayerModel/AnimationTree")
+
+[node name="BodyLean" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
+script = ExtResource("12_lean")
+body = NodePath("..")
+model = NodePath("../PlayerModel")

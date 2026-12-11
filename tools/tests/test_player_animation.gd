@@ -82,10 +82,28 @@ func _run() -> void:
 	_press(&"move_right", true)
 	await _frames(2)
 	var early := _blend()
-	await _frames(20)
+	await _frames(45)  # 0.18 s accel + blend and lean settle
 	_check("Move shows Locomotion", _state() == &"Move" and animator.current_anim() == &"Locomotion")
 	_check("blend rises while accelerating", early > 0.0 and early < player.max_speed)
+	_check("blend trails the speed at the start", early < Vector2(player.velocity.x, player.velocity.z).length())
 	_check("blend reaches run speed", absf(_blend() - player.max_speed) < 0.1)
+
+	# Lean: none running straight, into the turn when turning left (+X to -Z).
+	var lean: BodyLean = player.get_node("BodyLean")
+	_check("no lean running straight", absf(lean.lean_degrees()) < 0.5)
+	_press(&"move_forward", true)
+	_press(&"move_right", false)
+	await _frames(6)
+	var model: Node3D = player.get_node("PlayerModel")
+	_check("leans left into a left turn", lean.lean_degrees() > 2.0)
+	_check("model top tips toward the turn", model.global_basis.y.dot(player.global_basis.x) > 0.02)
+	_check("lean stays within max", lean.lean_degrees() <= lean.max_lean_deg + 0.01)
+	await _frames(40)
+	_check("lean settles after the turn", absf(lean.lean_degrees()) < 0.5)
+	_press(&"move_forward", false)
+	_press(&"move_right", true)
+	player.global_position = Vector3(-8, 0.05, 0)  # room to run and jump
+	await _frames(40)
 
 	# Landing while running skips Land.
 	_press(&"jump", true)
