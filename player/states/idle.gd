@@ -8,6 +8,8 @@ func physics_update(delta: float) -> void:
 	player.move()
 	if not player.is_on_floor():
 		request(&"Fall")
+	elif player.can_dodge():
+		request(&"Dodge")
 	elif player.jump_buffered():
 		request(&"Jump")
 	elif player.input_direction() != Vector3.ZERO:

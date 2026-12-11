@@ -28,12 +28,26 @@ extends CharacterBody3D
 ## Seconds a jump press is remembered before landing.
 @export var jump_buffer: float = 0.12
 
+@export_group("Dodge")
+## Ground distance covered by one dodge in metres (docs/level-metrics.md).
+@export var dodge_distance: float = 4.0
+## Seconds the dodge lasts; speed = distance / duration.
+@export var dodge_duration: float = 0.35
+## I-frames from the start of the dodge; the tail end stays hittable.
+@export var dodge_iframes: float = 0.25
+## Seconds from the start of one dodge until the next is allowed.
+@export var dodge_cooldown: float = 0.6
+## Seconds a dodge press is remembered (e.g. pressed just before landing).
+@export var dodge_buffer: float = 0.1
+
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var state_machine: StateMachine = $StateMachine
 
 var _last_on_floor_ms: int = -100000
 var _jump_pressed_ms: int = -100000
+var _dodge_pressed_ms: int = -100000
+var _last_dodge_ms: int = -100000
 
 
 func _ready() -> void:
@@ -45,6 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Remembered here, not in a state, so a press during a fall still counts on landing.
 	if event.is_action_pressed("jump"):
 		_jump_pressed_ms = Time.get_ticks_msec()
+	elif event.is_action_pressed("dodge"):
+		_dodge_pressed_ms = Time.get_ticks_msec()
 
 
 ## Speed needed to reach jump_height: v = sqrt(2 g h).
@@ -103,3 +119,23 @@ func start_jump() -> void:
 	velocity.y = jump_velocity()
 	_jump_pressed_ms = -100000
 	_last_on_floor_ms = -100000
+
+
+## True when a dodge press is buffered, the cooldown is over and we stand on the floor.
+func can_dodge() -> bool:
+	var now := Time.get_ticks_msec()
+	return is_on_floor() \
+		and now - _dodge_pressed_ms <= int(dodge_buffer * 1000.0) \
+		and now - _last_dodge_ms >= int(dodge_cooldown * 1000.0)
+
+
+## Uses up the buffered press, starts the cooldown and the i-frames.
+func start_dodge() -> void:
+	_dodge_pressed_ms = -100000
+	_last_dodge_ms = Time.get_ticks_msec()
+	health.make_invulnerable(dodge_iframes)
+
+
+## The way the body faces, flat (models face +Z).
+func forward() -> Vector3:
+	return Vector3(sin(rotation.y), 0.0, cos(rotation.y))
