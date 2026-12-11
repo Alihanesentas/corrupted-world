@@ -7,3 +7,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 01 | Harita yerleşimi (1.5) | x | `pres/01-harita-layout/index.html` | https://claude.ai/artifact/2MrqkhJkXGDN4Gw1w8dvCi |
 | 02 | Sinyaller ve hasar (3.1 + 3.3) | x | `pres/02-sinyaller-ve-hasar/index.html` | https://claude.ai/artifact/YPt4v5UkNezxg13g1upAFJ |
 | 03 | State machine (3.5) | x | `pres/03-state-machine/index.html` | https://claude.ai/artifact/3P2yFFyFwZry6xgcve3LER |
+| 04 | Oyuncu kontrolcüsü (4.1) | x | `pres/04-oyuncu-kontrolcusu/index.html` | https://claude.ai/artifact/ScikXeB6XgEy1dB3Z9v7Y8 |
