@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Düşman yürüme haritası</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a top-down plan of the walk map on a terminal screen inside the game's computer world
+   PICTURE two rooms and a door, closed and open: map gap, invisible blocker, door piece filling the gap
+   COLOUR fixed night palette shared with decks 01-05: ground #0A0F14, ink #E6F1FF, cyan map, gold door piece, red blocker, green path
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .zone{font-size:12px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+.tree text{font-family:ui-monospace,Menlo,monospace}
+.dim{color:var(--dim)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Düşman yürüme haritası</h1>
+<p class="lede">Düşmanların bütün haritada yol bulduğu NavMesh. Süreç 1.10: <code>world/navigation/</code>.</p>
+<p>Ana harita <span style="color:var(--bus)">kapılar kapalıyken</span> hesaplanır. Her kapı için ayrı bir <span style="color:var(--gold)">kapı parçası</span> var, başta kapalı. Kapı açılınca parça açılır ve iki taraf birleşir.</p>
+<div class="facts">
+<div class="fact"><b>0</b><span>kopuk ada</span></div>
+<div class="fact"><b>9</b><span>kapı parçası</span></div>
+<div class="fact"><b>~1 s</b><span>hesap süresi</span></div>
+<div class="fact"><b class="pass">58/58</b><span>test geçti</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 960 420" role="img" aria-label="Üstten görünüş, iki durum yan yana. Solda kapı kapalı: iki odanın mavi yürüme haritası duvardaki kapının önünde 0,4 metre geri çekilmiş, kapı ağzında boşluk var, sarı kesikli çerçeve kapalı kapı parçasını gösteriyor. Sağda kapı açık: sarı kapı parçası boşluğu doldurmuş, düşmanın yolu bir odadan öbürüne geçiyor.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs>
+<text class="zone" x="40" y="34">kapı kapalı (oyun başı)</text>
+<text class="zone" x="520" y="34">kapı açık (7.1)</text>
+<!-- closed -->
+<rect x="40" y="60" width="180" height="300" fill="var(--bus)" fill-opacity=".18" stroke="var(--bus)"/>
+<rect x="260" y="60" width="180" height="300" fill="var(--bus)" fill-opacity=".18" stroke="var(--bus)"/>
+<rect x="226" y="50" width="28" height="140" fill="var(--panel)" stroke="var(--dim)"/>
+<rect x="226" y="250" width="28" height="120" fill="var(--panel)" stroke="var(--dim)"/>
+<rect x="200" y="196" width="80" height="48" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="220" y="190" width="40" height="60" fill="var(--hit)" fill-opacity=".25" stroke="var(--hit)"/>
+<text class="lab" x="240" y="290" text-anchor="middle" style="fill:var(--hit)">engel</text>
+<text class="lab" x="240" y="182" text-anchor="middle" style="fill:var(--gold)">parça (kapalı)</text>
+<text class="lab" x="130" y="388" text-anchor="middle">ana harita</text>
+<path d="M150 220H196" stroke="var(--ink)" stroke-width="2" marker-end="url(#ah)" fill="none"/>
+<path d="M200 206L212 218M212 206L200 218" stroke="var(--hit)" stroke-width="2"/>
+<text class="lab" x="120" y="214" text-anchor="middle">yol yok</text>
+<!-- open -->
+<rect x="520" y="60" width="180" height="300" fill="var(--bus)" fill-opacity=".18" stroke="var(--bus)"/>
+<rect x="740" y="60" width="180" height="300" fill="var(--bus)" fill-opacity=".18" stroke="var(--bus)"/>
+<rect x="706" y="50" width="28" height="140" fill="var(--panel)" stroke="var(--dim)"/>
+<rect x="706" y="250" width="28" height="120" fill="var(--panel)" stroke="var(--dim)"/>
+<rect x="680" y="196" width="80" height="48" fill="var(--gold)" fill-opacity=".45" stroke="var(--gold)" stroke-width="2"/>
+<text class="lab" x="720" y="182" text-anchor="middle" style="fill:var(--gold)">parça (açık)</text>
+<path class="pulse" d="M600 220H840" stroke="var(--node)" stroke-width="2.5" marker-end="url(#ah)" fill="none"/>
+<text class="lab" x="610" y="250" style="fill:var(--node)">düşman yolu</text>
+<text class="lab" x="720" y="388" text-anchor="middle">enabled = true</text>
+</svg>
+<figcaption>Üstten görünüş. Mavi: ana harita, duvarlardan ajan yarıçapı (0,4 m) kadar geri çekilmiş. Kırmızı: hesap sırasında kapı ağzına konan görünmez engel. Sarı: o boşluğu tam dolduran kapı parçası.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem: düşman hiçbir yerde takılmamalı</h2>
+<div class="half">
+<div>
+<p>Düşmanlar oyuncuyu kovalarken yolu NavMesh'ten alır. Haritada kopuk bir parça ya da yanlış bir geçit varsa düşman olmayan bir yola gider ve duvara takılır. Rubrik "düşmanlar asla takılmaz" ve "yürüme haritası bütün seviyede doğru" istiyor.</p>
+<p>Zorluk: gizli odaların, kasanın ve Core'un kapıları oyunun başında kapalı, 7.1'de açılıyor. Harita kapılar açıkken hesaplansaydı düşman kapalı kapıdan geçmeye çalışırdı.</p>
+</div>
+<div>
+<p>Kararlar (y, 11 Ara 2026):</p>
+<ul>
+<li><strong>Ayrı kapı parçası</strong>: kapı açılınca tek satırla açılır, yeniden hesap yok.</li>
+<li><strong>Core kapısı da dahil.</strong></li>
+<li><strong>Dead link dönüş geçidi tek parça</strong>: iki kapısı arası sadece 3 m.</li>
+<li><strong>Karantina rampasının altı dolduruldu</strong>: oraya kimse giremiyordu ama harita yürünebilir sanıyordu.</li>
+<li><strong><code>world.tscn</code>'e dokunulmadı</strong>: harita ayrı bir sahne.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor: hesap betiği</h2>
+<div class="half">
+<div>
+<ol>
+<li><strong>Geometriyi topla:</strong> betik <code>world.tscn</code>'i yükler. Sadece <strong>katman 1</strong>'deki çarpışma şekillerini okur: zemin, duvar, rampa. İşaretler ve itilebilir blok girmez.</li>
+<li><strong>Ana harita:</strong> her kapı ağzına <em>sadece hesap verisine</em> bir engel kutusu ekler, sahneye değil. Hesap yapılınca kapıda boşluk kalır.</li>
+<li><strong>Kapı parçaları:</strong> engelsiz ikinci bir hesap yapar ve her kapının çevresini küçük bir kutuyla keser. Kutu, ana haritanın kapı çevresinde açık bıraktığı alan kadar.</li>
+<li><strong>Sahne:</strong> <code>Main</code> + <code>Doors/</code> altında 9 parça, hepsi <code>enabled = false</code>.</li>
+<li><strong>Bağlantı:</strong> parçanın kenarı ana haritanın kenarıyla üst üste geliyor. Godot ikisini kendisi birleştirir.</li>
+</ol>
+</div>
+<div class="qa" style="grid-template-columns:minmax(0,1fr)">
+<div><b>Kapı parçaları nasıl kesiliyor?</b>Aynı haritayı kapılar açıkmış gibi bir kez daha hesaplıyoruz, ama sadece kapı ağzını içine alan küçük bir kutunun içinde. Kutu, ana haritanın kapı engelinin çevresinde açık bıraktığı alan kadar büyük. Böylece parça o boşluğu tam dolduruyor, kenarları ana haritanınkilerle çakışıyor.</div>
+<div><b>Neden ayrı parça?</b>Kapı açılınca bütün haritayı yeniden hesaplamak gerekmiyor, parçayı açmak yetiyor (<code>enabled = true</code>), bu anında oluyor. Kapı kapalıyken parça haritada yok, düşman o kapıdan yol aramıyor ve takılmıyor.</div>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<p><code>world/navigation/bake_navmesh.gd</code>: kapıya engel</p>
+<pre><span class="c"># carve = false: engel, duvar gibi ajan yarıçapı kadar genişler</span>
+blocked.add_projected_obstruction(corners,
+	center.y - 0.1, DOOR_HEIGHT, false)
+NavigationServer3D.bake_from_source_geometry_data(
+	main, blocked)</pre>
+<p>Kapı parçasını kesmek</p>
+<pre>piece.border_size = DOOR_BORDER
+<span class="c"># geçit yönünde yarıçap kadar büyüt, sonra her yana kenar payı</span>
+piece.filter_baking_aabb = AABB(...)
+NavigationServer3D.bake_from_source_geometry_data(
+	piece, _parse(piece, world))</pre>
+</div>
+<div>
+<p><code>world/navigation/world_navigation.gd</code>: 7.1 bunu çağırır</p>
+<pre>func set_door_open(door: StringName, open: bool) -&gt; void:
+	_open[door] = open
+	for region in _doors.get_children():
+		var names: Array = region.get_meta(&amp;"doors", [])
+		if door in names:
+			region.enabled = names.all(
+				func(n): return _open.get(n, false))</pre>
+<p class="dim">Dead link dönüş geçidi iki kapının da adını taşıyor, ikisi de açıkken açılıyor.</p>
+<p><code>tools/tests/test_navmesh.gd</code>: her poligon merkezinden hub'a yol arar. Yol varsa poligon bağlı demektir. Bağlı olmayanları kopuk ada sayar.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<p><code>world/navigation/nav_settings.tres</code>. Değişince hesap betiğini tekrar çalıştır.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Ayar</th><th>Değer</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>agent_radius</code></td><td>0,4 m</td><td>Harita duvarlardan bu kadar geri çekilir. 2 m kapıdan ~1,15 m geçit kalır.</td></tr>
+<tr><td><code>agent_height</code></td><td>1,8 m</td><td>Tavanı daha alçak yerler (rampa altları) haritaya girmez.</td></tr>
+<tr><td><code>agent_max_climb</code> / <code>max_slope</code></td><td>0,25 m / 40°</td><td>26,6° rampalar yürünür, kutu ve çıkıntılar yürünmez.</td></tr>
+<tr><td><code>cell_size</code> / <code>cell_height</code></td><td>0,1 / 0,05 m</td><td>Varsayılan 0,25'ti. 0,4 m tam 4 hücre olur, yuvarlama kaybı olmaz. <code>project.godot</code>'ta haritanın hücresi de aynı.</td></tr>
+<tr><td><code>region_min_size</code></td><td>25</td><td>25² hücre = 6,25 m². Bundan küçük kopuk adalar silinir: sütun ve kutu tepeleri.</td></tr>
+<tr><td><code>geometry_collision_mask</code></td><td>1</td><td>Sadece statik dünya (katman 1).</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><strong>Harita:</strong> <code>world/walk_test/walk_test.tscn</code> → Inspector'da <strong>Show Navmesh</strong> → F6. Mavi örtü bütün zeminde, rampalarda ve üst katlarda var. Sütun ve kutu tepelerinde yok.</li>
+<li><strong>Kapı:</strong> karantina girişine yürü. Kapı ağzında harita boşluğunu göster.</li>
+<li><strong>Kapıyı aç:</strong> editörde <code>world_navigation.tscn</code> → <code>Doors/MemoryHiddenWall</code> → Enabled. Boşluk dolar.</li>
+<li><strong>Yeniden hesap:</strong> <code>"$GODOT" --headless --path . --script world/navigation/bake_navmesh.gd</code> → ~1 s.</li>
+<li><strong>Test:</strong> <code>"$GODOT" --headless --path . --script tools/tests/test_navmesh.gd</code> → <span class="pass">58 PASS, 0 failed</span>.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Neden editördeki Bake düğmesi değil de betik?</b>Düğme tek bir hesap yapar, kapı parçalarını kesemez. Betik tek komutla aynı sonucu her seferinde üretiyor ve testle doğrulanıyor.</div>
+<div><b>Kopuk adaları nasıl temizlediniz?</b>Önce duvar, korkuluk ve labirent duvarlarının tepeleri 0,4 m daraltmada zaten kayboluyor. Sütun ve kutu tepeleri <code>region_min_size</code> ile siliniyor. Rampa altındaki kapalı boşluğu ise geometriyle doldurduk.</div>
+<div><b>Neden hücre 0,1 m?</b>0,25 m'de yarıçap 0,5 m'ye yuvarlanıyordu, 2 m kapılardan sadece 1 m geçit kalıyordu. 0,1 m'de ölçüler tam hücreye denk geliyor.</div>
+<div><b>Kapı açılınca neden yeniden hesap yok?</b>Bütün haritayı hesaplamak işlemciyi uğraştırır ve o sırada düşman eski haritayı kullanır. Parçayı açmak anında oluyor.</div>
+<div><b>Haritanın doğru olduğunu nasıl biliyorsunuz?</b>Test her poligondan hub'a yol arıyor: ada 0. Kapılar kapalıyken gizli odalara yol yok, her kapı tek başına kendi odasını açıyor, dar geçitlerin genişliği ölçülüyor.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 7</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

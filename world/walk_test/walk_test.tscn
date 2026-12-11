@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://world/walk_test/walk_test.gd" id="s_test"]
 [ext_resource type="PackedScene" path="res://world/world.tscn" id="p_world"]
+[ext_resource type="PackedScene" path="res://world/navigation/world_navigation.tscn" id="p_nav"]
 [ext_resource type="Script" path="res://world/walk_test/walk_player.gd" id="s_player"]
 [ext_resource type="Script" path="res://world/walk_test/walk_camera.gd" id="s_camera"]
 
@@ -28,6 +29,8 @@ size = Vector3(0.15, 0.15, 0.3)
 script = ExtResource("s_test")
 
 [node name="World" parent="." instance=ExtResource("p_world")]
+
+[node name="WorldNavigation" parent="." instance=ExtResource("p_nav")]
 
 [node name="WalkPlayer" type="CharacterBody3D" parent="."]
 collision_layer = 2

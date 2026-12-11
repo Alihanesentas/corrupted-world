@@ -200,6 +200,11 @@ transform = Transform3D(1, 0, 0, 0, 0.89443, 0.44721, 0, -0.44721, 0.89443, 0, 1
 size = Vector3(3, 0.3, 6.7082)
 material = ExtResource("m_body")
 
+[node name="ExitRampFill" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(1, 0, 0, 0, 0.89443, 0.44721, 0, -0.44721, 0.89443, 0, -0.06525, 15.28262)
+size = Vector3(3, 3.4, 6.7082)
+material = ExtResource("m_body")
+
 [node name="ExitLedge" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 19.55)
 size = Vector3(3, 3, 4.1)

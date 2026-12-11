@@ -1,8 +1,12 @@
 extends Node3D
 ## Walk test (task 1.11): loads the greybox map unchanged, drops the test capsule on the hub
 ## PlayerStart, puts a real pushable block on the Memory marker and shows a small info label.
+## Also holds the enemy walk map (1.10); show_navmesh draws it while the test runs.
 
 const BLOCK := preload("res://world/interactables/pushable_block.tscn")
+
+## Draw the enemy walk map (debug builds only). Same as Debug > Visible Navigation.
+@export var show_navmesh := false
 
 @onready var _world: Node3D = $World
 @onready var _player: WalkTestPlayer = $WalkPlayer
@@ -13,6 +17,8 @@ var _start := Vector3.ZERO
 
 
 func _ready() -> void:
+	if show_navmesh:
+		NavigationServer3D.set_debug_enabled(true)
 	# Start on the hub marker.
 	_start = (_world.get_node("Navigation/Hub/Markers/PlayerStart") as Node3D).global_position
 	_player.global_position = _start

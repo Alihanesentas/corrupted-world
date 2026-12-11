@@ -9,3 +9,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 03 | State machine (3.5) | x | `pres/03-state-machine/index.html` | https://claude.ai/artifact/3P2yFFyFwZry6xgcve3LER |
 | 04 | Oyuncu kontrolcüsü (4.1) | x | `pres/04-oyuncu-kontrolcusu/index.html` | https://claude.ai/artifact/ScikXeB6XgEy1dB3Z9v7Y8 |
 | 05 | Kamera rig (4.2) | x | `pres/05-kamera/index.html` | https://claude.ai/artifact/ERHshVcJyF7ZBhthsabcKk |
+| 06 | Düşman yürüme haritası (1.10) | y | `pres/06-yurume-haritasi/index.html` | yok |
