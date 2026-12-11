@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://player/states/move.gd" id="7_move"]
 [ext_resource type="Script" path="res://player/states/jump.gd" id="8_jump"]
 [ext_resource type="Script" path="res://player/states/fall.gd" id="9_fall"]
+[ext_resource type="Script" path="res://player/states/dodge.gd" id="10_dodge"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -58,3 +59,6 @@ script = ExtResource("8_jump")
 
 [node name="Fall" type="Node" parent="StateMachine"]
 script = ExtResource("9_fall")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("10_dodge")
