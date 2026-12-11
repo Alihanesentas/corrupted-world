@@ -7,8 +7,14 @@
   > 11 Ara 2026 (y): ölü bağlantı odası (`dead_link.tscn`): Network'teki şalter (`HiddenWallSwitch`), gizli duvar (`HiddenWall`),
   > çıkış kapısı (oda tarafı `CorridorExitDoor`, Network tarafı `HiddenExitDoor`; dışarıdan duvar gibi görünür) ve 3 router'ın
   > sırayla çalışması (`LinkRouter1-3`: < = >, yanlış sırada hepsi söner, baştan başlar) da bu görevde yapılır.
+  > 11 Ara 2026 (y): Geri Dönüşüm Kutusu (`recycle_bin.tscn`): Storage çıkmazındaki gizli duvar (`HiddenWall`; bozuk görünüm baştan
+  > görünür): kutuyu it (`PushableBlock`) → altındaki zemin şalteri (`HiddenFloorSwitch`) ortaya çıkar → şaltere bas → duvar açılır.
+  > Ayrıca sahte dosya / Trojan tetiklemesi (`FakeFile`, `TrojanSpawn`: yaklaşınca açılır), 3 gerçek dosyanın toplanması
+  > (`DeletedFile1-3`), çıkış kapısı (oda tarafı `CorridorExitDoor`, güney koridoru tarafı `HiddenExitDoor`; dışarıdan duvar
+  > gibi görünür) ve "antivirüs imzası alındı" bilgisi (boss'ta kullanımı 9.3 ile konuşulacak) bu görevde yapılır.
 - [ ] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
   > 11 Ara 2026 (y): ölü bağlantı odasının ödülü (`RewardClock`) kalıcı Clock +1 ("bant genişliği yükseltmesi"), yanında XP.
+  > 11 Ara 2026 (y): Geri Dönüşüm Kutusunun ödülü (`RewardSignature`) kalıcı Integrity +1 ("antivirüs imzası").
 - [ ] **7.3** Skill'ler: Cache Dash, Ping, Defrag Slash (bölge tamiriyle açılır). **L** · Sahip: ?
 - [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: ?
 - [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: ?
@@ -19,3 +25,5 @@
   > isteğe bağlı kayıt terminali, ödül XP + can. Akış `docs/design.md` → "Hidden path". Sahip hâlâ atanmadı.
   > 11 Ara 2026 (y): ikinci yan görev yeri ölü bağlantı odası (`world/regions/dead_link.tscn`): Bug + tek Worm, < = > router
   > sırası, ipucu kuzey duvarında, ödül Clock +1 + XP. Akış `docs/design.md` → "Hidden room: dead link". Sahip hâlâ atanmadı.
+  > 11 Ara 2026 (y): üçüncü yan görev yeri Geri Dönüşüm Kutusu (`world/regions/recycle_bin.tscn`): Bug + 2-3 Worm + Trojan,
+  > 4 dosyadan biri sahte (köşede Trojan), ödül Integrity +1 + imza. Akış `docs/design.md` → "Hidden room: recycle bin". Sahip hâlâ atanmadı.

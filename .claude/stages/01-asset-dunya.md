@@ -54,3 +54,8 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > Markerlar: `LinkRouter1` < (−4,5, 4,5), `LinkRouter2` = (4,5, 4,5), `LinkRouter3` > (−4,5, −4,5),
   > `SequenceHint` (3, 1,5, −5,8) kuzey duvarı, yüzü güneye; `BugSpawn1` (−3, −2), `WormSpawn1` (3,5, 3), `RewardClock` (0, 0),
   > `PickupXP` (0, 1,2), `CorridorExitDoor` (0, −6,25).
+  > **Üçüncü parça: Storage'dan Geri Dönüşüm Kutusu** (11 Ara 2026, y, branch `y/recycle-bin-room`): `world/regions/recycle_bin.tscn`,
+  > Storage'ın güneydoğusunda 20 × 20 m, iki katlı (kuzeyde 3 m üst kat: 6 × 5 ve 8 × 5 m platformlar + 6 m köprü, doğu
+  > duvarında 26,6° rampa), 3 raf (labirent duvarı ölçüsü) + 2 sunucu kutusu (2 m dar geçit). Giriş labirentin güneydoğu
+  > çıkmazından (6,6) dış duvardaki kesikle, L koridor ~18 m. Çıkış 10 m geçitle güney koridoruna (z 38). Storage'da sadece
+  > dış duvara kesik ve 3 işaret eklendi, labirentin içi aynı. Kapsül Storage girişinden Merkez'e iki yönde takılmadan yürüyor.

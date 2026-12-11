@@ -90,6 +90,8 @@ First optional route of the bigger map (task 1.13), greybox in `world/regions/qu
    (a corrupted file), spread over the room's corners. The HUD counts 1/3, 2/3, 3/3.
 3. Picking up the 2nd or 3rd shard sounds an alarm and wakes a small Worm swarm.
    An optional log terminal gives a hint about the virus and the boss.
+   It also says "the virus hides itself in corners", which points to the fake file in the
+   recycle bin room.
 4. With all three shards the door at the far end opens, framed by two router pillars,
    with an XP and a heal pickup in front of it. A ramp climbs 3 m and a short bridge
    lands on Network's north upper platform, so the player enters Network from above
@@ -121,6 +123,31 @@ rewards exploring and ends back on Network's ground floor.
 
 Switch, walls, doors and router order come in 7.1; Clock +1 in 7.2; the quest is the second
 side quest (7.7).
+
+## Hidden room: recycle bin (map expansion, third piece, 11 Dec 2026)
+Deleted files go to the recycle bin first. Under Storage there is such a place: files the
+virus deleted and processes the system threw away pile up here (`world/regions/recycle_bin.tscn`).
+The hardest region hides the hardest room to find.
+1. At the end of Storage's south-east dead end a corrupted-looking piece of the outer wall is
+   visible from the start, as a hint. A pushable block stands in the dead end. Push the block
+   away → a hidden floor switch appears under it → step on the switch → the wall opens. An
+   L-shaped hidden corridor leads to a two-level room.
+2. Enemies from all three regions ended up here: a Bug (Memory), a small group of 2-3 Worms
+   (Network, on the upper floor) and a Trojan (Storage).
+3. Four "deleted files" (small boxes) lie in the room, one of them upstairs. One is fake: the
+   Trojan in disguise. It sits in a corner; the three real files are not in corners. When the
+   player gets close, the fake file opens and the Trojan attacks. Picking it up does not break
+   the quest, it only starts the Trojan fight. The quarantine room's log terminal hints at
+   this: "the virus hides itself in corners".
+4. The three real files combine into an **antivirus signature**: permanent Integrity +1 and a
+   flag that the player holds the signature. What the signature does in the boss fight is
+   still open (boss task 9.3).
+5. A door on the room's east side leads through a short passage to the hub → Core corridor.
+   From the corridor this door looks like a normal wall. The player does not have to go back
+   through the maze and ends up on the way to the finale.
+
+Wall, floor switch, fake file / Trojan trigger, file pickup, doors and the signature flag come
+in 7.1; Integrity +1 in 7.2; the quest is the third side quest (7.7).
 
 ## Scope
 One level with a hub, three regions and the Core. One boss. No inventory system.

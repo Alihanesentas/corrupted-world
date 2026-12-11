@@ -37,6 +37,9 @@ collision is a hidden ramp.
 | Two-level side room (dead link) | 18 × 20 m inside; upper floor 3 m on the north side only (5 × 5 and 4 × 5 m platforms, 6 m bridge, 26.6° ramp), 1 m rails on inner edges, outer walls ≥ 3 m above the walking surface (6 m) |
 | Dead link obstacles | three server boxes (2 × 1.5 × 4 m) with a 2 m gap between two of them; two router pillars (r 0.95 m, 4 m); every obstacle ≥ 1.6 m (here ≥ 2 m) from walls and from each other |
 | Dead link paths | hidden entry corridor 3 m wide, about 19 m with two turns (about 4.5 s); return passage 3 m wide, 3 m long; all doors 2 × 2.5 m |
+| Two-level side room (recycle bin) | 20 × 20 m inside (4-5 enemies); upper floor 3 m on the north side only (6 × 5 and 8 × 5 m platforms, 6 m bridge, 26.6° ramp along the east wall), 1 m rails on inner edges, outer walls ≥ 3 m above the walking surface (6 m) |
+| Recycle bin obstacles | three shelves at Storage maze-wall size (0.8 × 2 m, 4.42 m long); two server boxes (4 × 1.5 × 2 m) with a 2 m gap; every obstacle ≥ 2 m from walls and from each other |
+| Recycle bin paths | hidden entry corridor from Storage's south-east dead end: 3 m wide, L-shaped, about 18 m (about 3.8 s); exit passage to the south corridor 3 m wide, 10 m long; all doors 2 × 2.5 m |
 
 ## Map
 | Metric | Value |

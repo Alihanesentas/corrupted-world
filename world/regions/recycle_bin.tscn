@@ -1,0 +1,352 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+
+[node name="RecycleBin" type="Node3D"]
+
+[node name="Geometry" type="CSGCombiner3D" parent="."]
+use_collision = true
+collision_layer = 1
+
+[node name="Floor" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Walls" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Ramps" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Platforms" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="RoomFloor" type="CSGBox3D" parent="Geometry/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+size = Vector3(21, 0.2, 21)
+material = ExtResource("m_floor")
+
+[node name="EntryFloorSouthLeg" type="CSGBox3D" parent="Geometry/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.51, -0.105, -9.5)
+size = Vector3(4, 0.2, 9)
+material = ExtResource("m_floor")
+
+[node name="EntryFloorEastLeg" type="CSGBox3D" parent="Geometry/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.255, -0.105, -3.5)
+size = Vector3(10.51, 0.2, 4)
+material = ExtResource("m_floor")
+
+[node name="ExitPassageFloor" type="CSGBox3D" parent="Geometry/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -0.105, 4)
+size = Vector3(11, 0.2, 4)
+material = ExtResource("m_floor")
+
+[node name="WallNorth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10.25)
+size = Vector3(21, 6, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
+size = Vector3(21, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="WallWestHigh" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 3, -7.5)
+size = Vector3(0.5, 6, 5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestHigh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
+size = Vector3(0.5, 0.06, 5)
+material = ExtResource("m_trim")
+
+[node name="WallWestLow" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 1.5, 4)
+size = Vector3(0.5, 3, 12)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestLow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(0.5, 0.06, 12)
+material = ExtResource("m_trim")
+
+[node name="WallEastHigh" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 3, -4.5)
+size = Vector3(0.5, 6, 11)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallEastHigh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
+size = Vector3(0.5, 0.06, 11)
+material = ExtResource("m_trim")
+
+[node name="WallEastLow" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 1.5, 5.5)
+size = Vector3(0.5, 3, 9)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallEastLow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(0.5, 0.06, 9)
+material = ExtResource("m_trim")
+
+[node name="DoorCut" type="CSGBox3D" parent="Geometry/Walls/WallEastLow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -1.5)
+size = Vector3(1.2, 2.6, 2)
+operation = 2
+material = ExtResource("m_body")
+
+[node name="WallSouth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10.25)
+size = Vector3(21, 3, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(21, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="EntryWallWest" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.26, 1.5, -7.5)
+size = Vector3(0.5, 3, 12)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(0.5, 0.06, 12)
+material = ExtResource("m_trim")
+
+[node name="EntryWallEast" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.76, 1.5, -9.5)
+size = Vector3(0.5, 3, 8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(0.5, 0.06, 8)
+material = ExtResource("m_trim")
+
+[node name="EntryWallNorth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.755, 1.5, -5.25)
+size = Vector3(6.51, 3, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(6.51, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="EntryWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.505, 1.5, -1.75)
+size = Vector3(10.01, 3, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(10.01, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="ExitPassageWallNorth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.5, 2.25)
+size = Vector3(10, 3, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitPassageWallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(10, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="ExitPassageWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.5, 5.75)
+size = Vector3(10, 3, 0.5)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitPassageWallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
+size = Vector3(10, 0.06, 0.5)
+material = ExtResource("m_trim")
+
+[node name="ShelfA" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 2)
+size = Vector3(4.42, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ShelfA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(4.42, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="ShelfB" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1, 5)
+size = Vector3(0.8, 2, 4.42)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ShelfB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(0.8, 0.06, 4.42)
+material = ExtResource("m_trim")
+
+[node name="ShelfC" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, -2.5)
+size = Vector3(4.42, 2, 0.8)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ShelfC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+size = Vector3(4.42, 0.06, 0.8)
+material = ExtResource("m_trim")
+
+[node name="ServerBox1" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.75, 7)
+size = Vector3(4, 1.5, 2)
+material = ExtResource("m_body")
+
+[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.02)
+size = Vector3(4, 0.1, 0.04)
+material = ExtResource("m_trim")
+
+[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 1.02)
+size = Vector3(4, 0.1, 0.04)
+material = ExtResource("m_trim")
+
+[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.7, 0)
+size = Vector3(0.04, 0.1, 2)
+material = ExtResource("m_trim")
+
+[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.02, 0.7, 0)
+size = Vector3(0.04, 0.1, 2)
+material = ExtResource("m_trim")
+
+[node name="ServerBox2" type="CSGBox3D" parent="Geometry/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 7)
+size = Vector3(4, 1.5, 2)
+material = ExtResource("m_body")
+
+[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.02)
+size = Vector3(4, 0.1, 0.04)
+material = ExtResource("m_trim")
+
+[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 1.02)
+size = Vector3(4, 0.1, 0.04)
+material = ExtResource("m_trim")
+
+[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.7, 0)
+size = Vector3(0.04, 0.1, 2)
+material = ExtResource("m_trim")
+
+[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.02, 0.7, 0)
+size = Vector3(0.04, 0.1, 2)
+material = ExtResource("m_trim")
+
+[node name="RampNE" type="CSGBox3D" parent="Geometry/Ramps"]
+transform = Transform3D(1, 0, 0, 0, 0.89443, -0.44721, 0, 0.44721, 0.89443, 8.5, 1.36584, -2.06708)
+size = Vector3(3, 0.3, 6.7082)
+material = ExtResource("m_body")
+
+[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Ramps/RampNE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, 0.1, 0)
+size = Vector3(0.04, 0.1, 6.7082)
+material = ExtResource("m_trim")
+
+[node name="PlatformNW" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.5, -7.5)
+size = Vector3(6, 3, 5)
+material = ExtResource("m_body")
+
+[node name="PlatformNE" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, -7.5)
+size = Vector3(8, 3, 5)
+material = ExtResource("m_body")
+
+[node name="BridgeRecycleBin" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.85, -8.3)
+size = Vector3(6.2, 0.3, 3.4)
+material = ExtResource("m_body")
+
+[node name="BridgeRailSouth" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.5, -6.65)
+size = Vector3(6, 1, 0.1)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/BridgeRailSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+size = Vector3(6, 0.06, 0.1)
+material = ExtResource("m_trim")
+
+[node name="RailNWSouth" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3.5, -5.05)
+size = Vector3(6, 1, 0.1)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNWSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+size = Vector3(6, 0.06, 0.1)
+material = ExtResource("m_trim")
+
+[node name="RailNWEast" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 3.5, -5.8)
+size = Vector3(0.1, 1, 1.6)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNWEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+size = Vector3(0.1, 0.06, 1.6)
+material = ExtResource("m_trim")
+
+[node name="RailNESouth" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.5, -5.05)
+size = Vector3(5, 1, 0.1)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNESouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+size = Vector3(5, 0.06, 0.1)
+material = ExtResource("m_trim")
+
+[node name="RailNEWest" type="CSGBox3D" parent="Geometry/Platforms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 3.5, -5.8)
+size = Vector3(0.1, 1, 1.6)
+material = ExtResource("m_body")
+
+[node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNEWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
+size = Vector3(0.1, 0.06, 1.6)
+material = ExtResource("m_trim")
+
+[node name="DeletedFile1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.5)
+
+[node name="DeletedFile2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -1)
+
+[node name="DeletedFile3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3, -8.3)
+
+[node name="FakeFile" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 8.5)
+
+[node name="TrojanSpawn" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 8.5)
+
+[node name="BugSpawn1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 4.5)
+
+[node name="WormGroupSpawn1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -7.5)
+
+[node name="RewardSignature" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="PickupHeal" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 4)
+
+[node name="CorridorExitDoor" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 0, 4)
