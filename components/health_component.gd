@@ -51,5 +51,11 @@ func reset() -> void:
 	healed.emit(current_hp, max_hp)
 
 
+## Ignores damage for `seconds` from now (dodge i-frames). Never shortens a
+## window that is already running.
+func make_invulnerable(seconds: float) -> void:
+	_invulnerable_until_ms = maxi(_invulnerable_until_ms, Time.get_ticks_msec() + int(seconds * 1000.0))
+
+
 func _is_invulnerable() -> bool:
 	return Time.get_ticks_msec() < _invulnerable_until_ms
