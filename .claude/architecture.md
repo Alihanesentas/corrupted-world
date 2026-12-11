@@ -91,6 +91,14 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
   materyali de bunu kullanmalı, yoksa oyuncunun önünde delik açılmaz. Global shader
   parametreleri (`project.godot`): `cutout_center`, `cutout_radius`.
 
+## Oyuncu animasyonu (4.3)
+- `PlayerAnimator` (`player/player_animator.gd`): state'ler animasyona dokunmaz; bu node
+  `state_changed`'i dinleyip `player/player_anim_tree.tres`'deki `Body` (Transition) girişini
+  seçer, yatay hızı `Locomotion` blend'ine yazar, `HealthComponent.damaged`'de `Hit` OneShot'ını
+  tetikler. Yeni state = `STATE_TO_ANIM`'a bir satır + gerekirse ağaçta yeni giriş.
+- Model `player/player_model.tscn` içinde `AnimationTree` (root_node `../Mannequin`). Döngülü
+  klipler `ModelVisuals.looping_animations`'ta.
+
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
