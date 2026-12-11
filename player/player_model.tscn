@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/quaternius/ual1_standard.glb" id="1_model"]
 [ext_resource type="Script" path="res://components/model_visuals.gd" id="2_visuals"]
 [ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
+[ext_resource type="AnimationNodeBlendTree" path="res://player/player_anim_tree.tres" id="4_tree"]
 
 [sub_resource type="ShaderMaterial" id="lift_mat"]
 shader = ExtResource("3_shader")
@@ -17,4 +18,9 @@ scale = Vector3(0.9836, 0.9836, 0.9836)
 script = ExtResource("2_visuals")
 model = NodePath("../Mannequin")
 override_material = SubResource("lift_mat")
-looping_animations = Array[StringName]([&"Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Spell_Simple_Idle", &"Pistol_Idle"])
+looping_animations = Array[StringName]([&"Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Spell_Simple_Idle", &"Pistol_Idle", &"Jump"])
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Mannequin")
+tree_root = ExtResource("4_tree")
+anim_player = NodePath("../Mannequin/AnimationPlayer")

@@ -1,0 +1,97 @@
+[gd_resource type="AnimationNodeBlendTree" format=3]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cv4g8"]
+animation = &"Jump"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_1ie0b"]
+xfade_time = 0.2
+input_0/name = "Land"
+input_0/auto_advance = true
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Locomotion"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "JumpStart"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "Air"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "Dodge"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ofjee"]
+animation = &"Roll"
+use_custom_timeline = true
+timeline_length = 0.35
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 0
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_wa6cs"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_clqvw"]
+animation = &"Hit_Chest"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6drm7"]
+animation = &"Jump_Start"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v1rbh"]
+animation = &"Jump_Land"
+use_custom_timeline = true
+timeline_length = 0.5
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 0
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xn8lg"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_eiv28"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_q6vf3"]
+animation = &"Jog_Fwd"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_rb4ul"]
+min_space = 0.0
+max_space = 4.5
+value_label = "speed m/s"
+sync_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_xn8lg")
+blend_point_0/pos = 0.0
+blend_point_0/name = &"Idle"
+blend_point_1/node = SubResource("AnimationNodeAnimation_eiv28")
+blend_point_1/pos = 1.5
+blend_point_1/name = &"Walk"
+blend_point_2/node = SubResource("AnimationNodeAnimation_q6vf3")
+blend_point_2/pos = 4.5
+blend_point_2/name = &"Jog"
+
+[resource]
+nodes/output/position = Vector2(300, 60)
+nodes/Land/node = SubResource("AnimationNodeAnimation_v1rbh")
+nodes/Land/position = Vector2(-500, -200)
+nodes/Locomotion/node = SubResource("AnimationNodeBlendSpace1D_rb4ul")
+nodes/Locomotion/position = Vector2(-500, -60)
+nodes/JumpStart/node = SubResource("AnimationNodeAnimation_6drm7")
+nodes/JumpStart/position = Vector2(-500, 80)
+nodes/Air/node = SubResource("AnimationNodeAnimation_cv4g8")
+nodes/Air/position = Vector2(-500, 220)
+nodes/Dodge/node = SubResource("AnimationNodeAnimation_ofjee")
+nodes/Dodge/position = Vector2(-500, 360)
+nodes/Body/node = SubResource("AnimationNodeTransition_1ie0b")
+nodes/Body/position = Vector2(-200, 60)
+nodes/HitAnim/node = SubResource("AnimationNodeAnimation_clqvw")
+nodes/HitAnim/position = Vector2(-200, 300)
+nodes/Hit/node = SubResource("AnimationNodeOneShot_wa6cs")
+nodes/Hit/position = Vector2(60, 60)
+node_connections = [&"output", 0, &"Hit", &"Body", 0, &"Land", &"Body", 1, &"Locomotion", &"Body", 2, &"JumpStart", &"Body", 3, &"Air", &"Body", 4, &"Dodge", &"Hit", 0, &"Body", &"Hit", 1, &"HitAnim"]

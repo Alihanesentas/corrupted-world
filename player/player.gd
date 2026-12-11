@@ -7,13 +7,13 @@ extends CharacterBody3D
 
 @export_group("Ground")
 ## Top speed in m/s (docs/level-metrics.md).
-@export var max_speed: float = 6.0
+@export var max_speed: float = 4.5
 ## Seconds from standing to top speed.
-@export var accel_time: float = 0.1
+@export var accel_time: float = 0.18
 ## Seconds from top speed to standing when the stick is let go.
-@export var decel_time: float = 0.08
+@export var decel_time: float = 0.14
 ## Turn speed toward the movement direction (higher = snappier).
-@export var turn_speed: float = 14.0
+@export var turn_speed: float = 10.0
 
 @export_group("Air")
 ## Jump apex in metres (docs/level-metrics.md).
@@ -48,6 +48,8 @@ var _last_on_floor_ms: int = -100000
 var _jump_pressed_ms: int = -100000
 var _dodge_pressed_ms: int = -100000
 var _last_dodge_ms: int = -100000
+## One dodge per stay in the air; touching the floor gives it back.
+var _air_dodge_used: bool = false
 
 
 func _ready() -> void:
@@ -104,6 +106,7 @@ func move() -> void:
 	move_and_slide()
 	if is_on_floor():
 		_last_on_floor_ms = Time.get_ticks_msec()
+		_air_dodge_used = false
 
 
 func jump_buffered() -> bool:
@@ -121,10 +124,11 @@ func start_jump() -> void:
 	_last_on_floor_ms = -100000
 
 
-## True when a dodge press is buffered, the cooldown is over and we stand on the floor.
+## True when a dodge press is buffered, the cooldown is over and we stand on the
+## floor or still have the one air dodge.
 func can_dodge() -> bool:
 	var now := Time.get_ticks_msec()
-	return is_on_floor() \
+	return (is_on_floor() or not _air_dodge_used) \
 		and now - _dodge_pressed_ms <= int(dodge_buffer * 1000.0) \
 		and now - _last_dodge_ms >= int(dodge_cooldown * 1000.0)
 
@@ -133,6 +137,8 @@ func can_dodge() -> bool:
 func start_dodge() -> void:
 	_dodge_pressed_ms = -100000
 	_last_dodge_ms = Time.get_ticks_msec()
+	if not is_on_floor():
+		_air_dodge_used = true
 	health.make_invulnerable(dodge_iframes)
 
 

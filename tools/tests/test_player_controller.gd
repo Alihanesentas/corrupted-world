@@ -59,15 +59,15 @@ func _run() -> void:
 	await _frames(20)
 	_check("starts in Idle on the floor", _state() == &"Idle" and player.is_on_floor())
 
-	# Run right for 0.25 s: top speed is reached in about 0.1 s.
+	# Run right for 0.25 s: top speed is reached in about 0.18 s.
 	_press(&"move_right", true)
 	await _frames(15)
 	_check("Move state while holding input", _state() == &"Move")
-	_check("reaches top speed 6 m/s", absf(_speed() - 6.0) < 0.1)
+	_check("reaches top speed (max_speed)", absf(_speed() - player.max_speed) < 0.1)
 	_check("faces the movement direction (+X)", absf(angle_difference(player.rotation.y, PI / 2.0)) < 0.2)
 	_press(&"move_right", false)
-	await _frames(8)
-	_check("stops within ~0.1 s", _speed() < 0.1)
+	await _frames(10)
+	_check("stops within ~0.15 s", _speed() < 0.1)
 	_check("back to Idle", _state() == &"Idle")
 
 	# Full jump: hold the button, measure the apex.
