@@ -41,3 +41,16 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > `world/regions/quarantine.tscn` (16 × 16 m oda, 3 m yollar, 26,6° rampa, 3 alçak engel, kapıda 2 router sütunu),
   > Memory doğu duvarında gizli açıklık, Network kuzey duvarında 3 m'de geçiş + RouterNorth'a köprü. Kapsül iki yönde
   > takılmadan yürüyor. Haritanın geri kalanı sürüyor.
+  > **İkinci parça: Network'ten ölü bağlantı odası** (11 Ara 2026, y, branch `y/dead-link-room`): `world/regions/dead_link.tscn`,
+  > Network'ün güneyinde 18 × 20 m, iki katlı (kuzeyde 3 m üst kat: iki platform + 6 m köprü + 26,6° rampa), 3 sunucu kutusu
+  > (2 m dar geçit), 2 router sütunu. Giriş Network güney duvarının batı ucundan (~19 m, iki dönüş), çıkış aynı duvarın
+  > doğusundan Network alt katına (döngü). Kapsül iki yönde ve üst kata takılmadan yürüyor.
+  > **Yedek oda taslağı** (ilk deneme, sıkışık kaldığı için kaldırıldı, başka yerde kullanılabilir): tek katlı oda, iç alan
+  > 12 × 12 m, 3 m duvarlar, zemin 13 × 13. Yerel koordinatlar (oda merkezi, kuzey −z; denenen yer dünya (24, 0, 12),
+  > ana doğu koridorunun güneyi): doğu duvarında z −4,5..−1,5 arası 3 m giriş; kuzey duvarında x 0'da 2 × 2,5 kapı, 2 m
+  > geçit (yan duvarlar x ±1,75, 3 m), ana koridorun güney duvarında aynı hizada 2 × 2,5 kesik. Gizli koridor Z biçimli,
+  > 17 m, 3 m iç, 3 m duvar: A Network batı duvarından (dünya z 17) 4,5 m batıya, B dünya x 35'te 8 m kuzeye, C dünya z 9'da
+  > 4,5 m batıya, odanın doğu girişine. Alçak engeller 1,5 m: 1 × 2,5 at (2,5, −0,5), 2,5 × 1 at (−1,75, 2,5).
+  > Markerlar: `LinkRouter1` < (−4,5, 4,5), `LinkRouter2` = (4,5, 4,5), `LinkRouter3` > (−4,5, −4,5),
+  > `SequenceHint` (3, 1,5, −5,8) kuzey duvarı, yüzü güneye; `BugSpawn1` (−3, −2), `WormSpawn1` (3,5, 3), `RewardClock` (0, 0),
+  > `PickupXP` (0, 1,2), `CorridorExitDoor` (0, −6,25).

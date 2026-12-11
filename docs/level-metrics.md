@@ -34,6 +34,9 @@ collision is a hidden ramp.
 | Hidden path (Memory → quarantine room → Network) | 3 m wide, 3 m walls; doors at both ends 2 × 2.5 m |
 | Hidden path exit ramp | 6 m run, 3 m rise (26.6°), no steps; side walls stay ≥ 3 m above the walking surface (6 m), so nobody falls off the map |
 | Side room (quarantine room) | 16 × 16 m inside, 3 m walls; three 1.5 m low covers; two router pillars (r 0.95 m, 4 m) frame the exit door |
+| Two-level side room (dead link) | 18 × 20 m inside; upper floor 3 m on the north side only (5 × 5 and 4 × 5 m platforms, 6 m bridge, 26.6° ramp), 1 m rails on inner edges, outer walls ≥ 3 m above the walking surface (6 m) |
+| Dead link obstacles | three server boxes (2 × 1.5 × 4 m) with a 2 m gap between two of them; two router pillars (r 0.95 m, 4 m); every obstacle ≥ 1.6 m (here ≥ 2 m) from walls and from each other |
+| Dead link paths | hidden entry corridor 3 m wide, about 19 m with two turns (about 4.5 s); return passage 3 m wide, 3 m long; all doors 2 × 2.5 m |
 
 ## Map
 | Metric | Value |

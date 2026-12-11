@@ -97,6 +97,28 @@ First optional route of the bigger map (task 1.13), greybox in `world/regions/qu
 
 Door, switch and shard logic come in 7.1; the quest itself is the first side quest (7.7).
 
+## Hidden room: dead link (map expansion, second piece, 11 Dec 2026)
+A side room south of Network (`world/regions/dead_link.tscn`). Not a shortcut: a loop that
+rewards exploring and ends back on Network's ground floor.
+1. In Network's south-west, behind the corner router pillar, the player finds a small switch.
+   It opens a corrupted-looking piece of the south wall; a hidden corridor runs along the
+   outside of the wall and enters the room under its bridge.
+2. Story: an old, broken link between Memory and Network. When the virus cut it, one process
+   from each region got stuck here: a Bug (Memory) on the ground floor and a single Worm
+   (Network, not a swarm) on the upper floor.
+3. The room has two levels like Network: an upper floor on the north side (two platforms
+   and a bridge, reached by a ramp). Three dim routers carry the symbols `<`, `=`, `>`; two are
+   on the ground floor, the third upstairs. The correct order is written in corrupted ASCII on
+   the north wall. Wrong order: all routers go dark and the sequence restarts. The Bug and the
+   Worm attack meanwhile.
+4. When the link is restored a data packet appears in the middle of the room: a permanent
+   bandwidth upgrade (Clock +1), plus XP.
+5. A door opens in the room's north-east corner and leads back to Network's ground floor.
+   From Network's side this door looks like a normal wall and cannot be found from outside.
+
+Switch, walls, doors and router order come in 7.1; Clock +1 in 7.2; the quest is the second
+side quest (7.7).
+
 ## Scope
 One level with a hub, three regions and the Core. One boss. No inventory system.
 **Changed 10 Dec 2026 (x):** the first greybox felt too small. The map grows into a small

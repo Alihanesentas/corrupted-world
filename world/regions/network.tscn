@@ -51,6 +51,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
 size = Vector3(41, 0.06, 0.5)
 material = ExtResource("m_trim")
 
+[node name="HiddenWallCut" type="CSGBox3D" parent="Geometry/Walls/OuterWallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -0.55, 0)
+size = Vector3(2, 2.6, 1.2)
+operation = 2
+material = ExtResource("m_body")
+
+[node name="ExitDoorCut" type="CSGBox3D" parent="Geometry/Walls/OuterWallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.55, 0)
+size = Vector3(2, 2.6, 1.2)
+operation = 2
+material = ExtResource("m_body")
+
 [node name="OuterWallWestA" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.25, 1.75, -11.75)
 size = Vector3(0.5, 3.5, 17.5)
@@ -424,3 +436,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -15)
 
 [node name="PickupHeal1" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -13)
+
+[node name="HiddenWall" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 20.25)
+
+[node name="HiddenWallSwitch" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 6.6)
+
+[node name="HiddenExitDoor" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 20.25)
