@@ -1,7 +1,7 @@
 class_name PlayerCombat
 extends Node
 ## The player's weapons and combo bookkeeping: which weapon sits in each slot,
-## the remembered attack press, the combo window and lock, the attack hitbox
+## the remembered attack press, the combo window and lock, the attack hitboxes
 ## and where the mouse aims. The Attack state runs the hit itself.
 ## Slot 0 = left click (attack_light), slot 1 = right click (attack_heavy).
 
@@ -9,9 +9,12 @@ extends Node
 signal attack_started(attack: AttackData)
 
 @export var body: Player
+## Box in front of the body, for hits that are not cable hits.
 @export var hitbox: Hitbox
 ## The box shape inside the hitbox; resized to each attack's reach and width.
 @export var hitbox_shape: CollisionShape3D
+## Capsule on the cable tip (moved by CableDriver), for cable hits.
+@export var cable_hitbox: Hitbox
 ## Gives the mouse aim point. Found from the active camera if left empty.
 @export var camera_rig: CameraRig
 @export var left_weapon: WeaponData
@@ -36,6 +39,7 @@ var _lock_until_ms: int = -100000
 
 func _ready() -> void:
 	hitbox.set_active(false)
+	cable_hitbox.set_active(false)
 	if camera_rig == null:
 		_find_camera_rig.call_deferred()
 
@@ -85,11 +89,13 @@ func start_attack(slot: int) -> AttackData:
 	tracker.advance(weapon_in(slot))
 	current = attack
 	_press_slot = -1
-	hitbox.damage = attack.damage
-	hitbox.knockback = attack.knockback
-	var box := hitbox_shape.shape as BoxShape3D
-	box.size = Vector3(attack.width, box.size.y, attack.reach)
-	hitbox_shape.position.z = attack.reach * 0.5  # body faces +Z
+	var active := _hitbox_for(attack)
+	active.damage = attack.damage
+	active.knockback = attack.knockback
+	if active == hitbox:
+		var box := hitbox_shape.shape as BoxShape3D
+		box.size = Vector3(attack.width, box.size.y, attack.reach)
+		hitbox_shape.position.z = attack.reach * 0.5  # body faces +Z
 	attack_started.emit(attack)
 	return attack
 
@@ -114,9 +120,16 @@ func cancel_attack() -> void:
 	tracker.reset()
 
 
+## Switches the current hit's hitbox; off switches both.
 func set_hitbox_active(on: bool) -> void:
-	if hitbox.is_active() != on:
-		hitbox.set_active(on)
+	for box: Hitbox in [hitbox, cable_hitbox]:
+		var want := on and current != null and box == _hitbox_for(current)
+		if box.is_active() != want:
+			box.set_active(want)
+
+
+func _hitbox_for(attack: AttackData) -> Hitbox:
+	return cable_hitbox if attack.cable_move != AttackData.CableMove.NONE else hitbox
 
 
 ## Flat direction from the body to the mouse aim; the facing if there is no aim.

@@ -48,6 +48,14 @@ func reset_points() -> void:
 		_previous[i] = points[i]
 
 
+## Lets go of the tip, keeping only `keep` (0..1) of every point's speed, so a
+## released cable does not fly on far past where it was pinned.
+func release_tip(keep: float) -> void:
+	tip_pinned = false
+	for i in point_count:
+		_previous[i] = points[i].lerp(_previous[i], keep)
+
+
 func segment_length() -> float:
 	return length / float(point_count - 1)
 

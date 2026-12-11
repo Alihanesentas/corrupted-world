@@ -1,0 +1,116 @@
+extends SceneTree
+## Headless test for cable hits (4.5): the tip reaches out during the active
+## window, the hit comes from the cable (a dummy at 4 m is hit by the cable,
+## not by the short blade; one at 8 m is not hit at all) and the cable goes
+## back to its rest length afterwards.
+## Run from the repo root:
+##   "$GODOT" --headless --path . --script tools/tests/test_cable_attack.gd
+## Prints PASS/FAIL per check and exits with 1 if anything failed.
+
+const PLAYER := preload("res://player/player.tscn")
+const DUMMY := preload("res://combat/training_dummy.tscn")
+
+var failures := 0
+var player: Player
+var rope: CableRope
+var driver: CableDriver
+var dummy: TrainingDummy
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _check(name: String, ok: bool) -> void:
+	print(("PASS " if ok else "FAIL ") + name)
+	if not ok:
+		failures += 1
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _tap(action: StringName) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+## One full hit with `action`, then a pause so the combo window runs out.
+func _swing(action: StringName) -> void:
+	_tap(action)
+	await _frames(2)
+	while player.state_machine.get_current_name() == &"Attack":
+		await physics_frame
+	await _frames(45)
+
+
+func _run() -> void:
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(30, 1, 30)
+	shape.shape = box
+	shape.position = Vector3(0, -0.5, 0)
+	floor_body.add_child(shape)
+	root.add_child(floor_body)
+
+	player = PLAYER.instantiate()
+	root.add_child(player)
+	player.global_position = Vector3(0, 0.05, 0)
+	rope = player.get_node("Cable")
+	driver = player.get_node("CableDriver")
+	dummy = DUMMY.instantiate()
+	root.add_child(dummy)
+	dummy.global_position = Vector3(0, 0, 4.0)  # in front, past blade reach
+	await _frames(60)
+
+	_check("cable hangs at rest length", is_equal_approx(rope.length, driver.rest_length) and not rope.tip_pinned)
+
+	# Blade (left) is too short for a dummy 4 m away.
+	await _swing(&"attack_light")
+	_check("blade does not reach 4 m", dummy.hits == 0)
+
+	# Cable (right): tip goes out to the hit's reach in the active window.
+	_tap(&"attack_heavy")
+	await _frames(2)
+	var attack := player.combat.current
+	_check("right click is a cable lash", attack != null and attack.cable_move == AttackData.CableMove.LASH_TO_RIGHT)
+	var farthest := 0.0
+	var pinned_in_window := false
+	while player.state_machine.get_current_name() == &"Attack":
+		await physics_frame
+		farthest = maxf(farthest, _flat_distance(rope.tip(), player.global_position))
+		pinned_in_window = pinned_in_window or rope.tip_pinned
+	_check("tip is pinned during the hit", pinned_in_window)
+	_check("tip reaches about the hit's reach", absf(farthest - attack.reach) < 0.4)
+	_check("cable hit the dummy at 4 m", dummy.hits == 1 and dummy.last_damage == attack.damage)
+	_check("tip let go after the hit", not rope.tip_pinned)
+	await _frames(45)
+	_check("cable back to rest length", absf(rope.length - driver.rest_length) < 0.05)
+
+	# Out of reach: nothing at 8 m is hit.
+	dummy.global_position = Vector3(0, 0, 8.0)
+	await _frames(5)
+	var hits_before := dummy.hits
+	await _swing(&"attack_heavy")
+	_check("cable does not hit past its reach", dummy.hits == hits_before)
+
+	# Blade hits still use the box in front.
+	dummy.global_position = Vector3(0, 0, 1.5)
+	await _frames(5)
+	hits_before = dummy.hits
+	await _swing(&"attack_light")
+	_check("blade still hits up close", dummy.hits == hits_before + 1)
+
+	print("cable attack: %d failure(s)" % failures)
+	quit(1 if failures > 0 else 0)

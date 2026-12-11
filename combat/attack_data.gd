@@ -4,9 +4,14 @@ extends Resource
 ## Shared by the player (cable combo) and enemies (Bug bite). All times are in
 ## seconds from the moment the attack starts.
 
+## How the data cable moves in this hit (CableDriver). NONE = not a cable hit:
+## the hit area is the box in front of the body instead of the cable tip.
+enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
+
 @export var id: StringName
 ## Generic body animation to play (strike, cast). Cable motion is our own code.
 @export var animation: StringName
+@export var cable_move: CableMove = CableMove.NONE
 
 @export_group("Damage")
 ## Base damage before the attacker's StatBlock power multiplier.
@@ -15,7 +20,7 @@ extends Resource
 @export var knockback: float = 4.0
 ## How far the attack reaches in metres. AI uses it to decide when to swing.
 @export var reach: float = 2.0
-## Side-to-side size of the hit area in metres (wide sweeps, narrow stabs).
+## Side-to-side size of the box hit area in metres (not used by cable hits).
 @export var width: float = 1.5
 
 @export_group("Timing")
