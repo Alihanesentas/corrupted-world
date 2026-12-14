@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://801gaeg7ie0f"]
+
+[ext_resource type="Script" uid="uid://hmy8w5vgmchg" path="res://combat/attack_data.gd" id="s_attack"]
+[ext_resource type="Script" uid="uid://dlwjryjtuvg6r" path="res://enemies/enemy_data.gd" id="s_enemy"]
+[ext_resource type="Script" uid="uid://bb21c5g0w1w4q" path="res://progression/stat_block.gd" id="s_stats"]
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("s_attack")
+id = &"worm_bite"
+animation = &"Attack"
+damage = 6
+knockback = 2.0
+reach = 1.2
+width = 0.8
+duration = 0.6
+active_start = 0.25
+active_end = 0.38
+combo_window = 0.0
+
+[sub_resource type="Resource" id="stats"]
+script = ExtResource("s_stats")
+base_hp = 20
+
+[resource]
+script = ExtResource("s_enemy")
+id = &"worm"
+display_name = "Worm"
+stats = SubResource("stats")
+attack = SubResource("bite")
+xp_reward = 6
+patrol_speed = 1.5
+chase_speed = 3.4
+sight_range = 10.0
+sight_angle_deg = 120.0

@@ -68,7 +68,7 @@ Line-of-sight raycast maskesi: sadece `world` (1). Gözden hedefe ışın bir ş
 görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
 ## Group'lar
-`player`, `enemy`, `npc`, `interactable`.
+`player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler).
 
 ## Ortak component'ler (Aşama 3)
 - `HealthComponent` (Node): `@export max_hp`, `take_damage(amount, source)`,
@@ -107,6 +107,17 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   `is_map_ready()`: harita gerçekten yürünebilir alan içeriyor mu (sahne açılışında birkaç kare boş
   olabilir); hazır olana kadar yol istenmez, o sırada verilen `go_to` bekletilir (5.4).
 
+## Alarm (5.3)
+- `EnemyAlarm` (Node3D, `ai/enemy_alarm.gd`): düşmanın kökünün çocuğu, ayak hizasında. Türden bağımsız
+  (Bug, ileride Worm). Sadece haber taşır, karar düşmanın state'lerinde. `Events` kullanmaz: her bileşen
+  `enemy_alarm` grubuna girer, `raise(hedef_konum) -> int` grubu dolaşır (her karede değil, sadece çağrılınca).
+  Erişim `radius` (12 m); `radius × wall_muffle` (6 m) üstünde world ışını, duvar varsa ulaşmaz.
+  `raise_cooldown` / `receive_cooldown` 5 sn. Sinyaller `alarm_raised(hedef_konum, uyarılan_sayısı)`,
+  `alarm_received(hedef_konum, kimden)`; `enabled = false` iken ne verir ne alır. Alarm verenin üstünde
+  kırmızı "!" (`show_mark`), `debug_draw` halka + çizgi (varsayılan kapalı).
+- Bug: Chase'e girince (Attack'tan dönüş hariç) son görülen yere alarm; Patrol/Return/Investigate
+  alarmı alınca Investigate, kovalama hızıyla. Uyarılan alarmı iletmez, kendisi görüp Chase'e geçerse verir.
+
 ## Bug (5.4)
 - `Bug` (CharacterBody3D, `enemies/bug/bug.gd`, sahne `bug.tscn`): "enemy" grubu, layer 3. Çocuklar
   `BugModel`, `Perception`, `EnemyNavigation`, `HealthComponent`, `Hurtbox`, `AttackHitbox` (layer 6),
@@ -114,6 +125,18 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   bekleme, bakınma, saldırı arası...). Kararlar state'lerde (`enemies/bug/states/`); `BugState.listen()`
   sinyale sadece aktif state bağlı kalsın diye. Hit ve Dead her durumdan (`Bug` bağlar).
   Ölünce `Events.enemy_killed(&"bug", xp, konum)`, sonra sahneden kalkar.
+
+## Worm (5.5)
+- `Worm` (CharacterBody3D, `enemies/worm/worm.gd`, sahne `worm.tscn`): "enemy" grubu, layer 3; Bug'la aynı
+  parçalar (`WormModel` instance, Perception, EnemyNavigation, EnemyAlarm, Health/Hurt/AttackHitbox, StateMachine).
+  Değerler `worm_data.tres` + `@export`'lar. State'ler `enemies/worm/states/` (Wander, Alerted, Surround, Attack,
+  Retreat, Hit, Dead); `WormState.listen()` BugState'in kopyası (ortak taban sonraki ayrı görev).
+- `WormSwarm` (Node3D, `worm_swarm.gd`): konumu sürünün evi; çocuk Worm'lar kendileri katılır, üstünde sürü
+  olmayan Worm tek kişilik sürü kurar. Karar vermez, paylaştırır: ortak dolaşma noktası, `alert()` /
+  `search()`; sinyaller `swarm_alerted`, `swarm_searching`, `wander_moved`. `SwarmRing` (`swarm_ring.gd`, sürünün
+  çocuğu `Ring`): hedef çevresinde eşit açılı yerler (`slot_for`, 0,5 sn'de bir), saldırı jetonu
+  (`try_take_attack` / `release_attack`), `blind_time` (kimse görmüyorsa arama). Debug: `SwarmDebug`.
+- Alarm: fark eden Worm `EnemyAlarm.raise()` (Bug'lar gelir); Wander'daki Worm alarm ya da ses alınca sürü arar.
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak

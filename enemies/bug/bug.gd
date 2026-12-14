@@ -46,6 +46,8 @@ extends CharacterBody3D
 
 @onready var perception: Perception = $Perception
 @onready var navigation: EnemyNavigation = $EnemyNavigation
+## Warns nearby enemies when this one starts a chase, and hears their warnings (5.3).
+@onready var alarm: EnemyAlarm = $EnemyAlarm
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $AttackHitbox

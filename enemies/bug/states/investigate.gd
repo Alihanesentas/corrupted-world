@@ -19,6 +19,7 @@ func enter(_previous: StringName, data: Dictionary) -> void:
 	listen_for_target()
 	listen(bug.perception.noise_heard, _on_noise)
 	listen(bug.perception.suspicion_changed, _on_suspicion)
+	listen(bug.alarm.alarm_received, _on_alarm)
 	_speed = data.get("speed", bug.patrol_speed())
 	_go(data.get("position", bug.global_position))
 
@@ -58,6 +59,12 @@ func _give_up() -> void:
 
 func _on_noise(noise_position: Vector3, _source: Node3D) -> void:
 	_go(noise_position)
+
+
+## An alarm while searching moves the spot there, at chase speed (5.3).
+func _on_alarm(target_position: Vector3, _from: EnemyAlarm) -> void:
+	_speed = bug.chase_speed()
+	_go(target_position)
 
 
 ## Seeing the target again while searching moves the spot to where it is seen.
