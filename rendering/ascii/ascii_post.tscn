@@ -8,10 +8,9 @@
 render_priority = 127
 shader = ExtResource("1_shader")
 shader_parameter/glyph_atlas = ExtResource("2_atlas")
-shader_parameter/atlas_columns = 10
+shader_parameter/atlas_columns = 36
 shader_parameter/atlas_rows = 9
 shader_parameter/glyph_row = 0
-shader_parameter/glyph_count = 10
 
 [sub_resource type="QuadMesh" id="quad"]
 size = Vector2(2, 2)

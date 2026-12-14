@@ -14,13 +14,14 @@ uniform sampler2D glyph_atlas : filter_linear;
 // Rows and glyph counts are listed in glyph_atlas.txt.
 uniform int atlas_columns = 10;
 uniform int atlas_rows = 1;
-// Set to draw (row) and how many glyphs that row has.
+// Set to draw (row).
 uniform int glyph_row = 0;
-uniform int glyph_count = 10;
-// Ink (0..1) of each glyph in glyph_row, filled from the atlas by ascii_post.gd.
-uniform float glyph_ink[16];
+// Ink (0..1) of each glyph: x = glyph, y = atlas row, dark -> bright. Built from
+// the atlas by ascii_post.gd, together with the glyph count of every row.
+uniform sampler2D ink_table : filter_nearest;
+uniform int glyph_counts[16];
 // On: pick the glyph whose ink is closest to the cell's brightness.
-// Off: split brightness into glyph_count equal steps (the old way).
+// Off: split brightness into equal steps (the old way).
 uniform bool match_ink = true;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 
@@ -50,8 +51,8 @@ uniform float exposure : hint_range(0.5, 4.0) = 1.0;
 uniform float gamma : hint_range(0.3, 1.5) = 1.0;
 // Levels: cells darker than black_point stay empty, white_point and up get the
 // brightest glyph. This keeps empty space black so objects stand out.
-uniform float black_point : hint_range(0.0, 1.0) = 0.2;
-uniform float white_point : hint_range(0.0, 1.0) = 0.9;
+uniform float black_point : hint_range(0.0, 1.0) = 0.06;
+uniform float white_point : hint_range(0.0, 1.0) = 1.0;
 // Dimmest a glyph is drawn, so dark cells still show their shape.
 uniform float min_intensity : hint_range(0.0, 1.0) = 0.15;
 // How much of the cell's hue the glyph keeps: 0 = black and white, 1 = full colour.
@@ -110,14 +111,14 @@ vec2 current_cell(vec2 viewport) {
 }
 
 
-float glyph_at(float idx, vec2 local, vec2 cell) {
+float glyph_at(float idx, int row, vec2 local, vec2 cell) {
 	// The atlas glyph is shrunk to the cell, so average a 3x3 grid to keep thin strokes.
 	vec2 step_px = 1.0 / (3.0 * cell);
 	float g = 0.0;
 	for (int i = -1; i <= 1; i++) {
 		for (int j = -1; j <= 1; j++) {
 			vec2 l = clamp(local + vec2(float(i), float(j)) * step_px, 0.0, 0.999);
-			vec2 atlas_uv = vec2((idx + l.x) / float(atlas_columns), (float(glyph_row) + l.y) / float(atlas_rows));
+			vec2 atlas_uv = vec2((idx + l.x) / float(atlas_columns), (float(row) + l.y) / float(atlas_rows));
 			g += texture(glyph_atlas, atlas_uv).r;
 		}
 	}
@@ -125,22 +126,34 @@ float glyph_at(float idx, vec2 local, vec2 cell) {
 }
 
 
-float pick_glyph(float value) {
-	float brightest = glyph_ink[glyph_count - 1];
+float ink(int i, int row) {
+	return texelFetch(ink_table, ivec2(i, row), 0).r;
+}
+
+
+// Rows are sorted dark -> bright, so a binary search finds the first glyph at
+// least as bright as the target; then the closer of it and the one before wins.
+float pick_glyph(float value, int row) {
+	int count = glyph_counts[row];
+	float brightest = ink(count - 1, row);
 	if (!match_ink || brightest <= 0.0) {
-		return min(floor(value * float(glyph_count)), float(glyph_count - 1));
+		return min(floor(value * float(count)), float(count - 1));
 	}
 	float target = value * brightest;
-	int best = 0;
-	float best_gap = 2.0;
-	for (int i = 0; i < glyph_count; i++) {
-		float gap = abs(glyph_ink[i] - target);
-		if (gap < best_gap) {
-			best_gap = gap;
-			best = i;
+	int lo = 0;
+	int hi = count - 1;
+	while (lo < hi) {
+		int mid = (lo + hi) / 2;
+		if (ink(mid, row) < target) {
+			lo = mid + 1;
+		} else {
+			hi = mid;
 		}
 	}
-	return float(best);
+	if (lo > 0 && target - ink(lo - 1, row) < ink(lo, row) - target) {
+		lo -= 1;
+	}
+	return float(lo);
 }
 
 
@@ -169,8 +182,8 @@ void fragment() {
 	value = max(value, edge * edge_strength);
 
 	float near = 1.0 - depth_fade * smoothstep(fade_start, fade_end, d);
-	float idx = pick_glyph(value);
-	float glyph = glyph_at(idx, fract(px / size), size);
+	float idx = pick_glyph(value, glyph_row);
+	float glyph = glyph_at(idx, glyph_row, fract(px / size), size);
 
 	float peak = max(col.r, max(col.g, col.b));
 	vec3 hue = col / max(peak, 0.001);
