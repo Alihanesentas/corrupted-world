@@ -12,6 +12,7 @@ Mekaniklerin ve AI'ın üstüne kurulacağı ortak parçalar.
 - [x] **3.5** `StateMachine` + `State` temel sınıfı (oyuncu ve AI ortak kullanır). **M** · [P] · R: AI, Mimari · Sahip: x
   > Node tabanlı düz FSM, geçişi state ister (`request`), veri `enter(from, data)` ile, makine önceki state'i hatırlar. `GameState` enum'u `Phase` oldu (isim çakışması). Test: `tools/tests/test_state_machine.gd` (17/17). Sunum: `pres/03-state-machine`.
 - [ ] **3.6** `Interactable` temeli: Area3D, prompt metni, `interact()`. **S** · R: Fizik · Sahip: y
-- [ ] **3.7** `NoiseEmitter`: ses olayı yayar (duyma için). **S** · R: AI · Sahip: y
+- [x] **3.7** `NoiseEmitter`: ses olayı yayar (duyma için). **S** · R: AI · Sahip: y
+  > `components/noise_emitter.gd`: `emit_noise(r)` tek seferlik, `start_repeating(r)`/`stop_repeating()` aralıklı; `Events.noise_emitted` yayar, `source` boşsa parent. `debug_draw` yarıçapı halka olarak çizer. Oyuncu yarıçapları (y, 14 Ara): yürüme 2, koşma 5, iniş 6, dodge 4, vuruş 10, kapı 8 m; oyuncuya bağlamak x'te (PR notu). Deneme: walk_test. Test: `tools/tests/test_noise_emitter.gd` (17/17).
 - [ ] **3.8** Debug araçları: kafa üstü state etiketi, görüş konisi ve duyma yarıçapı çizimi, FPS göstergesi. Tek tuşla aç/kapa. **M** · Sahip: y
   > Demoda AI'ı anlatmanın en kolay yolu bu. AI puanının görünür olmasını sağlar.
