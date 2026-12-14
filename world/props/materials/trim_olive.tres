@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://rendering/cutout/world_cutout.gdshader" id="1_cutout"]
+
+[resource]
+resource_name = "trim_olive"
+shader = ExtResource("1_cutout")
+shader_parameter/albedo_color = Color(0.165, 0.180, 0.129, 1)
+shader_parameter/roughness_value = 1.0
+shader_parameter/emission_color = Color(0.55, 0.6, 0.43, 1)
+shader_parameter/emission_energy = 1.0

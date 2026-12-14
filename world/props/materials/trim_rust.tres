@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bvruaub26i5b2"]
+
+[ext_resource type="Shader" uid="uid://ckd8h6ugw46n0" path="res://rendering/cutout/world_cutout.gdshader" id="1_cutout"]
+
+[resource]
+resource_name = "trim_rust"
+render_priority = 0
+shader = ExtResource("1_cutout")
+shader_parameter/albedo_color = Color(0.189, 0.096, 0.087, 1)
+shader_parameter/roughness_value = 1.0
+shader_parameter/emission_color = Color(0.9, 0.5, 0.44, 1)
+shader_parameter/emission_energy = 1.0
+shader_parameter/cutout_margin = 1.0
