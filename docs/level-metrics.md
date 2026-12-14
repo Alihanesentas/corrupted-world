@@ -61,10 +61,10 @@ High, iso-like follow camera (decided 9 Dec 2026, see `docs/design.md`).
 |---|---|
 | Pitch (looking down) | about 50° (*start*) |
 | Default distance | 15 m (*start*) |
-| Zoom range | 6-18 m (*start*; 15 Dec 2026: min 9 → 6 so ASCII glyphs are readable up close) |
+| Zoom range | 4-22 m (*start*; 15 Dec 2026: 9-18 → 6-18 → 4-22 so glyphs are crisp up close and the far view is finer) |
 | Field of view | about 30° (*start*) |
 | Yaw | fixed; optional 45° steps |
-| ASCII | always on; zoom changes cell size (*start*: 8 px close, 5 px far) |
+| ASCII | always on; zoom changes glyph rows on screen (*start*: 36 rows at 4 m, 140 rows at 18 m and beyond) |
 | What fits on screen | about 25 × 15 m of ground at default distance |
 
 Walls between the camera and the player fade out (see Spaces). No ceilings over walkable

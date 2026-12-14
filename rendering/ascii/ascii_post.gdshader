@@ -42,11 +42,13 @@ group_uniforms zoom;
 global uniform float camera_distance;
 // On: cells grow as the camera comes closer, so glyphs become readable (2.3).
 uniform bool follow_zoom = true;
-uniform float near_distance = 6.0;
+// Few big glyphs up close (crisp characters), many small ones far away
+// (finer image). Past far_distance the rows stay at far_rows.
+uniform float near_distance = 4.0;
 uniform float far_distance = 18.0;
 // Rows of glyphs on screen at near_distance and at far_distance.
-uniform float near_rows : hint_range(20.0, 200.0) = 50.0;
-uniform float far_rows : hint_range(20.0, 200.0) = 100.0;
+uniform float near_rows : hint_range(20.0, 240.0) = 36.0;
+uniform float far_rows : hint_range(20.0, 240.0) = 140.0;
 
 group_uniforms brightness;
 // Overall ASCII brightness before the glyph is picked.
@@ -72,6 +74,9 @@ uniform float depth_fade : hint_range(0.0, 1.0) = 0.6;
 uniform float edge_threshold : hint_range(0.005, 0.5) = 0.05;
 // Brightness an outline cell gets (1 = brightest glyph).
 uniform float edge_strength : hint_range(0.0, 1.0) = 0.85;
+// Brightness of the outline where two differently tagged assets meet (the front
+// one gets it), so assets stand apart even when they are equally bright.
+uniform float tag_edge_strength : hint_range(0.0, 1.0) = 0.9;
 group_uniforms;
 
 
@@ -168,6 +173,8 @@ void fragment() {
 	vec2 cell = floor(px / size);
 	vec2 cell_uv = size / VIEWPORT_SIZE;
 	vec2 c_uv = (cell + 0.5) * cell_uv + 0.5;
+	// Cells cut by the screen border have their centre outside: sample inside instead.
+	c_uv = clamp(c_uv, 0.5 / VIEWPORT_SIZE, 1.0 - 0.5 / VIEWPORT_SIZE);
 
 	// The screen texture is linear (before tonemapping); convert to perceived value.
 	// Per asset settings from its AsciiTag (see ascii_tag.gd code()), or the globals.
@@ -186,15 +193,28 @@ void fragment() {
 	float value = pow(clamp(lum * exposure * gain, 0.0, 1.0), gamma);
 	value = clamp((value - black_point) / max(white_point - black_point, 0.001), 0.0, 1.0);
 
-	// Outline: this cell is in front and a neighbour is clearly farther behind.
+	// Outlines, from the four neighbour cells. This cell must be the front one:
+	// - depth edge: a neighbour is clearly farther behind;
+	// - tag edge: a neighbour belongs to another asset (another AsciiTag code).
 	float d = linear_depth(c_uv, INV_PROJECTION_MATRIX);
-	float d_max = max(
-		max(linear_depth(c_uv + vec2(cell_uv.x, 0.0), INV_PROJECTION_MATRIX),
-			linear_depth(c_uv - vec2(cell_uv.x, 0.0), INV_PROJECTION_MATRIX)),
-		max(linear_depth(c_uv + vec2(0.0, cell_uv.y), INV_PROJECTION_MATRIX),
-			linear_depth(c_uv - vec2(0.0, cell_uv.y), INV_PROJECTION_MATRIX)));
+	float d_max = d;
+	bool tag_edge = false;
+	vec2 offsets[4] = { vec2(cell_uv.x, 0.0), vec2(-cell_uv.x, 0.0), vec2(0.0, cell_uv.y), vec2(0.0, -cell_uv.y) };
+	for (int i = 0; i < 4; i++) {
+		// Clamped: past the border the screen textures wrap to the opposite edge.
+		vec2 n_uv = clamp(c_uv + offsets[i], 0.5 / VIEWPORT_SIZE, 1.0 - 0.5 / VIEWPORT_SIZE);
+		float nd = linear_depth(n_uv, INV_PROJECTION_MATRIX);
+		d_max = max(d_max, nd);
+		vec3 n_tag = textureLod(ascii_mask, n_uv, 0.0).rgb;
+		if (use_mask && nd > d && distance(n_tag, tag) > 0.02) {
+			tag_edge = true;
+		}
+	}
 	float edge = smoothstep(edge_threshold, edge_threshold * 2.0, (d_max - d) / max(d, 0.001));
 	value = max(value, edge * edge_strength);
+	if (tag_edge) {
+		value = max(value, tag_edge_strength);
+	}
 
 	float near = 1.0 - fade * smoothstep(fade_start, fade_end, d);
 	float idx = pick_glyph(value, row);

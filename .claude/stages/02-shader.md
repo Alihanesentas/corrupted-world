@@ -56,6 +56,10 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > **Açık:** Bug/Worm ve bölgeler y'nin sahneleri: etiketleri y ile konuşulacak. Bilinen sınır: etiketsiz bir nesne
   > etiketli birinin önündeyse maske onu bilmez (arkadaki asset'in seti kullanılır) → her şey etiketlenince kalkar.
   > Sıradaki: x oyunda test → kenar glifleri (adım 2) ve glow (adım 3).
+  > **x testi (15 Ara): "güzel"**, ama uzakta daha yüksek çözünürlük, yakında net karakter, varlıklar daha iyi ayrılsın. Yapıldı:
+  > zoom **4-22 m** (kamera), satırlar **36 (4 m) → 140 (18 m ve ötesi)**, varsayılan 15 m'de ~115; **etiket kenarı**: farklı
+  > AsciiTag'li komşusu daha arkada olan hücre parlak dış çizgi alır (`tag_edge_strength 0.9`). Ekran altı kenarındaki
+  > sahte parlak satır düzeldi (komşu örnekleri ekran içine sıkıştırılıyor; derinlik texture'ı karşı kenara sarıyordu).
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
