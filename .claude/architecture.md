@@ -126,6 +126,18 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   sinyale sadece aktif state bağlı kalsın diye. Hit ve Dead her durumdan (`Bug` bağlar).
   Ölünce `Events.enemy_killed(&"bug", xp, konum)`, sonra sahneden kalkar.
 
+## Worm (5.5)
+- `Worm` (CharacterBody3D, `enemies/worm/worm.gd`, sahne `worm.tscn`): "enemy" grubu, layer 3; Bug'la aynı
+  parçalar (`WormModel` instance, Perception, EnemyNavigation, EnemyAlarm, Health/Hurt/AttackHitbox, StateMachine).
+  Değerler `worm_data.tres` + `@export`'lar. State'ler `enemies/worm/states/` (Wander, Alerted, Surround, Attack,
+  Retreat, Hit, Dead); `WormState.listen()` BugState'in kopyası (ortak taban sonraki ayrı görev).
+- `WormSwarm` (Node3D, `worm_swarm.gd`): konumu sürünün evi; çocuk Worm'lar kendileri katılır, üstünde sürü
+  olmayan Worm tek kişilik sürü kurar. Karar vermez, paylaştırır: ortak dolaşma noktası, `alert()` /
+  `search()`; sinyaller `swarm_alerted`, `swarm_searching`, `wander_moved`. `SwarmRing` (`swarm_ring.gd`, sürünün
+  çocuğu `Ring`): hedef çevresinde eşit açılı yerler (`slot_for`, 0,5 sn'de bir), saldırı jetonu
+  (`try_take_attack` / `release_attack`), `blind_time` (kimse görmüyorsa arama). Debug: `SwarmDebug`.
+- Alarm: fark eden Worm `EnemyAlarm.raise()` (Bug'lar gelir); Wander'daki Worm alarm ya da ses alınca sürü arar.
+
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
   yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`.
