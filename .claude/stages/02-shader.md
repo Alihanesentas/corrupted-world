@@ -19,6 +19,13 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > karede `camera_distance` global shader parametresine yazar (`cutout_center` kalıbı), shader hücreyi oradan hesaplar.
   > Durum (15 Ara): yazıldı ve push edildi (`current_cell_size()`, uniform'lar `follow_zoom/near_*/far_*`). **x oyunda test edecek**;
   > onaylanınca kutu işaretlenir. Sonraki: 2.6 maske geçişi (kararlar yukarıda, 10 Ara), sonra 2.8 ayarı.
+  > **Referans karşılaştırması (15 Ara, x'in gösterdiği ASCII MMORPG videoları, X: Ansenjeo):** bizde ekranın tamamı aynı
+  > parlaklıkta glifle dolu (zemin `*`, çizgiler `@`), oyuncu kayboluyor. Referansta: (1) boş alan ve zemin **siyah/seyrek**,
+  > sadece nesneler çizilir, yüksek kontrast; (2) silüetler **kenar yönüne göre glif** (`/ \ | - _ ( )`); (3) iç kısım
+  > **malzemeye göre set** (UI'da "Iron #%:, Steel @%., Gold 0o." gibi) = bizim 2.6; (4) **renk doğal ve dolu** (mavi
+  > cüppe, altın kenar), soluk değil; (5) hücreler **dikdörtgen** (font oranı ~0,6), glif hücreyi doldurur; (6) ateş
+  > ve emissive üstünde **glow**. Bizdeki sebep: exposure 1.6 / gamma 0.75 / min_intensity 0.3 + 0.35 renk her şeyi
+  > aynı griye çekiyor; kare hücrede glif hücrenin %45'i genişliğinde, küçük boyda okunmuyor.
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
