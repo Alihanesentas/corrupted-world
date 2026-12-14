@@ -19,11 +19,13 @@ func listen(sig: Signal, handler: Callable) -> void:
 
 
 ## The calm states (Patrol, Return) react the same way to what the senses report:
-## a noticed target is chased; a sound, or a half-full suspicion meter, is worth a look.
+## a noticed target is chased; a sound, or a half-full suspicion meter, is worth a look;
+## another enemy's alarm sends it running to where the target was seen (5.3).
 func listen_for_trouble() -> void:
 	listen_for_target()
 	listen(bug.perception.noise_heard, _on_noise)
 	listen(bug.perception.suspicion_changed, _on_suspicion)
+	listen(bug.alarm.alarm_received, _on_alarm)
 
 
 ## A noticed target is chased from any calm or searching state.
@@ -56,6 +58,13 @@ func _on_noise(noise_position: Vector3, _source: Node3D) -> void:
 func _on_suspicion(value: float) -> void:
 	if value >= bug.investigate_suspicion and not bug.perception.is_alerted:
 		request(&"Investigate", {"position": bug.perception.last_seen_position})
+
+
+## Not a chase: the Bug has not seen the target itself, so it runs to the spot and looks
+## around (y, 14 Dec). It does not pass the alarm on; it raises its own only if it sees the
+## target there and starts a chase. No path or stuck on the way: Investigate gives up (Return).
+func _on_alarm(target_position: Vector3, _from: EnemyAlarm) -> void:
+	request(&"Investigate", {"position": target_position, "speed": bug.chase_speed()})
 
 
 func exit() -> void:

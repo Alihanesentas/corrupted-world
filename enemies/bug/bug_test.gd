@@ -3,12 +3,15 @@ extends Node3D
 ## wall to hide behind. player.tscn is unchanged: this scene gives the player instance a
 ## NoiseEmitter and makes the sounds here (steps, landing, attacks), so the Bugs can hear.
 ## The info label shows each Bug's state, FPS and the worst recent frame; a dead player is
-## put back at the start.
+## put back at the start. Alarm (5.3): a Bug that starts a chase warns the other one if it is
+## within 12 m (6 m through a wall); the info line shows the last alarm.
 
 ## Draw the enemy walk map (debug builds only).
 @export var show_navmesh := false
 ## Draw each Bug's sight cone and hearing circle.
 @export var show_perception := true
+## Draw each alarm: a ring of its radius and a line to every Bug it warned (off by default).
+@export var show_alarm := false
 ## Seconds before a dead player stands up again at the start.
 @export var player_respawn_time := 1.5
 
@@ -37,6 +40,7 @@ var _start := Vector3.ZERO
 var _was_on_floor := true
 var _last_noise := "none yet"
 var _kills := 0
+var _last_alarm := "none yet"
 ## Longest frame (ms) since the info line was last written, to spot hitches.
 var _worst_frame_ms := 0.0
 var _last_frame_usec := 0
@@ -53,6 +57,9 @@ func _ready() -> void:
 			var drawer := PerceptionDebug.new()
 			drawer.perception = bug.perception
 			bug.perception.add_child(drawer)
+	for bug: Bug in _bugs:
+		bug.alarm.debug_draw = show_alarm
+		bug.alarm.alarm_raised.connect(_on_alarm_raised.bind(bug.name))
 	Events.noise_emitted.connect(_on_noise_emitted)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	_player_health.died.connect(_on_player_died)
@@ -100,6 +107,10 @@ func _on_noise_emitted(_position: Vector3, radius: float, _source: Node3D) -> vo
 	_last_noise = "%.0f m" % radius
 
 
+func _on_alarm_raised(_position: Vector3, alarmed: int, bug_name: StringName) -> void:
+	_last_alarm = "%s warned %d" % [bug_name, alarmed]
+
+
 func _on_enemy_killed(_id: StringName, _xp: int, _position: Vector3) -> void:
 	_kills += 1
 
@@ -112,6 +123,6 @@ func _on_player_died() -> void:
 
 
 func _show_status() -> void:
-	_status.text = "FPS %d   worst frame %.0f ms   player HP %d/%d   last sound %s   Bugs killed %d\n(sounds: walk 2 m, run 5 m, land 6 m, attack 10 m)" \
-		% [Engine.get_frames_per_second(), _worst_frame_ms, _player_health.current_hp, _player_health.max_hp, _last_noise, _kills]
+	_status.text = "FPS %d   worst frame %.0f ms   player HP %d/%d   last sound %s   last alarm %s   Bugs killed %d\n(sounds: walk 2 m, run 5 m, land 6 m, attack 10 m)" \
+		% [Engine.get_frames_per_second(), _worst_frame_ms, _player_health.current_hp, _player_health.max_hp, _last_noise, _last_alarm, _kills]
 	_worst_frame_ms = 0.0
