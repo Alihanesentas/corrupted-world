@@ -25,9 +25,10 @@ uniform bool match_ink = true;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 
 group_uniforms cells;
-// Cell height in screen pixels when follow_zoom is off. The width follows the
+// Rows of glyphs on screen when follow_zoom is off. Counting rows instead of
+// pixels keeps the same density at any window size. The cell width follows the
 // atlas cell shape (a monospace glyph is about half as wide as tall).
-uniform float cell_size : hint_range(4.0, 48.0) = 12.0;
+uniform float rows : hint_range(20.0, 200.0) = 80.0;
 // Brightens averaged glyphs: small cells make strokes thinner than a pixel.
 uniform float glyph_gain : hint_range(1.0, 3.0) = 1.8;
 
@@ -38,9 +39,9 @@ global uniform float camera_distance;
 uniform bool follow_zoom = true;
 uniform float near_distance = 6.0;
 uniform float far_distance = 18.0;
-// Cell height in pixels at near_distance and at far_distance.
-uniform float near_cell : hint_range(4.0, 48.0) = 24.0;
-uniform float far_cell : hint_range(4.0, 48.0) = 10.0;
+// Rows of glyphs on screen at near_distance and at far_distance.
+uniform float near_rows : hint_range(20.0, 200.0) = 50.0;
+uniform float far_rows : hint_range(20.0, 200.0) = 100.0;
 
 group_uniforms brightness;
 // Overall ASCII brightness before the glyph is picked.
@@ -92,19 +93,19 @@ vec3 cell_colour(vec2 c_uv, vec2 q) {
 }
 
 
-float current_cell_size() {
+float current_rows() {
 	if (!follow_zoom) {
-		return cell_size;
+		return rows;
 	}
 	float t = clamp((camera_distance - near_distance) / (far_distance - near_distance), 0.0, 1.0);
-	return mix(near_cell, far_cell, t);
+	return mix(near_rows, far_rows, t);
 }
 
 
-// Screen size of one cell: height from zoom, width from the atlas cell shape.
-vec2 current_cell() {
+// Screen size of one cell: height from the row count, width from the atlas cell shape.
+vec2 current_cell(vec2 viewport) {
 	vec2 atlas_cell = vec2(textureSize(glyph_atlas, 0)) / vec2(float(atlas_columns), float(atlas_rows));
-	float height = current_cell_size();
+	float height = viewport.y / current_rows();
 	return vec2(height * atlas_cell.x / atlas_cell.y, height);
 }
 
@@ -144,7 +145,7 @@ float pick_glyph(float value) {
 
 
 void fragment() {
-	vec2 size = current_cell();
+	vec2 size = current_cell(VIEWPORT_SIZE);
 	// Pixels from the screen centre, so the grid scales out from the middle while zooming.
 	vec2 px = (SCREEN_UV - 0.5) * VIEWPORT_SIZE;
 	vec2 cell = floor(px / size);

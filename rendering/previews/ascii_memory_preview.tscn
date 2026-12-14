@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="1_world"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="3_rig"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="4_ascii"]
+[ext_resource type="PackedScene" path="res://combat/training_dummy.tscn" id="5_dummy"]
+
+[node name="AsciiMemoryPreview" type="Node3D"]
+
+[node name="World" parent="." instance=ExtResource("1_world")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -52)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_rig")]
+target = NodePath("../Player")
+
+[node name="AsciiPost" parent="." instance=ExtResource("4_ascii")]
+visible = false
+
+[node name="Dummy" parent="." instance=ExtResource("5_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -56)
