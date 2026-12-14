@@ -6,6 +6,8 @@ extends PlayerState
 
 var _attack: AttackData
 var _t: float = 0.0
+## Seconds of dodge lunge left (only for the hit right after a dodge).
+var _lunge_left: float = 0.0
 var _queued_slot: int = -1
 
 
@@ -25,7 +27,7 @@ func physics_update(delta: float) -> void:
 		player.combat.cancel_attack()
 		request(&"Dodge")
 		return
-	_t += delta
+	_t += delta * player.combat.time_scale
 	_move(delta)
 	player.combat.set_hitbox_active(_attack.is_active_at(_t))
 	_read_press()
@@ -44,6 +46,7 @@ func _begin(slot: int) -> void:
 	_queued_slot = -1
 	player.face_now(player.combat.aim_direction())
 	player.root_motion.clear()
+	_lunge_left = player.combat.dodge_lunge_time if player.combat.is_dodge_attack() else 0.0
 
 
 ## Slow walk with WASD while still turning toward the mouse, plus the clip's
@@ -54,6 +57,9 @@ func _move(delta: float) -> void:
 	player.face(combat.aim_direction(), delta)
 	player.apply_gravity(delta)
 	var travel := player.root_motion.take_velocity(delta)
+	if _lunge_left > 0.0:  # dodge attack: burst forward at the start
+		_lunge_left -= delta
+		travel += player.forward() * (combat.dodge_lunge_distance / combat.dodge_lunge_time)
 	player.velocity += travel
 	player.move()
 	player.velocity -= travel  # travel is this frame's only, not kept as speed

@@ -79,4 +79,5 @@ func _on_attack_started(attack: AttackData) -> void:
 	var source := animation_tree.get_animation(attack.animation)
 	if attack.clip_end > 0.0 and source and attack.clip_end < source.length:
 		clip.timeline_length = attack.duration * source.length / attack.clip_end
+	clip.timeline_length /= combat.time_scale  # faster after a dodge
 	animation_tree.set(&"parameters/Body/transition_request", _attack_slot)

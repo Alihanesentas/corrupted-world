@@ -12,6 +12,7 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	player.face_now(_dir)  # snap, no turn-in delay
 	_time_left = player.dodge_duration
 	player.start_dodge()
+	player.combat.note_dodge(player.dodge_duration)
 
 
 func exit() -> void:
@@ -29,6 +30,11 @@ func physics_update(delta: float) -> void:
 	player.move()
 	_time_left -= delta
 	if _time_left > 0.0:
+		return
+	# A press made during the dodge goes straight into the next combo hit.
+	var attack_slot := player.combat.wants_attack(player.dodge_duration)
+	if attack_slot != -1 and player.is_on_floor():
+		request(&"Attack", {"slot": attack_slot})
 		return
 	if not player.is_on_floor():
 		request(&"Fall")

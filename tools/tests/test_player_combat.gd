@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless test for the Attack state (4.5): hit window, hits on a dummy,
 ## dropped early presses, queued chain, weapon switch link, combo window,
-## finisher lock, slow walk, jump not cancelling and dodge cancelling.
+## finisher lock, slow walk, jump not cancelling, dodge cancelling but keeping
+## the combo, and the faster lunging hit right after a dodge.
 ## Left slot = kill blade, right slot = data cable (player.tscn).
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_player_combat.gd
@@ -66,6 +67,11 @@ func _until_hit_changes(id: StringName) -> void:
 	while _current_id() == id and n < 120:
 		await physics_frame
 		n += 1
+
+
+## Queues the next light hit as soon as the current one allows it.
+func _queue_next_now() -> void:
+	await _queue_next(&"attack_light")
 
 
 ## Taps `action` once the current hit is past its active_start (queues it).
@@ -170,13 +176,42 @@ func _run() -> void:
 	await _until_not_attacking()
 	await _frames(40)
 
-	# Dodge cancels a hit and drops the combo.
+	# Dodge cancels a hit but keeps the combo.
 	_tap(&"attack_light")
 	await _frames(10)
 	_tap(&"dodge")
 	await _frames(2)
 	_check("dodge cancels the hit", _state() == &"Dodge")
-	_check("cancel drops the combo and the hitbox", combat.tracker.step == 0 and not combat.hitbox.is_active())
+	_check("dodge keeps the combo, hitbox off", combat.tracker.step == 1 and not combat.hitbox.is_active())
+
+	# A press during the dodge: right after it, the combo's next hit, faster and lunging.
+	_tap(&"attack_light")
+	var lunge_start := player.global_position
+	var waited := 0
+	while _state() == &"Dodge" and waited < 60:
+		await physics_frame
+		waited += 1
+	await _frames(1)
+	_check("press during the dodge chains into hit 2", _state() == &"Attack" and _current_id() == &"blade_return")
+	_check("the hit after a dodge is faster", combat.is_dodge_attack() and is_equal_approx(combat.time_scale, combat.dodge_attack_speed))
+	lunge_start = player.global_position
+	await _frames(12)
+	var lunge := Vector2(player.global_position.x - lunge_start.x, player.global_position.z - lunge_start.z).length()
+	_check("the hit after a dodge lunges forward", lunge > combat.dodge_lunge_distance * 0.7)
+	await _until_not_attacking()
+
+	# The bonus is for one hit: the next one in the chain is normal speed.
+	_tap(&"dodge")
+	await _frames(2)
+	while _state() == &"Dodge":
+		await physics_frame
+	await _frames(int(combat.dodge_window * 60.0) + 20)
+	_tap(&"attack_light")
+	await _frames(2)
+	_check("combo window after a dodge runs out", combat.tracker.step == 1 and _current_id() == &"blade_slash")
+	_queue_next_now()  # not awaited: queues the press while we wait below
+	await _until_hit_changes(&"blade_slash")
+	_check("only the first hit after a dodge is fast", _current_id() == &"blade_return" and is_equal_approx(combat.time_scale, 1.0))
 
 	print("combat: %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)

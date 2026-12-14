@@ -25,7 +25,7 @@ func _on_attack_started(attack: AttackData) -> void:
 func _physics_process(delta: float) -> void:
 	if _attack == null or combat.current != _attack:
 		return
-	_t += delta
+	_t += delta * combat.time_scale
 	var pulse := (_attack.active_end - _attack.active_start) / _attack.hits
 	while _spawned < _attack.hits and _t >= _attack.active_start + pulse * _spawned:
 		_spawn()

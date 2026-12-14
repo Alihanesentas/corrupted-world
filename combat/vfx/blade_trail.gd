@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 		sample[2] += delta
 	_samples = _samples.filter(func(s: Array) -> bool: return s[2] < trail_time)
 	if _attack != null and combat.current == _attack:
-		_t += delta
+		_t += delta * combat.time_scale
 		if _t >= _attack.active_start - margin and _t <= _attack.active_end + margin:
 			_samples.append([base.global_position, tip.global_position, 0.0])
 	_rebuild()

@@ -61,7 +61,7 @@ func _physics_process(delta: float) -> void:
 		_attack = null
 		_release()
 	if _attack != null:
-		_t += delta
+		_t += delta * combat.time_scale
 		_drive()
 	if not rope.tip_pinned or _holstered:
 		_retract(delta)

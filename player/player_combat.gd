@@ -28,13 +28,26 @@ signal attack_started(attack: AttackData)
 ## Walk speed while attacking, as a share of max_speed.
 @export_range(0.0, 1.0) var move_scale: float = 0.3
 
+@export_group("Dodge")
+## Seconds after a dodge ends in which the combo still goes on.
+@export var dodge_window: float = 0.5
+## The first hit after a dodge plays this much faster...
+@export var dodge_attack_speed: float = 1.3
+## ...and lunges this far forward over dodge_lunge_time seconds.
+@export var dodge_lunge_distance: float = 1.5
+@export var dodge_lunge_time: float = 0.15
+
 var tracker := ComboTracker.new()
 var current: AttackData = null
+## Play speed of the current hit (above 1 after a dodge). Everything that
+## times a hit (Attack state, cable, trail, effects, animator) scales by it.
+var time_scale: float = 1.0
 
 var _press_slot: int = -1
 var _press_ms: int = -100000
 var _window_end_ms: int = -100000
 var _lock_until_ms: int = -100000
+var _dodge_bonus_until_ms: int = -100000
 
 
 func _ready() -> void:
@@ -56,10 +69,13 @@ func weapon_in(slot: int) -> WeaponData:
 
 
 ## Slot of a fresh press that can start or continue a combo now, else -1.
-## Used by Idle and Move; does not use the press up.
-func wants_attack() -> int:
+## Used by Idle, Move and Dodge; does not use the press up. `buffer` is how
+## old the press may be (Dodge passes its own length, so a press made at any
+## point of the dodge counts).
+func wants_attack(buffer: float = -1.0) -> int:
 	var now := Time.get_ticks_msec()
-	if _press_slot == -1 or now - _press_ms > int(attack_buffer * 1000.0):
+	var max_age := attack_buffer if buffer < 0.0 else maxf(buffer, attack_buffer)
+	if _press_slot == -1 or now - _press_ms > int(max_age * 1000.0):
 		return -1
 	if now < _lock_until_ms:
 		return -1
@@ -89,6 +105,9 @@ func start_attack(slot: int) -> AttackData:
 	tracker.advance(weapon_in(slot))
 	current = attack
 	_press_slot = -1
+	var after_dodge := Time.get_ticks_msec() <= _dodge_bonus_until_ms
+	time_scale = dodge_attack_speed if after_dodge else 1.0
+	_dodge_bonus_until_ms = -100000  # the bonus is for one hit
 	var active := _hitbox_for(attack)
 	active.damage = attack.damage
 	active.knockback = attack.knockback
@@ -113,11 +132,24 @@ func finish_attack() -> void:
 		_window_end_ms = now + int(window * 1000.0)
 
 
-## The hit was cut short (dodge): the combo is dropped.
+## The hit was cut short by a dodge. The combo is kept (see note_dodge).
 func cancel_attack() -> void:
 	current = null
 	set_hitbox_active(false)
-	tracker.reset()
+
+
+## A dodge started (`seconds` long). A combo in progress waits for it plus
+## dodge_window, and the next hit gets the dodge bonus (faster, lunges).
+func note_dodge(seconds: float) -> void:
+	var until := Time.get_ticks_msec() + int((seconds + dodge_window) * 1000.0)
+	_dodge_bonus_until_ms = until
+	if tracker.step > 0:
+		_window_end_ms = maxi(_window_end_ms, until)
+
+
+## True while the current hit is a dodge-bonus hit.
+func is_dodge_attack() -> bool:
+	return current != null and time_scale > 1.0
 
 
 ## Switches the current hit's hitbox; off switches both.
