@@ -4,6 +4,8 @@ extends Node3D
 ## Also holds the enemy walk map (1.10); show_navmesh draws it while the test runs.
 ## The capsule makes sounds through a NoiseEmitter (3.7) so the radii can be seen as rings:
 ## steps while moving, landing, and dodge / attack / interact as stand-ins for dodge, hit, door.
+## A Watcher with a Perception (5.1) stands north of the start, sweeping toward it, with a cover
+## wall to hide behind; the info label shows what it sees and hears.
 
 const BLOCK := preload("res://world/interactables/pushable_block.tscn")
 
@@ -24,16 +26,25 @@ const BLOCK := preload("res://world/interactables/pushable_block.tscn")
 @export var walk_step_interval := 0.5
 @export var run_step_interval := 0.35
 
+@export_group("Perception (5.1)")
+## Where the watcher and the cover wall stand, from the player start (metres; -Z = north).
+@export var watcher_offset := Vector3(0, 0, -10)
+@export var cover_offset := Vector3(3, 1.25, -5)
+
 @onready var _world: Node3D = $World
 @onready var _player: WalkTestPlayer = $WalkPlayer
 @onready var _camera: WalkTestCamera = $WalkCamera
 @onready var _info: Label = $Info/Label
 @onready var _noise: NoiseEmitter = $WalkPlayer/NoiseEmitter
+@onready var _watcher: Node3D = $Watcher
+@onready var _perception: Perception = $Watcher/Perception
+@onready var _cover: Node3D = $Cover
 
 var _start := Vector3.ZERO
 var _was_on_floor := true
 var _last_noise_radius := 0.0
 var _last_noise_msec := 0
+var _last_heard_msec := -1
 
 
 func _ready() -> void:
@@ -49,6 +60,11 @@ func _ready() -> void:
 	add_child(block)
 	block.global_position = (_world.get_node("Navigation/Memory/Markers/PushableBlock") as Node3D).global_position + Vector3(0, 0.5, 0)
 	Events.noise_emitted.connect(_on_noise_emitted)
+	# The watcher looks south, at the start, and sweeps from there.
+	_watcher.global_position = _start + watcher_offset
+	_watcher.set_base_yaw(PI)
+	_cover.global_position = _start + cover_offset
+	_perception.noise_heard.connect(_on_watcher_heard)
 
 
 func _physics_process(_delta: float) -> void:
@@ -84,6 +100,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_noise.emit_noise(door_noise)
 
 
+func _on_watcher_heard(_position: Vector3, _source: Node3D) -> void:
+	_last_heard_msec = Time.get_ticks_msec()
+
+
 func _on_noise_emitted(_position: Vector3, radius: float, _source: Node3D) -> void:
 	_last_noise_radius = radius
 	_last_noise_msec = Time.get_ticks_msec()
@@ -97,4 +117,5 @@ func _on_info_timer_timeout() -> void:
 		+ "screen on the ground: far %.1f m, at player %.1f m, near %.1f m wide\n" % [f.far_width, f.mid_width, f.near_width] \
 		+ "visible ahead %.1f m, behind %.1f m\n" % [f.ahead, f.behind] \
 		+ "position %.1f, %.1f, %.1f   on floor: %s   slope %.0f°\n" % [pos.x, pos.y, pos.z, "yes" if _player.is_on_floor() else "no", _player.floor_angle_degrees()] \
-		+ "noise: last %.0f m, %.1f s ago   (move, jump, dodge, attack, interact = door)" % [_last_noise_radius, (Time.get_ticks_msec() - _last_noise_msec) / 1000.0]
+		+ "noise: last %.0f m, %.1f s ago   (move, jump, dodge, attack, interact = door)\n" % [_last_noise_radius, (Time.get_ticks_msec() - _last_noise_msec) / 1000.0] \
+		+ "watcher: suspicion %.2f   sees you: %s   noticed: %s   heard you: %s" % [_perception.suspicion, "yes" if _perception.can_see_target else "no", "YES" if _perception.is_alerted else "no", "never" if _last_heard_msec < 0 else "%.1f s ago" % ((Time.get_ticks_msec() - _last_heard_msec) / 1000.0)]

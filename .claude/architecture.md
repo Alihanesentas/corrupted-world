@@ -64,7 +64,8 @@ signal boss_defeated
 | 8 | interactable | etkileşim alanları, pickup'lar |
 | 9 | physics_prop | itilebilir RigidBody3D'ler |
 
-Line-of-sight raycast maskesi: `world | player` (1 + 2).
+Line-of-sight raycast maskesi: sadece `world` (1). Gözden hedefe ışın bir şeye çarpmazsa
+görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`.
@@ -85,6 +86,15 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
 - `NoiseEmitter` (Node3D, 3.7): kendi konumundan `Events.noise_emitted` yayar. `emit_noise(r)`
   tek seferlik, `start_repeating(r)` / `stop_repeating()` her `repeat_interval`'da. `@export`
   `enabled`, `radius`, `source` (boşsa parent), `debug_draw`. Aktörün çocuğu olarak eklenir.
+
+## Algılama (5.1)
+- `Perception` (Node3D, `ai/perception.gd`): düşmanın göz hizasına çocuk, kendi -Z'sine bakar.
+  Sadece bilgi verir, karar düşmanın state'lerinde. Sinyaller `target_spotted(target)`,
+  `target_lost(last_seen_position)`, `noise_heard(position, source)`, `suspicion_changed(value)`;
+  alanlar `suspicion`, `is_alerted`, `can_see_target`, `last_seen_position`, `last_heard_position`.
+  `@export data: EnemyData` doluysa görüş/duyma oradan. Görme saniyede 10 kez (mesafe → yatay açı
+  → raycast). Duyma: erişim = ses yarıçapı × hearing_radius / 8, duvar arkasında × 0,5; "enemy"
+  grubunun sesleri sayılmaz. `debug_draw` → `PerceptionDebug` (koni, duyma çemberi).
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
