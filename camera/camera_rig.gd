@@ -16,8 +16,8 @@ signal zoom_changed(distance: float)
 @export var yaw_degrees: float = 0.0
 @export_range(20.0, 89.0) var pitch_degrees: float = 50.0
 @export var distance: float = 15.0
-@export var min_distance: float = 4.0
-@export var max_distance: float = 22.0
+@export var min_distance: float = 3.0
+@export var max_distance: float = 28.0
 ## Metres per wheel step.
 @export var zoom_step: float = 1.5
 ## Metres per unit of two-finger trackpad scroll (macOS sends it as a pan gesture, not a wheel).
