@@ -89,6 +89,10 @@ uniform float tag_edge_strength : hint_range(0.0, 1.0) = 0.9;
 // How much a gap style (weapons) darkens the background cells right around it.
 // 1 = empty cells. Cells of outlined styles (the hand, the body) are never darkened.
 uniform float gap_strength : hint_range(0.0, 1.0) = 0.45;
+// Silhouette cells take the glyph of the edge's direction on screen
+// (- | / \ from atlas row edge_row), so shapes read from the characters.
+uniform bool direction_glyphs = true;
+uniform int edge_row = 20;
 
 group_uniforms colour_depth;
 // Three colour cues for depth, mixed into the glyph colour (0 strength = off).
@@ -192,6 +196,27 @@ float glyph_at(float idx, int row, vec2 local, vec2 cell, float bold) {
 }
 
 
+// Edge glyph (index in edge_row) from which neighbours are outside the shape;
+// 0 = no clear direction, keep the normal glyph. Screen y grows downward.
+float edge_glyph(bool right, bool left, bool down, bool up) {
+	bool side = right || left;
+	bool vert = down || up;
+	if (side && !vert && !(right && left)) {
+		return 2.0;  // |
+	}
+	if (vert && !side && !(down && up)) {
+		return 1.0;  // -
+	}
+	if ((left && up && !right && !down) || (right && down && !left && !up)) {
+		return 3.0;  // /
+	}
+	if ((right && up && !left && !down) || (left && down && !right && !up)) {
+		return 4.0;  // \
+	}
+	return 0.0;
+}
+
+
 int style_at(vec2 uv) {
 	return int(round(textureLod(ascii_mask, uv, 0.0).r * 256.0));
 }
@@ -285,6 +310,9 @@ void fragment() {
 	float d_max = d;
 	bool tag_edge = false;
 	bool in_gap = false;
+	// Neighbours "outside" this cell's shape (clearly behind, or another style
+	// behind): right, left, down, up. Their pattern gives the edge direction.
+	bool outside[4] = { false, false, false, false };
 	vec2 offsets[4] = { vec2(cell_uv.x, 0.0), vec2(-cell_uv.x, 0.0), vec2(0.0, cell_uv.y), vec2(0.0, -cell_uv.y) };
 	for (int i = 0; i < 4; i++) {
 		// Clamped: past the border the screen textures wrap to the opposite edge.
@@ -292,6 +320,7 @@ void fragment() {
 		float nd = linear_depth(n_uv, INV_PROJECTION_MATRIX);
 		d_max = max(d_max, nd);
 		int n_style = use_mask ? style_at(n_uv) : 0;
+		outside[i] = (nd - d) / max(d, 0.001) > edge_threshold || (n_style != style && nd > d);
 		if (n_style != style) {
 			if ((flags & 1) != 0 && nd > d) {
 				tag_edge = true;
@@ -318,7 +347,15 @@ void fragment() {
 
 	float near = 1.0 - fade * smoothstep(fade_start, fade_end, d);
 	float idx = pick_glyph(value, row, surface_hash);
-	float glyph = glyph_at(idx, row, fract(px / size), size, bold) * (in_gap ? 1.0 - gap_strength : 1.0);
+	int glyph_set_row = row;
+	if (direction_glyphs && (edge > 0.5 || tag_edge)) {
+		float dir_idx = edge_glyph(outside[0], outside[1], outside[2], outside[3]);
+		if (dir_idx > 0.0) {
+			idx = dir_idx;
+			glyph_set_row = edge_row;
+		}
+	}
+	float glyph = glyph_at(idx, glyph_set_row, fract(px / size), size, bold) * (in_gap ? 1.0 - gap_strength : 1.0);
 
 	float peak = max(col.r, max(col.g, col.b));
 	vec3 hue = col / max(peak, 0.001);

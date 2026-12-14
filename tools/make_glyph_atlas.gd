@@ -41,6 +41,9 @@ const SETS := {
 	"cloth": " .'^vwVW",
 	# Hands (AsciiTag.hand_style): soft finger shapes, so a held weapon stays apart.
 	"hand": " .:;nmM",
+	# Edge glyphs by direction (not by ink): the shader picks one from the
+	# direction of a silhouette, index 1 "-", 2 "|", 3 "/", 4 "\".
+	"edges": " -|/\\",
 }
 # Cell height in em. Tighter than the font's own line (~1.32 em) so glyphs fill
 # the cell; long descenders such as `$` and `|` lose a pixel or two.
@@ -50,6 +53,8 @@ const MIN_INK_STEP := 0.004
 # At most 31 sets (AsciiStyle.SET_STEP). Only these long candidate lists are thinned to distinct steps. Hand-picked sets
 # keep every glyph: equal-ink glyphs give the shader's surface variation choices.
 const THINNED_SETS := ["default"]
+# Kept in the written order (ascii_post.gdshader indexes them by direction).
+const UNSORTED_SETS := ["edges"]
 # Frames to wait so the viewport has really drawn the labels.
 const WAIT_FRAMES := 6
 
@@ -118,6 +123,8 @@ func _process(_delta: float) -> bool:
 	var row := 0
 	for set_name: String in SETS:
 		var order := _sorted_by_ink(drawn, SETS[set_name], row)
+		if set_name in UNSORTED_SETS:
+			order.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
 		if set_name in THINNED_SETS:
 			order = _distinct_steps(order)
 		kept.append(order)
