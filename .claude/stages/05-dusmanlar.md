@@ -1,7 +1,8 @@
 ## Aşama 5 — Düşman NPC'ler
 AI kriteri 25 puan: en kritik aşama. Tasarım kararlarını insan verir.
 
-- [ ] **5.1** `Perception`: görüş konisi + line-of-sight raycast + duyma (`NoiseEmitter`). **M** · [P] · R: AI · Sahip: y
+- [x] **5.1** `Perception`: görüş konisi + line-of-sight raycast + duyma (`NoiseEmitter`). **M** · [P] · R: AI · Sahip: y
+  > `ai/perception.gd`: sadece bilgi verir (`target_spotted`, `target_lost`, `noise_heard`, `suspicion_changed`), karar 5.4'te. Kararlar (y, 14 Ara): 12 m / 90°, görme saniyede 10 kez (mesafe → yatay açı → raycast, sadece world), şüphe göstergesi (3 m'de anında, menzil ucunda 0,8 sn, kaybetme 1 sn), duyma erişimi = ses yarıçapı × hearing_radius / 8, duvar arkasında × 0,5, "enemy" grubunun sesleri sayılmaz. Debug: `ai/perception_debug.gd`. Deneme: walk_test gözcüsü. Test: `tools/tests/test_perception.gd` (30/30). Sunum: `pres/07-algilama`.
 - [ ] **5.2** Navigasyon sarmalayıcısı: `NavigationAgent3D`, takılma tespiti ve yeniden yol bulma, avoidance. **M** · [P] · R: AI · Sahip: y
 - [ ] **5.3** Alarm yayılımı: düşman oyuncuyu görünce yakındakileri uyarır. **S** · [P] · R: AI · Sahip: y
 - [ ] **5.4** Bug: Patrol → Investigate → Chase → Attack → Return. **L** · R: AI · Sahip: y
