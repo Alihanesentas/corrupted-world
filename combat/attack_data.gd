@@ -11,6 +11,9 @@ enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
 @export var id: StringName
 ## Generic body animation to play (strike, cast). Cable motion is our own code.
 @export var animation: StringName
+## Seconds of the clip that are used; the rest (a long recovery) is cut.
+## 0 = the whole clip. The used part is fitted to `duration`.
+@export var clip_end: float = 0.0
 @export var cable_move: CableMove = CableMove.NONE
 
 @export_group("Damage")
