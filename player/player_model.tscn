@@ -5,6 +5,8 @@
 [ext_resource type="Shader" path="res://rendering/value_lift.gdshader" id="3_shader"]
 [ext_resource type="AnimationNodeBlendTree" path="res://player/player_anim_tree.tres" id="4_tree"]
 [ext_resource type="PackedScene" path="res://combat/katana.tscn" id="5_katana"]
+[ext_resource type="Script" path="res://components/animation_library_loader.gd" id="6_loader"]
+[ext_resource type="PackedScene" path="res://assets/models/quaternius/ual2_standard.glb" id="7_ual2"]
 
 [sub_resource type="ShaderMaterial" id="lift_mat"]
 shader = ExtResource("3_shader")
@@ -20,6 +22,13 @@ script = ExtResource("2_visuals")
 model = NodePath("../Mannequin")
 override_material = SubResource("lift_mat")
 looping_animations = Array[StringName]([&"Idle", &"Walk", &"Jog_Fwd", &"Sprint", &"Spell_Simple_Idle", &"Pistol_Idle", &"Jump"])
+
+[node name="ExtraAnimations" type="Node" parent="." node_paths=PackedStringArray("animation_player", "skeleton")]
+script = ExtResource("6_loader")
+animation_player = NodePath("../Mannequin/AnimationPlayer")
+skeleton = NodePath("../Mannequin/Armature/Skeleton3D")
+source = ExtResource("7_ual2")
+mirrored_clips = Array[StringName]([&"Sword_Regular_A", &"Sword_Regular_B", &"Sword_Regular_C", &"Sword_Dash_RM"])
 
 [node name="AnimationTree" type="AnimationTree" parent="."]
 root_node = NodePath("../Mannequin")
