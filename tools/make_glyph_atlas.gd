@@ -18,7 +18,9 @@ const SETS := {
 	# has several brightness steps.
 	"floor": " .,'`:;-_~",
 	"enemy": " .,;:!?+x%&$#X",
-	"player": " .'-:=+*|/#%@",
+	# Body: round, dense shapes only. Weapon and outfit sets below share no bright
+	# glyph with it or with each other (2.6, x: weapons and outfits must stand apart).
+	"player": " .:+*%&8@",
 	"hub": " .-:=+",
 	"memory": " .:;i!l|10",
 	"network": " .-~=<>^v",
@@ -31,9 +33,12 @@ const SETS := {
 	"cable": " .-~=:",
 	"glow": " .+*oO@",
 	"pickup": " .'+*$",
-	# Weapon sets: they must stand apart from the hand holding them.
-	"blade": " .'`-/\\|!I",
-	"wire": " .,-~=+*S",
+	# Weapon sets: thin and diagonal (blade), curly (wire).
+	"blade": " `'/\\|I",
+	"wire": " .,~csS",
+	# Outfit sets: boxy (armor), woven (cloth).
+	"armor": " .-=[]{}H",
+	"cloth": " .'^vwVW",
 }
 # Cell height in em. Tighter than the font's own line (~1.32 em) so glyphs fill
 # the cell; long descenders such as `$` and `|` lose a pixel or two.

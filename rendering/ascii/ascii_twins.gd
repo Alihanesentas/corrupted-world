@@ -1,22 +1,34 @@
 class_name AsciiTwins
 extends Node
 ## Gives every mesh in the scene a twin on render layer 20, drawn in the flat
-## code colour of its style (AsciiTag above it, else its material's style in
-## `materials`, else black = "no style"). Only the mask camera sees layer 20,
-## so the ASCII shader knows which style every cell shows. Unstyled meshes are
-## twinned too (black), so they hide styled ones behind them like in the game view.
+## colour of its style number (AsciiTag above it, else its material's style in
+## `materials`, else 0 = "no style"). Only the mask camera sees layer 20, so the
+## ASCII shader knows which style every cell shows, and reads that style's
+## values from the style table this node keeps. Unstyled meshes are twinned too
+## (0), so they hide styled ones behind them like in the game view.
 
 const MASK_LAYER := 20
 const MASK_SHADER := preload("res://rendering/ascii/ascii_mask.gdshader")
 const TWIN_META := &"ascii_twin"
+# Style numbers 1..255; the mask stores number / 256 (exact in a half float).
+const MAX_STYLES := 256
+# Style table pixels per style (see _write_style).
+const TABLE_WIDTH := 3
 
 @export var materials: AsciiMaterialMap
 
-# One shared mask material per code.
-var _code_materials: Dictionary[Vector3, ShaderMaterial] = {}
+# Number and shared mask material of every style in use.
+var _style_ids: Dictionary[AsciiStyle, int] = {}
+var _mask_materials: Dictionary[int, ShaderMaterial] = {}
+var _table := Image.create(TABLE_WIDTH, MAX_STYLES, false, Image.FORMAT_RGBAF)
+var _table_texture: ImageTexture
+
+@onready var _post_material: ShaderMaterial = (get_parent() as MeshInstance3D).get_surface_override_material(0)
 
 
 func _ready() -> void:
+	_table_texture = ImageTexture.create_from_image(_table)
+	_post_material.set_shader_parameter("style_table", _table_texture)
 	get_tree().node_added.connect(_on_node_added)
 	# Wait a frame: scripts such as bit_grid.gd build meshes in _ready and CSG
 	# shapes build theirs deferred.
@@ -121,10 +133,31 @@ func _tag_above(node: Node) -> AsciiTag:
 
 
 func _mask_material(style: AsciiStyle) -> ShaderMaterial:
-	var code := style.code() if style != null else Vector3.ZERO
-	if not _code_materials.has(code):
+	var id := _style_id(style)
+	if not _mask_materials.has(id):
 		var material := ShaderMaterial.new()
 		material.shader = MASK_SHADER
-		material.set_shader_parameter("code", code)
-		_code_materials[code] = material
-	return _code_materials[code]
+		material.set_shader_parameter("code", Vector3(id / float(MAX_STYLES), 0.0, 0.0))
+		_mask_materials[id] = material
+	return _mask_materials[id]
+
+
+## Number of a style (0 for none). A new style gets the next free row.
+func _style_id(style: AsciiStyle) -> int:
+	if style == null:
+		return 0
+	if not _style_ids.has(style):
+		var id := mini(_style_ids.size() + 1, MAX_STYLES - 1)
+		_style_ids[style] = id
+		_write_style(id, style)
+	return _style_ids[style]
+
+
+## Row `id` of the style table:
+## (0) glyph set, brightness, depth fade, flags; (1) colour rgb, colour mix; (2) bold.
+func _write_style(id: int, style: AsciiStyle) -> void:
+	_table.set_pixel(0, id, Color(style.glyph_set, style.brightness, style.depth_fade, style.flags()))
+	var c := style.colour
+	_table.set_pixel(1, id, Color(c.r, c.g, c.b, style.colour_mix))
+	_table.set_pixel(2, id, Color(style.bold, 0.0, 0.0, 0.0))
+	_table_texture.update(_table)

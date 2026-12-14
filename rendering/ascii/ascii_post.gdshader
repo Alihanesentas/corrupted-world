@@ -16,8 +16,11 @@ uniform int atlas_columns = 10;
 uniform int atlas_rows = 1;
 // Set to draw (row) where no AsciiTag is in the mask.
 uniform int glyph_row = 0;
-// Mask view from ascii_mask.gd: each AsciiTag's code colour (set, brightness, depth fade).
+// Mask view from ascii_mask.gd: r = style number / 256 of the asset in each pixel (0 = none).
 uniform sampler2D ascii_mask : filter_nearest;
+// One row per style number, written by ascii_twins.gd: (0) glyph set, brightness,
+// depth fade, flags (1 outline, 2 gap); (1) colour rgb, colour mix; (2) bold.
+uniform sampler2D style_table : filter_nearest;
 // Off: every cell uses glyph_row and the global depth fade, as before 2.6.
 uniform bool use_mask = true;
 // Ink (0..1) of each glyph: x = glyph, y = atlas row, dark -> bright. Built from
@@ -81,7 +84,7 @@ uniform float edge_threshold : hint_range(0.005, 0.5) = 0.05;
 // Brightness an outline cell gets (1 = brightest glyph).
 uniform float edge_strength : hint_range(0.0, 1.0) = 0.85;
 // Brightness of the outline where a style with outline on meets another style
-// (the front one gets it), so assets stand apart even when equally bright.
+// behind it, so assets stand apart even when equally bright.
 uniform float tag_edge_strength : hint_range(0.0, 1.0) = 0.9;
 group_uniforms;
 
@@ -137,18 +140,31 @@ vec2 current_cell(vec2 viewport) {
 }
 
 
-float glyph_at(float idx, int row, vec2 local, vec2 cell) {
+float glyph_sample(float idx, int row, vec2 local) {
+	vec2 l = clamp(local, 0.0, 0.999);
+	return texture(glyph_atlas, vec2((idx + l.x) / float(atlas_columns), (float(row) + l.y) / float(atlas_rows))).r;
+}
+
+
+// bold > 0 thickens strokes: the glyph is also drawn shifted left and right and
+// the brightest of the three wins (a faux bold, the atlas has one weight only).
+float glyph_at(float idx, int row, vec2 local, vec2 cell, float bold) {
 	// The atlas glyph is shrunk to the cell, so average a 3x3 grid to keep thin strokes.
 	vec2 step_px = 1.0 / (3.0 * cell);
+	vec2 widen = vec2(bold * 0.12, 0.0);
 	float g = 0.0;
 	for (int i = -1; i <= 1; i++) {
 		for (int j = -1; j <= 1; j++) {
-			vec2 l = clamp(local + vec2(float(i), float(j)) * step_px, 0.0, 0.999);
-			vec2 atlas_uv = vec2((idx + l.x) / float(atlas_columns), (float(row) + l.y) / float(atlas_rows));
-			g += texture(glyph_atlas, atlas_uv).r;
+			vec2 l = local + vec2(float(i), float(j)) * step_px;
+			g += max(glyph_sample(idx, row, l), max(glyph_sample(idx, row, l - widen), glyph_sample(idx, row, l + widen)));
 		}
 	}
 	return min(g / 9.0 * glyph_gain, 1.0);
+}
+
+
+int style_at(vec2 uv) {
+	return int(round(textureLod(ascii_mask, uv, 0.0).r * 256.0));
 }
 
 
@@ -207,42 +223,53 @@ void fragment() {
 	// Cells cut by the screen border have their centre outside: sample inside instead.
 	c_uv = clamp(c_uv, 0.5 / VIEWPORT_SIZE, 1.0 - 0.5 / VIEWPORT_SIZE);
 
-	// The screen texture is linear (before tonemapping); convert to perceived value.
-	// Per asset settings from its AsciiTag (see ascii_tag.gd code()), or the globals.
+	// This cell's style from the mask, or the global settings where there is none.
+	int style = use_mask ? style_at(c_uv) : 0;
 	int row = glyph_row;
 	float gain = 1.0;
 	float fade = depth_fade;
-	vec3 tag = textureLod(ascii_mask, c_uv, 0.0).rgb;
-	// tag.r * 32 = set + 1, plus 0.5 when the style wants outlines (AsciiStyle.code()).
-	bool outlined = false;
-	if (use_mask && tag.r > 0.5 / 32.0) {
-		float set_code = tag.r * 32.0;
-		row = clamp(int(floor(set_code + 0.1)) - 1, 0, atlas_rows - 1);
-		outlined = fract(set_code + 0.1) > 0.4;
-		gain = tag.g * 2.0;
-		fade = tag.b;
+	int flags = 0;
+	vec4 style_colour = vec4(1.0, 1.0, 1.0, 0.0);
+	float bold = 0.0;
+	if (style > 0) {
+		vec4 base = texelFetch(style_table, ivec2(0, style), 0);
+		row = clamp(int(round(base.x)), 0, atlas_rows - 1);
+		gain = base.y;
+		fade = base.z;
+		flags = int(round(base.w));
+		style_colour = texelFetch(style_table, ivec2(1, style), 0);
+		bold = texelFetch(style_table, ivec2(2, style), 0).x;
 	}
 
+	// The screen texture is linear (before tonemapping); convert to perceived value.
 	vec3 col = clamp(cell_colour(c_uv, 0.25 * cell_uv), 0.0, 1.0);
 	float lum = pow(dot(col, vec3(0.2126, 0.7152, 0.0722)), 1.0 / 2.2);
 	float value = pow(clamp(lum * exposure * gain, 0.0, 1.0), gamma);
 	value = clamp((value - black_point) / max(white_point - black_point, 0.001), 0.0, 1.0);
 
-	// Outlines, from the four neighbour cells. This cell must be the front one:
-	// - depth edge: a neighbour is clearly farther behind;
-	// - tag edge: a neighbour belongs to another asset (another AsciiTag code).
+	// Separation, from the four neighbour cells:
+	// - depth edge: a neighbour is clearly farther behind (this cell is a silhouette);
+	// - style edge: this style has outline on and a neighbour of another style is behind;
+	// - gap: a neighbour of another style with gap on is in front, so this cell stays empty.
 	float d = linear_depth(c_uv, INV_PROJECTION_MATRIX);
 	float d_max = d;
 	bool tag_edge = false;
+	bool in_gap = false;
 	vec2 offsets[4] = { vec2(cell_uv.x, 0.0), vec2(-cell_uv.x, 0.0), vec2(0.0, cell_uv.y), vec2(0.0, -cell_uv.y) };
 	for (int i = 0; i < 4; i++) {
 		// Clamped: past the border the screen textures wrap to the opposite edge.
 		vec2 n_uv = clamp(c_uv + offsets[i], 0.5 / VIEWPORT_SIZE, 1.0 - 0.5 / VIEWPORT_SIZE);
 		float nd = linear_depth(n_uv, INV_PROJECTION_MATRIX);
 		d_max = max(d_max, nd);
-		vec3 n_tag = textureLod(ascii_mask, n_uv, 0.0).rgb;
-		if (outlined && nd > d && distance(n_tag, tag) > 0.02) {
-			tag_edge = true;
+		int n_style = use_mask ? style_at(n_uv) : 0;
+		if (n_style != style) {
+			if ((flags & 1) != 0 && nd > d) {
+				tag_edge = true;
+			}
+			int n_flags = n_style > 0 ? int(round(texelFetch(style_table, ivec2(0, n_style), 0).w)) : 0;
+			if ((n_flags & 2) != 0 && nd < d) {
+				in_gap = true;
+			}
 		}
 	}
 	float edge = smoothstep(edge_threshold, edge_threshold * 2.0, (d_max - d) / max(d, 0.001));
@@ -261,11 +288,11 @@ void fragment() {
 
 	float near = 1.0 - fade * smoothstep(fade_start, fade_end, d);
 	float idx = pick_glyph(value, row, surface_hash);
-	float glyph = glyph_at(idx, row, fract(px / size), size);
+	float glyph = in_gap ? 0.0 : glyph_at(idx, row, fract(px / size), size, bold);
 
 	float peak = max(col.r, max(col.g, col.b));
 	vec3 hue = col / max(peak, 0.001);
-	vec3 tint = mix(vec3(1.0), hue, tint_saturation);
+	vec3 tint = mix(mix(vec3(1.0), hue, tint_saturation), style_colour.rgb, style_colour.a);
 	vec3 ascii = glyph * tint * mix(min_intensity, 1.0, value) * near;
 	vec3 normal = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
 	// Back to linear: the tonemapper runs after this pass.

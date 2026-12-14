@@ -8,3 +8,7 @@ glyph_set = 2
 brightness = 1.3
 depth_fade = 0.3
 outline = true
+gap = true
+colour = Color(1.0, 0.3, 0.3, 1)
+colour_mix = 0.5
+bold = 0.2

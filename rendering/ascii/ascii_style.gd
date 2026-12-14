@@ -1,27 +1,33 @@
 class_name AsciiStyle
 extends Resource
-## How the ASCII pass draws one asset or material: its glyph set, brightness and
-## depth fade. Used by AsciiTag (per asset) and AsciiMaterialMap (per material).
-
-# Code step per glyph set in the mask (31 sets max, 0 = none). The mask is a
-# float (HDR) target, so half steps for the outline flag stay exact.
-const SET_STEP := 1.0 / 32.0
+## How the ASCII pass draws one asset or material. Used by AsciiTag (per asset)
+## and AsciiMaterialMap (per material). AsciiTwins numbers every style in use and
+## writes these values into the shader's style table (one row per style).
 
 ## Atlas row (same order as SETS in tools/make_glyph_atlas.gd).
 @export_enum("default", "floor", "enemy", "player", "hub", "memory", "network", "storage", "core",
-		"metal", "trim", "chip", "cable", "glow", "pickup", "blade", "wire")
+		"metal", "trim", "chip", "cable", "glow", "pickup", "blade", "wire", "armor", "cloth")
 var glyph_set: int = 0
 ## Multiplies the brightness before the glyph is picked.
 @export_range(0.0, 2.0, 0.05) var brightness: float = 1.0
 ## How much it dims with distance (0 = never fades).
 @export_range(0.0, 1.0, 0.05) var depth_fade: float = 0.6
-## Bright outline where it meets another style (characters, enemies). Off for
-## surfaces that lie on others, like floor plates, or they draw a grid.
+
+@export_group("Separation")
+## Bright outline on its own edge where it meets another style behind it
+## (characters, weapons). Off for surfaces lying on others, or they draw a grid.
 @export var outline: bool = false
+## Clears the cells of other styles right around it (one empty cell), so it
+## stands apart from whatever is behind it, like a blade in front of a hand.
+@export var gap: bool = false
+## Glyph colour of this style. How much it replaces the scene colour: colour_mix.
+@export var colour: Color = Color.WHITE
+## 0 = colour from the scene (lights, material), 1 = always `colour`.
+@export_range(0.0, 1.0, 0.05) var colour_mix: float = 0.0
+## Thicker glyph strokes (0 = regular). Weapons heavy, cloth light.
+@export_range(0.0, 1.0, 0.05) var bold: float = 0.0
 
 
-## Mask colour: r = set (+1, so 0 means "no style") plus half a step for the
-## outline, g = brightness / 2, b = depth fade.
-func code() -> Vector3:
-	var set_code := glyph_set + 1 + (0.5 if outline else 0.0)
-	return Vector3(set_code * SET_STEP, brightness * 0.5, depth_fade)
+## Flags packed in one number for the style table: 1 = outline, 2 = gap.
+func flags() -> int:
+	return (1 if outline else 0) + (2 if gap else 0)

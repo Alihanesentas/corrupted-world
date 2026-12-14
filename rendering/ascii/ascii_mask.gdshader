@@ -1,6 +1,6 @@
 shader_type spatial;
-// Flat code colour of one AsciiTag, drawn only by the ASCII mask camera:
-// r = glyph set, g = brightness, b = depth fade (decoded in ascii_post.gdshader).
+// Flat code colour of one style, drawn only by the ASCII mask camera:
+// r = style number / 256 (ascii_twins.gd), read back by ascii_post.gdshader.
 render_mode unshaded, fog_disabled, shadows_disabled, cull_back;
 
 uniform vec3 code = vec3(0.0);

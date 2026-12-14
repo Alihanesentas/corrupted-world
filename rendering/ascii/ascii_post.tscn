@@ -12,7 +12,7 @@ render_priority = 127
 shader = ExtResource("1_shader")
 shader_parameter/glyph_atlas = ExtResource("2_atlas")
 shader_parameter/atlas_columns = 36
-shader_parameter/atlas_rows = 17
+shader_parameter/atlas_rows = 19
 shader_parameter/glyph_row = 0
 
 [sub_resource type="Environment" id="mask_env"]
