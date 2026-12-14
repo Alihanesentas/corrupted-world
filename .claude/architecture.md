@@ -36,6 +36,12 @@ docs/            tasarım dokümanları
   `change_state(phase)`, `toggle_pause()`, `change_scene(path, phase) -> bool`; sinyaller
   `state_changed(previous, current)`, `scene_change_started(path)`. Pause sadece PLAYING'den.
 
+- `GameTime` (`autoload/game_time.gd`, 4.7): `Engine.time_scale`'i yavaşlatan tek yer. `request(scale, gerçek_sn) -> id`,
+  `cancel(id)`, `clear()`, `is_slowed()`. En yavaş istek kazanır; ölçek ilk istekten önceki hıza göredir, biri arada
+  hızı değiştirirse o korunur. `Events.hit_landed`'i dinleyip hitstop verir (süre `Hitbox.hit_stop`, öldüren vuruşta ve
+  oyuncu vurulunca çarpanlı). Kill cam (4.13) de bunu kullanır. **Testler:** `Events`'e dokunan script'i (Player, Hurtbox,
+  CameraRig zinciri) test script'i `preload` etmez; `_run` içinde `load()` + tipsiz değişken (bkz. `test_game_feel.gd`).
+
 ### Başlangıç sinyalleri (`Events`)
 ```gdscript
 signal player_damaged(current_hp: int, max_hp: int)
@@ -49,6 +55,7 @@ signal region_repaired(region_id: StringName)   # &"memory", &"network", &"stora
 signal dialogue_started(npc_id: StringName)
 signal dialogue_finished(npc_id: StringName)
 signal boss_defeated
+signal hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool)  # 4.7: Hurtbox yayar; GameTime, CameraRig
 ```
 
 ## Physics layer'ları
@@ -96,7 +103,8 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 ## Ortak component'ler (Aşama 3)
 - `HealthComponent` (Node): `@export max_hp`, `take_damage(amount, source)`,
   sinyaller `damaged(current, max)`, `died`.
-- `Hitbox` (Area3D): `@export damage`, `@export knockback`. Aktif/pasif açılıp kapanır.
+- `Hitbox` (Area3D): `@export damage`, `@export knockback`, `hit_stop` (gerçek sn), `shake` (0-1). Aktif/pasif açılıp
+  kapanır. Oyuncunun vuruşlarında bu dördünü `PlayerCombat` `AttackData`'dan yazar (Feel grubu: `hit_stop`, `shake`).
 - `Hurtbox` (Area3D): Hitbox girince sahibinin `HealthComponent`'ine iletir,
   sinyal `hit(hitbox)`.
 - `StateMachine` (Node, 3.5): düz FSM, child `State` node'ları state'lerdir, tek biri aktif.
@@ -163,7 +171,10 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
-  yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`.
+  yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`. Sarsıntı (4.7): `add_trauma(0-1)`, trauma² kadar
+  `h/v_offset` + hafif roll, gerçek zamanla söner; `Events.hit_landed`'den kendisi ekler.
+- `Player.apply_knockback(impulse)` (4.7): yürüme hızından ayrı tutulan itme, `move()` içinde eklenir, sürtünmeyle söner,
+  duvar içine gideni yutar. Oyuncu kendi Hurtbox'ı vurulunca `knockback_scale` (0,8) ile kendine uygular.
 - Dünyadaki duvar/prop materyalleri `rendering/cutout/world_cutout.gdshader` kullanır
   (`albedo_color`, `roughness_value`, `emission_color`, `emission_energy`). Yeni duvar
   materyali de bunu kullanmalı, yoksa oyuncunun önünde delik açılmaz. Global shader

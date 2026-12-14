@@ -8,6 +8,10 @@ extends Area3D
 @export var damage: int = 10
 ## Push strength the hit target receives, away from this hitbox.
 @export var knockback: float = 4.0
+## Real seconds of hitstop when this hitbox connects (4.7). 0 = none.
+@export_range(0.0, 0.3) var hit_stop: float = 0.05
+## Camera shake (trauma, 0-1) when this hitbox connects (4.7).
+@export_range(0.0, 1.0) var shake: float = 0.2
 @export var active_on_start: bool = false
 
 

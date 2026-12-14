@@ -31,6 +31,17 @@
 - [ ] **4.13** Son vuruş kapanışı: combo'nun son vuruşu bir düşmanı öldürür ve yakında başka düşman kalmamışsa yakın çekim + ağır çekim (kill cam). Yarıçap, süre ve yavaşlatma oranı yapılırken x'e sorulur. **S** · R: Görsel · Sahip: x
 - [ ] **4.6** Repair strike: düşmana ekstra hasar, terminali tamir eder. **S** · Sahip: x
 - [ ] **4.7** Game feel: hitstop, kamera sarsıntısı, knockback. **M** · R: Görsel · Sahip: x
+  > **15-16 Ara gece (Claude, x yokken; branch `x/game-feel`, PR #43'ün üstünde):** Yapıldı, **değerler varsayılan, x oyunda
+  > deneyip ayarlayacak** (hepsi Inspector'da). Akış: `Hurtbox` hasar geçince `Events.hit_landed(hitbox, hurtbox, killed)`
+  > yayar → `GameTime` (yeni autoload) hitstop verir, `CameraRig` sarsılır. Değerler vuruş verisinde: `AttackData` Feel
+  > grubu `hit_stop` (0,05 sn) / `shake` (0,2); ağır vuruş (dash) 0,08 / 0,35, bitirişler 0,06 / 0,3 (3 darbe). Öldüren
+  > vuruş ×1,8 hitstop, ×1,6 sarsıntı; oyuncu vurulunca ×1,5 / ×1,8. Hitstop sırasında oyun %5 hızda (0 değil: zamanlayıcılar
+  > donmasın), en uzun 0,15 sn. Sarsıntı "trauma" modeli: sarsıntı = trauma², gerçek zamanla söner (hitstop'ta donmaz),
+  > lens kaydırma (`h/v_offset`) + en çok 1,5° roll; nişan hesabı bozulmaz. Oyuncu knockback'i: düşmanlarla aynı fikir,
+  > state'lerin hızından ayrı vektör (`Player.apply_knockback`), 18 m/s² sürtünme, %80 güç (~0,5 m itilme).
+  > Test: `tools/tests/test_game_feel.gd` (20 kontrol). Yan düzeltme: oyuncu sahnesini `preload` eden testler `Events`
+  > yüzünden derlenemiyordu → `load()`'a çevrildi (bkz. architecture.md, GameTime). **x'e sorulacak:** hitstop çok mu/az mı,
+  > sarsıntı ASCII'de rahatsız ediyor mu (glifler kayıyor), düşman da vurulunca geri itilsin mi (şu an var, 5.x'te y'nin).
 - [ ] **4.8** Etkileşim: `interact` ile terminal/NPC, `RigidBody3D` kutuları itme. **S** · R: Fizik · Sahip: x
 - [ ] **4.9** Ölüm, checkpoint ve respawn. **S** · R: Core loop · Sahip: x
   > Karar (x, 11 Ara 2026): oyuncu ölünce game over yok, son checkpoint'ten ya da son kayıt (save) noktasından devam eder. `GameState` `Events.player_died`'ı burada dinler.
