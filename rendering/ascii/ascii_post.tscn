@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://rendering/ascii/ascii_post.gd" id="3_script"]
 [ext_resource type="Shader" path="res://rendering/ascii/ascii_post.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://rendering/ascii/glyph_atlas.png" id="2_atlas"]
 
@@ -20,3 +21,4 @@ cast_shadow = 0
 extra_cull_margin = 16384.0
 mesh = SubResource("quad")
 surface_material_override/0 = SubResource("ascii_mat")
+script = ExtResource("3_script")
