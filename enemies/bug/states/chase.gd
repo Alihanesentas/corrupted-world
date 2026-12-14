@@ -2,9 +2,13 @@ extends BugState
 ## Runs after the noticed target at chase speed and bites when it is within reach and the
 ## cooldown is over (waiting face to face meanwhile). Losing sight sends it to the last seen
 ## spot at chase speed (Investigate, y 14 Dec); a target it cannot reach sends it home (Return).
+## Starting a chase warns the enemies nearby (5.3); coming back from a bite does not, it is the
+## same chase. The alarm carries where the target was last seen, not where it is now.
 
 
-func enter(_previous: StringName, _data: Dictionary) -> void:
+func enter(previous: StringName, _data: Dictionary) -> void:
+	if previous != &"Attack":
+		bug.alarm.raise(bug.perception.last_seen_position)
 	listen(bug.perception.target_lost, _on_lost)
 	listen(bug.navigation.path_not_found, _give_up)
 	listen(bug.navigation.stuck, _give_up)

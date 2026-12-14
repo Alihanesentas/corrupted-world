@@ -9,6 +9,7 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	bug.hitbox.set_active(false)
 	# No more sight, hearing or hits; other bodies can walk through it.
 	bug.perception.process_mode = Node.PROCESS_MODE_DISABLED
+	bug.alarm.enabled = false
 	bug.hurtbox.set_deferred("monitoring", false)
 	bug.collision_layer = 0
 	var data := bug.data

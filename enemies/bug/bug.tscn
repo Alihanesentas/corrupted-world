@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://enemies/bug/bug_model.tscn" id="p_model"]
 [ext_resource type="Script" path="res://ai/perception.gd" id="s_perception"]
 [ext_resource type="Script" path="res://ai/navigation.gd" id="s_navigation"]
+[ext_resource type="Script" path="res://ai/enemy_alarm.gd" id="s_alarm"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="s_health"]
 [ext_resource type="Script" path="res://components/hurtbox.gd" id="s_hurtbox"]
 [ext_resource type="Script" path="res://components/hitbox.gd" id="s_hitbox"]
@@ -50,6 +51,11 @@ data = ExtResource("r_data")
 script = ExtResource("s_navigation")
 avoidance_radius = 0.5
 agent_height = 1.0
+
+[node name="EnemyAlarm" type="Node3D" parent="."]
+script = ExtResource("s_alarm")
+check_height = 0.7
+mark_height = 1.4
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("s_health")
