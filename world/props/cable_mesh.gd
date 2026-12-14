@@ -1,5 +1,5 @@
 @tool
-class_name CableMesh
+class_name PropCableMesh
 extends Node3D
 ## Draws a dark cable along a curve with a glowing data line kept on its upper side.
 
