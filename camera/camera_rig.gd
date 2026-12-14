@@ -16,7 +16,7 @@ signal zoom_changed(distance: float)
 @export var yaw_degrees: float = 0.0
 @export_range(20.0, 89.0) var pitch_degrees: float = 50.0
 @export var distance: float = 15.0
-@export var min_distance: float = 9.0
+@export var min_distance: float = 6.0
 @export var max_distance: float = 18.0
 ## Metres per wheel step.
 @export var zoom_step: float = 1.5
@@ -70,6 +70,8 @@ func _process(delta: float) -> void:
 	_place_camera()
 	RenderingServer.global_shader_parameter_set(&"cutout_center", feet + Vector3.UP * cutout_height)
 	RenderingServer.global_shader_parameter_set(&"cutout_radius", cutout_radius)
+	# The ASCII pass sizes its cells from this (2.3).
+	RenderingServer.global_shader_parameter_set(&"camera_distance", distance)
 
 
 func set_zoom(new_distance: float) -> void:

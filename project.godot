@@ -164,3 +164,7 @@ cutout_radius={
 "type": "float",
 "value": 0.0
 }
+camera_distance={
+"type": "float",
+"value": 15.0
+}

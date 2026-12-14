@@ -25,10 +25,21 @@ uniform bool match_ink = true;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 
 group_uniforms cells;
-// Cell size in screen pixels. Smaller = more glyphs per object.
+// Cell size in screen pixels when follow_zoom is off. Smaller = more glyphs per object.
 uniform float cell_size : hint_range(3.0, 32.0) = 5.0;
 // Brightens averaged glyphs: small cells make strokes thinner than a pixel.
 uniform float glyph_gain : hint_range(1.0, 3.0) = 1.8;
+
+group_uniforms zoom;
+// Written by camera_rig.gd every frame: the smoothed camera distance in metres.
+global uniform float camera_distance;
+// On: cells grow as the camera comes closer, so glyphs become readable (2.3).
+uniform bool follow_zoom = true;
+uniform float near_distance = 6.0;
+uniform float far_distance = 18.0;
+// Cell size in pixels at near_distance and at far_distance.
+uniform float near_cell : hint_range(3.0, 32.0) = 14.0;
+uniform float far_cell : hint_range(3.0, 32.0) = 6.0;
 
 group_uniforms brightness;
 // Overall ASCII brightness before the glyph is picked.
@@ -76,9 +87,18 @@ vec3 cell_colour(vec2 c_uv, vec2 q) {
 }
 
 
-float glyph_at(float idx, vec2 local) {
+float current_cell_size() {
+	if (!follow_zoom) {
+		return cell_size;
+	}
+	float t = clamp((camera_distance - near_distance) / (far_distance - near_distance), 0.0, 1.0);
+	return mix(near_cell, far_cell, t);
+}
+
+
+float glyph_at(float idx, vec2 local, float cell) {
 	// The atlas glyph is shrunk to the cell, so average a 3x3 grid to keep thin strokes.
-	float step_px = 1.0 / (3.0 * cell_size);
+	float step_px = 1.0 / (3.0 * cell);
 	float g = 0.0;
 	for (int i = -1; i <= 1; i++) {
 		for (int j = -1; j <= 1; j++) {
@@ -111,10 +131,12 @@ float pick_glyph(float value) {
 
 
 void fragment() {
-	vec2 px = SCREEN_UV * VIEWPORT_SIZE;
-	vec2 cell = floor(px / cell_size);
-	vec2 cell_uv = cell_size / VIEWPORT_SIZE;
-	vec2 c_uv = (cell + 0.5) * cell_uv;
+	float size = current_cell_size();
+	// Pixels from the screen centre, so the grid scales out from the middle while zooming.
+	vec2 px = (SCREEN_UV - 0.5) * VIEWPORT_SIZE;
+	vec2 cell = floor(px / size);
+	vec2 cell_uv = size / VIEWPORT_SIZE;
+	vec2 c_uv = (cell + 0.5) * cell_uv + 0.5;
 
 	// The screen texture is linear (before tonemapping); convert to perceived value.
 	vec3 col = clamp(cell_colour(c_uv, 0.25 * cell_uv), 0.0, 1.0);
@@ -133,7 +155,7 @@ void fragment() {
 
 	float near = 1.0 - depth_fade * smoothstep(fade_start, fade_end, d);
 	float idx = pick_glyph(value);
-	float glyph = glyph_at(idx, fract(px / cell_size));
+	float glyph = glyph_at(idx, fract(px / size), size);
 
 	float peak = max(col.r, max(col.g, col.b));
 	vec3 hue = col / max(peak, 0.001);

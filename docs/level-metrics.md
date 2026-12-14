@@ -61,7 +61,7 @@ High, iso-like follow camera (decided 9 Dec 2026, see `docs/design.md`).
 |---|---|
 | Pitch (looking down) | about 50° (*start*) |
 | Default distance | 15 m (*start*) |
-| Zoom range | 9-18 m (*start*) |
+| Zoom range | 6-18 m (*start*; 15 Dec 2026: min 9 → 6 so ASCII glyphs are readable up close) |
 | Field of view | about 30° (*start*) |
 | Yaw | fixed; optional 45° steps |
 | ASCII | always on; zoom changes cell size (*start*: 8 px close, 5 px far) |
