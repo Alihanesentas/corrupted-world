@@ -114,5 +114,23 @@ func _run() -> void:
 	await _swing(&"attack_light")
 	_check("blade still hits up close", dummy.hits == hits_before + 1)
 
+	# The blade leaves a slash trail during its hit, and none from a cable hit.
+	var trail: BladeTrail = player.get_node("BladeTrail")
+	_tap(&"attack_light")
+	await _frames(2)
+	var most := 0
+	while player.state_machine.get_current_name() == &"Attack":
+		await process_frame
+		most = maxi(most, trail._samples.size())
+	_check("blade hit draws a slash trail", most >= 2)
+	await _frames(45)
+	_tap(&"attack_heavy")
+	await _frames(2)
+	most = 0
+	while player.state_machine.get_current_name() == &"Attack":
+		await process_frame
+		most = maxi(most, trail._samples.size())
+	_check("cable hit draws no blade trail", most == 0)
+
 	print("cable attack: %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)

@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://combat/weapons/data_cable.tres" id="17_cable"]
 [ext_resource type="PackedScene" path="res://combat/cable/data_cable.tscn" id="18_cable_scene"]
 [ext_resource type="Script" path="res://combat/cable/cable_driver.gd" id="19_driver"]
+[ext_resource type="Script" path="res://combat/vfx/blade_trail.gd" id="20_trail"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -138,3 +139,9 @@ body = NodePath("..")
 tip_hitbox = NodePath("../CableHitbox")
 tip_shape = NodePath("../CableHitbox/CollisionShape3D")
 holster = NodePath("../CableHolster")
+
+[node name="BladeTrail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("combat", "base", "tip")]
+script = ExtResource("20_trail")
+combat = NodePath("../PlayerCombat")
+base = NodePath("../PlayerModel/RightHand/KillBlade/TrailBase")
+tip = NodePath("../PlayerModel/RightHand/KillBlade/TrailTip")
