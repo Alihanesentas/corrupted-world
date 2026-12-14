@@ -68,7 +68,7 @@ Line-of-sight raycast maskesi: sadece `world` (1). Gözden hedefe ışın bir ş
 görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
 ## Group'lar
-`player`, `enemy`, `npc`, `interactable`.
+`player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler).
 
 ## Ortak component'ler (Aşama 3)
 - `HealthComponent` (Node): `@export max_hp`, `take_damage(amount, source)`,
@@ -106,6 +106,17 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   noktaya gider. Avoidance: Godot RVO; itilebilir kutuda `NavigationObstacle3D`.
   `is_map_ready()`: harita gerçekten yürünebilir alan içeriyor mu (sahne açılışında birkaç kare boş
   olabilir); hazır olana kadar yol istenmez, o sırada verilen `go_to` bekletilir (5.4).
+
+## Alarm (5.3)
+- `EnemyAlarm` (Node3D, `ai/enemy_alarm.gd`): düşmanın kökünün çocuğu, ayak hizasında. Türden bağımsız
+  (Bug, ileride Worm). Sadece haber taşır, karar düşmanın state'lerinde. `Events` kullanmaz: her bileşen
+  `enemy_alarm` grubuna girer, `raise(hedef_konum) -> int` grubu dolaşır (her karede değil, sadece çağrılınca).
+  Erişim `radius` (12 m); `radius × wall_muffle` (6 m) üstünde world ışını, duvar varsa ulaşmaz.
+  `raise_cooldown` / `receive_cooldown` 5 sn. Sinyaller `alarm_raised(hedef_konum, uyarılan_sayısı)`,
+  `alarm_received(hedef_konum, kimden)`; `enabled = false` iken ne verir ne alır. Alarm verenin üstünde
+  kırmızı "!" (`show_mark`), `debug_draw` halka + çizgi (varsayılan kapalı).
+- Bug: Chase'e girince (Attack'tan dönüş hariç) son görülen yere alarm; Patrol/Return/Investigate
+  alarmı alınca Investigate, kovalama hızıyla. Uyarılan alarmı iletmez, kendisi görüp Chase'e geçerse verir.
 
 ## Bug (5.4)
 - `Bug` (CharacterBody3D, `enemies/bug/bug.gd`, sahne `bug.tscn`): "enemy" grubu, layer 3. Çocuklar
