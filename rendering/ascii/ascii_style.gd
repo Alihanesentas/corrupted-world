@@ -17,8 +17,8 @@ var glyph_set: int = 0
 ## Bright outline on its own edge where it meets another style behind it
 ## (characters, weapons). Off for surfaces lying on others, or they draw a grid.
 @export var outline: bool = false
-## Clears the cells of other styles right around it (one empty cell), so it
-## stands apart from whatever is behind it, like a blade in front of a hand.
+## Darkens the background cells right around it (gap_strength in the shader), so it
+## stands apart from what is behind it. Never darkens outlined styles (the hand).
 @export var gap: bool = false
 ## Glyph colour of this style. How much it replaces the scene colour: colour_mix.
 @export var colour: Color = Color.WHITE

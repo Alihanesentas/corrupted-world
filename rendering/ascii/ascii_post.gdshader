@@ -86,6 +86,9 @@ uniform float edge_strength : hint_range(0.0, 1.0) = 0.85;
 // Brightness of the outline where a style with outline on meets another style
 // behind it, so assets stand apart even when equally bright.
 uniform float tag_edge_strength : hint_range(0.0, 1.0) = 0.9;
+// How much a gap style (weapons) darkens the background cells right around it.
+// 1 = empty cells. Cells of outlined styles (the hand, the body) are never darkened.
+uniform float gap_strength : hint_range(0.0, 1.0) = 0.45;
 group_uniforms;
 
 
@@ -250,7 +253,8 @@ void fragment() {
 	// Separation, from the four neighbour cells:
 	// - depth edge: a neighbour is clearly farther behind (this cell is a silhouette);
 	// - style edge: this style has outline on and a neighbour of another style is behind;
-	// - gap: a neighbour of another style with gap on is in front, so this cell stays empty.
+	// - gap: a neighbour of another style with gap on is in front, so this background
+	//   cell is darkened (never a cell of an outlined style such as the hand).
 	float d = linear_depth(c_uv, INV_PROJECTION_MATRIX);
 	float d_max = d;
 	bool tag_edge = false;
@@ -267,7 +271,7 @@ void fragment() {
 				tag_edge = true;
 			}
 			int n_flags = n_style > 0 ? int(round(texelFetch(style_table, ivec2(0, n_style), 0).w)) : 0;
-			if ((n_flags & 2) != 0 && nd < d) {
+			if ((n_flags & 2) != 0 && nd < d && (flags & 1) == 0) {
 				in_gap = true;
 			}
 		}
@@ -288,7 +292,7 @@ void fragment() {
 
 	float near = 1.0 - fade * smoothstep(fade_start, fade_end, d);
 	float idx = pick_glyph(value, row, surface_hash);
-	float glyph = in_gap ? 0.0 : glyph_at(idx, row, fract(px / size), size, bold);
+	float glyph = glyph_at(idx, row, fract(px / size), size, bold) * (in_gap ? 1.0 - gap_strength : 1.0);
 
 	float peak = max(col.r, max(col.g, col.b));
 	vec3 hue = col / max(peak, 0.001);
