@@ -32,6 +32,19 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > Zoom değerleri artık hücre **yüksekliği**: `far_cell 10` → `near_cell 24` (genişlik yarısı). `-- --ascii` argümanı
   > sahneyi ASCII açık başlatır (ekran görüntüsü: `--write-movie <dir>/f.png --fixed-fps 30 --quit-after N`).
   > **Sıradaki: adım 2, kenar glifleri** (derinlik + normal ile kenar yönü → `| / - \ _`).
+  > **x kararı (15 Ara, adım 1 sonrası): "Olmamış."** ASCII sembolleri **çok daha fazla** olmalı: daha sık/yoğun glif,
+  > nesneler glif detayıyla **belli olmalı ve detaylandırılmalı** (referanstaki karakter gibi: yüz, zırh, kenarlar
+  > glif şekilleriyle okunuyor). Mevcut hal (büyük hücre, 10 glifli set, nesne içi düz dolgu) kabul edilmedi.
+  > **Devralan Claude için yön (x onayıyla seçilecek, önce seçenek sun):**
+  > - Daha küçük hücre / daha çok glif: `far_cell`/`near_cell` (şu an 10/24 px yükseklik) düşürülür; referansta
+  >   ~720p'de ~10-16 px. Hücre küçülünce glif okunurluğu için atlas 3×3 ortalaması (`glyph_at`) gözden geçirilir.
+  > - Daha uzun glif rampası: setler 10 yerine ~16-30 glif (araç ölçüp sıralıyor, `atlas_columns` büyür, shader
+  >   `glyph_ink[16]` sınırı artırılmalı).
+  > - Nesne içi detay: sadece parlaklık değil **normal/ışık değişimi** ve **kenar yönü** glif seçsin (adım 2), malzemeye
+  >   göre set (2.6, maske geçişi). Glow (adım 3).
+  > - Test: `"$GODOT" --path . res://enemies/worm/worm_test.tscn -- --ascii` (F2 aç/kapa, tekerlek zoom). Bu sahne
+  >   beyaz çizgili ölçüm ızgarası; gerçek zemin için Memory bölgesi (`world/world.tscn`, y'nin #42 giydirmesi) daha iyi.
+  >   Referans kareler x'te (X: Ansenjeo "ASCII MMORPG" videoları).
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
