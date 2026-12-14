@@ -17,6 +17,8 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > Kararlar (x, 15 Ara): **sürekli**, ızgara ekran merkezinden ölçeklenir (zoom sırasında kısa kayma kabul). Hücre
   > **6 px (18 m) → 14 px (6 m)**, kamera min mesafe 9 → 6 m. Yol: `camera_rig.gd` yumuşatılmış `distance`'ı her
   > karede `camera_distance` global shader parametresine yazar (`cutout_center` kalıbı), shader hücreyi oradan hesaplar.
+  > Durum (15 Ara): yazıldı ve push edildi (`current_cell_size()`, uniform'lar `follow_zoom/near_*/far_*`). **x oyunda test edecek**;
+  > onaylanınca kutu işaretlenir. Sonraki: 2.6 maske geçişi (kararlar yukarıda, 10 Ara), sonra 2.8 ayarı.
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
