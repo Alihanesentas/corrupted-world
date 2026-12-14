@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="Material" path="res://world/props/materials/trim_olive.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/glow_olive.tres" id="m_glow"]
+
+[sub_resource type="BoxMesh" id="socket_mesh"]
+size = Vector3(4.4, 0.8, 1.6)
+
+[sub_resource type="BoxMesh" id="socket_trim_mesh"]
+size = Vector3(4.44, 0.08, 0.06)
+
+[sub_resource type="BoxMesh" id="clip_mesh"]
+size = Vector3(0.4, 2.2, 1.2)
+
+[sub_resource type="BoxMesh" id="clip_trim_mesh"]
+size = Vector3(0.42, 0.05, 1.22)
+
+[sub_resource type="BoxMesh" id="board_mesh"]
+size = Vector3(3.2, 9, 0.5)
+
+[sub_resource type="BoxMesh" id="edge_mesh"]
+size = Vector3(0.06, 9, 0.52)
+
+[sub_resource type="BoxMesh" id="top_trim_mesh"]
+size = Vector3(3.2, 0.08, 0.52)
+
+[sub_resource type="BoxMesh" id="tooth_mesh"]
+size = Vector3(0.18, 0.7, 0.54)
+
+[sub_resource type="BoxMesh" id="chip_mesh"]
+size = Vector3(1.2, 1.6, 0.12)
+
+[sub_resource type="BoxMesh" id="beacon_mesh"]
+size = Vector3(0.8, 0.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(4.4, 10, 1.6)
+
+[node name="MemoryLandmark" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Socket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("socket_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="SocketTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0.81)
+mesh = SubResource("socket_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="ClipLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 1.9, 0)
+mesh = SubResource("clip_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="ClipLeftTrim" type="MeshInstance3D" parent="ClipLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("clip_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="ClipRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 1.9, 0)
+mesh = SubResource("clip_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="ClipRightTrim" type="MeshInstance3D" parent="ClipRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("clip_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Card" type="Node3D" parent="."]
+transform = Transform3D(0.99756, -0.069756, 0, 0.069756, 0.99756, 0, 0, 0, 1, 0, 0.8, 0)
+
+[node name="Board" type="MeshInstance3D" parent="Card"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 0)
+mesh = SubResource("board_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="EdgeLeft" type="MeshInstance3D" parent="Card"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 4.9, 0)
+mesh = SubResource("edge_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="EdgeRight" type="MeshInstance3D" parent="Card"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.9, 0)
+mesh = SubResource("edge_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="TopTrim" type="MeshInstance3D" parent="Card"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.4, 0)
+mesh = SubResource("top_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="Beacon" type="MeshInstance3D" parent="Card"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.64, 0)
+mesh = SubResource("beacon_mesh")
+surface_material_override/0 = ExtResource("m_glow")
+
+[node name="Contacts" type="Node3D" parent="Card"]
+script = ExtResource("s_repeat")
+mesh = SubResource("tooth_mesh")
+material = ExtResource("m_glow")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.35, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.35, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.35, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.35, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.35, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.35, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.35, 0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.35, 0)])
+
+[node name="Chips" type="Node3D" parent="Card"]
+script = ExtResource("s_repeat")
+mesh = SubResource("chip_mesh")
+material = ExtResource("m_chip")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.4, 0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.4, -0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 2.4, 0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 2.4, -0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 4.6, 0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 4.6, -0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 4.6, 0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 4.6, -0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 6.8, 0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 6.8, -0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 6.8, 0.31), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 6.8, -0.31)])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+shape = SubResource("body_shape")
