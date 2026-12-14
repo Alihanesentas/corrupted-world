@@ -25,8 +25,9 @@ uniform bool match_ink = true;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 
 group_uniforms cells;
-// Cell size in screen pixels when follow_zoom is off. Smaller = more glyphs per object.
-uniform float cell_size : hint_range(3.0, 32.0) = 5.0;
+// Cell height in screen pixels when follow_zoom is off. The width follows the
+// atlas cell shape (a monospace glyph is about half as wide as tall).
+uniform float cell_size : hint_range(4.0, 48.0) = 12.0;
 // Brightens averaged glyphs: small cells make strokes thinner than a pixel.
 uniform float glyph_gain : hint_range(1.0, 3.0) = 1.8;
 
@@ -37,19 +38,23 @@ global uniform float camera_distance;
 uniform bool follow_zoom = true;
 uniform float near_distance = 6.0;
 uniform float far_distance = 18.0;
-// Cell size in pixels at near_distance and at far_distance.
-uniform float near_cell : hint_range(3.0, 32.0) = 14.0;
-uniform float far_cell : hint_range(3.0, 32.0) = 6.0;
+// Cell height in pixels at near_distance and at far_distance.
+uniform float near_cell : hint_range(4.0, 48.0) = 24.0;
+uniform float far_cell : hint_range(4.0, 48.0) = 10.0;
 
 group_uniforms brightness;
 // Overall ASCII brightness before the glyph is picked.
-uniform float exposure : hint_range(0.5, 4.0) = 1.6;
+uniform float exposure : hint_range(0.5, 4.0) = 1.0;
 // Below 1 lifts dark models into brighter glyphs.
-uniform float gamma : hint_range(0.3, 1.5) = 0.75;
+uniform float gamma : hint_range(0.3, 1.5) = 1.0;
+// Levels: cells darker than black_point stay empty, white_point and up get the
+// brightest glyph. This keeps empty space black so objects stand out.
+uniform float black_point : hint_range(0.0, 1.0) = 0.2;
+uniform float white_point : hint_range(0.0, 1.0) = 0.9;
 // Dimmest a glyph is drawn, so dark cells still show their shape.
-uniform float min_intensity : hint_range(0.0, 1.0) = 0.3;
+uniform float min_intensity : hint_range(0.0, 1.0) = 0.15;
 // How much of the cell's hue the glyph keeps: 0 = black and white, 1 = full colour.
-uniform float tint_saturation : hint_range(0.0, 1.0) = 0.35;
+uniform float tint_saturation : hint_range(0.0, 1.0) = 0.8;
 
 group_uniforms depth;
 // Metres from the camera where fading starts and where it is full.
@@ -96,9 +101,17 @@ float current_cell_size() {
 }
 
 
-float glyph_at(float idx, vec2 local, float cell) {
+// Screen size of one cell: height from zoom, width from the atlas cell shape.
+vec2 current_cell() {
+	vec2 atlas_cell = vec2(textureSize(glyph_atlas, 0)) / vec2(float(atlas_columns), float(atlas_rows));
+	float height = current_cell_size();
+	return vec2(height * atlas_cell.x / atlas_cell.y, height);
+}
+
+
+float glyph_at(float idx, vec2 local, vec2 cell) {
 	// The atlas glyph is shrunk to the cell, so average a 3x3 grid to keep thin strokes.
-	float step_px = 1.0 / (3.0 * cell);
+	vec2 step_px = 1.0 / (3.0 * cell);
 	float g = 0.0;
 	for (int i = -1; i <= 1; i++) {
 		for (int j = -1; j <= 1; j++) {
@@ -131,7 +144,7 @@ float pick_glyph(float value) {
 
 
 void fragment() {
-	float size = current_cell_size();
+	vec2 size = current_cell();
 	// Pixels from the screen centre, so the grid scales out from the middle while zooming.
 	vec2 px = (SCREEN_UV - 0.5) * VIEWPORT_SIZE;
 	vec2 cell = floor(px / size);
@@ -142,6 +155,7 @@ void fragment() {
 	vec3 col = clamp(cell_colour(c_uv, 0.25 * cell_uv), 0.0, 1.0);
 	float lum = pow(dot(col, vec3(0.2126, 0.7152, 0.0722)), 1.0 / 2.2);
 	float value = pow(clamp(lum * exposure, 0.0, 1.0), gamma);
+	value = clamp((value - black_point) / max(white_point - black_point, 0.001), 0.0, 1.0);
 
 	// Outline: this cell is in front and a neighbour is clearly farther behind.
 	float d = linear_depth(c_uv, INV_PROJECTION_MATRIX);
