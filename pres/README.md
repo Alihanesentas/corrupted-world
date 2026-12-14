@@ -12,3 +12,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 06 | Düşman yürüme haritası (1.10) | y | `pres/06-yurume-haritasi/index.html` | yok |
 | 07 | Algılama: görme, şüphe, duyma (5.1) | y | `pres/07-algilama/index.html` | https://claude.ai/artifact/X5XYQFkfMmMuvEkYRVRiru |
 | 08 | Navigasyon: yol, kaçınma, takılma (5.2) | y | `pres/08-navigasyon/index.html` | https://claude.ai/artifact/QEJPECzG4kVioLgj6j2tYK |
+| 10 | Alarm yayılımı (5.3) | y | `pres/10-alarm/index.html` | https://claude.ai/artifact/9PRES7SDvfgLbrZPJTwGiS |
