@@ -82,6 +82,9 @@ Line-of-sight raycast maskesi: `world | player` (1 + 2).
   `handle_input`. Geçişe state kendisi karar verir: `request(&"NodeAdi", {veri})`.
   Aktif olmayan state'in isteği yok sayılır. Hit gibi kısa state'ler `previous_state()`'e döner.
   State script'leri sahibin klasöründe: `player/states/`, `enemies/bug/states/` …
+- `NoiseEmitter` (Node3D, 3.7): kendi konumundan `Events.noise_emitted` yayar. `emit_noise(r)`
+  tek seferlik, `start_repeating(r)` / `stop_repeating()` her `repeat_interval`'da. `@export`
+  `enabled`, `radius`, `source` (boşsa parent), `debug_draw`. Aktörün çocuğu olarak eklenir.
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak

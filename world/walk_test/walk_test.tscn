@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://world/navigation/world_navigation.tscn" id="p_nav"]
 [ext_resource type="Script" path="res://world/walk_test/walk_player.gd" id="s_player"]
 [ext_resource type="Script" path="res://world/walk_test/walk_camera.gd" id="s_camera"]
+[ext_resource type="Script" path="res://components/noise_emitter.gd" id="s_noise"]
 
 [sub_resource type="CapsuleShape3D" id="player_shape"]
 radius = 0.35
@@ -48,6 +49,10 @@ mesh = SubResource("player_mesh")
 [node name="Nose" type="MeshInstance3D" parent="WalkPlayer"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.4)
 mesh = SubResource("nose_mesh")
+
+[node name="NoiseEmitter" type="Node3D" parent="WalkPlayer"]
+script = ExtResource("s_noise")
+debug_draw = true
 
 [node name="WalkCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 fov = 30.0
