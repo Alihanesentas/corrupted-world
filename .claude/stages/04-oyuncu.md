@@ -18,6 +18,15 @@
 - [ ] **4.11** Envanter ekranı (`I`): 4 silahı gösterir, sol/sağ tık slotlarına takar (`WeaponInventory` component). **M** · R: UI · Sahip: x
   > Not (x, 15 Ara): silahlara genel bakış güzel ve net olmalı. ASCII'de her silahın kendi stili var
   > (`rendering/ascii/styles/blade.tres`, `wire.tres`, 2.6); envanter önizlemesi aynı stilleri kullanır, yeni silah = yeni stil dosyası.
+  > **15 Ara (x, branch `x/ascii-shader`):** kararlar: ASCII terminal paneli + dönen ASCII-shader'lı 3D önizleme ("ikisi birden"),
+  > silahlar ASCII çizimle tasarlanır. Yapıldı: `WeaponInventory` (`player/weapon_inventory.gd`: `catalogue`, `owned`,
+  > `equip(weapon, slot)` iki slot arasında takas eder, `PlayerCombat.left/right_weapon`'a yazar; sinyaller `slots_changed`,
+  > `weapon_added`). `InventoryScreen` (`ui/menus/inventory_screen.tscn`, `inventory` action = **I**, açıkken oyun durur,
+  > Esc kapatır; satır üstünde sol/sağ tık = `attack_light/heavy`). Önizleme `WeaponPreview`: kendi dünyası + kendi
+  > `AsciiPost`'u, model 50° yatık döner. `WeaponData` yeni alanlar (Look): `ascii_icon`, `ascii_art`, `ascii_style`,
+  > `preview_model`. Hook/hammer: sadece görünüm verisi (`combat/weapons/fetch_hook.tres`, `format_hammer.tres`), kilitli `???`.
+  > Font ligatürleri kapalı (FontVariation `calt/liga` 0). Test: `-- --ascii --inventory`. **Açık:** takılan silah eldeki
+  > modeli henüz değiştirmiyor (katana + kablo hep elde); x test edince kutu işaretlenir; [P] değil.
 - [ ] **4.12** Fetch kancası ve format çekici (combo verisi + kendi mekanikleri); bulunma yerleri y ile. **M** · [K] · Sahip: x
 - [ ] **4.13** Son vuruş kapanışı: combo'nun son vuruşu bir düşmanı öldürür ve yakında başka düşman kalmamışsa yakın çekim + ağır çekim (kill cam). Yarıçap, süre ve yavaşlatma oranı yapılırken x'e sorulur. **S** · R: Görsel · Sahip: x
 - [ ] **4.6** Repair strike: düşmana ekstra hasar, terminali tamir eder. **S** · Sahip: x

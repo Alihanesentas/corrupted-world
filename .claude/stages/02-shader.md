@@ -80,6 +80,15 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > bayraklar, renk, karışım, kalınlık). Kalınlık = faux bold (glif sağa/sola kaydırılıp en parlağı). Yeni setler: armor,
   > cloth (kıyafetler için hazır, stil dosyası kıyafet gelince). Stiller: blade altın + bold 0.6 + gap, wire cyan + bold
   > 0.4 + gap, enemy kırmızı 0.5 + gap, player sahne rengi + outline.
+  > **x (15 Ara): "demek istediğim bu değildi"**: şekil karakterlerden oluşsun, el belli olsun, renkle derinlik,
+  > silah çevresindeki karaltı ince olsun. Kararlar (x): şekil = **kenar yönü glifleri + envanterde elle ASCII çizim**;
+  > renk derinlik = **hibrit** (uzaklık rengi + parlaklık rampası + yükseklik); el = **kendi stili**. Yapıldı: `gap` artık
+  > hücreyi %45 karartır (`gap_strength`), outline'lı stillere (el, gövde) dokunmaz. El: `AsciiTag.hand_style` +
+  > `hand_bone_prefixes`; maske shader'ı vertex'te `BONE_INDICES/WEIGHTS` ile el kemiği ağırlığı > 0.5 ise el stilini yazar
+  > (`styles/hand.tres`, set `hand` `n m M`, ten rengi). Renk derinlik: `far_colour` (18-45 m), `near_saturation_boost`,
+  > `shadow/light_colour` rampası ve `low_colour` yükseklik (ikisi parlaklığı korur, `hue_only`). Kenar yönü: `edges` satırı
+  > (` -|/\`, sıralanmaz), komşulardan hangilerinin dışarıda olduğuna göre `- | / \` (`direction_glyphs`, `edge_row 20`).
+  > Envanter önizlemesi için `AsciiTwins` sadece kendi viewport'unu ikizler, `use_cutout`, materyal `resource_local_to_scene`.
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.

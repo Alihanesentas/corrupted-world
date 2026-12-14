@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1_weapon"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = &"fetch_hook"
+display_name = "Fetch Hook"
+description = "Pulls an enemy in. Found somewhere in the world. (4.12: combo data not made yet.)"
+ascii_icon = "[]=======J"
+ascii_art = "   [##]==============================.
+                                      \\
+                                       |
+                              .        |
+                              \\\\______/
+                               `----'"

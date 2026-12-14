@@ -13,6 +13,7 @@ uniform int hand_bones[8];
 // Same hole as world_cutout.gdshader, so a wall cut open in front of the player
 // does not hide the player's glyph set either.
 uniform float cutout_margin = 1.0;
+uniform bool use_cutout = true;
 global uniform vec3 cutout_center;
 global uniform float cutout_radius;
 // Bit of render layer 20: the mask camera sees only this layer.
@@ -39,7 +40,7 @@ void fragment() {
 	if (CAMERA_VISIBLE_LAYERS != MASK_LAYER_BIT) {
 		discard;
 	}
-	if (cutout_radius > 0.0) {
+	if (use_cutout && cutout_radius > 0.0) {
 		vec3 player_view = (VIEW_MATRIX * vec4(cutout_center, 1.0)).xyz;
 		float player_depth = -player_view.z;
 		float depth = -VERTEX.z;

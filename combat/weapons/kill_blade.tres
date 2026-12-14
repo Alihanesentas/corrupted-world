@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
+[ext_resource type="Resource" path="res://rendering/ascii/styles/blade.tres" id="look_style"]
+[ext_resource type="PackedScene" path="res://combat/katana.tscn" id="look_model"]
 [ext_resource type="Script" path="res://combat/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://combat/weapon_data.gd" id="2_weapon"]
 [ext_resource type="PackedScene" path="res://combat/vfx/shockwave.tscn" id="3_wave"]
@@ -69,3 +71,11 @@ display_name = "Kill Blade"
 description = "kill -9. Short, fast and deadly up close."
 chain = Array[ExtResource("1_attack")]([SubResource("blade_a"), SubResource("blade_b"), SubResource("blade_dash"), SubResource("blade_spin")])
 links = Array[ExtResource("1_attack")]([SubResource("blade_b"), SubResource("blade_dash"), SubResource("blade_spin")])
+ascii_icon = "()==[#]=====>"
+ascii_art = "                  _
+   ()======(#)===[|]==============================.
+   ()======(#)===[|]###############################`>
+                  ~
+                    k i l l   - 9"
+ascii_style = ExtResource("look_style")
+preview_model = ExtResource("look_model")

@@ -16,6 +16,8 @@ const MAX_STYLES := 256
 const TABLE_WIDTH := 3
 
 @export var materials: AsciiMaterialMap
+## Off in previews (inventory): the wall hole follows the game's player, not this view.
+@export var use_cutout: bool = true
 
 # Number and shared mask material of every style in use.
 var _style_ids: Dictionary[AsciiStyle, int] = {}
@@ -33,11 +35,12 @@ func _ready() -> void:
 	# Wait a frame: scripts such as bit_grid.gd build meshes in _ready and CSG
 	# shapes build theirs deferred.
 	await get_tree().process_frame
-	_twin_tree(get_tree().current_scene)
+	# Only this view's meshes: a preview SubViewport has its own ASCII pass.
+	_twin_tree(get_viewport())
 
 
 func _on_node_added(node: Node) -> void:
-	if node is GeometryInstance3D and not node.has_meta(TWIN_META):
+	if node is GeometryInstance3D and not node.has_meta(TWIN_META) and node.get_viewport() == get_viewport():
 		# Deferred: whoever added it may set its mesh right after.
 		_add_twin.call_deferred(node)
 
@@ -45,6 +48,9 @@ func _on_node_added(node: Node) -> void:
 func _twin_tree(node: Node) -> void:
 	# Internal children too: props like bit_grid.gd keep their meshes there.
 	for child in node.get_children(true):
+		# A nested view (inventory preview) is twinned by its own ASCII pass.
+		if child is SubViewport:
+			continue
 		_twin_tree(child)
 	if node is GeometryInstance3D:
 		_add_twin(node)
@@ -141,6 +147,7 @@ func _mask_material(style: AsciiStyle) -> ShaderMaterial:
 		var material := ShaderMaterial.new()
 		material.shader = MASK_SHADER
 		material.set_shader_parameter("code", Vector3(id / float(MAX_STYLES), 0.0, 0.0))
+		material.set_shader_parameter("use_cutout", use_cutout)
 		_mask_materials[id] = material
 	return _mask_materials[id]
 

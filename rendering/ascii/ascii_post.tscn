@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://rendering/ascii/ascii_materials.tres" id="6_materials"]
 
 [sub_resource type="ShaderMaterial" id="ascii_mat"]
+resource_local_to_scene = true
 render_priority = 127
 shader = ExtResource("1_shader")
 shader_parameter/glyph_atlas = ExtResource("2_atlas")

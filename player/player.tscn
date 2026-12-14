@@ -25,6 +25,10 @@
 [ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="23_ascii_tag"]
 [ext_resource type="Resource" path="res://rendering/ascii/styles/player.tres" id="24_ascii_style"]
 [ext_resource type="Resource" path="res://rendering/ascii/styles/hand.tres" id="25_ascii_hand"]
+[ext_resource type="Script" path="res://player/weapon_inventory.gd" id="26_inventory"]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="2_weapon_data_script"]
+[ext_resource type="Resource" path="res://combat/weapons/fetch_hook.tres" id="27_hook"]
+[ext_resource type="Resource" path="res://combat/weapons/format_hammer.tres" id="28_hammer"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -165,3 +169,9 @@ body = NodePath("..")
 script = ExtResource("23_ascii_tag")
 style = ExtResource("24_ascii_style")
 hand_style = ExtResource("25_ascii_hand")
+
+[node name="WeaponInventory" type="Node" parent="." node_paths=PackedStringArray("combat")]
+script = ExtResource("26_inventory")
+combat = NodePath("../PlayerCombat")
+catalogue = Array[ExtResource("2_weapon_data_script")]([ExtResource("17_cable"), ExtResource("16_blade"), ExtResource("27_hook"), ExtResource("28_hammer")])
+owned = Array[ExtResource("2_weapon_data_script")]([ExtResource("17_cable"), ExtResource("16_blade")])

@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/inventory_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://ui/menus/weapon_preview.gd" id="2_preview"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="3_ascii"]
+[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="4_font"]
+
+[sub_resource type="FontVariation" id="mono"]
+base_font = ExtResource("4_font")
+opentype_features = {
+1667329140: 0,
+1818847073: 0
+}
+
+[sub_resource type="Theme" id="terminal"]
+default_font = SubResource("mono")
+default_font_size = 15
+Button/colors/font_color = Color(0.7, 0.86, 0.72, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Label/colors/font_color = Color(0.72, 0.92, 0.74, 1)
+
+[sub_resource type="Environment" id="preview_env"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.45
+
+[node name="InventoryScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_screen")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("terminal")
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.02, 0.01, 0.93)
+
+[node name="Margin" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 24
+
+[node name="Layout" type="VBoxContainer" parent="Root/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="Label" parent="Root/Margin/Layout"]
+layout_mode = 2
+text = "+-- INVENTORY --------------------------------------------- weapons --+"
+
+[node name="Body" type="HBoxContainer" parent="Root/Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 32
+
+[node name="List" type="VBoxContainer" parent="Root/Margin/Layout/Body"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="ListTitle" type="Label" parent="Root/Margin/Layout/Body/List"]
+layout_mode = 2
+text = "$ ls weapons/"
+
+[node name="Rows" type="VBoxContainer" parent="Root/Margin/Layout/Body/List"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Detail" type="VBoxContainer" parent="Root/Margin/Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="View" type="SubViewportContainer" parent="Root/Margin/Layout/Body/Detail"]
+custom_minimum_size = Vector2(0, 240)
+layout_mode = 2
+size_flags_vertical = 3
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Root/Margin/Layout/Body/Detail/View"]
+own_world_3d = true
+handle_input_locally = false
+size = Vector2i(560, 240)
+render_target_update_mode = 4
+
+[node name="WeaponPreview" type="Node3D" parent="Root/Margin/Layout/Body/Detail/View/SubViewport"]
+unique_name_in_owner = true
+script = ExtResource("2_preview")
+
+[node name="Pivot" type="Node3D" parent="Root/Margin/Layout/Body/Detail/View/SubViewport/WeaponPreview"]
+
+[node name="Camera3D" type="Camera3D" parent="Root/Margin/Layout/Body/Detail/View/SubViewport/WeaponPreview"]
+transform = Transform3D(1, 0, 0, 0, 0.956, 0.292, 0, -0.292, 0.956, 0, 0.75, 2.6)
+fov = 45.0
+current = true
+
+[node name="Sun" type="DirectionalLight3D" parent="Root/Margin/Layout/Body/Detail/View/SubViewport/WeaponPreview"]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 2, 0)
+light_energy = 1.3
+
+[node name="Environment" type="WorldEnvironment" parent="Root/Margin/Layout/Body/Detail/View/SubViewport/WeaponPreview"]
+environment = SubResource("preview_env")
+
+[node name="AsciiPost" parent="Root/Margin/Layout/Body/Detail/View/SubViewport/WeaponPreview" instance=ExtResource("3_ascii")]
+
+[node name="AsciiTwins" parent="Root/Margin/Layout/Body/Detail/View/SubViewport/WeaponPreview/AsciiPost" index="1"]
+use_cutout = false
+
+[node name="Art" type="Label" parent="Root/Margin/Layout/Body/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WeaponName" type="Label" parent="Root/Margin/Layout/Body/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Root/Margin/Layout/Body/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Chain" type="Label" parent="Root/Margin/Layout/Body/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Slots" type="Label" parent="Root/Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Root/Margin/Layout"]
+layout_mode = 2
+text = "[mouse] select   [left click] equip left   [right click] equip right   [I] close"
