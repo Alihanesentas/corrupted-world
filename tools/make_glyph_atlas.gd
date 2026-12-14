@@ -99,15 +99,7 @@ func _process(_delta: float) -> bool:
 func _sorted_by_ink(img: Image, glyphs: String, row: int) -> Array[Vector2]:
 	var inks: Array[Vector2] = []
 	for i in glyphs.length():
-		inks.append(Vector2(i, _ink(img, Vector2i(i, row) * cell)))
+		inks.append(Vector2(i, GlyphInk.cell_ink(img, Vector2i(i, row) * cell, cell)))
 	inks.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
 	return inks
 
-
-## Mean brightness of one cell: how much of it the glyph covers.
-func _ink(img: Image, origin: Vector2i) -> float:
-	var total := 0.0
-	for y in cell:
-		for x in cell:
-			total += img.get_pixel(origin.x + x, origin.y + y).r
-	return total / float(cell * cell)

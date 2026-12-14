@@ -17,6 +17,11 @@ uniform int atlas_rows = 1;
 // Set to draw (row) and how many glyphs that row has.
 uniform int glyph_row = 0;
 uniform int glyph_count = 10;
+// Ink (0..1) of each glyph in glyph_row, filled from the atlas by ascii_post.gd.
+uniform float glyph_ink[16];
+// On: pick the glyph whose ink is closest to the cell's brightness.
+// Off: split brightness into glyph_count equal steps (the old way).
+uniform bool match_ink = true;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 
 group_uniforms cells;
@@ -86,6 +91,25 @@ float glyph_at(float idx, vec2 local) {
 }
 
 
+float pick_glyph(float value) {
+	float brightest = glyph_ink[glyph_count - 1];
+	if (!match_ink || brightest <= 0.0) {
+		return min(floor(value * float(glyph_count)), float(glyph_count - 1));
+	}
+	float target = value * brightest;
+	int best = 0;
+	float best_gap = 2.0;
+	for (int i = 0; i < glyph_count; i++) {
+		float gap = abs(glyph_ink[i] - target);
+		if (gap < best_gap) {
+			best_gap = gap;
+			best = i;
+		}
+	}
+	return float(best);
+}
+
+
 void fragment() {
 	vec2 px = SCREEN_UV * VIEWPORT_SIZE;
 	vec2 cell = floor(px / cell_size);
@@ -108,7 +132,7 @@ void fragment() {
 	value = max(value, edge * edge_strength);
 
 	float near = 1.0 - depth_fade * smoothstep(fade_start, fade_end, d);
-	float idx = min(floor(value * float(glyph_count)), float(glyph_count - 1));
+	float idx = pick_glyph(value);
 	float glyph = glyph_at(idx, fract(px / cell_size));
 
 	float peak = max(col.r, max(col.g, col.b));
