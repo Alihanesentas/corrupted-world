@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless test for cable hits (4.5): the tip reaches out during the active
-## window, the hit comes from the cable (a dummy at 2.8 m is hit by the cable,
+## window, the hit comes from the cable (a dummy at 3.4 m is hit by the cable,
 ## not by the short blade; one at 6 m is not hit at all) and the cable goes
 ## back to its rest length afterwards.
 ## Run from the repo root:
@@ -58,7 +58,7 @@ func _run() -> void:
 	var floor_body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(30, 1, 30)
+	box.size = Vector3(120, 1, 120)  # combos travel (root motion)
 	shape.shape = box
 	shape.position = Vector3(0, -0.5, 0)
 	floor_body.add_child(shape)
@@ -71,15 +71,15 @@ func _run() -> void:
 	driver = player.get_node("CableDriver")
 	dummy = DUMMY.instantiate()
 	root.add_child(dummy)
-	dummy.global_position = Vector3(0, 0, 2.8)  # in front, past blade reach (1.8 m)
+	dummy.global_position = Vector3(0, 0, 3.4)  # past blade reach (1.9 m + 0.77 m clip travel + 0.5 m dummy radius)
 	await _frames(60)
 
 	_check("cable rests at rest length", is_equal_approx(rope.length, driver.rest_length))
 	_check("tip hangs on the hip holster", rope.tip_pinned and rope.tip().distance_to(driver.holster.global_position) < 0.1)
 
-	# Blade (left) is too short for a dummy 2.8 m away.
+	# Blade (left) is too short for a dummy 3.4 m away.
 	await _swing(&"attack_light")
-	_check("blade does not reach 2.8 m", dummy.hits == 0)
+	_check("blade does not reach 3.4 m", dummy.hits == 0)
 
 	# Cable (right): tip goes out to the hit's reach in the active window.
 	_tap(&"attack_heavy")
@@ -94,20 +94,22 @@ func _run() -> void:
 		pinned_in_window = pinned_in_window or rope.tip_pinned
 	_check("tip is pinned during the hit", pinned_in_window)
 	_check("tip reaches about the hit's reach", absf(farthest - attack.reach) < 0.4)
-	_check("cable hit the dummy at 2.8 m", dummy.hits == 1 and dummy.last_damage == attack.damage)
+	_check("cable hit the dummy at 3.4 m", dummy.hits == 1 and dummy.last_damage == attack.damage)
 	_check("tip let go after the hit", not rope.tip_pinned)
 	await _frames(45)
 	_check("cable back to rest length", absf(rope.length - driver.rest_length) < 0.05)
 	_check("tip hooked back on the holster", rope.tip_pinned and rope.tip().distance_to(driver.holster.global_position) < 0.1)
 
 	# Out of reach: nothing at 6 m is hit.
+	player.global_position = Vector3(0, 0.05, 0)
 	dummy.global_position = Vector3(0, 0, 6.0)
 	await _frames(5)
 	var hits_before := dummy.hits
 	await _swing(&"attack_heavy")
 	_check("cable does not hit past its reach", dummy.hits == hits_before)
 
-	# Blade hits still use the box in front.
+	# Blade hits still use the box in front (player back at the start: hits travel).
+	player.global_position = Vector3(0, 0.05, 0)
 	dummy.global_position = Vector3(0, 0, 1.5)
 	await _frames(5)
 	hits_before = dummy.hits

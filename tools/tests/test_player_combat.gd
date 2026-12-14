@@ -79,7 +79,7 @@ func _run() -> void:
 	var floor_body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(20, 1, 20)
+	box.size = Vector3(160, 1, 160)  # combos travel forward (root motion)
 	shape.shape = box
 	shape.position = Vector3(0, -0.5, 0)
 	floor_body.add_child(shape)
@@ -97,13 +97,14 @@ func _run() -> void:
 	# One hit: active window and damage on the dummy.
 	_tap(&"attack_light")
 	await _frames(2)
-	_check("left click starts Attack", _state() == &"Attack" and _current_id() == &"blade_cut_1")
+	_check("left click starts Attack", _state() == &"Attack" and _current_id() == &"blade_slash")
 	_check("hitbox off before active_start", not combat.hitbox.is_active())
-	await _frames(10)  # ~0.2 s, inside 0.14-0.26
+	await _frames(10)  # ~0.2 s, inside 0.15-0.29
 	_check("hitbox on in the active window", combat.hitbox.is_active())
 	await _frames(4)
 	_check("dummy took the blade hit", dummy.hits == 1 and dummy.last_damage == 12)
 	_check("dummy hp went down", dummy.health.current_hp == 88)
+	dummy.global_position = Vector3(40, 0, -40)  # out of the way: hits carry the body forward
 
 	# A press before active_start is dropped: the combo does not go on.
 	await _until_not_attacking()
@@ -112,7 +113,7 @@ func _run() -> void:
 	await _frames(40)  # let the combo window run out
 	_tap(&"attack_light")
 	await _frames(2)
-	_check("expired window starts over at hit 1", _current_id() == &"blade_cut_1" and combat.tracker.step == 1)
+	_check("expired window starts over at hit 1", _current_id() == &"blade_slash" and combat.tracker.step == 1)
 	_tap(&"attack_light")  # too early (t < active_start)
 	await _until_not_attacking()
 	_check("early press is dropped (no hit 2)", combat.tracker.step == 1)
@@ -122,18 +123,18 @@ func _run() -> void:
 	_tap(&"attack_light")
 	await _frames(1)
 	await _queue_next(&"attack_light")
-	await _until_hit_changes(&"blade_cut_1")
-	_check("queued press chains to hit 2", _state() == &"Attack" and _current_id() == &"blade_cut_2")
+	await _until_hit_changes(&"blade_slash")
+	_check("queued press chains to hit 2", _state() == &"Attack" and _current_id() == &"blade_return")
 
 	# Switch weapons after hit 2: the cable's link 2.
 	await _queue_next(&"attack_heavy")
-	await _until_hit_changes(&"blade_cut_2")
-	_check("right click after hit 2 is the cable's link 2", _current_id() == &"cable_spear")
+	await _until_hit_changes(&"blade_return")
+	_check("right click after hit 2 is the cable's link 2", _current_id() == &"cable_spear_dash")
 
 	# Staying on the cable continues its chain at the step (hit 4 = chain[3]).
 	await _queue_next(&"attack_heavy")
-	await _until_hit_changes(&"cable_spear")
-	_check("staying on the cable plays its chain[3]", _current_id() == &"cable_sweep")
+	await _until_hit_changes(&"cable_spear_dash")
+	_check("staying on the cable plays its chain[3]", _current_id() == &"cable_storm_finisher")
 
 	# Chain over: a lock before the next combo.
 	await _until_not_attacking()
@@ -144,14 +145,14 @@ func _run() -> void:
 	await _frames(20)
 	_tap(&"attack_light")
 	await _frames(2)
-	_check("new combo after the lock", _state() == &"Attack" and _current_id() == &"blade_cut_1")
+	_check("new combo after the lock", _state() == &"Attack" and _current_id() == &"blade_slash")
 	await _until_not_attacking()
 
 	# Combo window: a press shortly after a hit continues from Idle.
 	await _frames(2)
 	_tap(&"attack_light")
 	await _frames(2)
-	_check("press inside the combo window continues", _current_id() == &"blade_cut_2")
+	_check("press inside the combo window continues", _current_id() == &"blade_return")
 	await _until_not_attacking()
 	await _frames(40)
 
