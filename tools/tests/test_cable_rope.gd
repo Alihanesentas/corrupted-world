@@ -86,6 +86,16 @@ func _run() -> void:
 	var mid := rope.points[rope.point_count / 2]
 	_check("pulled straight between hand and target", absf(mid.x - hand.global_position.x) < 0.05 and mid.z > 1.5 and mid.z < 2.5)
 
+	# Soft hold (whip feel): the tip does not jump to a new target, it gets there over steps.
+	var side_target := hand.global_position + Vector3(3, 0, 2.5)
+	rope.tip_stiffness = 0.3
+	rope.tip_target = side_target
+	_steps(1)
+	_check("soft tip lags behind a moved target", rope.tip().distance_to(side_target) > 0.5)
+	_steps(60)
+	_check("soft tip reaches the target in time", rope.tip().distance_to(side_target) < 0.1)
+	rope.tip_stiffness = 1.0
+
 	# Released and shortened: back to a 1 m hanging cable.
 	rope.tip_pinned = false
 	rope.length = 1.0

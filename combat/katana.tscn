@@ -8,7 +8,7 @@ emission_energy_multiplier = 1.5
 
 [sub_resource type="BoxMesh" id="blade_mesh"]
 material = SubResource("blade_mat")
-size = Vector3(0.04, 1.25, 0.09)
+size = Vector3(0.07, 0.89, 0.17)
 
 [sub_resource type="StandardMaterial3D" id="gold_mat"]
 albedo_color = Color(1, 0.82, 0.4, 1)
@@ -16,8 +16,8 @@ metallic = 0.6
 
 [sub_resource type="CylinderMesh" id="tsuba_mesh"]
 material = SubResource("gold_mat")
-top_radius = 0.09
-bottom_radius = 0.09
+top_radius = 0.12
+bottom_radius = 0.12
 height = 0.03
 
 [sub_resource type="StandardMaterial3D" id="grip_mat"]
@@ -32,7 +32,7 @@ height = 0.28
 [node name="Katana" type="Node3D"]
 
 [node name="Blade" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
 mesh = SubResource("blade_mesh")
 
 [node name="Tsuba" type="MeshInstance3D" parent="."]
@@ -42,3 +42,9 @@ mesh = SubResource("tsuba_mesh")
 [node name="Grip" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
 mesh = SubResource("grip_mesh")
+
+[node name="TrailBase" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)

@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/vfx/hit_burst.gd" id="1_burst"]
+
+[sub_resource type="StandardMaterial3D" id="flash_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.85, 1)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="flash_mesh"]
+material = SubResource("flash_mat")
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="spark_mat"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="spark_mesh"]
+material = SubResource("spark_mat")
+size = Vector3(0.03, 0.22, 0.03)
+
+[sub_resource type="Gradient" id="spark_ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.3, 0.95, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="blood_mat"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="blood_mesh"]
+material = SubResource("blood_mat")
+size = Vector3(0.08, 0.08, 0.08)
+
+[sub_resource type="Gradient" id="blood_ramp"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.15, 0.3, 1, 0.85, 0.05, 0.35, 1, 0.4, 0.02, 0.15, 1)
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="HitBurst" type="Node3D" node_paths=PackedStringArray("flash", "sparks", "blood")]
+script = ExtResource("1_burst")
+flash = NodePath("Flash")
+sparks = NodePath("Sparks")
+blood = NodePath("Blood")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("flash_mesh")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("spark_mesh")
+particle_flag_align_y = true
+direction = Vector3(0, 0.3, 1)
+spread = 75.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 11.0
+damping_min = 8.0
+damping_max = 12.0
+scale_amount_curve = SubResource("shrink")
+color_ramp = SubResource("spark_ramp")
+
+[node name="Blood" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("blood_mesh")
+direction = Vector3(0, 0.5, 1)
+spread = 40.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 7.5
+scale_amount_min = 0.6
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("shrink")
+color_ramp = SubResource("blood_ramp")

@@ -4,11 +4,26 @@
 [ext_resource type="Script" path="res://combat/cable/cable_mesh.gd" id="2_mesh"]
 [ext_resource type="Material" path="res://combat/cable/data_cable_mat.tres" id="3_mat"]
 
+[sub_resource type="StandardMaterial3D" id="plug_mat"]
+albedo_color = Color(0.85, 1, 1, 1)
+emission_enabled = true
+emission = Color(0.5, 1, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="plug_mesh"]
+material = SubResource("plug_mat")
+size = Vector3(0.09, 0.09, 0.18)
+
 [node name="DataCable" type="Node3D"]
 script = ExtResource("1_rope")
 
-[node name="CableMesh" type="MeshInstance3D" parent="." node_paths=PackedStringArray("rope")]
+[node name="CableMesh" type="MeshInstance3D" parent="." node_paths=PackedStringArray("rope", "tip_node")]
 cast_shadow = 0
 script = ExtResource("2_mesh")
 rope = NodePath("..")
 material = ExtResource("3_mat")
+tip_node = NodePath("../TipPlug")
+
+[node name="TipPlug" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("plug_mesh")

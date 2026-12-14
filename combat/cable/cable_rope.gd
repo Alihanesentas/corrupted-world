@@ -2,8 +2,9 @@ class_name CableRope
 extends Node3D
 ## The data cable's physics, our own Verlet rope: a chain of points that keep
 ## their speed from frame to frame, fall with gravity and are pulled back to a
-## fixed spacing. Point 0 sits on the anchor (the hand). The tip can be pinned
-## to a target, which is how attacks swing it. Drawing is CableMesh's job.
+## fixed spacing. Point 0 sits on the anchor (the hand). The tip can be held
+## at a target, softly or hard, which is how attacks swing it and how it hangs
+## from the hip at rest. Drawing is CableMesh's job.
 
 @export var anchor: Node3D
 @export_range(3, 64) var point_count: int = 16
@@ -24,6 +25,10 @@ var points: PackedVector3Array = []
 ## While true the last point is held at tip_target.
 var tip_pinned: bool = false
 var tip_target: Vector3 = Vector3.ZERO
+## Share of the gap to tip_target the tip closes each step (1 = jumps there).
+## Below 1 the tip keeps its speed, so it lags behind a fast target and
+## overshoots when the target stops: the whip feel.
+var tip_stiffness: float = 1.0
 
 var _previous: PackedVector3Array = []
 
@@ -82,7 +87,8 @@ func _integrate(delta: float) -> void:
 	points[0] = _anchor_position()
 	_previous[0] = points[0]
 	if tip_pinned:
-		points[point_count - 1] = tip_target
+		var last := point_count - 1
+		points[last] = points[last].lerp(tip_target, tip_stiffness)
 
 
 ## Pulls every neighbour pair back to the segment length. Fixed ends

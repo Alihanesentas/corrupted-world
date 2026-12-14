@@ -19,6 +19,9 @@
 [ext_resource type="Resource" path="res://combat/weapons/data_cable.tres" id="17_cable"]
 [ext_resource type="PackedScene" path="res://combat/cable/data_cable.tscn" id="18_cable_scene"]
 [ext_resource type="Script" path="res://combat/cable/cable_driver.gd" id="19_driver"]
+[ext_resource type="Script" path="res://combat/vfx/blade_trail.gd" id="20_trail"]
+[ext_resource type="Script" path="res://player/root_motion.gd" id="21_root_motion"]
+[ext_resource type="Script" path="res://combat/vfx/attack_effects.gd" id="22_attack_fx"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -127,10 +130,30 @@ script = ExtResource("15_hitbox")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CableHitbox"]
 shape = SubResource("cable_hit_shape")
 
-[node name="CableDriver" type="Node" parent="." node_paths=PackedStringArray("rope", "combat", "body", "tip_hitbox", "tip_shape")]
+[node name="CableHolster" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.92, -0.02)
+
+[node name="CableDriver" type="Node" parent="." node_paths=PackedStringArray("rope", "combat", "body", "tip_hitbox", "tip_shape", "holster")]
 script = ExtResource("19_driver")
 rope = NodePath("../Cable")
 combat = NodePath("../PlayerCombat")
 body = NodePath("..")
 tip_hitbox = NodePath("../CableHitbox")
 tip_shape = NodePath("../CableHitbox/CollisionShape3D")
+holster = NodePath("../CableHolster")
+
+[node name="BladeTrail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("combat", "base", "tip")]
+script = ExtResource("20_trail")
+combat = NodePath("../PlayerCombat")
+base = NodePath("../PlayerModel/RightHand/KillBlade/TrailBase")
+tip = NodePath("../PlayerModel/RightHand/KillBlade/TrailTip")
+
+[node name="RootMotion" type="Node" parent="." node_paths=PackedStringArray("animation_tree", "skeleton")]
+script = ExtResource("21_root_motion")
+animation_tree = NodePath("../PlayerModel/AnimationTree")
+skeleton = NodePath("../PlayerModel/Mannequin/Armature/Skeleton3D")
+
+[node name="AttackEffects" type="Node" parent="." node_paths=PackedStringArray("combat", "body")]
+script = ExtResource("22_attack_fx")
+combat = NodePath("../PlayerCombat")
+body = NodePath("..")

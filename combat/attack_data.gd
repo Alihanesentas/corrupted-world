@@ -11,6 +11,9 @@ enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
 @export var id: StringName
 ## Generic body animation to play (strike, cast). Cable motion is our own code.
 @export var animation: StringName
+## Seconds of the clip that are used; the rest (a long recovery) is cut.
+## 0 = the whole clip. The used part is fitted to `duration`.
+@export var clip_end: float = 0.0
 @export var cable_move: CableMove = CableMove.NONE
 
 @export_group("Damage")
@@ -29,6 +32,14 @@ enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
 ## Hitbox is switched on between these two times (the "active frames").
 @export var active_start: float = 0.15
 @export var active_end: float = 0.3
+## Hits inside the active window. Above 1 the window is cut into that many
+## pulses with a short gap after each, so a spin can hit the same target again.
+@export_range(1, 8) var hits: int = 1
+
+@export_group("Effects")
+## Spawned at the attacker's feet each time the hitbox switches on (finishers).
+@export var effect: PackedScene
+@export var effect_color: Color = Color(1.0, 0.85, 0.45)
 
 @export_group("Combo")
 ## Attack that follows if attack is pressed again in time. Null = combo ends.
@@ -39,7 +50,12 @@ enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
 
 ## True while the hitbox should be on, t = seconds since the attack started.
 func is_active_at(t: float) -> bool:
-	return t >= active_start and t < active_end
+	if t < active_start or t >= active_end:
+		return false
+	if hits <= 1:
+		return true
+	var pulse := (active_end - active_start) / hits
+	return fmod(t - active_start, pulse) < pulse * 0.6  # on 60 %, off 40 %
 
 
 ## True if a press at time t continues into next_attack.

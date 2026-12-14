@@ -14,6 +14,7 @@ extends Area3D
 func _ready() -> void:
 	monitoring = false
 	monitorable = active_on_start
+	add_child(HitboxDebugView.new())  # hidden until debug_hitboxes (F3) is pressed
 
 
 ## Deferred, because attacks are often switched inside physics callbacks.

@@ -68,10 +68,16 @@ func _on_damaged(_current_hp: int, _max_hp: int) -> void:
 
 
 ## Puts the hit's clip into the free attack slot, fitted to the hit's duration.
+## With clip_end the timeline is made longer than the hit, so only the first
+## clip_end seconds play before the hit ends and the tree blends on.
 func _on_attack_started(attack: AttackData) -> void:
 	_attack_slot = &"AttackA" if _attack_slot == &"AttackB" else &"AttackB"
 	var tree := animation_tree.tree_root as AnimationNodeBlendTree
 	var clip := tree.get_node(_attack_slot) as AnimationNodeAnimation
 	clip.animation = attack.animation
 	clip.timeline_length = attack.duration
+	var source := animation_tree.get_animation(attack.animation)
+	if attack.clip_end > 0.0 and source and attack.clip_end < source.length:
+		clip.timeline_length = attack.duration * source.length / attack.clip_end
+	clip.timeline_length /= combat.time_scale  # faster after a dodge
 	animation_tree.set(&"parameters/Body/transition_request", _attack_slot)

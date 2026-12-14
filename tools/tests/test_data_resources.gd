@@ -32,6 +32,20 @@ func _test_attack() -> void:
 	_check("chain inside combo window", a1.can_chain_at(0.6))
 	_check("no chain after combo window", not a1.can_chain_at(0.8))
 	_check("last attack never chains", not a2.can_chain_at(0.4))
+	# A spin with 3 hits: the window is cut into 3 pulses (hitbox switches on 3 times).
+	var spin := AttackData.new()
+	spin.active_start = 0.1
+	spin.active_end = 0.7
+	spin.hits = 3
+	var switch_ons := 0
+	var was_on := false
+	for frame in 60:
+		var on := spin.is_active_at(frame / 60.0)
+		if on and not was_on:
+			switch_ons += 1
+		was_on = on
+	_check("3-hit attack switches its hitbox on 3 times", switch_ons == 3)
+	_check("pulses stay inside the window", not spin.is_active_at(0.05) and not spin.is_active_at(0.75))
 
 
 func _test_stats() -> void:

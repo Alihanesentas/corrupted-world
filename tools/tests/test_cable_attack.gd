@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test for cable hits (4.5): the tip reaches out during the active
-## window, the hit comes from the cable (a dummy at 4 m is hit by the cable,
-## not by the short blade; one at 8 m is not hit at all) and the cable goes
+## window, the hit comes from the cable (a dummy at 3.4 m is hit by the cable,
+## not by the short blade; one at 6 m is not hit at all) and the cable goes
 ## back to its rest length afterwards.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_cable_attack.gd
@@ -58,7 +58,7 @@ func _run() -> void:
 	var floor_body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(30, 1, 30)
+	box.size = Vector3(120, 1, 120)  # combos travel (root motion)
 	shape.shape = box
 	shape.position = Vector3(0, -0.5, 0)
 	floor_body.add_child(shape)
@@ -71,14 +71,15 @@ func _run() -> void:
 	driver = player.get_node("CableDriver")
 	dummy = DUMMY.instantiate()
 	root.add_child(dummy)
-	dummy.global_position = Vector3(0, 0, 4.0)  # in front, past blade reach
+	dummy.global_position = Vector3(0, 0, 3.4)  # past blade reach (1.9 m + 0.77 m clip travel + 0.5 m dummy radius)
 	await _frames(60)
 
-	_check("cable hangs at rest length", is_equal_approx(rope.length, driver.rest_length) and not rope.tip_pinned)
+	_check("cable rests at rest length", is_equal_approx(rope.length, driver.rest_length))
+	_check("tip hangs on the hip holster", rope.tip_pinned and rope.tip().distance_to(driver.holster.global_position) < 0.1)
 
-	# Blade (left) is too short for a dummy 4 m away.
+	# Blade (left) is too short for a dummy 3.4 m away.
 	await _swing(&"attack_light")
-	_check("blade does not reach 4 m", dummy.hits == 0)
+	_check("blade does not reach 3.4 m", dummy.hits == 0)
 
 	# Cable (right): tip goes out to the hit's reach in the active window.
 	_tap(&"attack_heavy")
@@ -93,24 +94,45 @@ func _run() -> void:
 		pinned_in_window = pinned_in_window or rope.tip_pinned
 	_check("tip is pinned during the hit", pinned_in_window)
 	_check("tip reaches about the hit's reach", absf(farthest - attack.reach) < 0.4)
-	_check("cable hit the dummy at 4 m", dummy.hits == 1 and dummy.last_damage == attack.damage)
+	_check("cable hit the dummy at 3.4 m", dummy.hits == 1 and dummy.last_damage == attack.damage)
 	_check("tip let go after the hit", not rope.tip_pinned)
 	await _frames(45)
 	_check("cable back to rest length", absf(rope.length - driver.rest_length) < 0.05)
+	_check("tip hooked back on the holster", rope.tip_pinned and rope.tip().distance_to(driver.holster.global_position) < 0.1)
 
-	# Out of reach: nothing at 8 m is hit.
-	dummy.global_position = Vector3(0, 0, 8.0)
+	# Out of reach: nothing at 6 m is hit.
+	player.global_position = Vector3(0, 0.05, 0)
+	dummy.global_position = Vector3(0, 0, 6.0)
 	await _frames(5)
 	var hits_before := dummy.hits
 	await _swing(&"attack_heavy")
 	_check("cable does not hit past its reach", dummy.hits == hits_before)
 
-	# Blade hits still use the box in front.
+	# Blade hits still use the box in front (player back at the start: hits travel).
+	player.global_position = Vector3(0, 0.05, 0)
 	dummy.global_position = Vector3(0, 0, 1.5)
 	await _frames(5)
 	hits_before = dummy.hits
 	await _swing(&"attack_light")
 	_check("blade still hits up close", dummy.hits == hits_before + 1)
+
+	# The blade leaves a slash trail during its hit, and none from a cable hit.
+	var trail: BladeTrail = player.get_node("BladeTrail")
+	_tap(&"attack_light")
+	await _frames(2)
+	var most := 0
+	while player.state_machine.get_current_name() == &"Attack":
+		await process_frame
+		most = maxi(most, trail._samples.size())
+	_check("blade hit draws a slash trail", most >= 2)
+	await _frames(45)
+	_tap(&"attack_heavy")
+	await _frames(2)
+	most = 0
+	while player.state_machine.get_current_name() == &"Attack":
+		await process_frame
+		most = maxi(most, trail._samples.size())
+	_check("cable hit draws no blade trail", most == 0)
 
 	print("cable attack: %d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)

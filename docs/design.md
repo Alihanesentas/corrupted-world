@@ -51,7 +51,7 @@ Baseline moveset: two-slot weapon combos (below), dodge, jump and a "repair" str
 Defeated enemies scatter into symbols.
 
 ### Weapons and combos (decided by x, 11 Dec 2026)
-- **Four weapons:** *data cable* (whip, 4-6 m, wide fast arcs, low damage), *kill blade*
+- **Four weapons:** *data cable* (whip, 3-4 m, wide fast arcs, low damage), *kill blade*
   (`kill -9`, short, fast, high damage), *fetch hook* (pulls an enemy in) and *format hammer*
   (slow, heavy, area damage). Cable and blade are owned from the start; hook and hammer are
   found in the world (where: with y). Hook and hammer can be cut if time runs out.
