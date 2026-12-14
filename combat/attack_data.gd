@@ -33,6 +33,11 @@ enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
 ## pulses with a short gap after each, so a spin can hit the same target again.
 @export_range(1, 8) var hits: int = 1
 
+@export_group("Effects")
+## Spawned at the attacker's feet each time the hitbox switches on (finishers).
+@export var effect: PackedScene
+@export var effect_color: Color = Color(1.0, 0.85, 0.45)
+
 @export_group("Combo")
 ## Attack that follows if attack is pressed again in time. Null = combo ends.
 @export var next_attack: AttackData

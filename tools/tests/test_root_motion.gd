@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless test for root motion (RootMotion + Attack state): a hit's clip
 ## travel moves the body forward, the dash a lot, and a wall still stops it.
+## Also: the spin finisher spawns one shockwave per hit pulse (AttackEffects).
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_root_motion.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -9,6 +10,7 @@ const PLAYER := preload("res://player/player.tscn")
 
 var failures := 0
 var player: Player
+var shockwaves := 0
 
 
 func _init() -> void:
@@ -68,7 +70,11 @@ func _run() -> void:
 	for i in 30:
 		await physics_frame
 
+	root.child_entered_tree.connect(func(node: Node) -> void:
+		if node is Shockwave:
+			shockwaves += 1)
 	var dash := await _combo_travel(&"blade_dash")
+	_check("spin finisher spawns 3 shockwaves", shockwaves == 3)
 	print("  dash travel %.2f m" % dash)
 	_check("dash hit carries the body forward", dash > 2.5)
 	_check("travel goes the way the body faces (+Z)", player.global_position.z > 3.0 and absf(player.global_position.x) < 0.3)

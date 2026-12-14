@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://combat/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://combat/weapon_data.gd" id="2_weapon"]
+[ext_resource type="PackedScene" path="res://combat/vfx/shockwave.tscn" id="3_wave"]
 
 [sub_resource type="Resource" id="cable_a"]
 script = ExtResource("1_attack")
@@ -58,6 +59,8 @@ duration = 1.6
 active_start = 0.1
 active_end = 0.7
 hits = 3
+effect = ExtResource("3_wave")
+effect_color = Color(0.35, 0.95, 1, 1)
 combo_window = 0.3
 
 

@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://combat/cable/cable_driver.gd" id="19_driver"]
 [ext_resource type="Script" path="res://combat/vfx/blade_trail.gd" id="20_trail"]
 [ext_resource type="Script" path="res://player/root_motion.gd" id="21_root_motion"]
+[ext_resource type="Script" path="res://combat/vfx/attack_effects.gd" id="22_attack_fx"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -151,3 +152,8 @@ tip = NodePath("../PlayerModel/RightHand/KillBlade/TrailTip")
 script = ExtResource("21_root_motion")
 animation_tree = NodePath("../PlayerModel/AnimationTree")
 skeleton = NodePath("../PlayerModel/Mannequin/Armature/Skeleton3D")
+
+[node name="AttackEffects" type="Node" parent="." node_paths=PackedStringArray("combat", "body")]
+script = ExtResource("22_attack_fx")
+combat = NodePath("../PlayerCombat")
+body = NodePath("..")
