@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://rendering/cutout/world_cutout.gdshader" id="1_cutout"]
+
+[resource]
+resource_name = "trim_teal"
+shader = ExtResource("1_cutout")
+shader_parameter/albedo_color = Color(0.111, 0.162, 0.165, 1)
+shader_parameter/roughness_value = 1.0
+shader_parameter/emission_color = Color(0.37, 0.54, 0.55, 1)
+shader_parameter/emission_energy = 1.0

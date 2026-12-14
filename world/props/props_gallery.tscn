@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://world/interactables/pickup.tscn" id="p_pickup"]
 [ext_resource type="PackedScene" path="res://world/interactables/pickup_heal.tscn" id="p_pickup_heal"]
 [ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="m_line_yellow"]
+[ext_resource type="PackedScene" path="res://world/props/memory_landmark.tscn" id="p_memory_landmark"]
+[ext_resource type="PackedScene" path="res://world/props/bit_grid.tscn" id="p_bit_grid"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -145,6 +147,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2)
 
 [node name="FloorStrip2" parent="Props" instance=ExtResource("p_floor_strip")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 6)
+
+[node name="MemoryLandmark" parent="Props" instance=ExtResource("p_memory_landmark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -8)
+
+[node name="BitGrid" parent="Props" instance=ExtResource("p_bit_grid")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 6)
 
 [node name="Door" parent="Props" instance=ExtResource("p_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 3)

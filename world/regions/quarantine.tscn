@@ -1,8 +1,29 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
+[ext_resource type="Material" path="res://world/props/materials/memory_floor.tres" id="m_floor"]
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
-[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/trim_olive.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_rust"]
+[ext_resource type="Material" path="res://world/props/materials/trim_teal.tres" id="m_teal"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="PackedScene" path="res://world/props/bit_grid.tscn" id="p_bits"]
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+
+[sub_resource type="BoxMesh" id="dash_mesh"]
+size = Vector3(0.6, 0.012, 0.15)
+
+[sub_resource type="BoxMesh" id="chip_mesh"]
+size = Vector3(0.7, 0.6, 0.08)
+
+[sub_resource type="CylinderMesh" id="band_mesh"]
+top_radius = 0.98
+bottom_radius = 0.98
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="exit_line_mesh"]
+size = Vector3(0.15, 0.012, 3.2)
 
 [node name="Quarantine" type="Node3D"]
 
@@ -17,6 +38,8 @@ collision_layer = 1
 [node name="Ramps" type="CSGCombiner3D" parent="Geometry"]
 
 [node name="Platforms" type="CSGCombiner3D" parent="Geometry"]
+
+[node name="Dress" type="Node3D" parent="."]
 
 [node name="Markers" type="Node3D" parent="."]
 
@@ -42,7 +65,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(17, 0.06, 0.5)
+size = Vector3(17, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="WallSouth" type="CSGBox3D" parent="Geometry/Walls"]
@@ -52,7 +75,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(17, 0.06, 0.5)
+size = Vector3(17, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="DoorCut" type="CSGBox3D" parent="Geometry/Walls/WallSouth"]
@@ -68,7 +91,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 16)
+size = Vector3(0.08, 0.06, 16)
 material = ExtResource("m_trim")
 
 [node name="WallWestA" type="CSGBox3D" parent="Geometry/Walls"]
@@ -78,7 +101,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestA"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 2.5)
+size = Vector3(0.08, 0.06, 2.5)
 material = ExtResource("m_trim")
 
 [node name="WallWestB" type="CSGBox3D" parent="Geometry/Walls"]
@@ -88,7 +111,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 10.5)
+size = Vector3(0.08, 0.06, 10.5)
 material = ExtResource("m_trim")
 
 [node name="EntryWallNorth" type="CSGBox3D" parent="Geometry/Walls"]
@@ -98,7 +121,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(31, 0.06, 0.5)
+size = Vector3(31, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="EntryWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
@@ -108,7 +131,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(31, 0.06, 0.5)
+size = Vector3(31, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="ExitWallWestLow" type="CSGBox3D" parent="Geometry/Walls"]
@@ -118,8 +141,8 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitWallWestLow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 3)
-material = ExtResource("m_trim")
+size = Vector3(0.08, 0.06, 3)
+material = ExtResource("m_teal")
 
 [node name="ExitWallEastLow" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.5, 10)
@@ -128,8 +151,8 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitWallEastLow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 3)
-material = ExtResource("m_trim")
+size = Vector3(0.08, 0.06, 3)
+material = ExtResource("m_teal")
 
 [node name="ExitWallWestHigh" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 3, 16.5)
@@ -138,8 +161,8 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitWallWestHigh"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
-size = Vector3(0.5, 0.06, 10)
-material = ExtResource("m_trim")
+size = Vector3(0.08, 0.06, 10)
+material = ExtResource("m_teal")
 
 [node name="ExitWallEastHigh" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 3, 16.5)
@@ -148,8 +171,8 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitWallEastHigh"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
-size = Vector3(0.5, 0.06, 10)
-material = ExtResource("m_trim")
+size = Vector3(0.08, 0.06, 10)
+material = ExtResource("m_teal")
 
 [node name="CoverA" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.75, -1)
@@ -158,8 +181,8 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/CoverA"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
-size = Vector3(3, 0.06, 1)
-material = ExtResource("m_trim")
+size = Vector3(3, 0.06, 0.08)
+material = ExtResource("m_rust")
 
 [node name="CoverB" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.75, 1)
@@ -168,8 +191,8 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/CoverB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
-size = Vector3(1, 0.06, 3)
-material = ExtResource("m_trim")
+size = Vector3(0.08, 0.06, 3)
+material = ExtResource("m_rust")
 
 [node name="CoverC" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.75, 4)
@@ -178,8 +201,8 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/CoverC"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
-size = Vector3(2, 0.06, 1)
-material = ExtResource("m_trim")
+size = Vector3(2, 0.06, 0.08)
+material = ExtResource("m_rust")
 
 [node name="DoorPillarWest" type="CSGCylinder3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2, 7.05)
@@ -233,3 +256,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 6.5)
 
 [node name="PickupHeal" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 6.5)
+
+[node name="BitGrid" parent="Dress" instance=ExtResource("p_bits")]
+size = Vector2(16, 16)
+on_ratio = 0.08
+corrupt_ratio = 0.6
+random_seed = 13
+
+[node name="EntryBits" parent="Dress" instance=ExtResource("p_bits")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -4)
+size = Vector2(30, 3)
+on_ratio = 0.1
+corrupt_ratio = 0.3
+random_seed = 21
+
+[node name="WarnFrame" type="Node3D" parent="Dress"]
+script = ExtResource("s_repeat")
+mesh = SubResource("dash_mesh")
+material = ExtResource("m_rust")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -6.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -6.6), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -5.4), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -5.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -4.2), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -4.2), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -3.0), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -3.0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -1.8), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -1.8), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -0.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -0.6), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 0.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 0.6), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 1.8), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 1.8), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 3.0), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 3.0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 4.2), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 4.2), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 5.4), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 5.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 6.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 6.6)])
+
+[node name="CoverChips" type="Node3D" parent="Dress"]
+script = ExtResource("s_repeat")
+mesh = SubResource("chip_mesh")
+material = ExtResource("m_chip")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0.8, -0.46), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0.8, -1.54), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.8, -0.46), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.8, -1.54), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.8, -0.46), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.8, -1.54), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.96, 0.8, 0.1), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.04, 0.8, 0.1), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.96, 0.8, 1.0), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.04, 0.8, 1.0), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.96, 0.8, 1.9), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.04, 0.8, 1.9), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.8, 3.46), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.8, 4.54), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.8, 3.46), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.8, 4.54)])
+
+[node name="RouterBands" type="Node3D" parent="Dress"]
+script = ExtResource("s_repeat")
+mesh = SubResource("band_mesh")
+material = ExtResource("m_teal")
+transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.0, 7.05), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.6, 7.05), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.9, 7.05), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.0, 7.05), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.6, 7.05), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.9, 7.05)])
+
+[node name="ExitLine" type="MeshInstance3D" parent="Dress"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 10.1)
+mesh = SubResource("exit_line_mesh")
+surface_material_override/0 = ExtResource("m_teal")
