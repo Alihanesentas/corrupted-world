@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dövüş: kablo ve blade</title>
-<meta name="claude:search" content="Bir Godot oyununda oyuncunun dövüş sistemini anlatan slayt sunumu: iki silah, silah başına combo zinciri, Verlet ipi olarak yazılmış veri kablosu ve kırbaç gibi yumuşak uç takibi, vuruş izi, kıvılcım ve kırmızı data kanı efektleri. Yukarıdan bir diyagramla kablonun yolunu, ucundaki hitbox'ı ve kan fışkırmasını gösterir; kod parçaları, Inspector ayarları, demo adımları ve olası sınav soruları içerir. Koyu terminal görünümlü, ok tuşlarıyla geçilen slaytlar.">
+<meta name="claude:search" content="Bir Godot oyununda oyuncunun dövüş sistemini anlatan slayt sunumu: iki silah, silah başına combo zinciri, sağ el kılıç animasyonlarını sol ele çeviren ayna aracı, root motion, Verlet ipi olarak yazılmış veri kablosu ve kırbaç gibi yumuşak uç takibi, vuruş izi, kıvılcım ve kırmızı data kanı efektleri. Yukarıdan bir diyagramla kablonun yolunu, ucundaki hitbox'ı ve kan fışkırmasını gösterir; kod parçaları, Inspector ayarları, demo adımları ve olası sınav soruları içerir. Koyu terminal görünümlü, ok tuşlarıyla geçilen slaytlar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* VOICE everyday explainer for a course demo, calm and technical
@@ -73,13 +73,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <div class="two">
 <div>
 <h1>Dövüş: kablo ve blade</h1>
-<p class="lede">Oyuncunun iki silahı ve combo'ları. Süreç 4.5: <code>PlayerCombat</code>, <code>Attack</code> state'i, kendi yazdığımız kablo fiziği ve vuruş efektleri.</p>
+<p class="lede">Oyuncunun iki silahı ve combo'ları. Süreç 4.5: <code>PlayerCombat</code>, <code>Attack</code> state'i, kendi yazdığımız kablo fiziği, ayna aracı, root motion ve vuruş efektleri.</p>
 <p>Sol tık <span style="color:var(--gold)">kill blade</span>: kısa, sert. Sağ tık <span style="color:var(--bus)">veri kablosu</span>: kırbaç, 3-4 m. Kablonun ucu yolu birebir izlemiyor, geriden gelip şaklıyor. Her isabette <span style="color:var(--hit)">data kanı</span> fışkırıyor.</p>
 <div class="facts">
-<div class="fact"><b>2 × 7</b><span>silah × vuruş</span></div>
+<div class="fact"><b>A→B→Dash→C</b><span>iki silahın zinciri</span></div>
 <div class="fact"><b>3-4 m</b><span>kablo menzili</span></div>
-<div class="fact"><b>16</b><span>Verlet noktası</span></div>
-<div class="fact"><b class="pass">5 test</b><span>dosyası geçti</span></div>
+<div class="fact"><b>3,5 m</b><span>dash, root motion</span></div>
+<div class="fact"><b class="pass">9 test</b><span>dosyası geçti</span></div>
 </div>
 </div>
 <figure>
@@ -154,6 +154,14 @@ func next_attack(weapon) -&gt; AttackData:
         return weapon.chain[step]      <span class="c"># aynı silah</span>
     return weapon.links[step - 1]      <span class="c"># silah değişti</span></pre>
 <p class="dim">İndeks yoksa combo bitmiştir. Bitince yeni combo için 0,3 sn kilit (<code>combo_end_lock</code>).</p>
+<div class="scroll"><table>
+<tr><th>Vuruş</th><th>Blade (sol tık)</th><th>Kablo (sağ tık)</th></tr>
+<tr><td>1</td><td><code>ual2/Sword_Regular_A</code> çapraz kesiş</td><td><code>mirror/…A</code> soldan sağa kırbaç</td></tr>
+<tr><td>2</td><td><code>…B</code> ters kesiş</td><td><code>mirror/…B</code> sağdan sola kırbaç</td></tr>
+<tr><td>3</td><td><code>Sword_Dash_RM</code> 3,5 m atılma</td><td>aynası: mızrak atılması</td></tr>
+<tr><td>4</td><td><code>…C</code> dönen bitiriş, 3 vuruş</td><td>aynası: 360° fırtına, 3 vuruş</td></tr>
+</table></div>
+<p class="dim">Bağlantılar: öbür silahın n. vuruşundan sonra bu silahın (n+1). vuruşu gelir. sol-sağ-sol de dört vuruşluk bir combo'dur.</p>
 <svg class="flow" viewBox="0 0 520 90" role="img" aria-label="Bir vuruşun zaman çizelgesi: hazırlık, aktif pencere ve toparlanma. Tuş tamponu aktif pencerenin başında açılıyor, combo penceresi toparlanmanın sonunda devam ediyor.">
 <rect x="10" y="20" width="120" height="26" fill="var(--panel)" stroke="var(--line)"/><text x="70" y="38" text-anchor="middle" class="sub">hazırlık</text>
 <rect x="130" y="20" width="110" height="26" fill="var(--hit)" fill-opacity=".25" stroke="var(--hit)"/><text x="185" y="38" text-anchor="middle">aktif</text>
@@ -161,6 +169,61 @@ func next_attack(weapon) -&gt; AttackData:
 <rect x="400" y="20" width="100" height="26" fill="none" stroke="var(--node)" stroke-dasharray="4 3"/><text x="450" y="38" text-anchor="middle" class="sub">combo penc.</text>
 <line x1="130" y1="62" x2="500" y2="62" stroke="var(--node)" stroke-width="2"/><text x="130" y="80" class="sub">tuş burada kuyruğa girer →</text>
 </svg>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Animasyonlar: UAL2 ve ayna aracı</h2>
+<div class="half">
+<div>
+<p>Kılıç klipleri <b>Universal Animation Library 2</b>'den geliyor (Quaternius, CC0). Mankenle aynı iskelete sahip, 65 kemik. <code>AnimationLibraryLoader</code> oyun açılırken bu klipleri <code>ual2/</code> kütüphanesi olarak oyuncunun AnimationPlayer'ına ekliyor.</p>
+<p><b>Sorun:</b> kılıç kliplerinin hepsi sağ elle oynuyor, kablo ise sol elde. <b>Çözüm:</b> kendi yazdığımız <code>AnimationMirror</code>, her klibin sol el versiyonunu üretiyor (<code>mirror/</code>).</p>
+<ol>
+<li>Klibi 30 fps'te örnekle, her kemiğin <b>model uzayı</b> dönüşümünü (G) kur.</li>
+<li>Gövdenin ortasından yansıt: x → −x (<code>M * G</code>).</li>
+<li>Hareketi ikiz kemiğe ver: hand_r → hand_l. Rest pozu düzeltmesi C ile çarp: <code>M * rest(b) * C = rest(ikiz)</code>.</li>
+<li>Ebeveyne göre yerel anahtara geri çevir.</li>
+</ol>
+</div>
+<div>
+<pre><span class="c"># components/animation_mirror.gd</span>
+for b in count:
+    fix.append((MIRROR * rest_global[b]).affine_inverse()
+               * rest_global[twin[b]])
+...
+for b in count:
+    mirrored[twin[b]] = MIRROR * original[b] * fix[b]
+...
+var local := mirrored[parent].affine_inverse() * mirrored[b]</pre>
+<p class="dim">Model uzayında yansıttığımız için kemiklerin kendi eksenlerinin nereye baktığı önemli değil. Test: aynalanmış klipte el, ayak, ön kol ve kafa, orijinaldeki ikizinin yansıdığı noktada. Hata 0,000 m.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Root motion: klip gövdeyi taşır</h2>
+<div class="half">
+<div>
+<p>UAL2 kılıç kliplerinde karakter ilerliyor (A 0,77 m, Dash 3,7 m), bu ilerleme <code>root</code> kemiğinde duruyor. Root motion olmasa model kapsülden kayar, vuruş bitince geri ışınlanırdı.</p>
+<ol>
+<li><code>RootMotion</code>, AnimationTree'ye "root kemiği root motion'dır" der. Ağaç modeli yerinde tutar ve her güncellemede kemiğin ne kadar gittiğini bildirir.</li>
+<li>Bu delta iskeletin dünya dönüşümüyle çevrilip toplanır (<code>mixer_applied</code> sinyali).</li>
+<li>Attack state o karenin hızına ekler, <code>move_and_slide</code> çağırır, sonra geri çıkarır. Böylece duvar durdurur ve hız birikmez.</li>
+</ol>
+</div>
+<div>
+<pre><span class="c"># player/root_motion.gd</span>
+func _on_mixer_applied() -&gt; void:
+    _travel += skeleton.global_basis \
+        * animation_tree.get_root_motion_position()
+
+<span class="c"># player/states/attack.gd</span>
+var travel := player.root_motion.take_velocity(delta)
+player.velocity += travel
+player.move()
+player.velocity -= travel</pre>
+<p class="dim">Test: dash gövdeyi 3,48 m ileri taşıyor, 1,5 m önüne konan duvar onu durduruyor.</p>
 </div>
 </div>
 </section>
@@ -233,6 +296,7 @@ SWEEP:         angle = lerp(90°, 90° - 360°, u)</pre>
 <li><b>Kablo shader'ı</b> (<code>data_cable.gdshader</code>): koyu turkuazdan camgöbeğine renk geçişi ve uca doğru akan veri darbeleri. Uç hızlandıkça <code>glow</code> artıyor, sonra sönüyor.</li>
 <li><b>Vuruş izi</b> (<code>BladeTrail</code>): aktif pencere boyunca bıçağın dibi ve ucu kaydediliyor, aralarından 0,15 sn'de solan bir şerit çiziliyor.</li>
 <li><b>Data kanı</b> (<code>HitEffects</code> → <code>HitBurst</code>): kurbanın Hurtbox'ı vurulunca parlama, kıvılcım ve vuranın tersine fışkıran kırmızı/magenta parçalar. Yere düşen lekeler 4 sn'de soluyor. Öldüren vuruşta efekt 2,5 kat büyük.</li>
+<li><b>Şok dalgası</b> (<code>AttackEffects</code> → <code>Shockwave</code>): dönen bitirişin her darbesinde yerden genişleyen parlak bir halka. Blade'de altın, kablonun rengi camgöbeği. Vuruş verisinde <code>effect</code> ve <code>effect_color</code> ile seçiliyor.</li>
 </ul>
 </div>
 <div>
@@ -253,6 +317,9 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 <div class="scroll">
 <table>
 <tr><th>Nerede</th><th>Değer</th><th>Varsayılan</th><th>Etkisi</th></tr>
+<tr><td><code>AttackData</code></td><td><code>hits</code></td><td>1 (bitiriş 3)</td><td>Aktif pencere bu kadar darbeye bölünür, her darbe aynı hedefi tekrar vurur.</td></tr>
+<tr><td><code>AttackData</code></td><td><code>animation</code>, <code>duration</code></td><td>klip, 0,43-1,6 sn</td><td>Klip vuruş süresine gerilir. Dash 1,3 kat, C 1,25 kat hızlı.</td></tr>
+<tr><td><code>AnimationLibraryLoader</code></td><td><code>mirrored_clips</code></td><td>A, B, C, Dash</td><td>Aynalanıp <code>mirror/</code>'a eklenen klipler.</td></tr>
 <tr><td><code>data_cable.tres</code></td><td><code>reach</code></td><td>3 / 3,5 / 4 m</td><td>Kırbaç / süpürme / saplama menzili. Eskiden 4,5-6 m'ydi, çok uzaktan vuruyordu.</td></tr>
 <tr><td><code>kill_blade.tres</code></td><td><code>reach</code>, <code>width</code></td><td>1,8 × 1,6 m</td><td>Bıçağın önündeki vuruş kutusu.</td></tr>
 <tr><td><code>CableDriver</code></td><td><code>strike_follow</code></td><td>0,55</td><td>Ucun hedefi izleme oranı. 1 = katı yol, düşük = daha gevşek kırbaç.</td></tr>
@@ -276,6 +343,7 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 <li><b>F3</b>'e bas: aktif hitbox'lar kırmızı çizilir (<code>HitboxDebugView</code>, her Hitbox kendine ekler).</li>
 <li>Sağ tık × 4: kablo zinciri. Ucun geriden gelip şakladığını ve kapsülün uçta gittiğini göster.</li>
 <li>Sol tık × 4: blade zinciri, vuruş izi.</li>
+<li>Sol × 4: A, B, 3,5 m dash, dönen bitiriş ve altın şok dalgaları.</li>
 <li>Sol, sol, sağ: bağlantı vuruşu (blade'den kabloya geçiş).</li>
 <li>Mankeni öldür: büyük kan patlaması, yerde lekeler.</li>
 <li>Vuruş sırasında boşluk: dodge combo'yu keser.</li>
@@ -288,6 +356,8 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 <li><code>test_cable_attack.gd</code>: kablo 2,8 m'deki mankeni vurur, 6 m'dekini vurmaz. Uç kalçaya geri takılır. Sadece blade vuruşu iz bırakır.</li>
 <li><code>test_hit_effects.gd</code>: kan vuranın tersine fışkırır, lekeler yere düşer, öldüren vuruşta efekt büyür, efektler kendini siler.</li>
 <li><code>test_player_combat.gd</code>, <code>test_combo_tracker.gd</code>: pencere, tampon, combo kuralı.</li>
+<li><code>test_animation_mirror.gd</code>: aynalanmış kemikler doğru yerde.</li>
+<li><code>test_root_motion.gd</code>: dash 3,48 m, duvar durdurur, bitiriş 3 şok dalgası çıkarır.</li>
 </ul>
 </div>
 </div>
@@ -300,6 +370,8 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 <div><b>Kırbaç hissi nereden geliyor?</b>Uç hedefe ışınlanmıyor, her adımda aradaki farkın %55'ini kapatıyor. Verlet hızı koruduğu için uç geride kalıyor ve durunca aşıyor. Kablo da %20 bol olduğu için ortası arkadan kavis yapıyor.</div>
 <div><b>Vuruş neden yakından uzaktan aynı değil artık?</b>Kablonun hitbox'ı kutu değil, ucu saran kapsül. Menzil verisi 3-4 m'ye indi. F3 ile kapsülün nerede olduğu görülüyor.</div>
 <div><b>Efektler neden kurbanın içinde değil?</b><code>HitEffects</code> kurbanın Hurtbox sinyalini dinliyor ama patlamayı seviyeye ekliyor. Düşman silinse de kan kalıyor ve hiçbir sistem ötekini tanımıyor.</div>
+<div><b>Sol el animasyonu nereden geldi?</b>Hazır değil, <code>AnimationMirror</code> ile ürettik. Model uzayında x'i ters çevirip hareketi ikiz kemiğe veriyor, rest pozu farkını bir düzeltme çarpanıyla kapatıyor.</div>
+<div><b>Root motion neden hıza çevriliyor da konum doğrudan değişmiyor?</b>Konumu doğrudan yazsak duvarın içinden geçerdik. Hıza ekleyip <code>move_and_slide</code> çağırınca çarpışma Godot'nun karakter hareketinden geliyor.</div>
 <div><b>Combo'yu nasıl genişletirsiniz?</b>Yeni bir <code>AttackData</code> ve silahın <code>chain</code>/<code>links</code> dizisine bir satır. Kod değişmiyor.</div>
 </div>
 </section>
@@ -307,7 +379,7 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 </main>
 <nav>
   <button id="prev" aria-label="Önceki slayt">←</button>
-  <span id="pos">1 / 8</span>
+  <span id="pos">1 / 10</span>
   <button id="next" aria-label="Sonraki slayt">→</button>
 </nav>
 <script>
