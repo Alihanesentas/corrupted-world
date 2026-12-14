@@ -20,6 +20,8 @@ signal zoom_changed(distance: float)
 @export var max_distance: float = 22.0
 ## Metres per wheel step.
 @export var zoom_step: float = 1.5
+## Metres per unit of two-finger trackpad scroll (macOS sends it as a pan gesture, not a wheel).
+@export var trackpad_zoom_speed: float = 1.0
 
 @export_group("Follow")
 ## Higher = tighter follow, lower = more lag.
@@ -56,6 +58,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_zoom(_target_distance - zoom_step)
 	elif event.is_action_pressed("zoom_out"):
 		set_zoom(_target_distance + zoom_step)
+	elif event is InputEventPanGesture:
+		# Two-finger scroll on a trackpad: same direction as the wheel.
+		set_zoom(_target_distance + event.delta.y * trackpad_zoom_speed)
+	elif event is InputEventMagnifyGesture:
+		# Pinch: fingers apart (factor > 1) comes closer.
+		set_zoom(_target_distance / event.factor)
 
 
 func _process(delta: float) -> void:
