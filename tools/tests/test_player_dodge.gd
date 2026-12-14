@@ -5,10 +5,12 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_player_dodge.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const PLAYER := preload("res://player/player.tscn")
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const PLAYER_PATH := "res://player/player.tscn"
 
 var failures := 0
-var player: Player
+var player  # Player
 
 
 func _init() -> void:
@@ -75,20 +77,20 @@ func _run() -> void:
 	floor_body.add_child(shape)
 	root.add_child(floor_body)
 
-	player = PLAYER.instantiate()
+	player = (load(PLAYER_PATH) as PackedScene).instantiate()
 	root.add_child(player)
 	player.global_position = Vector3(0, 0.05, -5)
 	await _frames(20)
 	_check("starts in Idle on the floor", _state() == &"Idle")
 
 	# No input: dodge goes forward (+Z, rotation 0), about 4 m.
-	var start := player.global_position
+	var start: Vector3 = player.global_position
 	_tap(&"dodge")
 	await _frames(1)
 	_check("dodge press enters Dodge", _state() == &"Dodge")
 
 	# I-frames: a hit early in the dodge is ignored, one after 0.25 s lands.
-	var hp := player.health.current_hp
+	var hp: int = player.health.current_hp
 	_check("hit during i-frames is ignored", not player.health.take_damage(10))
 	await _frames(17)  # ~0.3 s into the 0.35 s dodge
 	_check("still dodging after the i-frame window", _state() == &"Dodge")
@@ -96,7 +98,7 @@ func _run() -> void:
 	_check("hp went down by exactly one hit", player.health.current_hp == hp - 10)
 
 	await _until_dodge_ends()
-	var moved := _flat(player.global_position - start)
+	var moved: Vector2 = _flat(player.global_position - start)
 	_check("no-input dodge goes forward (+Z)", moved.y > 3.5 and absf(moved.x) < 0.1)
 	_check("dodge covers ~4 m", absf(moved.length() - 4.0) < 0.35)
 	_check("ends in Idle without input", _state() == &"Idle")
@@ -136,7 +138,7 @@ func _run() -> void:
 	_press(&"jump", true)
 	await _frames(15)
 	_press(&"jump", false)
-	var vy_before := player.velocity.y
+	var vy_before: float = player.velocity.y
 	_tap(&"dodge")
 	await _frames(1)
 	_check("dodge works in the air", _state() == &"Dodge" and not player.is_on_floor())

@@ -6,7 +6,9 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_hit_effects.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const DUMMY := preload("res://combat/training_dummy.tscn")
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const DUMMY_PATH := "res://combat/training_dummy.tscn"
 
 var failures := 0
 
@@ -58,7 +60,7 @@ func _run() -> void:
 	floor_body.add_child(shape)
 	root.add_child(floor_body)
 
-	var dummy: TrainingDummy = DUMMY.instantiate()
+	var dummy = (load(DUMMY_PATH) as PackedScene).instantiate()
 	root.add_child(dummy)
 	await _frames(5)
 

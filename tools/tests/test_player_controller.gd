@@ -5,10 +5,12 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_player_controller.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const PLAYER := preload("res://player/player.tscn")
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const PLAYER_PATH := "res://player/player.tscn"
 
 var failures := 0
-var player: Player
+var player  # Player
 
 
 func _init() -> void:
@@ -53,7 +55,7 @@ func _run() -> void:
 	floor_body.add_child(shape)
 	root.add_child(floor_body)
 
-	player = PLAYER.instantiate()
+	player = (load(PLAYER_PATH) as PackedScene).instantiate()
 	root.add_child(player)
 	player.global_position = Vector3(0, 0.05, 0)
 	await _frames(20)
@@ -71,7 +73,7 @@ func _run() -> void:
 	_check("back to Idle", _state() == &"Idle")
 
 	# Full jump: hold the button, measure the apex.
-	var base_y := player.global_position.y
+	var base_y: float = player.global_position.y
 	_press(&"jump", true)
 	var top := base_y
 	var saw_jump := false

@@ -55,7 +55,7 @@ func _test_health_logic() -> void:
 func _make_pair(hurt_mask: int, hit_layer: int) -> Array:
 	var health := HealthComponent.new()
 	health.max_hp = 100
-	var hurtbox := Hurtbox.new()
+	var hurtbox = load("res://components/hurtbox.gd").new()  # untyped: Hurtbox uses Events
 	hurtbox.collision_layer = HURTBOX
 	hurtbox.collision_mask = hurt_mask
 	hurtbox.health = health
@@ -87,7 +87,7 @@ func _test_hit_once_per_activation() -> void:
 	var hitbox: Hitbox = pair[1]
 	var health: HealthComponent = pair[2]
 	var hits := [0]
-	(pair[0] as Hurtbox).hit.connect(func(_h: Hitbox) -> void: hits[0] += 1)
+	pair[0].hit.connect(func(_h: Hitbox) -> void: hits[0] += 1)
 	await _physics_frames(3)
 	_check("inactive hitbox does nothing", health.current_hp == 100)
 	hitbox.set_active(true)
