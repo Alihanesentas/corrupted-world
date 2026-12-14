@@ -127,10 +127,14 @@ script = ExtResource("15_hitbox")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CableHitbox"]
 shape = SubResource("cable_hit_shape")
 
-[node name="CableDriver" type="Node" parent="." node_paths=PackedStringArray("rope", "combat", "body", "tip_hitbox", "tip_shape")]
+[node name="CableHolster" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.92, -0.02)
+
+[node name="CableDriver" type="Node" parent="." node_paths=PackedStringArray("rope", "combat", "body", "tip_hitbox", "tip_shape", "holster")]
 script = ExtResource("19_driver")
 rope = NodePath("../Cable")
 combat = NodePath("../PlayerCombat")
 body = NodePath("..")
 tip_hitbox = NodePath("../CableHitbox")
 tip_shape = NodePath("../CableHitbox/CollisionShape3D")
+holster = NodePath("../CableHolster")

@@ -74,7 +74,8 @@ func _run() -> void:
 	dummy.global_position = Vector3(0, 0, 2.8)  # in front, past blade reach (1.8 m)
 	await _frames(60)
 
-	_check("cable hangs at rest length", is_equal_approx(rope.length, driver.rest_length) and not rope.tip_pinned)
+	_check("cable rests at rest length", is_equal_approx(rope.length, driver.rest_length))
+	_check("tip hangs on the hip holster", rope.tip_pinned and rope.tip().distance_to(driver.holster.global_position) < 0.1)
 
 	# Blade (left) is too short for a dummy 2.8 m away.
 	await _swing(&"attack_light")
@@ -97,6 +98,7 @@ func _run() -> void:
 	_check("tip let go after the hit", not rope.tip_pinned)
 	await _frames(45)
 	_check("cable back to rest length", absf(rope.length - driver.rest_length) < 0.05)
+	_check("tip hooked back on the holster", rope.tip_pinned and rope.tip().distance_to(driver.holster.global_position) < 0.1)
 
 	# Out of reach: nothing at 6 m is hit.
 	dummy.global_position = Vector3(0, 0, 6.0)
