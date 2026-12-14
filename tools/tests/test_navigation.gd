@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless test for EnemyNavigation (5.2) on the real enemy walk map: a long walk between two
 ## regions, stop, a target in the air, a closed and an opened door, a blocked corridor (stuck)
-## two enemies passing each other (avoidance) and walking around the pushable block.
+## two enemies passing each other (avoidance) and walking around the pushable block, and a
+## go_to given before the walk map is filled (scene start).
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_navigation.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -10,7 +11,7 @@ const WORLD := preload("res://world/world.tscn")
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const BLOCK := preload("res://world/interactables/pushable_block.tscn")
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 24
+const EXPECTED_CHECKS := 27
 ## Walks run four times faster than real time to keep the test short.
 const TIME_SCALE := 4.0
 const ENEMY_LAYER := 1 << 2  # layer 3
@@ -35,6 +36,8 @@ func _run() -> void:
 	root.add_child(nav)
 	map = (nav.get_node("Main") as NavigationRegion3D).get_navigation_map()
 	start = _pos("Navigation/Hub/Markers/PlayerStart")
+	# Before _settle on purpose: the walk map is still empty for the first frames.
+	await _test_order_before_map()
 	await _settle()
 	Engine.time_scale = TIME_SCALE
 
@@ -107,6 +110,34 @@ func _seconds(frames: int) -> float:
 
 func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+## An enemy told where to go on the very first frame, while the map exists but holds no
+## polygons yet, must wait for them instead of walking to the world origin.
+func _test_order_before_map() -> void:
+	var body := CharacterBody3D.new()
+	body.collision_layer = ENEMY_LAYER
+	body.collision_mask = MASK
+	var walker := EnemyNavigation.new()
+	body.add_child(walker)
+	root.add_child(body)
+	var from := _pos("Navigation/Hub/Markers/HelperSpot")
+	body.global_position = from
+	var target := _pos("Navigation/Hub/Markers/GuideSpot")
+	walker.go_to(target, 4.0)
+	await physics_frame
+	_check("first frame: map not ready yet", not walker.is_map_ready())
+	await _frames_until(func() -> bool: return walker.is_map_ready(), 600)
+	var agent: NavigationAgent3D = null
+	for child in body.get_children():
+		if child is NavigationAgent3D:
+			agent = child
+	await _frames(3)
+	_check("then ready", walker.is_map_ready())
+	# HelperSpot -> GuideSpot runs along x; the origin is 5 m to the side of that line.
+	var aimed := agent.target_position if agent else Vector3.ZERO
+	_check("the path goes to the asked target, not the origin (%.2f m off)" % _flat(aimed, target), _flat(aimed, target) < 0.5)
+	body.free()
 
 
 func _test_long_walk() -> void:

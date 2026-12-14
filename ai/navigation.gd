@@ -134,6 +134,18 @@ func get_speed() -> float:
 	return Vector2(_body.velocity.x, _body.velocity.z).length()
 
 
+## True once the walk map really holds polygons. Right after a scene starts the map exists
+## (iteration > 0) but its regions may not be synced yet; a path asked for then is empty and
+## the closest point is the world origin. A valid owner of the closest point means polygons.
+func is_map_ready() -> bool:
+	if _agent == null or not _agent.is_inside_tree():
+		return false
+	var map := _agent.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return false
+	return NavigationServer3D.map_get_closest_point_owner(map, _body.global_position).is_valid()
+
+
 ## A push from a hit. Horizontal part fades with knockback_friction, upward part meets gravity.
 func apply_knockback(impulse: Vector3) -> void:
 	_knockback += Vector3(impulse.x, 0.0, impulse.z)
@@ -144,7 +156,7 @@ func _physics_process(delta: float) -> void:
 	if not movement_enabled:
 		return
 	_delta = delta
-	if not _agent.is_inside_tree() or not _map_ready():
+	if not is_map_ready():
 		_move(Vector3.ZERO)
 		return
 	if _needs_path:
@@ -236,7 +248,3 @@ func _reset_stuck() -> void:
 	_retries = 0
 	if _body != null:
 		_stuck_from = _body.global_position
-
-
-func _map_ready() -> bool:
-	return NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) > 0

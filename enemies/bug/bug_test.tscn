@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/bug/bug_test.gd" id="s_test"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="p_world"]
+[ext_resource type="PackedScene" path="res://world/navigation/world_navigation.tscn" id="p_nav"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="p_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="p_rig"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="p_ascii"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
+[ext_resource type="Script" path="res://components/noise_emitter.gd" id="s_noise"]
+[ext_resource type="Script" path="res://enemies/bug/bug_state_label.gd" id="s_label"]
+
+[node name="BugTest" type="Node3D"]
+script = ExtResource("s_test")
+
+[node name="World" parent="." instance=ExtResource("p_world")]
+
+[node name="WorldNavigation" parent="." instance=ExtResource("p_nav")]
+
+[node name="Player" parent="." instance=ExtResource("p_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="NoiseEmitter" type="Node3D" parent="Player"]
+script = ExtResource("s_noise")
+debug_draw = true
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("p_rig")]
+target = NodePath("../Player")
+
+[node name="AsciiPost" parent="." instance=ExtResource("p_ascii")]
+visible = false
+
+[node name="PatrolPoints" type="Node3D" parent="."]
+
+[node name="NorthWest" type="Marker3D" parent="PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -8)
+
+[node name="NorthEast" type="Marker3D" parent="PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -8)
+
+[node name="WestNorth" type="Marker3D" parent="PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -3)
+
+[node name="WestSouth" type="Marker3D" parent="PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 7)
+
+[node name="Bugs" type="Node3D" parent="."]
+
+[node name="BugNorth" parent="Bugs" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+patrol_points = [NodePath("../../PatrolPoints/NorthWest"), NodePath("../../PatrolPoints/NorthEast")]
+
+[node name="BugWest" parent="Bugs" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 2)
+patrol_points = [NodePath("../../PatrolPoints/WestNorth"), NodePath("../../PatrolPoints/WestSouth")]
+
+[node name="Cover" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.25, 1)
+use_collision = true
+size = Vector3(0.5, 2.5, 4)
+
+[node name="Info" type="CanvasLayer" parent="."]
+
+[node name="States" type="Label" parent="Info" node_paths=PackedStringArray("bugs")]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 800.0
+offset_bottom = 60.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+script = ExtResource("s_label")
+bugs = [NodePath("../../Bugs/BugNorth"), NodePath("../../Bugs/BugWest")]
+
+[node name="Status" type="Label" parent="Info"]
+offset_left = 12.0
+offset_top = 60.0
+offset_right = 900.0
+offset_bottom = 110.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+
+[node name="StatusTimer" type="Timer" parent="Info"]
+wait_time = 0.5
+autostart = true
