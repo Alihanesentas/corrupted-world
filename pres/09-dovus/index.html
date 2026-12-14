@@ -142,7 +142,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <li><b>Vuruş = veri.</b> Hasar, menzil, süre ve "aktif pencere" bir <code>AttackData</code> kaynağında. Kod sayı tutmuyor.</li>
 <li><b>Hitbox sadece aktif pencerede açık.</b> Hazırlık ve toparlanma sırasında vurmuyor.</li>
 <li><b>Tuş tamponu:</b> vuruş sırasında basılan tuş, aktif pencere başladıktan sonra sıradaki vuruşu kuyruğa alıyor. Erken spam combo'yu ilerletmiyor.</li>
-<li><b>Sadece dodge iptal eder.</b> Saldırırken %30 hızla yürünüyor, gövde fareye dönüyor.</li>
+<li><b>Sadece dodge iptal eder, ama combo'yu bozmaz.</b> Dodge süresi + 0,5 sn boyunca combo bekler. Dodge sırasında basılan tık, dodge biter bitmez sıradaki vuruşu başlatır. Bu vuruş 1,3× hızlı oynar ve 1,5 m ileri atılır.</li>
+<li><b>Tempo:</b> klibin uzun toparlanması <code>clip_end</code> ile kesilir (dash 0,6 sn, bitiriş 0,75 sn). Tam combo 2,3 sn.</li>
+<li>Saldırırken %30 hızla yürünüyor, gövde fareye dönüyor.</li>
 </ul>
 </div>
 <div>
@@ -158,8 +160,8 @@ func next_attack(weapon) -&gt; AttackData:
 <tr><th>Vuruş</th><th>Blade (sol tık)</th><th>Kablo (sağ tık)</th></tr>
 <tr><td>1</td><td><code>ual2/Sword_Regular_A</code> çapraz kesiş</td><td><code>mirror/…A</code> soldan sağa kırbaç</td></tr>
 <tr><td>2</td><td><code>…B</code> ters kesiş</td><td><code>mirror/…B</code> sağdan sola kırbaç</td></tr>
-<tr><td>3</td><td><code>Sword_Dash_RM</code> 3,5 m atılma</td><td>aynası: mızrak atılması</td></tr>
-<tr><td>4</td><td><code>…C</code> dönen bitiriş, 3 vuruş</td><td>aynası: 360° fırtına, 3 vuruş</td></tr>
+<tr><td>3</td><td><code>Sword_Dash_RM</code> 3,5 m atılma (0,6 sn)</td><td>aynası: mızrak atılması</td></tr>
+<tr><td>4</td><td><code>…C</code> dönen bitiriş, 3 vuruş (0,75 sn)</td><td>aynası: 360° fırtına, 3 vuruş</td></tr>
 </table></div>
 <p class="dim">Bağlantılar: öbür silahın n. vuruşundan sonra bu silahın (n+1). vuruşu gelir. sol-sağ-sol de dört vuruşluk bir combo'dur.</p>
 <svg class="flow" viewBox="0 0 520 90" role="img" aria-label="Bir vuruşun zaman çizelgesi: hazırlık, aktif pencere ve toparlanma. Tuş tamponu aktif pencerenin başında açılıyor, combo penceresi toparlanmanın sonunda devam ediyor.">
@@ -329,6 +331,8 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 <tr><td><code>CableMesh</code></td><td><code>glow_speed</code></td><td>14 m/s</td><td>Ucun bu hızda kablo tam parlar.</td></tr>
 <tr><td><code>HitEffects</code></td><td><code>kill_strength</code></td><td>2,5</td><td>Öldüren vuruşun efekt çarpanı.</td></tr>
 <tr><td><code>HitBurst</code></td><td><code>stain_time</code></td><td>4 sn</td><td>Kan lekesinin yerde kalma süresi.</td></tr>
+<tr><td><code>PlayerCombat</code></td><td><code>dodge_window</code>, <code>dodge_attack_speed</code>, <code>dodge_lunge_distance</code></td><td>0,5 sn, 1,3×, 1,5 m</td><td>Dodge sonrası combo bekleme süresi, ilk vuruşun hızı ve atılma mesafesi.</td></tr>
+<tr><td><code>AttackData</code></td><td><code>clip_end</code></td><td>0 (dash 0,8, bitiriş 0,9)</td><td>Klibin kullanılan kısmı; kalan toparlanma kesilir.</td></tr>
 <tr><td><code>PlayerCombat</code></td><td><code>attack_buffer</code>, <code>move_scale</code></td><td>0,15 sn, 0,3</td><td>Tuş hatırlama süresi, saldırırken yürüme hızı.</td></tr>
 </table>
 </div>
@@ -346,7 +350,7 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 <li>Sol × 4: A, B, 3,5 m dash, dönen bitiriş ve altın şok dalgaları.</li>
 <li>Sol, sol, sağ: bağlantı vuruşu (blade'den kabloya geçiş).</li>
 <li>Mankeni öldür: büyük kan patlaması, yerde lekeler.</li>
-<li>Vuruş sırasında boşluk: dodge combo'yu keser.</li>
+<li>Sol, sol, boşluk + sol: dodge combo'yu bozmaz, dodge'dan hızlı bir atılmayla 3. vuruş gelir.</li>
 </ol>
 </div>
 <div>
@@ -372,6 +376,7 @@ func _on_hit(hitbox: Hitbox) -&gt; void:
 <div><b>Efektler neden kurbanın içinde değil?</b><code>HitEffects</code> kurbanın Hurtbox sinyalini dinliyor ama patlamayı seviyeye ekliyor. Düşman silinse de kan kalıyor ve hiçbir sistem ötekini tanımıyor.</div>
 <div><b>Sol el animasyonu nereden geldi?</b>Hazır değil, <code>AnimationMirror</code> ile ürettik. Model uzayında x'i ters çevirip hareketi ikiz kemiğe veriyor, rest pozu farkını bir düzeltme çarpanıyla kapatıyor.</div>
 <div><b>Root motion neden hıza çevriliyor da konum doğrudan değişmiyor?</b>Konumu doğrudan yazsak duvarın içinden geçerdik. Hıza ekleyip <code>move_and_slide</code> çağırınca çarpışma Godot'nun karakter hareketinden geliyor.</div>
+<div><b>Dodge sonrası vuruş nasıl hızlanıyor?</b><code>PlayerCombat.time_scale</code> 1,3 oluyor. Vuruşu zamanlayan her şey (Attack state, kablo sürücüsü, iz, efekt, animatör) bu çarpanı kullanıyor, böylece hitbox penceresiyle animasyon senkron kalıyor.</div>
 <div><b>Combo'yu nasıl genişletirsiniz?</b>Yeni bir <code>AttackData</code> ve silahın <code>chain</code>/<code>links</code> dizisine bir satır. Kod değişmiyor.</div>
 </div>
 </section>
