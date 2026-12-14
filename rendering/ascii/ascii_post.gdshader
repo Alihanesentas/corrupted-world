@@ -34,6 +34,12 @@ group_uniforms cells;
 // pixels keeps the same density at any window size. The cell width follows the
 // atlas cell shape (a monospace glyph is about half as wide as tall).
 uniform float rows : hint_range(20.0, 200.0) = 80.0;
+// Surface variation: glyphs whose ink is within this share of the brightest
+// glyph's ink count as "the same brightness", and the surface point picks one
+// of them by a hash of its world position. 0 = always the closest glyph.
+uniform float variation : hint_range(0.0, 0.5) = 0.12;
+// Size of the variation pattern on the surface, in cells.
+uniform float variation_scale : hint_range(0.25, 8.0) = 1.0;
 // Brightens averaged glyphs: small cells make strokes thinner than a pixel.
 uniform float glyph_gain : hint_range(1.0, 3.0) = 1.8;
 
@@ -86,10 +92,21 @@ void vertex() {
 }
 
 
-float linear_depth(vec2 uv, mat4 inv_proj) {
+vec3 view_position(vec2 uv, mat4 inv_proj) {
 	float raw = texture(depth_tex, uv).r;
 	vec4 view = inv_proj * vec4(uv * 2.0 - 1.0, raw, 1.0);
-	return -view.z / view.w;
+	return view.xyz / view.w;
+}
+
+
+float linear_depth(vec2 uv, mat4 inv_proj) {
+	return -view_position(uv, inv_proj).z;
+}
+
+
+// 0..1 from a world-space lattice point, the same every frame.
+float hash3(vec3 p) {
+	return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
 }
 
 
@@ -142,7 +159,9 @@ float ink(int i, int row) {
 
 // Rows are sorted dark -> bright, so a binary search finds the first glyph at
 // least as bright as the target; then the closer of it and the one before wins.
-float pick_glyph(float value, int row) {
+// With variation on, every glyph near that brightness is a candidate and the
+// surface hash (0..1) picks one. The space never joins, so empty stays empty.
+float pick_glyph(float value, int row, float surface_hash) {
 	int count = glyph_counts[row];
 	float brightest = ink(count - 1, row);
 	if (!match_ink || brightest <= 0.0) {
@@ -162,7 +181,19 @@ float pick_glyph(float value, int row) {
 	if (lo > 0 && target - ink(lo - 1, row) < ink(lo, row) - target) {
 		lo -= 1;
 	}
-	return float(lo);
+	if (lo == 0 || variation <= 0.0) {
+		return float(lo);
+	}
+	float tolerance = variation * brightest;
+	int first = lo;
+	int last = lo;
+	for (int i = 0; i < 8 && first > 1 && target - ink(first - 1, row) <= tolerance; i++) {
+		first -= 1;
+	}
+	for (int i = 0; i < 8 && last < count - 1 && ink(last + 1, row) - target <= tolerance; i++) {
+		last += 1;
+	}
+	return float(min(first + int(surface_hash * float(last - first + 1)), last));
 }
 
 
@@ -220,8 +251,16 @@ void fragment() {
 		value = max(value, tag_edge_strength);
 	}
 
+	// World point this cell shows, snapped to a lattice about one cell wide there.
+	// The width is rounded to a power of two, so zooming changes the pattern only
+	// at each doubling, and panning moves it with the surface.
+	vec3 world = (INV_VIEW_MATRIX * vec4(view_position(c_uv, INV_PROJECTION_MATRIX), 1.0)).xyz;
+	float cell_world = size.y * 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y) * variation_scale;
+	float lattice = exp2(round(log2(max(cell_world, 0.001))));
+	float surface_hash = hash3(floor(world / lattice + 0.5));
+
 	float near = 1.0 - fade * smoothstep(fade_start, fade_end, d);
-	float idx = pick_glyph(value, row);
+	float idx = pick_glyph(value, row, surface_hash);
 	float glyph = glyph_at(idx, row, fract(px / size), size);
 
 	float peak = max(col.r, max(col.g, col.b));

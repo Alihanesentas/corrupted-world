@@ -60,6 +60,14 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > zoom **4-22 m** (kamera), satırlar **36 (4 m) → 140 (18 m ve ötesi)**, varsayılan 15 m'de ~115; **etiket kenarı**: farklı
   > AsciiTag'li komşusu daha arkada olan hücre parlak dış çizgi alır (`tag_edge_strength 0.9`). Ekran altı kenarındaki
   > sahte parlak satır düzeldi (komşu örnekleri ekran içine sıkıştırılıyor; derinlik texture'ı karşı kenara sarıyordu).
+  > **x (15 Ara): "assetler gerçekten ASCII'den yaratılmış hissi versin."** Kararlar (x): **malzemeye göre set**
+  > (`ascii_materials.tres`, y'nin sahnelerine dokunmaz; `AsciiTag` öncelikli), **yüzeye yapışık çeşitlilik**, ölçek
+  > **3-28 m, 28 → 180 satır** (22 m'de 180). Yapıldı: 6 yeni malzeme seti (metal, trim, chip, cable, glow, pickup; 15 satır),
+  > sadece `default` seti elenir (elle seçilmiş setlerde eşit mürekkepli glifler çeşitlilik için kalır). `AsciiTwins` her
+  > mesh'i ikizler (stilsizler siyah → eski "etiketsiz önde" sınırı kalktı). `AsciiStyle.outline`: dış çizgi sadece
+  > karakter/düşmanda (zemin plakalarında ızgara çiziyordu). Çeşitlilik: hedefe `variation` (0.12) payı içindeki glifler
+  > arasından dünya konumu hash'i seçer; desen ızgarası ~1 hücre, 2'nin kuvvetine yuvarlı (zoom'da kat kat değişir).
+  > **Açık:** x testi; 2.7 performans (maske geçişi çizim sayısını ikiye katlar); y'nin yeni malzemeleri map'e eklenmeli.
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
