@@ -9,13 +9,13 @@
 size = Vector3(8.4, 0.4, 0.9)
 
 [sub_resource type="BoxMesh" id="socket_trim_mesh"]
-size = Vector3(8.44, 0.04, 0.94)
+size = Vector3(8.44, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="board_mesh"]
 size = Vector3(8, 2.6, 0.4)
 
 [sub_resource type="BoxMesh" id="top_trim_mesh"]
-size = Vector3(8, 0.05, 0.42)
+size = Vector3(8, 0.05, 0.06)
 
 [sub_resource type="BoxMesh" id="clip_mesh"]
 size = Vector3(0.25, 1.2, 0.7)
@@ -44,7 +44,12 @@ mesh = SubResource("socket_mesh")
 surface_material_override/0 = ExtResource("m_body")
 
 [node name="SocketTrim" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0.45)
+mesh = SubResource("socket_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="SocketTrimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -0.45)
 mesh = SubResource("socket_trim_mesh")
 surface_material_override/0 = ExtResource("m_trim")
 
@@ -54,7 +59,12 @@ mesh = SubResource("board_mesh")
 surface_material_override/0 = ExtResource("m_body")
 
 [node name="TopTrim" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.975, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.975, 0.18)
+mesh = SubResource("top_trim_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="TopTrimBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.975, -0.18)
 mesh = SubResource("top_trim_mesh")
 surface_material_override/0 = ExtResource("m_trim")
 
