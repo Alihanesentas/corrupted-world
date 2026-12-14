@@ -13,3 +13,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 07 | Algılama: görme, şüphe, duyma (5.1) | y | `pres/07-algilama/index.html` | https://claude.ai/artifact/X5XYQFkfMmMuvEkYRVRiru |
 | 08 | Navigasyon: yol, kaçınma, takılma (5.2) | y | `pres/08-navigasyon/index.html` | https://claude.ai/artifact/QEJPECzG4kVioLgj6j2tYK |
 | 10 | Alarm yayılımı (5.3) | y | `pres/10-alarm/index.html` | https://claude.ai/artifact/9PRES7SDvfgLbrZPJTwGiS |
+| 11 | Worm sürüsü: çevreleme, sırayla ısırık, kaçış (5.5) | y | `pres/11-worm/index.html` | https://claude.ai/artifact/3FDhKvVinrGTD14BQYS5np |

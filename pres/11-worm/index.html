@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Worm sürüsü (WormSwarm)</title>
+<meta name="claude:search" content="On bir slaytlık Türkçe ders sunumu: sürü halinde dolaşan küçük oyun düşmanlarının oyuncunun etrafını sarması, sırayla saldırması ve canı azalınca kaçması. Üstten görünüm şeması, durum şeması, yer paylaştırma ve saldırı jetonu kodu, ayar tablosu, demo adımları ve olası sorular içeriyor. Koyu terminal renklerinde, ok tuşlarıyla yana kayan slayt destesi; oyun yapay zekâsı, sürü davranışı, çevreleme.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a top-down view of a small swarm closing a ring around the player on a terminal screen
+   PICTURE the player in the middle, a dashed 2.5 m ring, three Worms on it, one lunging with the bite token
+   COLOUR fixed night palette shared with decks 01-10: ground #0A0F14, ink #E6F1FF, cyan Worms, gold token and places, green player, red bite
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Worm sürüsü</h1>
+<p class="lede">Tek başına zayıf, sürüyle tehlikeli. Worm'lar birlikte dolaşır, oyuncunun etrafını sarar, sırayla ısırır ve canı azalınca kaçar. Görev 5.5, sahibi y.</p>
+<div class="facts">
+<div class="fact"><b>3</b><span>Worm, bir sürü</span></div>
+<div class="fact"><b>2,5 m</b><span>çevreleme halkası</span></div>
+<div class="fact"><b>1</b><span>aynı anda ısıran</span></div>
+<div class="fact"><b class="pass">44/44</b><span>headless test</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 560 420" role="img" aria-label="Üstten görünüm: oyuncunun etrafında 2,5 metrelik halka, üzerinde üç Worm; biri saldırı jetonuyla oyuncuya atılıyor, sürünün evi köşede">
+  <circle cx="280" cy="210" r="120" fill="none" stroke="#FFD166" stroke-width="1.5" stroke-dasharray="5 7"/>
+  <text class="lab" x="300" y="84" style="fill:#FFD166">2,5 m halka</text>
+  <circle cx="280" cy="210" r="14" fill="#33FF66"/>
+  <text x="300" y="214">oyuncu</text>
+  <circle cx="280" cy="90" r="7" fill="#FFD166"/>
+  <circle cx="176" cy="270" r="7" fill="#FFD166"/>
+  <circle cx="384" cy="270" r="7" fill="#FFD166"/>
+  <circle cx="176" cy="270" r="13" fill="#2EC5FF"/>
+  <text x="170" y="275" style="fill:#0A0F14;font-weight:700">2</text>
+  <circle cx="384" cy="270" r="13" fill="#2EC5FF"/>
+  <text x="378" y="275" style="fill:#0A0F14;font-weight:700">3</text>
+  <path d="M280 90 L280 168" stroke="#FF2E63" stroke-width="3" class="pulse"/>
+  <circle cx="280" cy="150" r="13" fill="#2EC5FF" stroke="#FF2E63" stroke-width="3"/>
+  <text x="274" y="155" style="fill:#0A0F14;font-weight:700">1</text>
+  <text class="sub" x="300" y="138">jeton: ısırır</text>
+  <text class="sub" x="80" y="306">yerinde bekler</text>
+  <text class="sub" x="380" y="306">yerinde bekler</text>
+  <rect x="470" y="352" width="22" height="22" fill="none" stroke="#9FB3C8" stroke-width="2"/>
+  <text class="sub" x="438" y="394">sürü evi</text>
+  <path d="M396 280 Q450 320 470 352" fill="none" stroke="#9FB3C8" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <text class="sub" x="420" y="330">can &lt; %30: kaç</text>
+</svg>
+<figcaption>Üstten görünüm. Sarı noktalar halkadaki yerler; kırmızı kenarlı Worm saldırı jetonunu tutuyor.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Kim neye karar veriyor</h2>
+<div class="half">
+<div>
+<p><b>Worm'un state'leri</b> (<code>enemies/worm/states/</code>) karar verir: ne zaman dolaşacak, fark edecek, çevreleyecek, ısıracak, kaçacak.</p>
+<p><b><code>WormSwarm</code></b> (<code>worm_swarm.gd</code>) karar vermez, <b>paylaştırır</b>: ortak dolaşma noktası, "savaşıyoruz" ve "arıyoruz" haberi. Konumu sürünün evi.</p>
+<p><b><code>SwarmRing</code></b> (<code>swarm_ring.gd</code>): halkadaki yerler ve saldırı jetonu. Sürü dosyası 200 satırı geçince ayrıldı.</p>
+</div>
+<div>
+<p><b>Yeniden kullanılanlar:</b> Perception (5.1), EnemyNavigation (5.2), EnemyAlarm (5.3), StateMachine, Health/Hit/Hurtbox, EnemyData. Bug'ın dosyalarına dokunulmadı.</p>
+<p><b>Neden sürü node'u?</b> Lider takibi ya da boids yerine tek bir yer: halka ve sıra için zaten ortak bir yer gerekiyordu. Demoda tek dosyadan anlatılır.</p>
+<p><b>Tek Worm:</b> Üstünde sürü yoksa kendine tek kişilik bir sürü kurar, state'lerde özel durum yok.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Durumlar</h2>
+<figure>
+<svg class="flow" viewBox="0 0 760 300" role="img" aria-label="Durum şeması: Wander, Alerted, Surround, Attack, Retreat; Hit ve Dead her durumdan">
+  <g font-size="13">
+  <rect x="20" y="120" width="120" height="48" fill="#111922" stroke="#2EC5FF"/><text x="48" y="149">Wander</text>
+  <rect x="200" y="120" width="120" height="48" fill="#111922" stroke="#FF2E63"/><text x="226" y="149">Alerted</text>
+  <rect x="380" y="120" width="120" height="48" fill="#111922" stroke="#FFD166"/><text x="402" y="149">Surround</text>
+  <rect x="580" y="40" width="120" height="48" fill="#111922" stroke="#FF2E63"/><text x="610" y="69">Attack</text>
+  <rect x="580" y="200" width="120" height="48" fill="#111922" stroke="#9FB3C8"/><text x="606" y="229">Retreat</text>
+  </g>
+  <path d="M140 136 L200 136" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <text class="sub" x="140" y="118">görür</text>
+  <path d="M320 136 L380 136" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <text class="sub" x="318" y="118">0,6 sn</text>
+  <path d="M500 130 L580 70" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <text class="sub" x="508" y="88">jeton</text>
+  <path d="M580 80 L504 140" stroke="#9FB3C8" stroke-dasharray="3 4" marker-end="url(#a)"/>
+  <path d="M500 160 L580 214" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <text class="sub" x="506" y="206">can &lt; %30</text>
+  <path d="M640 248 Q400 300 80 168" fill="none" stroke="#9FB3C8" stroke-dasharray="3 4" marker-end="url(#a)"/>
+  <text class="sub" x="300" y="290">dinlendikten sonra (sürü savaşmıyorsa)</text>
+  <path d="M80 120 Q260 40 430 118" fill="none" stroke="#2EC5FF" marker-end="url(#a)"/>
+  <text class="sub" x="190" y="58">sürü savaşa girdi (diğerleri)</text>
+  <path d="M440 168 Q260 230 90 170" fill="none" stroke="#9FB3C8" stroke-dasharray="3 4" marker-end="url(#a)"/>
+  <text class="sub" x="170" y="224">kimse görmüyor: arama</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#E6F1FF"/></marker></defs>
+</svg>
+<figcaption>Hit (0,25 sn sarsılma) ve Dead her durumdan başlar; Worm bağlar, Bug'daki gibi.</figcaption>
+</figure>
+</section>
+
+<section class="slide">
+<h2>Dolaşma ve arama</h2>
+<div class="steps">
+<div class="step"><i>1</i><div>Sürü evin 8 m çevresinde, evden yolu olan rastgele bir nokta seçer.</div></div>
+<div class="step"><i>2</i><div>Her Worm o noktanın çevresinde kendi yerine yürür (1,2 m arayla). Bu yüzden birlikte kalırlar.</div></div>
+<div class="step"><i>3</i><div>Varan "vardım" der. <b>Yol yok ya da takıldı da vardı sayılır</b>: sürü kimseyi sonsuza kadar beklemez.</div></div>
+<div class="step"><i>4</i><div>Hepsi varınca 2 sn bekleme, sonra yeni nokta (<code>wander_moved</code>).</div></div>
+<div class="step"><i>→</i><div><b>Arama:</b> ses, alarm ya da oyuncuyu kaybetme. Aynı mekanizma ama koşarak, varınca 3 sn bakınma, sonra evden tekrar dolaşma. Aynı noktanın araması tekrar başlamaz (her Worm aynı sesi duyar).</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Çevreleme: kim hangi yere</h2>
+<div class="half">
+<div>
+<p>Halkadaki Worm sayısı kadar yer, oyuncu çevresinde eşit açılarla (3 Worm: 120°). Duvar içine düşen yer en yakın yürünebilir noktaya kayar.</p>
+<p><b>Paylaştırma:</b> her Worm-yer çiftinin uzaklığı, en yakın çift önce eşleşir (açgözlü). 3-4 Worm için 9-16 çift, ucuz.</p>
+<p>Her karede değil, <b>0,5 sn'de bir</b>. Halka ilk Worm'la döner; yerler zıplamaz, Worm'lar birbirinin yolunu kesmez.</p>
+</div>
+<pre><span class="c"># enemies/worm/swarm_ring.gd</span>
+for i in ws.size():
+	var angle := start + TAU * i / ws.size()
+	places.append(swarm.on_map(centre
+		+ Vector3(sin(angle), 0.0, cos(angle))
+		* swarm.surround_radius))
+<span class="c"># closest Worm-place pair first</span>
+pairs.sort_custom(func(a, b): return a[0] &lt; b[0])
+for pair in pairs:
+	if not placed.has(pair[1]) and not taken.has(pair[2]):
+		_slots[pair[1]] = places[pair[2]]</pre>
+</div>
+</section>
+
+<section class="slide">
+<h2>Sırayla ısırık: saldırı jetonu</h2>
+<div class="half">
+<div>
+<p>Sürünün tek bir jetonu var (<code>max_attackers = 1</code>). Yerindeki Worm kendi 1,5 sn beklemesi bitince jetonu ister; alırsa <b>Attack</b>.</p>
+<p>Attack: halkadan menzile (1,2 m) kadar atılır, Bug'la aynı ısırık (hitbox sadece AttackData penceresinde açık). Bitince jetonu bırakır, sıradaki 0,4 sn sonra alabilir.</p>
+<p>1,5 sn'de yetişemezse vazgeçer. Jeton <code>exit()</code>'te <b>her durumda</b> bırakılır (vurulma, ölüm, arama): sıra hiç takılı kalmaz.</p>
+</div>
+<pre><span class="c"># enemies/worm/states/surround.gd</span>
+var near := worm.flat_distance_to(target.global_position) \
+	&lt;= swarm.surround_radius + 1.0
+if near and worm.attack_cooldown_left &lt;= 0.0 \
+		and swarm.ring.try_take_attack(worm):
+	request(&amp;"Attack")
+
+<span class="c"># enemies/worm/states/attack.gd</span>
+func exit() -&gt; void:
+	super()
+	_set_hitbox(false)
+	swarm.ring.release_attack(worm)</pre>
+</div>
+</section>
+
+<section class="slide">
+<h2>Kaçış, vurulma, alarm</h2>
+<div class="half">
+<div>
+<p><b>Retreat:</b> can %30'un altına inince halkadan çıkar, sürü evine koşar, 4 sn dinlenir (saniyede 2 can). Sonra sürü savaşıyorsa Surround, değilse Wander. <b>Bir kez</b>: ikinci kez canı düşünce kaçmaz.</p>
+<p><b>Hit:</b> 0,25 sn sarsılma ve itilme. Sonra: can düşükse Retreat, sürü savaşıyorsa Surround, hiç fark etmemişse <b>Alerted</b> (vuruşun geldiği yöne).</p>
+</div>
+<div>
+<p><b>Alerted:</b> 0,6 sn durup döner, "!" çıkar. Önce sürüye haber (<code>swarm.alert</code>), sonra <code>EnemyAlarm.raise()</code>: kendi sürüsü zaten Surround'da, yakındaki Bug'lar koşarak gelir.</p>
+<p><b>Ters yön:</b> Bug'ın alarmını alan Wander'daki Worm sürüye <code>search()</code> yaptırır. <code>EnemyAlarm</code> değişmedi: iki tür de aynı grubu kullanıyor.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Asla donup kalmaz</h2>
+<div class="steps">
+<div class="step"><i>→</i><div>Dolaşma noktasına yol yok / takılma: "vardı" sayılır, sürü yeni noktaya geçer.</div></div>
+<div class="step"><i>→</i><div>Halkadaki yer kapalı ama oyuncuya yol var: 1 sn doğrudan oyuncuya yürür (<code>direct_time</code>).</div></div>
+<div class="step"><i>→</i><div>Oyuncu kapalı kapının arkasında, görülüyor ama yol yok: sürü savaşa <b>girmez</b>, dolaşmaya devam eder; 2 sn'de bir yol kontrolü. Kapı açılınca 1 sn içinde saldırdı (test).</div></div>
+<div class="step"><i>→</i><div>Görmeden vurulup savaşa giren sürüde kimse 2 sn oyuncuyu fark etmezse alarm noktasını arar (<code>blind_time</code>). Yoksa duvar arkasından oyuncuyu takip ederdi.</div></div>
+<div class="step"><i>→</i><div>Kaçarken yol yok / takılma: olduğu yerde dinlenir.</div></div>
+</div>
+<p class="dim">Son üç kural test yazılırken bulunan sorunlardan çıktı; y onayladı (14 Ara).</p>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Yer</th><th>Değer</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>worm_data.tres</code></td><td>can 20, 1,5 / 3,4 m/s, ısırık 6, menzil 1,2 m, görüş 10 m / 120°</td><td>Tek Worm'un gücü; daha zor bir sürü aynı dosyanın kopyası.</td></tr>
+<tr><td><code>Worm</code></td><td><code>attack_cooldown</code> 1,5 · <code>alert_time</code> 0,6 · <code>lunge_time</code> 1,5</td><td>Isırık sıklığı, fark etme duraksaması, atılma süresi.</td></tr>
+<tr><td><code>Worm</code></td><td><code>retreat_health</code> 0,3 · <code>rest_time</code> 4 · <code>rest_heal_per_second</code> 2</td><td>Ne zaman kaçar, ne kadar dinlenir, ne kadar iyileşir.</td></tr>
+<tr><td><code>WormSwarm</code></td><td><code>wander_radius</code> 8 · <code>wander_pause</code> 2 · <code>member_spacing</code> 1,2 · <code>search_look_time</code> 3</td><td>Dolaşma alanı, bekleme, sürünün sıkılığı, arama süresi.</td></tr>
+<tr><td><code>WormSwarm</code></td><td><code>surround_radius</code> 2,5 · <code>slot_update_interval</code> 0,5 · <code>max_attackers</code> 1 · <code>attack_gap</code> 0,4 · <code>blind_time</code> 2</td><td>Halka büyüklüğü, yer paylaştırma sıklığı, aynı anda kaç ısırık, kör savaş süresi.</td></tr>
+<tr><td><code>WormSwarm</code></td><td><code>debug_draw</code> kapalı</td><td>Halkadaki yerlere sarı top.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><code>enemies/worm/worm_test.tscn</code>'i aç. İstersen <code>show_slots</code> ve <code>show_alarm</code>'ı aç.</li>
+<li>Bekle: üç Worm hub'ın kuzeydoğusunda birlikte dolaşır. Bilgi satırında <code>swarm: wandering</code>.</li>
+<li>Görün: biri durup döner ("!"), diğerleri hemen halkaya koşar. Sarı toplar 120° arayla. Kuzeydeki Bug da alarmla gelir.</li>
+<li>Bekle: sırayla ısırırlar, satırda <code>biting 1/1</code> hiç 2 olmaz.</li>
+<li>Birine vur: canı %30'un altına inince eve kaçar, dinlenip geri gelir.</li>
+<li>Kaç ve saklan: sürü son yere koşar, bakınır, sonra dolaşmaya döner.</li>
+<li>Test: <code>"$GODOT" --headless --path . --script tools/tests/test_worm.gd</code> → <span class="pass">44/44</span>.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Sürü node'u bir "beyin" değil mi?</b>Hayır, karar vermez. Kimin ne yapacağına Worm'un state'leri karar verir; sürü sadece ortak bilgiyi ve sırayı tutar (yer, jeton, "arıyoruz").</div>
+<div><b>Neden aynı anda tek ısırık?</b>Oyuncu saldırıyı okuyabilsin. Üç Worm aynı anda ısırsa kaçınmanın anlamı kalmazdı. <code>max_attackers</code> ile değişir.</div>
+<div><b>Yerler neden her karede hesaplanmıyor?</b>Oyuncu hareket ettikçe yerler sürekli değişirse Worm'lar titrer ve birbirinin önünü keser. 0,5 sn hem ucuz hem sakin.</div>
+<div><b>Kapının arkasındaki oyuncuyu görünce neden saldırmıyor?</b>Yol yok. Önceden "çevrele → yol yok → ara" döngüsüne giriyordu; şimdi dolaşmaya devam edip 2 sn'de bir yol kontrol ediyor.</div>
+<div><b>Bug ile kod paylaşıyor mu?</b>Bileşenleri evet (Perception, Navigation, Alarm). State tabanı şimdilik kopya; ortak taban sonraki ayrı bir görev (y kararı).</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 11</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
