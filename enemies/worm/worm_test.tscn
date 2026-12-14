@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://cr5qomvt3hqjm"]
+
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="p_ascii"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
+[ext_resource type="PackedScene" path="res://world/navigation/world_navigation.tscn" id="p_nav"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="p_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="p_rig"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="p_world"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
+[ext_resource type="Script" uid="uid://blt4wdn8f8gb5" path="res://enemies/worm/worm_state_label.gd" id="s_label"]
+[ext_resource type="Script" uid="uid://bnbcytjaih3wy" path="res://components/noise_emitter.gd" id="s_noise"]
+[ext_resource type="Script" uid="uid://cr31043tbelqk" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
+[ext_resource type="Script" uid="uid://b1pk005p0c4md" path="res://enemies/worm/worm_test.gd" id="s_test"]
+
+[node name="WormTest" type="Node3D" unique_id=1386135156]
+script = ExtResource("s_test")
+
+[node name="World" parent="." unique_id=1981903626 instance=ExtResource("p_world")]
+
+[node name="WorldNavigation" parent="." unique_id=85718003 instance=ExtResource("p_nav")]
+
+[node name="Player" parent="." unique_id=213626755 instance=ExtResource("p_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="NoiseEmitter" type="Node3D" parent="Player" unique_id=805896239]
+script = ExtResource("s_noise")
+
+[node name="CameraRig" parent="." unique_id=769637089 node_paths=PackedStringArray("target") instance=ExtResource("p_rig")]
+target = NodePath("../Player")
+
+[node name="AsciiPost" parent="." unique_id=1738717458 instance=ExtResource("p_ascii")]
+visible = false
+
+[node name="PatrolPoints" type="Node3D" parent="." unique_id=986581020]
+
+[node name="NorthWest" type="Marker3D" parent="PatrolPoints" unique_id=1316267552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -8)
+
+[node name="NorthEast" type="Marker3D" parent="PatrolPoints" unique_id=1329633518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -8)
+
+[node name="Enemies" type="Node3D" parent="." unique_id=462007472]
+
+[node name="Swarm" type="Node3D" parent="Enemies" unique_id=1131633237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6)
+script = ExtResource("s_swarm")
+
+[node name="Worm1" parent="Enemies/Swarm" unique_id=1912516424 instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+
+[node name="Worm2" parent="Enemies/Swarm" unique_id=70314578 instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -0.5)
+
+[node name="Worm3" parent="Enemies/Swarm" unique_id=108343108 instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -0.5)
+
+[node name="Bug" parent="Enemies" unique_id=1429084107 node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
+patrol_points = [NodePath("../../PatrolPoints/NorthWest"), NodePath("../../PatrolPoints/NorthEast")]
+
+[node name="Info" type="CanvasLayer" parent="." unique_id=1511221268]
+
+[node name="Lines" type="VBoxContainer" parent="Info"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 900.0
+theme_override_constants/separation = 6
+
+[node name="States" type="Label" parent="Info/Lines" unique_id=1920366334 node_paths=PackedStringArray("enemies", "swarm")]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+script = ExtResource("s_label")
+enemies = [NodePath("../../../Enemies/Swarm/Worm1"), NodePath("../../../Enemies/Swarm/Worm2"), NodePath("../../../Enemies/Swarm/Worm3"), NodePath("../../../Enemies/Bug")]
+swarm = NodePath("../../../Enemies/Swarm")
+
+[node name="Status" type="Label" parent="Info/Lines" unique_id=2045867821]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+
+[node name="StatusTimer" type="Timer" parent="Info" unique_id=1971183095]
+wait_time = 0.5
+autostart = true

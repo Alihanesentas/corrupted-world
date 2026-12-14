@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/worm/worm.gd" id="s_worm"]
+[ext_resource type="Resource" path="res://enemies/worm/worm_data.tres" id="r_data"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm_model.tscn" id="p_model"]
+[ext_resource type="Script" path="res://ai/perception.gd" id="s_perception"]
+[ext_resource type="Script" path="res://ai/navigation.gd" id="s_navigation"]
+[ext_resource type="Script" path="res://ai/enemy_alarm.gd" id="s_alarm"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="s_health"]
+[ext_resource type="Script" path="res://components/hurtbox.gd" id="s_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox.gd" id="s_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="s_fsm"]
+[ext_resource type="Script" path="res://enemies/worm/states/wander.gd" id="s_wander"]
+[ext_resource type="Script" path="res://enemies/worm/states/alerted.gd" id="s_alerted"]
+[ext_resource type="Script" path="res://enemies/worm/states/surround.gd" id="s_surround"]
+[ext_resource type="Script" path="res://enemies/worm/states/attack.gd" id="s_attack"]
+[ext_resource type="Script" path="res://enemies/worm/states/retreat.gd" id="s_retreat"]
+[ext_resource type="Script" path="res://enemies/worm/states/hit.gd" id="s_hit"]
+[ext_resource type="Script" path="res://enemies/worm/states/dead.gd" id="s_dead"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.3
+height = 0.6
+
+[sub_resource type="CapsuleShape3D" id="hurt_shape"]
+radius = 0.4
+height = 0.8
+
+[sub_resource type="BoxShape3D" id="bite_shape"]
+size = Vector3(0.8, 0.5, 1.2)
+
+[node name="Worm" type="CharacterBody3D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 263
+script = ExtResource("s_worm")
+data = ExtResource("r_data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("body_shape")
+
+[node name="WormModel" parent="." instance=ExtResource("p_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Perception" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+script = ExtResource("s_perception")
+data = ExtResource("r_data")
+
+[node name="EnemyNavigation" type="Node" parent="."]
+script = ExtResource("s_navigation")
+avoidance_radius = 0.35
+agent_height = 0.6
+
+[node name="EnemyAlarm" type="Node3D" parent="."]
+script = ExtResource("s_alarm")
+check_height = 0.4
+mark_height = 1.0
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("s_health")
+max_hp = 20
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 16
+script = ExtResource("s_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("hurt_shape")
+
+[node name="AttackHitbox" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("s_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.6)
+shape = SubResource("bite_shape")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("s_fsm")
+initial_state = NodePath("Wander")
+
+[node name="Wander" type="Node" parent="StateMachine"]
+script = ExtResource("s_wander")
+
+[node name="Alerted" type="Node" parent="StateMachine"]
+script = ExtResource("s_alerted")
+
+[node name="Surround" type="Node" parent="StateMachine"]
+script = ExtResource("s_surround")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("s_attack")
+
+[node name="Retreat" type="Node" parent="StateMachine"]
+script = ExtResource("s_retreat")
+
+[node name="Hit" type="Node" parent="StateMachine"]
+script = ExtResource("s_hit")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("s_dead")
