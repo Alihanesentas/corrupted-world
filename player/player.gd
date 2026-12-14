@@ -44,6 +44,7 @@ extends CharacterBody3D
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var state_machine: StateMachine = $StateMachine
 @onready var combat: PlayerCombat = $PlayerCombat
+@onready var root_motion: RootMotion = $RootMotion
 
 var _last_on_floor_ms: int = -100000
 var _jump_pressed_ms: int = -100000

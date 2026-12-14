@@ -43,15 +43,20 @@ func _begin(slot: int) -> void:
 	_t = 0.0
 	_queued_slot = -1
 	player.face_now(player.combat.aim_direction())
+	player.root_motion.clear()
 
 
-## Slow walk with WASD while still turning toward the mouse.
+## Slow walk with WASD while still turning toward the mouse, plus the clip's
+## own travel (root motion: a dash really carries the body forward).
 func _move(delta: float) -> void:
 	var combat := player.combat
 	player.accelerate(player.input_direction() * combat.move_scale, delta)
 	player.face(combat.aim_direction(), delta)
 	player.apply_gravity(delta)
+	var travel := player.root_motion.take_velocity(delta)
+	player.velocity += travel
 	player.move()
+	player.velocity -= travel  # travel is this frame's only, not kept as speed
 
 
 ## Presses before active_start are dropped, so mashing does not run the combo.

@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://combat/cable/data_cable.tscn" id="18_cable_scene"]
 [ext_resource type="Script" path="res://combat/cable/cable_driver.gd" id="19_driver"]
 [ext_resource type="Script" path="res://combat/vfx/blade_trail.gd" id="20_trail"]
+[ext_resource type="Script" path="res://player/root_motion.gd" id="21_root_motion"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -145,3 +146,8 @@ script = ExtResource("20_trail")
 combat = NodePath("../PlayerCombat")
 base = NodePath("../PlayerModel/RightHand/KillBlade/TrailBase")
 tip = NodePath("../PlayerModel/RightHand/KillBlade/TrailTip")
+
+[node name="RootMotion" type="Node" parent="." node_paths=PackedStringArray("animation_tree", "skeleton")]
+script = ExtResource("21_root_motion")
+animation_tree = NodePath("../PlayerModel/AnimationTree")
+skeleton = NodePath("../PlayerModel/Mannequin/Armature/Skeleton3D")
