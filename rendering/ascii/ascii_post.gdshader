@@ -14,8 +14,12 @@ uniform sampler2D glyph_atlas : filter_linear;
 // Rows and glyph counts are listed in glyph_atlas.txt.
 uniform int atlas_columns = 10;
 uniform int atlas_rows = 1;
-// Set to draw (row).
+// Set to draw (row) where no AsciiTag is in the mask.
 uniform int glyph_row = 0;
+// Mask view from ascii_mask.gd: each AsciiTag's code colour (set, brightness, depth fade).
+uniform sampler2D ascii_mask : filter_nearest;
+// Off: every cell uses glyph_row and the global depth fade, as before 2.6.
+uniform bool use_mask = true;
 // Ink (0..1) of each glyph: x = glyph, y = atlas row, dark -> bright. Built from
 // the atlas by ascii_post.gd, together with the glyph count of every row.
 uniform sampler2D ink_table : filter_nearest;
@@ -62,7 +66,7 @@ group_uniforms depth;
 // Metres from the camera where fading starts and where it is full.
 uniform float fade_start = 10.0;
 uniform float fade_end = 45.0;
-// How much far cells dim (0 = no fade).
+// How much far cells dim (0 = no fade). Tagged assets use their own value.
 uniform float depth_fade : hint_range(0.0, 1.0) = 0.6;
 // Relative depth jump to a neighbour that counts as an outline (0.05 = 5 %).
 uniform float edge_threshold : hint_range(0.005, 0.5) = 0.05;
@@ -166,9 +170,20 @@ void fragment() {
 	vec2 c_uv = (cell + 0.5) * cell_uv + 0.5;
 
 	// The screen texture is linear (before tonemapping); convert to perceived value.
+	// Per asset settings from its AsciiTag (see ascii_tag.gd code()), or the globals.
+	int row = glyph_row;
+	float gain = 1.0;
+	float fade = depth_fade;
+	vec3 tag = textureLod(ascii_mask, c_uv, 0.0).rgb;
+	if (use_mask && tag.r > 0.5 / 16.0) {
+		row = clamp(int(round(tag.r * 16.0)) - 1, 0, atlas_rows - 1);
+		gain = tag.g * 2.0;
+		fade = tag.b;
+	}
+
 	vec3 col = clamp(cell_colour(c_uv, 0.25 * cell_uv), 0.0, 1.0);
 	float lum = pow(dot(col, vec3(0.2126, 0.7152, 0.0722)), 1.0 / 2.2);
-	float value = pow(clamp(lum * exposure, 0.0, 1.0), gamma);
+	float value = pow(clamp(lum * exposure * gain, 0.0, 1.0), gamma);
 	value = clamp((value - black_point) / max(white_point - black_point, 0.001), 0.0, 1.0);
 
 	// Outline: this cell is in front and a neighbour is clearly farther behind.
@@ -181,9 +196,9 @@ void fragment() {
 	float edge = smoothstep(edge_threshold, edge_threshold * 2.0, (d_max - d) / max(d, 0.001));
 	value = max(value, edge * edge_strength);
 
-	float near = 1.0 - depth_fade * smoothstep(fade_start, fade_end, d);
-	float idx = pick_glyph(value, glyph_row);
-	float glyph = glyph_at(idx, glyph_row, fract(px / size), size);
+	float near = 1.0 - fade * smoothstep(fade_start, fade_end, d);
+	float idx = pick_glyph(value, row);
+	float glyph = glyph_at(idx, row, fract(px / size), size);
 
 	float peak = max(col.r, max(col.g, col.b));
 	vec3 hue = col / max(peak, 0.001);

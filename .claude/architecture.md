@@ -67,6 +67,20 @@ signal boss_defeated
 Line-of-sight raycast maskesi: sadece `world` (1). Gözden hedefe ışın bir şeye çarpmazsa
 görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
+## Render layer'ları
+| # | İsim | Kim |
+|---|---|---|
+| 1 | (varsayılan) | her şey |
+| 20 | ascii_mask | `AsciiTag` ikizleri; sadece ASCII maske kamerası görür (2.6, 15 Ara 2026) |
+
+## ASCII asset etiketi (2.6)
+- `AsciiTag` (Node, `rendering/ascii/ascii_tag.gd`): bir modelin/bölgenin altına konur. `@export glyph_set`
+  (atlas satırı: default, floor, enemy, player, hub, memory, network, storage, core), `brightness` (0-2),
+  `depth_fade` (0-1, 0 = uzaklıkla sönmez). Altındaki MeshInstance3D, MultiMeshInstance3D ve kök CSG
+  şekillerinin ikizini layer 20'ye çizer. En yakın etiket kazanır. Etiketsiz yerler `ascii_post` global ayarıyla.
+- Yeni setler `tools/make_glyph_atlas.gd` `SETS` listesine eklenir; araç tekrar çalıştırılır ve
+  `ascii_post.tscn`'deki `atlas_columns`/`atlas_rows`, `glyph_atlas.txt` raporuna göre güncellenir.
+
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler).
 

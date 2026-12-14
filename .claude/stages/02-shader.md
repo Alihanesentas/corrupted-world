@@ -45,6 +45,17 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > - Test: `"$GODOT" --path . res://enemies/worm/worm_test.tscn -- --ascii` (F2 aç/kapa, tekerlek zoom). Bu sahne
   >   beyaz çizgili ölçüm ızgarası; gerçek zemin için Memory bölgesi (`world/world.tscn`, y'nin #42 giydirmesi) daha iyi.
   >   Referans kareler x'te (X: Ansenjeo "ASCII MMORPG" videoları).
+  > **15 Ara, x kararları ve yapılanlar (devam oturumu):** (1) Yoğunluk **ekrandaki satır sayısıyla**: `far_rows 100` →
+  > `near_rows 50` (piksel değil, çözünürlükten bağımsız; eskiden ~65/27 satır). (2) **36 adımlı rampa**: araç ~90 adayı
+  > ölçer, mürekkebi %0,4'ten az farklı olanı atar (`MIN_INK_STEP`, en çok `GlyphInk.MAX_GLYPHS` 64); shader mürekkebi
+  > `ink_table` texture'ından okur, ikili aramayla seçer. `black_point 0.06 / white_point 1.0` (koyu zemin de soluk glif alır).
+  > (3) **Asset başına set + ayar** (x: "Set + ayar"): `AsciiTag` component'i (bkz. `architecture.md`), maske = `AsciiPost`
+  > altındaki `AsciiMask` SubViewport (yarım çözünürlük, HDR, oyun kamerasını `frame_pre_draw`'da kopyalar). Maske de duvar
+  > deliğini (cutout) uygular. Etiketli: `player.tscn` (player seti, brightness 0.8, depth_fade 0). Önizleme:
+  > `rendering/previews/ascii_memory_preview.tscn` (Memory bölgesi memory seti, manken enemy seti; `-- --ascii`).
+  > **Açık:** Bug/Worm ve bölgeler y'nin sahneleri: etiketleri y ile konuşulacak. Bilinen sınır: etiketsiz bir nesne
+  > etiketli birinin önündeyse maske onu bilmez (arkadaki asset'in seti kullanılır) → her şey etiketlenince kalkar.
+  > Sıradaki: x oyunda test → kenar glifleri (adım 2) ve glow (adım 3).
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.

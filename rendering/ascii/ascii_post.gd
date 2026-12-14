@@ -1,12 +1,16 @@
 extends MeshInstance3D
-## Full-screen ASCII pass. Gives the shader the ink of every glyph in the atlas,
-## and the toggle_ascii action (F2) shows or hides it in any scene.
+## Full-screen ASCII pass. Gives the shader the ink of every glyph in the atlas
+## and the AsciiTag mask, and the toggle_ascii action (F2) shows or hides it.
 
 @onready var _material: ShaderMaterial = get_surface_override_material(0)
+@onready var _mask: SubViewport = $AsciiMask
 
 
 func _ready() -> void:
 	_load_ink_table()
+	_material.set_shader_parameter("ascii_mask", _mask.get_texture())
+	visibility_changed.connect(_on_visibility_changed)
+	_on_visibility_changed()
 	# `-- --ascii` on the command line starts with ASCII on (screenshots, demo).
 	if OS.get_cmdline_user_args().has("--ascii"):
 		visible = true
@@ -15,6 +19,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_ascii"):
 		visible = not visible
+
+
+## The mask view only draws while ASCII is on.
+func _on_visibility_changed() -> void:
+	_mask.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
 
 ## Measures the atlas once and hands the shader each glyph's ink and the

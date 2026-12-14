@@ -14,14 +14,16 @@ const FONT_PATH := "res://assets/fonts/JetBrainsMono-Regular.ttf"
 const SETS := {
 	# Long ramp: about 90 candidates, measuring keeps the distinct steps.
 	"default": " .'`,:-_~;!^\"i|l/\\r()<>+=?*1tcjvxzfnu7LJ[]{}soaeT2YZ3C5ky4wpqbdhSXUV0OGAEP6m9KR8H#DN%&Q$MW@B",
-	"floor": " .,:;i!",
-	"enemy": " .;!?&$#",
-	"player": " .-/\\|#@",
-	"hub": " .:-",
-	"memory": " 01i!",
-	"network": " <>=-",
-	"storage": " []#=",
-	"core": " %&$#",
+	# Per-asset sets (2.6, AsciiTag.glyph_set): each keeps its own look and still
+	# has several brightness steps.
+	"floor": " .,'`:;-_~",
+	"enemy": " .,;:!?+x%&$#X",
+	"player": " .'-:=+*|/#%@",
+	"hub": " .-:=+",
+	"memory": " .:;i!l|10",
+	"network": " .-~=<>^v",
+	"storage": " .-=[]|#",
+	"core": " .:*%&$#@",
 }
 # Cell height in em. Tighter than the font's own line (~1.32 em) so glyphs fill
 # the cell; long descenders such as `$` and `|` lose a pixel or two.

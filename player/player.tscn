@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://combat/vfx/blade_trail.gd" id="20_trail"]
 [ext_resource type="Script" path="res://player/root_motion.gd" id="21_root_motion"]
 [ext_resource type="Script" path="res://combat/vfx/attack_effects.gd" id="22_attack_fx"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="23_ascii_tag"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -157,3 +158,9 @@ skeleton = NodePath("../PlayerModel/Mannequin/Armature/Skeleton3D")
 script = ExtResource("22_attack_fx")
 combat = NodePath("../PlayerCombat")
 body = NodePath("..")
+
+[node name="AsciiTag" type="Node" parent="."]
+script = ExtResource("23_ascii_tag")
+glyph_set = 3
+brightness = 0.8
+depth_fade = 0.0

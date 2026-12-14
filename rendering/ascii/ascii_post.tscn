@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://rendering/ascii/ascii_post.gd" id="3_script"]
 [ext_resource type="Shader" path="res://rendering/ascii/ascii_post.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" path="res://rendering/ascii/glyph_atlas.png" id="2_atlas"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_mask.gd" id="4_mask"]
 
 [sub_resource type="ShaderMaterial" id="ascii_mat"]
 render_priority = 127
@@ -11,6 +12,13 @@ shader_parameter/glyph_atlas = ExtResource("2_atlas")
 shader_parameter/atlas_columns = 36
 shader_parameter/atlas_rows = 9
 shader_parameter/glyph_row = 0
+
+[sub_resource type="Environment" id="mask_env"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 0
 
 [sub_resource type="QuadMesh" id="quad"]
 size = Vector2(2, 2)
@@ -21,3 +29,13 @@ extra_cull_margin = 16384.0
 mesh = SubResource("quad")
 surface_material_override/0 = SubResource("ascii_mat")
 script = ExtResource("3_script")
+
+[node name="AsciiMask" type="SubViewport" parent="."]
+use_hdr_2d = true
+positional_shadow_atlas_size = 0
+render_target_update_mode = 4
+script = ExtResource("4_mask")
+
+[node name="MaskCamera" type="Camera3D" parent="AsciiMask"]
+environment = SubResource("mask_env")
+current = true
