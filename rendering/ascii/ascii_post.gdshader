@@ -89,6 +89,26 @@ uniform float tag_edge_strength : hint_range(0.0, 1.0) = 0.9;
 // How much a gap style (weapons) darkens the background cells right around it.
 // 1 = empty cells. Cells of outlined styles (the hand, the body) are never darkened.
 uniform float gap_strength : hint_range(0.0, 1.0) = 0.45;
+
+group_uniforms colour_depth;
+// Three colour cues for depth, mixed into the glyph colour (0 strength = off).
+// Distance: near glyphs stay saturated, far ones shift toward far_colour.
+uniform vec3 far_colour : source_color = vec3(0.16, 0.3, 0.38);
+uniform float distance_colour_strength : hint_range(0.0, 1.0) = 0.55;
+uniform float distance_colour_start = 18.0;
+uniform float distance_colour_end = 45.0;
+// Near cells get this much extra saturation, far cells lose it.
+uniform float near_saturation_boost : hint_range(0.0, 1.0) = 0.3;
+// Shade ramp: dark glyphs lean to shadow_colour, bright ones to light_colour.
+// Ramp and height colours change the hue only: their brightness is divided out.
+uniform vec3 shadow_colour : source_color = vec3(0.25, 0.32, 0.62);
+uniform vec3 light_colour : source_color = vec3(1.0, 0.94, 0.8);
+uniform float shade_colour_strength : hint_range(0.0, 1.0) = 0.35;
+// Height: surfaces near the floor are cooler and darker, raised ones lighter.
+uniform vec3 low_colour : source_color = vec3(0.55, 0.62, 0.75);
+uniform float height_low = 0.0;
+uniform float height_high = 2.5;
+uniform float height_colour_strength : hint_range(0.0, 1.0) = 0.3;
 group_uniforms;
 
 
@@ -107,6 +127,12 @@ vec3 view_position(vec2 uv, mat4 inv_proj) {
 
 float linear_depth(vec2 uv, mat4 inv_proj) {
 	return -view_position(uv, inv_proj).z;
+}
+
+
+// The colour scaled to brightness 1, so multiplying by it changes the hue only.
+vec3 hue_only(vec3 c) {
+	return c / max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.05);
 }
 
 
@@ -296,8 +322,17 @@ void fragment() {
 
 	float peak = max(col.r, max(col.g, col.b));
 	vec3 hue = col / max(peak, 0.001);
-	vec3 tint = mix(mix(vec3(1.0), hue, tint_saturation), style_colour.rgb, style_colour.a);
-	vec3 ascii = glyph * tint * mix(min_intensity, 1.0, value) * near;
+	// Distance: saturation falls and the colour shifts to far_colour with depth.
+	float far_t = smoothstep(distance_colour_start, distance_colour_end, d);
+	float saturation = clamp(tint_saturation + near_saturation_boost * (1.0 - 2.0 * far_t), 0.0, 1.0);
+	vec3 tint = mix(mix(vec3(1.0), hue, saturation), style_colour.rgb, style_colour.a);
+	tint = mix(tint, far_colour, far_t * distance_colour_strength);
+	// Shade ramp by the cell's brightness.
+	tint *= mix(vec3(1.0), hue_only(mix(shadow_colour, light_colour, value)), shade_colour_strength);
+	// Height above the floor (world y).
+	float high_t = smoothstep(height_low, height_high, world.y);
+	tint *= mix(vec3(1.0), hue_only(mix(low_colour, vec3(1.0), high_t)), height_colour_strength);
+	vec3 ascii = clamp(glyph * tint * mix(min_intensity, 1.0, value) * near, 0.0, 1.0);
 	vec3 normal = textureLod(screen_tex, SCREEN_UV, 0.0).rgb;
 	// Back to linear: the tonemapper runs after this pass.
 	ALBEDO = mix(normal, pow(ascii, vec3(2.2)), blend);
