@@ -104,6 +104,9 @@ func _twin_of(node: GeometryInstance3D) -> GeometryInstance3D:
 ## have different styles (a CSG region mixing floor and wall materials).
 func _paint(twin: GeometryInstance3D, node: GeometryInstance3D, mesh: Mesh) -> void:
 	var tag := _tag_above(node)
+	if tag != null and tag.hand_style != null and node is MeshInstance3D and node.skin != null:
+		twin.material_override = _hand_material(tag, node.skin)
+		return
 	if tag != null or mesh.get_surface_count() <= 1 or not twin is MeshInstance3D:
 		var style := tag.style if tag != null else _material_style(node, mesh, 0)
 		twin.material_override = _mask_material(style)
@@ -140,6 +143,15 @@ func _mask_material(style: AsciiStyle) -> ShaderMaterial:
 		material.set_shader_parameter("code", Vector3(id / float(MAX_STYLES), 0.0, 0.0))
 		_mask_materials[id] = material
 	return _mask_materials[id]
+
+
+## Mask material of a skinned mesh whose hand bones draw with the tag's hand style.
+func _hand_material(tag: AsciiTag, skin: Skin) -> ShaderMaterial:
+	var material := _mask_material(tag.style).duplicate() as ShaderMaterial
+	material.set_shader_parameter("use_hand", true)
+	material.set_shader_parameter("hand_code", Vector3(_style_id(tag.hand_style) / float(MAX_STYLES), 0.0, 0.0))
+	material.set_shader_parameter("hand_bones", tag.hand_bone_bits(skin))
+	return material
 
 
 ## Number of a style (0 for none). A new style gets the next free row.

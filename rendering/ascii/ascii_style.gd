@@ -6,7 +6,7 @@ extends Resource
 
 ## Atlas row (same order as SETS in tools/make_glyph_atlas.gd).
 @export_enum("default", "floor", "enemy", "player", "hub", "memory", "network", "storage", "core",
-		"metal", "trim", "chip", "cable", "glow", "pickup", "blade", "wire", "armor", "cloth")
+		"metal", "trim", "chip", "cable", "glow", "pickup", "blade", "wire", "armor", "cloth", "hand")
 var glyph_set: int = 0
 ## Multiplies the brightness before the glyph is picked.
 @export_range(0.0, 2.0, 0.05) var brightness: float = 1.0

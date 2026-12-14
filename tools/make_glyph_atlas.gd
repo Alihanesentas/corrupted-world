@@ -39,6 +39,8 @@ const SETS := {
 	# Outfit sets: boxy (armor), woven (cloth).
 	"armor": " .-=[]{}H",
 	"cloth": " .'^vwVW",
+	# Hands (AsciiTag.hand_style): soft finger shapes, so a held weapon stays apart.
+	"hand": " .:;nmM",
 }
 # Cell height in em. Tighter than the font's own line (~1.32 em) so glyphs fill
 # the cell; long descenders such as `$` and `|` lose a pixel or two.

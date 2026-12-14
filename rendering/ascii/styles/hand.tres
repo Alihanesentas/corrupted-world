@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AsciiStyle" format=3]
+
+[ext_resource type="Script" path="res://rendering/ascii/ascii_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+glyph_set = 19
+brightness = 0.9
+depth_fade = 0.0
+outline = true
+colour = Color(1, 0.72, 0.52, 1)
+colour_mix = 0.6

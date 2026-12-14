@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://combat/vfx/attack_effects.gd" id="22_attack_fx"]
 [ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="23_ascii_tag"]
 [ext_resource type="Resource" path="res://rendering/ascii/styles/player.tres" id="24_ascii_style"]
+[ext_resource type="Resource" path="res://rendering/ascii/styles/hand.tres" id="25_ascii_hand"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -163,3 +164,4 @@ body = NodePath("..")
 [node name="AsciiTag" type="Node" parent="."]
 script = ExtResource("23_ascii_tag")
 style = ExtResource("24_ascii_style")
+hand_style = ExtResource("25_ascii_hand")
