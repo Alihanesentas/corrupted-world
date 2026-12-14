@@ -26,6 +26,12 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > cüppe, altın kenar), soluk değil; (5) hücreler **dikdörtgen** (font oranı ~0,6), glif hücreyi doldurur; (6) ateş
   > ve emissive üstünde **glow**. Bizdeki sebep: exposure 1.6 / gamma 0.75 / min_intensity 0.3 + 0.35 renk her şeyi
   > aynı griye çekiyor; kare hücrede glif hücrenin %45'i genişliğinde, küçük boyda okunmuyor.
+  > Kararlar (x, 15 Ara): renk **0.8 doğal**; sıra **1) kontrast + dikdörtgen hücre → 2) yöne göre kenar glifleri →
+  > 3) glow → 4) malzeme setleri (2.6)**. Adım 1 bitti (push): atlas hücresi 16×32 (glif genişliği × 1.2 em), shader
+  > hücre oranını atlastan alır, `black_point 0.2 / white_point 0.9` (altı boş), `min_intensity 0.15`, exposure/gamma 1.
+  > Zoom değerleri artık hücre **yüksekliği**: `far_cell 10` → `near_cell 24` (genişlik yarısı). `-- --ascii` argümanı
+  > sahneyi ASCII açık başlatır (ekran görüntüsü: `--write-movie <dir>/f.png --fixed-fps 30 --quit-after N`).
+  > **Sıradaki: adım 2, kenar glifleri** (derinlik + normal ile kenar yönü → `| / - \ _`).
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
