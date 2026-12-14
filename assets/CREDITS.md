@@ -16,3 +16,5 @@ Every third-party or generated asset gets a row. Required by the rubric (README 
 | Prop materials | own/generated | CC0 | `world/props/materials/` | Shared body, trim, glow, cable, chip, beacon and pickup materials |
 | cable_mesh.gd, repeat_mesh.gd | own/generated | CC0 | `world/props/` | Curved cable meshes and repeated prop details built at load time |
 | Greybox level (hub, corridors, Memory, Network, Storage, Core) and greybox_floor material | own/generated | CC0 | `world/world.tscn`, `world/regions/` | CSG block-out of the whole map |
+| JetBrains Mono Regular | The JetBrains Mono Project Authors | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | https://github.com/JetBrains/JetBrainsMono | ASCII glyph atlas, UI text |
+| glyph_atlas.png | own/generated | CC0 | `tools/make_glyph_atlas.gd` | ASCII shader glyphs, one row per set, sorted by measured ink |

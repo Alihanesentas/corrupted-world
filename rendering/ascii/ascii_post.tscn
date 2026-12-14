@@ -1,12 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Shader" path="res://rendering/ascii/ascii_post.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://rendering/ascii/glyphs_rough.png" id="2_atlas"]
+[ext_resource type="Texture2D" path="res://rendering/ascii/glyph_atlas.png" id="2_atlas"]
 
 [sub_resource type="ShaderMaterial" id="ascii_mat"]
 render_priority = 127
 shader = ExtResource("1_shader")
 shader_parameter/glyph_atlas = ExtResource("2_atlas")
+shader_parameter/atlas_columns = 10
+shader_parameter/atlas_rows = 9
+shader_parameter/glyph_row = 0
 shader_parameter/glyph_count = 10
 
 [sub_resource type="QuadMesh" id="quad"]

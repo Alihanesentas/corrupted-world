@@ -10,6 +10,12 @@ render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform sampler2D glyph_atlas : filter_linear;
+// Atlas from tools/make_glyph_atlas.gd: one row per glyph set, dark -> bright.
+// Rows and glyph counts are listed in glyph_atlas.txt.
+uniform int atlas_columns = 10;
+uniform int atlas_rows = 1;
+// Set to draw (row) and how many glyphs that row has.
+uniform int glyph_row = 0;
 uniform int glyph_count = 10;
 uniform float blend : hint_range(0.0, 1.0) = 1.0;
 
@@ -72,7 +78,8 @@ float glyph_at(float idx, vec2 local) {
 	for (int i = -1; i <= 1; i++) {
 		for (int j = -1; j <= 1; j++) {
 			vec2 l = clamp(local + vec2(float(i), float(j)) * step_px, 0.0, 0.999);
-			g += texture(glyph_atlas, vec2((idx + l.x) / float(glyph_count), l.y)).r;
+			vec2 atlas_uv = vec2((idx + l.x) / float(atlas_columns), (float(glyph_row) + l.y) / float(atlas_rows));
+			g += texture(glyph_atlas, atlas_uv).r;
 		}
 	}
 	return min(g / 9.0 * glyph_gain, 1.0);
