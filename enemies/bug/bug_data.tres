@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="s_enemy"]
+[ext_resource type="Script" path="res://progression/stat_block.gd" id="s_stats"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="s_attack"]
+
+[sub_resource type="Resource" id="stats"]
+script = ExtResource("s_stats")
+base_hp = 50
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("s_attack")
+id = &"bug_bite"
+animation = &"Attack"
+damage = 10
+knockback = 3.0
+reach = 1.4
+width = 1.0
+duration = 0.8
+active_start = 0.35
+active_end = 0.5
+combo_window = 0.0
+
+[resource]
+script = ExtResource("s_enemy")
+id = &"bug"
+display_name = "Bug"
+stats = SubResource("stats")
+attack = SubResource("bite")
+xp_reward = 10
+patrol_speed = 1.8
+chase_speed = 3.8
+sight_range = 12.0
+sight_angle_deg = 90.0
+hearing_radius = 8.0

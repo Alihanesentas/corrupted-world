@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/bug/bug.gd" id="s_bug"]
+[ext_resource type="Resource" path="res://enemies/bug/bug_data.tres" id="r_data"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug_model.tscn" id="p_model"]
+[ext_resource type="Script" path="res://ai/perception.gd" id="s_perception"]
+[ext_resource type="Script" path="res://ai/navigation.gd" id="s_navigation"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="s_health"]
+[ext_resource type="Script" path="res://components/hurtbox.gd" id="s_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox.gd" id="s_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="s_fsm"]
+[ext_resource type="Script" path="res://enemies/bug/states/patrol.gd" id="s_patrol"]
+[ext_resource type="Script" path="res://enemies/bug/states/return.gd" id="s_return"]
+[ext_resource type="Script" path="res://enemies/bug/states/investigate.gd" id="s_investigate"]
+[ext_resource type="Script" path="res://enemies/bug/states/chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://enemies/bug/states/attack.gd" id="s_attack"]
+[ext_resource type="Script" path="res://enemies/bug/states/hit.gd" id="s_hit"]
+[ext_resource type="Script" path="res://enemies/bug/states/dead.gd" id="s_dead"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.4
+height = 1.0
+
+[sub_resource type="CapsuleShape3D" id="hurt_shape"]
+radius = 0.5
+height = 1.1
+
+[sub_resource type="BoxShape3D" id="bite_shape"]
+size = Vector3(1, 0.8, 1.4)
+
+[node name="Bug" type="CharacterBody3D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 263
+script = ExtResource("s_bug")
+data = ExtResource("r_data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("body_shape")
+
+[node name="BugModel" parent="." instance=ExtResource("p_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Perception" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+script = ExtResource("s_perception")
+data = ExtResource("r_data")
+
+[node name="EnemyNavigation" type="Node" parent="."]
+script = ExtResource("s_navigation")
+avoidance_radius = 0.5
+agent_height = 1.0
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("s_health")
+max_hp = 50
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 16
+script = ExtResource("s_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("hurt_shape")
+
+[node name="AttackHitbox" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("s_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.7)
+shape = SubResource("bite_shape")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("s_fsm")
+initial_state = NodePath("Patrol")
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("s_patrol")
+
+[node name="Return" type="Node" parent="StateMachine"]
+script = ExtResource("s_return")
+
+[node name="Investigate" type="Node" parent="StateMachine"]
+script = ExtResource("s_investigate")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("s_chase")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("s_attack")
+
+[node name="Hit" type="Node" parent="StateMachine"]
+script = ExtResource("s_hit")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("s_dead")

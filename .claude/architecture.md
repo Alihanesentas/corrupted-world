@@ -104,6 +104,16 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   Sinyaller `arrived`, `path_not_found` (ulaşılamaz hedef, ör. kapalı kapı: durur), `stuck` (1 sn'de
   0,3 m'den az ilerleme, 2 yeni yoldan sonra: durur). Havadaki/harita dışı hedef en yakın yürünebilir
   noktaya gider. Avoidance: Godot RVO; itilebilir kutuda `NavigationObstacle3D`.
+  `is_map_ready()`: harita gerçekten yürünebilir alan içeriyor mu (sahne açılışında birkaç kare boş
+  olabilir); hazır olana kadar yol istenmez, o sırada verilen `go_to` bekletilir (5.4).
+
+## Bug (5.4)
+- `Bug` (CharacterBody3D, `enemies/bug/bug.gd`, sahne `bug.tscn`): "enemy" grubu, layer 3. Çocuklar
+  `BugModel`, `Perception`, `EnemyNavigation`, `HealthComponent`, `Hurtbox`, `AttackHitbox` (layer 6),
+  `StateMachine`. Değerler `bug_data.tres` (EnemyData) + `@export`'lar (`patrol_points: Array[Node3D]`,
+  bekleme, bakınma, saldırı arası...). Kararlar state'lerde (`enemies/bug/states/`); `BugState.listen()`
+  sinyale sadece aktif state bağlı kalsın diye. Hit ve Dead her durumdan (`Bug` bağlar).
+  Ölünce `Events.enemy_killed(&"bug", xp, konum)`, sonra sahneden kalkar.
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
