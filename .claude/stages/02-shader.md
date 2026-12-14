@@ -3,8 +3,20 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
 10 Ara 2026 (x): hücre 8 px (glif 3×3 örnekle küçültülüyor), renk soluk kalır; model ayrımı karakter setleriyle yapılır.
 
 - [ ] **2.1** Karakter atlası: monospace fonttan parlaklık sıralı karakter texture'ı (` .:-=+*#@`). **S** · Sahip: x
+  > 14-15 Ara 2026 (x, branch `x/ascii-shader`): `tools/make_glyph_atlas.gd` JetBrains Mono (`assets/fonts/`, OFL) ile
+  > `rendering/ascii/glyph_atlas.png` üretir: 9 satır = 9 set (default, floor, enemy, player, hub, memory, network,
+  > storage, core), her satır ölçülen mürekkebe (ink) göre koyu → açık. Rapor `glyph_atlas.txt`. Kararlar (x): tek seferlik
+  > araç + PNG (çalışma zamanı üretimi değil), çok satır + ölçülü sıra. Shader uniform'ları `atlas_columns/atlas_rows/
+  > glyph_row/glyph_count`. **Kutu açık:** x görüntüyü onaylayınca işaretlenir.
+  > Karakter seçimi (x, 15 Ara): `match_ink` açık, hücre parlaklığına mürekkebi en yakın glif seçilir; `AsciiPost`
+  > (`ascii_post.gd`) açılışta atlası ölçüp `glyph_ink` dizisini verir (`GlyphInk.cell_ink`, araçla ortak). F2 =
+  > `toggle_ascii` (her sahnede). Test: `enemies/worm/worm_test.tscn` (oyuncu + Bug + Worm + ASCII, F2 ile aç).
+  > x geri bildirimi (15 Ara): "ASCII şu an çok kötü" → sıra: 2.3 zoom, sonra 2.6 maske, sonra 2.8 derinlik ayarı.
 - [ ] **2.2** ASCII post-process shader: hücre → parlaklık → karakter → renk. Inspector'dan hücre boyutu ve kontrast. **L** · [P] · R: Görsel · Sahip: x
 - [ ] **2.3** Zoom'a bağlı ayrıntı: ASCII her zaman açık, yakınlaşınca hücre büyür (karakterler okunur), uzaklaşınca yoğun doku. Yumuşak geçiş. (9 Ara 2026: eski "uzakta normal 3D" fikri kalktı.) **M** · R: Görsel · Sahip: x
+  > Kararlar (x, 15 Ara): **sürekli**, ızgara ekran merkezinden ölçeklenir (zoom sırasında kısa kayma kabul). Hücre
+  > **6 px (18 m) → 14 px (6 m)**, kamera min mesafe 9 → 6 m. Yol: `camera_rig.gd` yumuşatılmış `distance`'ı her
+  > karede `camera_distance` global shader parametresine yazar (`cutout_center` kalıbı), shader hücreyi oradan hesaplar.
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
