@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Dövüş: kablo ve blade</title>
+<meta name="claude:search" content="Bir Godot oyununda oyuncunun dövüş sistemini anlatan slayt sunumu: iki silah, silah başına combo zinciri, Verlet ipi olarak yazılmış veri kablosu ve kırbaç gibi yumuşak uç takibi, vuruş izi, kıvılcım ve kırmızı data kanı efektleri. Yukarıdan bir diyagramla kablonun yolunu, ucundaki hitbox'ı ve kan fışkırmasını gösterir; kod parçaları, Inspector ayarları, demo adımları ve olası sınav soruları içerir. Koyu terminal görünümlü, ok tuşlarıyla geçilen slaytlar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a top-down combat diagram on a terminal screen inside the game's computer world
+   PICTURE top view: player, the cable's strike arc with the lagging tip and its hitbox, the blade's box, data blood spraying off a dummy
+   COLOUR fixed night palette shared with decks 01-05: ground #0A0F14, ink #E6F1FF, green player, cyan cable, gold blade, red-magenta blood
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .zone{font-size:12px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+.tree text{font-family:ui-monospace,Menlo,monospace}
+.dim{color:var(--dim)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Dövüş: kablo ve blade</h1>
+<p class="lede">Oyuncunun iki silahı ve combo'ları. Süreç 4.5: <code>PlayerCombat</code>, <code>Attack</code> state'i, kendi yazdığımız kablo fiziği ve vuruş efektleri.</p>
+<p>Sol tık <span style="color:var(--gold)">kill blade</span>: kısa, sert. Sağ tık <span style="color:var(--bus)">veri kablosu</span>: kırbaç, 3-4 m. Kablonun ucu yolu birebir izlemiyor, geriden gelip şaklıyor. Her isabette <span style="color:var(--hit)">data kanı</span> fışkırıyor.</p>
+<div class="facts">
+<div class="fact"><b>2 × 7</b><span>silah × vuruş</span></div>
+<div class="fact"><b>3-4 m</b><span>kablo menzili</span></div>
+<div class="fact"><b>16</b><span>Verlet noktası</span></div>
+<div class="fact"><b class="pass">5 test</b><span>dosyası geçti</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 960 560" role="img" aria-label="Yukarıdan görünüş. Ortada oyuncu yukarı bakıyor. Sağ elinde kısa blade ve önünde 1,8 metrelik vuruş kutusu var. Sol elden çıkan kablo boştayken kalçaya halka olarak takılı. Kırbaç vuruşunda kablonun hedef yolu 3 metre yarıçaplı bir yay. Gerçek uç bu yolun gerisinde kalıyor, kablonun ortası arkadan kavisle geliyor. Ucun çevresinde kırmızı kapsül hitbox var. Yolun üstündeki mankene isabet edince mankenden kırmızı ve magenta data kanı fışkırıyor, yere lekeler düşüyor.">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs>
+<!-- strike path: radius 3 m = 180 px around the player at (420,400) -->
+<path d="M249 342 A180 180 0 0 1 591 342" fill="none" stroke="var(--bus)" stroke-width="1.5" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<text class="lab" x="236" y="330" text-anchor="end" style="fill:var(--dim)">hedef yol (3 m)</text>
+<!-- actual cable: from left hand, trailing curve to a tip behind the target -->
+<path d="M446 392 C 470 330, 400 260, 470 226" fill="none" stroke="var(--bus)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="527" cy="231" r="6" fill="none" stroke="var(--bus)" stroke-width="1.5"/>
+<text class="lab" x="537" y="218" style="fill:var(--bus)">hedef</text>
+<rect x="461" y="218" width="16" height="16" fill="#D8FFFF" transform="rotate(-25 469 226)"/>
+<line x1="477" y1="226" x2="519" y2="230" stroke="var(--dim)" stroke-dasharray="2 3"/>
+<text class="lab" x="380" y="206">uç geride kalır, sonra aşar</text>
+<!-- tip hitbox capsule -->
+<rect x="432" y="208" width="70" height="34" rx="17" fill="var(--hit)" fill-opacity=".18" stroke="var(--hit)" stroke-width="1.5" transform="rotate(-20 467 225)"/>
+<text class="lab" x="300" y="250" style="fill:var(--hit)">hitbox: son 3 parça</text>
+<!-- player -->
+<circle cx="420" cy="400" r="26" fill="var(--panel)" stroke="var(--node)" stroke-width="2"/>
+<line x1="420" y1="400" x2="420" y2="368" stroke="var(--node)" stroke-width="2" marker-end="url(#ah)"/>
+<text class="lab" x="420" y="450" text-anchor="middle" style="fill:var(--node)">oyuncu (+Z yukarı)</text>
+<!-- rest loop to hip, dashed -->
+<path d="M446 392 C 470 420, 455 440, 440 418" fill="none" stroke="var(--bus)" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>
+<text class="lab" x="474" y="436" style="fill:var(--dim)">boşta: kalçaya halka</text>
+<!-- blade on the right hand, box hitbox 1.8 m -->
+<line x1="394" y1="392" x2="378" y2="350" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"/>
+<rect x="372" y="292" width="96" height="108" fill="var(--gold)" fill-opacity=".07" stroke="var(--gold)" stroke-dasharray="5 4"/>
+<text class="lab" x="364" y="300" text-anchor="end" style="fill:var(--gold)">blade kutusu 1,8 m</text>
+<path d="M330 352 A100 100 0 0 1 400 300" fill="none" stroke="var(--gold)" stroke-width="7" opacity=".35" stroke-linecap="round"/>
+<text class="lab" x="300" y="372" text-anchor="end" style="fill:var(--gold)">vuruş izi</text>
+<!-- dummy with blood spray -->
+<rect x="568" y="250" width="36" height="36" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="lab" x="612" y="246">manken</text>
+<g fill="var(--hit)">
+<rect x="618" y="236" width="7" height="7"/><rect x="636" y="226" width="6" height="6" fill="#E040A0"/><rect x="652" y="244" width="8" height="8"/>
+<rect x="628" y="258" width="5" height="5" fill="#E040A0"/><rect x="664" y="230" width="6" height="6"/><rect x="680" y="252" width="5" height="5" fill="#E040A0"/>
+<rect x="646" y="212" width="5" height="5"/><rect x="694" y="238" width="7" height="7"/>
+</g>
+<g fill="#8C0520" opacity=".8">
+<ellipse cx="660" cy="300" rx="18" ry="9"/><ellipse cx="702" cy="286" rx="12" ry="7"/><ellipse cx="728" cy="306" rx="20" ry="10"/>
+</g>
+<line x1="610" y1="268" x2="760" y2="262" stroke="var(--hit)" stroke-width="1.5" marker-end="url(#ah)"/>
+<text class="lab" x="700" y="340" style="fill:var(--hit)">data kanı: vuranın tersine</text>
+<text class="lab" x="700" y="358" style="fill:var(--dim)">yerde 4 sn kalan lekeler</text>
+</svg>
+<figcaption>Yukarıdan bakış. Kesikli mavi: kablo ucunun hedef yolu. Kalın mavi: gerçek kablo. Kırmızı kapsül: o anki hitbox.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem: iki silah, tek tuş akışı</h2>
+<div class="half">
+<div>
+<p>Oyuncu iki tuşla (sol/sağ tık) iki silah kullanıyor. Aynı tuşa tekrar basmak o silahın <b>zincirini</b> ilerletiyor, öteki tuşa geçmek bir <b>bağlantı vuruşu</b> açıyor. Böylece sol-sol-sağ ile sol-sağ-sağ farklı oynanıyor.</p>
+<ul>
+<li><b>Vuruş = veri.</b> Hasar, menzil, süre ve "aktif pencere" bir <code>AttackData</code> kaynağında. Kod sayı tutmuyor.</li>
+<li><b>Hitbox sadece aktif pencerede açık.</b> Hazırlık ve toparlanma sırasında vurmuyor.</li>
+<li><b>Tuş tamponu:</b> vuruş sırasında basılan tuş, aktif pencere başladıktan sonra sıradaki vuruşu kuyruğa alıyor. Erken spam combo'yu ilerletmiyor.</li>
+<li><b>Sadece dodge iptal eder.</b> Saldırırken %30 hızla yürünüyor, gövde fareye dönüyor.</li>
+</ul>
+</div>
+<div>
+<pre><span class="c"># ComboTracker kuralı (combat/combo_tracker.gd)</span>
+func next_attack(weapon) -&gt; AttackData:
+    if step == 0:
+        return weapon.chain[0]
+    if weapon == last_weapon:
+        return weapon.chain[step]      <span class="c"># aynı silah</span>
+    return weapon.links[step - 1]      <span class="c"># silah değişti</span></pre>
+<p class="dim">İndeks yoksa combo bitmiştir. Bitince yeni combo için 0,3 sn kilit (<code>combo_end_lock</code>).</p>
+<svg class="flow" viewBox="0 0 520 90" role="img" aria-label="Bir vuruşun zaman çizelgesi: hazırlık, aktif pencere ve toparlanma. Tuş tamponu aktif pencerenin başında açılıyor, combo penceresi toparlanmanın sonunda devam ediyor.">
+<rect x="10" y="20" width="120" height="26" fill="var(--panel)" stroke="var(--line)"/><text x="70" y="38" text-anchor="middle" class="sub">hazırlık</text>
+<rect x="130" y="20" width="110" height="26" fill="var(--hit)" fill-opacity=".25" stroke="var(--hit)"/><text x="185" y="38" text-anchor="middle">aktif</text>
+<rect x="240" y="20" width="160" height="26" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="38" text-anchor="middle" class="sub">toparlanma</text>
+<rect x="400" y="20" width="100" height="26" fill="none" stroke="var(--node)" stroke-dasharray="4 3"/><text x="450" y="38" text-anchor="middle" class="sub">combo penc.</text>
+<line x1="130" y1="62" x2="500" y2="62" stroke="var(--node)" stroke-width="2"/><text x="130" y="80" class="sub">tuş burada kuyruğa girer →</text>
+</svg>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Kablo fiziği: kendi Verlet ipimiz</h2>
+<div class="half">
+<div>
+<p>Kablo 16 noktadan oluşan bir zincir (<code>CableRope</code>). Hazır fizik motoru kullanılmıyor. Her fizik adımında:</p>
+<ol>
+<li><b>Verlet adımı:</b> her nokta bir önceki adımdaki hızını korur (<code>damping</code> 0,96), yerçekimi ekler.</li>
+<li><b>Uzunluk kısıtları:</b> komşu noktalar sabit aralığa geri çekilir, 16 tur, yönler sırayla değişir ki hata bir uca yığılmasın.</li>
+<li><b>Zemin:</b> elden aşağı tek ışın. Noktalar zeminin 3 cm üstünde kalır, yerde sürtünme yer.</li>
+<li><b>Nokta 0</b> her zaman sol eldedir. <b>Uç</b> bir hedefe tutulabilir.</li>
+</ol>
+<p><b>Yeni:</b> uç hedefe artık <i>ışınlanmıyor</i>. Her adımda aradaki mesafenin bir kısmını kapatıyor (<code>tip_stiffness</code>). Hız korunduğu için uç hızlı bir hedefin gerisinde kalıyor, hedef durunca da onu aşıyor. Kırbaç hissi buradan geliyor.</p>
+</div>
+<div>
+<pre><span class="c"># combat/cable/cable_rope.gd</span>
+<span class="c"># Verlet: yeni = şimdi + (şimdi - önceki) * damping + g·dt²</span>
+points[i] = now + (now - _previous[i]) * damping + fall
+_previous[i] = now
+...
+if tip_pinned:
+    <span class="c"># 1 = sert, 0.55 = yumuşak (kırbaç)</span>
+    points[last] = points[last].lerp(tip_target, tip_stiffness)</pre>
+<pre><span class="c"># uzunluk kısıtı: iki noktayı aradaki farkın yarısı kadar it</span>
+var fix := gap * ((dist - spacing) / dist)
+points[i]     = a + fix * 0.5
+points[i + 1] = b - fix * 0.5</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Kabloyu sallayan: CableDriver</h2>
+<div class="half">
+<div>
+<p>Kablo vuruşu üç evreden geçiyor. Hangi yolda gideceğini <code>AttackData.cable_move</code> söylüyor: sağa kırbaç, sola kırbaç, saplama ya da 360° süpürme.</p>
+<ol>
+<li><b>Hazırlık:</b> uç, yolun başına 1 m yarıçapta yumuşakça (0,3) çekilir.</li>
+<li><b>Vuruş (aktif pencere):</b> hedef, yol boyunca tam menzilde ilerler. Uç onu 0,55 ile izler. Kablo boşluğun %20 fazlası uzunlukta tutulur, ortası kavis yapar.</li>
+<li><b>Toparlanma:</b> uç serbest kalır, hızının %30'unu korur ve kablo kısalır. 0,3 sn sonra uç yumuşakça <b>kalçadaki</b> <code>CableHolster</code>'a takılır.</li>
+</ol>
+<p><b>Hitbox:</b> son 3 parçayı saran bir kapsül. Her karede ucun üstüne taşınıyor. Yani vuran şey gerçekten kablonun ucu.</p>
+</div>
+<div>
+<pre><span class="c"># combat/cable/cable_driver.gd</span>
+if _t &lt; a.active_start:
+    _pin_to(_path_point(a, 0.0, windup_radius), windup_follow)
+elif _t &lt; a.active_end:
+    var u := (_t - a.active_start) / (a.active_end - a.active_start)
+    _pin_to(_path_point(a, u, a.reach), strike_follow)
+else:
+    _release()</pre>
+<pre><span class="c"># yol: gövdenin önünden (+Z) soluna (+X) açıyla</span>
+LASH_TO_RIGHT: angle = lerp(70°, -70°, u)
+STAB:          r = lerp(windup_radius, r, sqrt(u))
+SWEEP:         angle = lerp(90°, 90° - 360°, u)</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Görünüş ve vuruş efektleri</h2>
+<div class="half">
+<div>
+<ul>
+<li><b>Kablo tüpü</b> (<code>CableMesh</code>): her karede noktalardan yeniden kuruluyor. Elde 6 cm, uçta 3 cm. Ucunda parlak bir konnektör var.</li>
+<li><b>Kablo shader'ı</b> (<code>data_cable.gdshader</code>): koyu turkuazdan camgöbeğine renk geçişi ve uca doğru akan veri darbeleri. Uç hızlandıkça <code>glow</code> artıyor, sonra sönüyor.</li>
+<li><b>Vuruş izi</b> (<code>BladeTrail</code>): aktif pencere boyunca bıçağın dibi ve ucu kaydediliyor, aralarından 0,15 sn'de solan bir şerit çiziliyor.</li>
+<li><b>Data kanı</b> (<code>HitEffects</code> → <code>HitBurst</code>): kurbanın Hurtbox'ı vurulunca parlama, kıvılcım ve vuranın tersine fışkıran kırmızı/magenta parçalar. Yere düşen lekeler 4 sn'de soluyor. Öldüren vuruşta efekt 2,5 kat büyük.</li>
+</ul>
+</div>
+<div>
+<pre><span class="c"># combat/vfx/hit_effects.gd: kurbanın üstünde</span>
+func _on_hit(hitbox: Hitbox) -&gt; void:
+    var dead := health != null and health.is_dead()
+    var burst := burst_scene.instantiate() as HitBurst
+    burst.setup(point, target - from,
+        kill_strength if dead else hit_strength)
+    _world_parent().add_child(burst)</pre>
+<p class="dim">Efekt kurbanın değil seviyenin çocuğu. Düşman ölüp silinse de kan yerde kalıyor. y'nin düşmanları tek bir <code>HitEffects</code> node'u ekleyerek aynı efekti alıyor.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<tr><th>Nerede</th><th>Değer</th><th>Varsayılan</th><th>Etkisi</th></tr>
+<tr><td><code>data_cable.tres</code></td><td><code>reach</code></td><td>3 / 3,5 / 4 m</td><td>Kırbaç / süpürme / saplama menzili. Eskiden 4,5-6 m'ydi, çok uzaktan vuruyordu.</td></tr>
+<tr><td><code>kill_blade.tres</code></td><td><code>reach</code>, <code>width</code></td><td>1,8 × 1,6 m</td><td>Bıçağın önündeki vuruş kutusu.</td></tr>
+<tr><td><code>CableDriver</code></td><td><code>strike_follow</code></td><td>0,55</td><td>Ucun hedefi izleme oranı. 1 = katı yol, düşük = daha gevşek kırbaç.</td></tr>
+<tr><td><code>CableDriver</code></td><td><code>strike_slack</code></td><td>1,2</td><td>Kablonun boşluğa oranı. Fazlası ortada kavis yapar.</td></tr>
+<tr><td><code>CableDriver</code></td><td><code>rest_length</code>, <code>rehook_delay</code></td><td>1,1 m, 0,3 sn</td><td>Boştaki halkanın uzunluğu, vuruştan sonra serbest savrulma süresi.</td></tr>
+<tr><td><code>CableRope</code></td><td><code>damping</code>, <code>iterations</code></td><td>0,96, 16</td><td>Hava sürtünmesi, kablonun sertliği.</td></tr>
+<tr><td><code>CableMesh</code></td><td><code>glow_speed</code></td><td>14 m/s</td><td>Ucun bu hızda kablo tam parlar.</td></tr>
+<tr><td><code>HitEffects</code></td><td><code>kill_strength</code></td><td>2,5</td><td>Öldüren vuruşun efekt çarpanı.</td></tr>
+<tr><td><code>HitBurst</code></td><td><code>stain_time</code></td><td>4 sn</td><td>Kan lekesinin yerde kalma süresi.</td></tr>
+<tr><td><code>PlayerCombat</code></td><td><code>attack_buffer</code>, <code>move_scale</code></td><td>0,15 sn, 0,3</td><td>Tuş hatırlama süresi, saldırırken yürüme hızı.</td></tr>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<div class="half">
+<div>
+<ol>
+<li><code>player/player_test.tscn</code>'i aç, mankenin yanına yürü.</li>
+<li><b>F3</b>'e bas: aktif hitbox'lar kırmızı çizilir (<code>HitboxDebugView</code>, her Hitbox kendine ekler).</li>
+<li>Sağ tık × 4: kablo zinciri. Ucun geriden gelip şakladığını ve kapsülün uçta gittiğini göster.</li>
+<li>Sol tık × 4: blade zinciri, vuruş izi.</li>
+<li>Sol, sol, sağ: bağlantı vuruşu (blade'den kabloya geçiş).</li>
+<li>Mankeni öldür: büyük kan patlaması, yerde lekeler.</li>
+<li>Vuruş sırasında boşluk: dodge combo'yu keser.</li>
+</ol>
+</div>
+<div>
+<p><b>Testler</b> (headless, <code>tools/tests/</code>):</p>
+<ul>
+<li><code>test_cable_rope.gd</code>: uzunluk korunur, zemin, yumuşak uç geride kalır ve yetişir.</li>
+<li><code>test_cable_attack.gd</code>: kablo 2,8 m'deki mankeni vurur, 6 m'dekini vurmaz. Uç kalçaya geri takılır. Sadece blade vuruşu iz bırakır.</li>
+<li><code>test_hit_effects.gd</code>: kan vuranın tersine fışkırır, lekeler yere düşer, öldüren vuruşta efekt büyür, efektler kendini siler.</li>
+<li><code>test_player_combat.gd</code>, <code>test_combo_tracker.gd</code>: pencere, tampon, combo kuralı.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Hocanın sorabileceği sorular</h2>
+<div class="qa">
+<div><b>Neden Godot'nun fiziği değil de Verlet?</b>16 tane RigidBody ve joint sallanıyor, uca hedef vermek zor. Verlet'te nokta = konum, hız = iki konum farkı. Kısıtı da ucu tutmayı da biz yazdık, her satırı açıklayabiliyoruz.</div>
+<div><b>Kırbaç hissi nereden geliyor?</b>Uç hedefe ışınlanmıyor, her adımda aradaki farkın %55'ini kapatıyor. Verlet hızı koruduğu için uç geride kalıyor ve durunca aşıyor. Kablo da %20 bol olduğu için ortası arkadan kavis yapıyor.</div>
+<div><b>Vuruş neden yakından uzaktan aynı değil artık?</b>Kablonun hitbox'ı kutu değil, ucu saran kapsül. Menzil verisi 3-4 m'ye indi. F3 ile kapsülün nerede olduğu görülüyor.</div>
+<div><b>Efektler neden kurbanın içinde değil?</b><code>HitEffects</code> kurbanın Hurtbox sinyalini dinliyor ama patlamayı seviyeye ekliyor. Düşman silinse de kan kalıyor ve hiçbir sistem ötekini tanımıyor.</div>
+<div><b>Combo'yu nasıl genişletirsiniz?</b>Yeni bir <code>AttackData</code> ve silahın <code>chain</code>/<code>links</code> dizisine bir satır. Kod değişmiyor.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 8</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
