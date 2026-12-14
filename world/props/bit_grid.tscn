@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/bit_grid.gd" id="s_bits"]
+[ext_resource type="Material" path="res://world/props/materials/bit_off.tres" id="m_off"]
+[ext_resource type="Material" path="res://world/props/materials/bit_on.tres" id="m_on"]
+[ext_resource type="Material" path="res://world/props/materials/bit_corrupt.tres" id="m_corrupt"]
+
+[node name="BitGrid" type="Node3D"]
+script = ExtResource("s_bits")
+size = Vector2(6, 6)
+corrupt_ratio = 0.25
+off_material = ExtResource("m_off")
+on_material = ExtResource("m_on")
+corrupt_material = ExtResource("m_corrupt")
