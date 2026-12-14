@@ -37,6 +37,12 @@ Değişen `.res` dosyalarını ve `world_navigation.tscn`'i commit'le.
 Hesap sırasında Godot "had to parse RenderingServer meshes at runtime" uyarısı verir. Bu uyarı Godot'un CSG okuyucusundan
 geliyor, ayar "sadece çarpışma şekilleri" olsa da çıkıyor. Sadece hesap betiğinde görünür, oyunda görünmez. Zararsız.
 
+## Düşmanlar haritayı nasıl kullanır
+
+Düşmanlar bu haritada `ai/navigation.gd` (`EnemyNavigation`, 5.2) ile yürür. Kapalı bir kapının arkasındaki hedef
+için `path_not_found` sinyali gelir ve düşman durur; kapı `set_door_open()` ile açılınca aynı hedefe yol bulunur.
+Test: `tools/tests/test_navigation.gd`.
+
 ## Kapılar
 
 Ana harita bütün kapılar **kapalıymış** gibi hesaplanır: her kapı ağzına hesap sırasında görünmez bir engel konur,

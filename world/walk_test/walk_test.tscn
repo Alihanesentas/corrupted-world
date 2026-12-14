@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://cgmyde8jq3kd7" path="res://world/walk_test/walk_player.gd" id="s_player"]
 [ext_resource type="Script" uid="uid://bjfsdswi36n8k" path="res://world/walk_test/walk_test.gd" id="s_test"]
 [ext_resource type="Script" uid="uid://856j01fds35e" path="res://world/walk_test/watcher.gd" id="s_watcher"]
+[ext_resource type="Script" path="res://world/walk_test/follower.gd" id="s_follower"]
+[ext_resource type="Script" path="res://ai/navigation.gd" id="s_navigation"]
 
 [sub_resource type="CapsuleShape3D" id="player_shape"]
 radius = 0.35
@@ -36,6 +38,29 @@ emission_energy_multiplier = 0.3
 
 [sub_resource type="CapsuleMesh" id="watcher_mesh"]
 material = SubResource("watcher_mat")
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="follower_mat"]
+albedo_color = Color(0.3, 0.55, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.55, 1, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="CapsuleMesh" id="follower_mesh"]
+material = SubResource("follower_mat")
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="follower_nose_mesh"]
+material = SubResource("follower_mat")
+size = Vector3(0.15, 0.15, 0.3)
+
+[sub_resource type="CapsuleShape3D" id="follower_shape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="watcher_shape"]
 radius = 0.35
 height = 1.8
 
@@ -88,9 +113,44 @@ script = ExtResource("s_perception")
 target = NodePath("../../WalkPlayer")
 debug_draw = true
 
+[node name="Collision" type="StaticBody3D" parent="Watcher"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Watcher/Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("watcher_shape")
+
+[node name="NavObstacle" type="NavigationObstacle3D" parent="Watcher"]
+radius = 0.6
+height = 1.8
+avoidance_enabled = true
+
 [node name="Cover" type="CSGBox3D" parent="." unique_id=124790510]
 use_collision = true
 size = Vector3(3, 2.5, 0.5)
+
+[node name="Follower" type="CharacterBody3D" parent="." node_paths=PackedStringArray("target") groups=["enemy"]]
+collision_layer = 4
+collision_mask = 263
+script = ExtResource("s_follower")
+target = NodePath("../WalkPlayer")
+
+[node name="Shape" type="CollisionShape3D" parent="Follower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("follower_shape")
+
+[node name="Body" type="MeshInstance3D" parent="Follower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("follower_mesh")
+
+[node name="Nose" type="MeshInstance3D" parent="Follower"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.4)
+mesh = SubResource("follower_nose_mesh")
+
+[node name="EnemyNavigation" type="Node" parent="Follower"]
+script = ExtResource("s_navigation")
+debug_draw = true
 
 [node name="WalkCamera" type="Camera3D" parent="." unique_id=1654261302 node_paths=PackedStringArray("target")]
 fov = 30.0

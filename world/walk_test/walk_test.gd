@@ -6,6 +6,7 @@ extends Node3D
 ## steps while moving, landing, and dodge / attack / interact as stand-ins for dodge, hit, door.
 ## A Watcher with a Perception (5.1) stands north of the start, sweeping toward it, with a cover
 ## wall to hide behind; the info label shows what it sees and hears.
+## A blue Follower with EnemyNavigation (5.2) chases the player on the walk map; F switches it.
 
 const BLOCK := preload("res://world/interactables/pushable_block.tscn")
 
@@ -31,6 +32,10 @@ const BLOCK := preload("res://world/interactables/pushable_block.tscn")
 @export var watcher_offset := Vector3(0, 0, -10)
 @export var cover_offset := Vector3(3, 1.25, -5)
 
+@export_group("Navigation (5.2)")
+## Where the follower starts, from the player start (metres).
+@export var follower_offset := Vector3(-4, 0, 2)
+
 @onready var _world: Node3D = $World
 @onready var _player: WalkTestPlayer = $WalkPlayer
 @onready var _camera: WalkTestCamera = $WalkCamera
@@ -39,6 +44,7 @@ const BLOCK := preload("res://world/interactables/pushable_block.tscn")
 @onready var _watcher: Node3D = $Watcher
 @onready var _perception: Perception = $Watcher/Perception
 @onready var _cover: Node3D = $Cover
+@onready var _follower: WalkTestFollower = $Follower
 
 var _start := Vector3.ZERO
 var _was_on_floor := true
@@ -64,6 +70,7 @@ func _ready() -> void:
 	_watcher.global_position = _start + watcher_offset
 	_watcher.set_base_yaw(PI)
 	_cover.global_position = _start + cover_offset
+	_follower.global_position = _start + follower_offset
 	_perception.noise_heard.connect(_on_watcher_heard)
 
 
@@ -118,4 +125,5 @@ func _on_info_timer_timeout() -> void:
 		+ "visible ahead %.1f m, behind %.1f m\n" % [f.ahead, f.behind] \
 		+ "position %.1f, %.1f, %.1f   on floor: %s   slope %.0f°\n" % [pos.x, pos.y, pos.z, "yes" if _player.is_on_floor() else "no", _player.floor_angle_degrees()] \
 		+ "noise: last %.0f m, %.1f s ago   (move, jump, dodge, attack, interact = door)\n" % [_last_noise_radius, (Time.get_ticks_msec() - _last_noise_msec) / 1000.0] \
-		+ "watcher: suspicion %.2f   sees you: %s   noticed: %s   heard you: %s" % [_perception.suspicion, "yes" if _perception.can_see_target else "no", "YES" if _perception.is_alerted else "no", "never" if _last_heard_msec < 0 else "%.1f s ago" % ((Time.get_ticks_msec() - _last_heard_msec) / 1000.0)]
+		+ "watcher: suspicion %.2f   sees you: %s   noticed: %s   heard you: %s" % [_perception.suspicion, "yes" if _perception.can_see_target else "no", "YES" if _perception.is_alerted else "no", "never" if _last_heard_msec < 0 else "%.1f s ago" % ((Time.get_ticks_msec() - _last_heard_msec) / 1000.0)] \
+		+ "\nfollower (F): %s   speed %.1f m/s   last: %s" % ["on" if _follower.following else "off", _follower.walker.get_speed(), _follower.last_event]

@@ -96,6 +96,15 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   → raycast). Duyma: erişim = ses yarıçapı × hearing_radius / 8, duvar arkasında × 0,5; "enemy"
   grubunun sesleri sayılmaz. `debug_draw` → `PerceptionDebug` (koni, duyma çemberi).
 
+## Navigasyon (5.2)
+- `EnemyNavigation` (Node, `ai/navigation.gd`): düşmanın CharacterBody3D kökünün çocuğu. Kendi
+  `NavigationAgent3D`'sini kurar; gövdeyi o yürütür (yatay hız + ivme, yerçekimi, dönüş, `move_and_slide`).
+  Karar vermez: `go_to(hedef, hız)`, `stop()`, `is_moving()`, `has_arrived()`, `get_speed()` (5.7 animasyon),
+  `apply_knockback(impulse)`; `movement_enabled = false` iken gövdeye dokunmaz (Hit state'i için).
+  Sinyaller `arrived`, `path_not_found` (ulaşılamaz hedef, ör. kapalı kapı: durur), `stuck` (1 sn'de
+  0,3 m'den az ilerleme, 2 yeni yoldan sonra: durur). Havadaki/harita dışı hedef en yakın yürünebilir
+  noktaya gider. Avoidance: Godot RVO; itilebilir kutuda `NavigationObstacle3D`.
+
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
   yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`.

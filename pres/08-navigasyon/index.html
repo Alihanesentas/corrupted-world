@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Navigasyon (EnemyNavigation)</title>
+<meta name="claude:search" content="Dokuz slaytlık Türkçe ders sunumu: bir oyun düşmanının yürüme haritası üzerinde yol bulması, kapalı kapıları aşmaması, RVO ile diğer düşmanlardan kaçınması ve takılınca vazgeçmesi. Üstten görünüm şemaları, takılma zaman çizgisi, ayar tablosu, demo adımları ve olası sorular içeriyor. Koyu terminal renklerinde, ok tuşlarıyla yana kayan slayt destesi; oyun yapay zekâsı navigasyon, pathfinding.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a top-down view of an enemy walking the map on a terminal screen inside the game's computer world
+   PICTURE a dashed path with corners up a corridor, a closed door in red, a block with its obstacle ring
+   COLOUR fixed night palette shared with decks 01-07: ground #0A0F14, ink #E6F1FF, cyan path, gold obstacle, red door, green target
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .zone{font-size:12px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+.tree text{font-family:ui-monospace,Menlo,monospace}
+.dim{color:var(--dim)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Navigasyon: düşman yolunu nasıl buluyor</h1>
+<p class="lede">Görev 5.2 · <code>ai/navigation.gd</code> · sahibi y</p>
+<p>Düşmanı yürüme haritası üstünde bir noktaya yürüten bileşen. Bug yalnızca <strong>"şuraya şu hızla git"</strong> ya da <strong>"dur"</strong> der. Yolu bulmak, kapılardan geçmemek, diğer düşmanlara çarpmamak ve takılınca vazgeçmek bileşenin işi.</p>
+<div class="facts">
+<div class="fact"><b>~64 m</b><span>hub → Memory, 16 sn</span></div>
+<div class="fact"><b>~3 sn</b><span>takılınca vazgeçme</span></div>
+<div class="fact"><b>RVO</b><span>birbirinden kaçınma</span></div>
+<div class="fact"><b class="pass">24/24</b><span>test kontrolü</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 520 430" role="img" aria-label="Üstten görünüm: hub dairesi, kuzeyde Memory koridoru boyunca köşeli bir yol, güneyde kapalı Core kapısı">
+  <rect x="215" y="20" width="90" height="150" fill="#111922" stroke="#22303d"/>
+  <text x="318" y="40" class="lab">koridor → Memory</text>
+  <circle cx="260" cy="270" r="110" fill="#111922" stroke="#22303d"/>
+  <text x="380" y="270" class="lab">hub</text>
+  <rect x="230" y="374" width="60" height="12" fill="#FF2E63"/>
+  <text x="300" y="400" class="lab" fill="#FF2E63">kapalı Core kapısı: yol yok</text>
+  <polyline points="190,320 230,250 255,170 262,60" fill="none" stroke="#2EC5FF" stroke-width="3" stroke-dasharray="7 5"/>
+  <circle cx="230" cy="250" r="4" fill="#2EC5FF"/><circle cx="255" cy="170" r="4" fill="#2EC5FF"/>
+  <text x="80" y="246" class="lab" fill="#2EC5FF">yol köşeleri</text>
+  <circle cx="190" cy="320" r="12" fill="#2EC5FF"/>
+  <text x="110" y="350" class="lab">düşman</text>
+  <rect x="290" y="285" width="22" height="22" fill="#FFD166"/>
+  <circle cx="301" cy="296" r="26" fill="none" stroke="#FFD166" stroke-dasharray="3 4"/>
+  <text x="335" y="315" class="lab" fill="#FFD166">kutu + engel</text>
+  <circle cx="262" cy="52" r="7" fill="#33FF66"/>
+  <text x="275" y="62" class="lab" fill="#33FF66">hedef</text>
+</svg>
+<figcaption>Yol, 1.10'daki yürüme haritasından gelir. Kapalı kapılar haritada boşluktur.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Kim neye karar veriyor</h2>
+<div class="half">
+<figure>
+<svg class="flow" viewBox="0 0 420 330" role="img" aria-label="Bug state'leri go_to ve stop çağırır; EnemyNavigation NavigationAgent3D'den yol alır ve gövdeyi yürütür; sinyaller geri döner">
+  <rect x="20" y="20" width="380" height="54" fill="#111922" stroke="#22303d"/>
+  <text x="34" y="44">Bug state'leri (5.4)</text><text x="34" y="62" class="sub">Patrol, Chase, Return… karar burada</text>
+  <rect x="20" y="138" width="380" height="54" fill="#111922" stroke="#2EC5FF"/>
+  <text x="34" y="162">EnemyNavigation (5.2)</text><text x="34" y="180" class="sub">yürüt, dön, kaçın, takılmayı fark et</text>
+  <rect x="20" y="256" width="180" height="54" fill="#111922" stroke="#22303d"/>
+  <text x="34" y="280">NavigationAgent3D</text><text x="34" y="298" class="sub">yol + RVO</text>
+  <rect x="220" y="256" width="180" height="54" fill="#111922" stroke="#22303d"/>
+  <text x="234" y="280">CharacterBody3D</text><text x="234" y="298" class="sub">move_and_slide</text>
+  <path d="M120 74 V138" stroke="#33FF66" stroke-width="2"/><text x="128" y="110" fill="#33FF66">go_to / stop</text>
+  <path d="M300 138 V74" stroke="#FFD166" stroke-width="2" stroke-dasharray="5 4"/><text x="308" y="110" fill="#FFD166">sinyaller</text>
+  <path d="M110 192 V256 M310 192 V256" stroke="#22303d" stroke-width="2"/>
+</svg>
+</figure>
+<div>
+<ul>
+<li><code>go_to(hedef, hız)</code>, <code>stop()</code>, <code>is_moving()</code>, <code>has_arrived()</code>.</li>
+<li><code>get_speed()</code>: yatay hız. 5.7'de animasyon buna bağlanacak.</li>
+<li><code>apply_knockback(itme)</code> ve <code>movement_enabled</code>: vuruş tepkisi gövdeyi bu bileşenle çakışmadan oynatabilsin.</li>
+<li>Sinyaller: <code>arrived</code>, <code>path_not_found</code>, <code>stuck</code>. Bileşen bunları söyler, ne yapılacağına Bug karar verir.</li>
+<li>Kovalarken Bug <code>go_to</code>'yu her tikte çağırabilir: hedef 0,5 m'den az oynadıysa yol yeniden hesaplanmaz.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Her fizik karesinde</h2>
+<ol>
+<li><strong>Harita hazır mı?</strong> Oyun açılırken harita birkaç kare geç gelir. Hazır değilse sadece yerçekimi.</li>
+<li><strong>Yeni hedef:</strong> haritadaki en yakın noktaya oturtulur. Havada zıplayan oyuncu böylece altındaki zemine çevrilir.</li>
+<li><strong>Ulaşılabilir mi?</strong> İlk karede yolun sonu hedefe yetişmiyorsa (kapalı kapı) → <code>path_not_found</code>, dur.</li>
+<li><strong>Vardı mı?</strong> 0,6 m içindeyse → <code>arrived</code>, dur.</li>
+<li><strong>Yürü:</strong> sonraki yol köşesine doğru istenen hız → RVO bunu "güvenli hıza" çevirir → hız ivmeyle (12 m/s²) yumuşakça değişir → yerçekimi → <code>move_and_slide</code> → gövde yürüdüğü yöne yumuşakça döner.</li>
+<li><strong>Takıldı mı?</strong> Saniyede bir ilerleme ölçülür (aşağıdaki slayt).</li>
+</ol>
+<p class="dim">Dururken de yerçekimi ve yavaşlama çalışır; düşman havada asılı kalmaz, ani durmaz.</p>
+</section>
+
+<section class="slide">
+<h2>Takılma: sonsuza kadar duvara yürümemek</h2>
+<div class="half">
+<figure>
+<svg class="flow" viewBox="0 0 420 220" role="img" aria-label="Zaman çizgisi: duvara varış, 1 saniyede bir kontrol, iki yeni yol denemesi, sonra stuck sinyali">
+  <line x1="20" y1="110" x2="400" y2="110" stroke="#22303d" stroke-width="2"/>
+  <circle cx="40" cy="110" r="6" fill="#33FF66"/><text x="22" y="140" class="sub">yürüyor</text>
+  <circle cx="120" cy="110" r="6" fill="#FFD166"/><text x="98" y="90" class="sub">duvara çarptı</text>
+  <circle cx="200" cy="110" r="6" fill="#2EC5FF"/><text x="176" y="140">1. yeni yol</text>
+  <circle cx="280" cy="110" r="6" fill="#2EC5FF"/><text x="256" y="90">2. yeni yol</text>
+  <circle cx="360" cy="110" r="8" fill="#FF2E63"/><text x="340" y="140" fill="#FF2E63">stuck</text>
+  <text x="140" y="190" class="sub">her nokta arası 1 sn · 0,3 m'den az ilerleme = ilerleme yok</text>
+</svg>
+</figure>
+<div>
+<ul>
+<li>Saniyede bir, son saniyede ne kadar yer değiştirdiğine bakılır.</li>
+<li>0,3 m'den azsa yeni bir yol istenir (belki başka bir düşman yolu kesmişti).</li>
+<li>İki denemeden sonra da ilerleme yoksa <code>stuck</code> sinyali gelir ve düşman durur. Toplam yaklaşık 3 sn.</li>
+<li>Gerçek ilerleme olunca sayaç sıfırlanır; kalabalıkta bir anlık sıkışma yanlış alarm vermez.</li>
+<li>Testte: haritanın bilmediği bir duvar koridoru kapatınca <code>stuck</code> 4,3 sn'de (1 sn yürüme + 3 kontrol) tam bir kez geldi.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Kaçınma: RVO ve kutu engeli</h2>
+<div class="half">
+<figure>
+<svg class="flow" viewBox="0 0 420 240" role="img" aria-label="Karşı karşıya gelen iki düşman RVO ile kenara çekilerek geçiyor">
+  <path d="M30 120 C150 120 170 70 210 70 C250 70 270 120 390 120" fill="none" stroke="#2EC5FF" stroke-width="2.5"/>
+  <path d="M390 128 C270 128 250 178 210 178 C170 178 150 128 30 128" fill="none" stroke="#FFD166" stroke-width="2.5"/>
+  <circle cx="30" cy="120" r="10" fill="#2EC5FF"/><circle cx="390" cy="128" r="10" fill="#FFD166"/>
+  <text x="150" y="215" class="sub">testte 0,7-0,9 m kenara çekildiler, en yakın 1,2 m</text>
+</svg>
+</figure>
+<div>
+<ul>
+<li><strong>RVO</strong> (Reciprocal Velocity Obstacles): her düşman, komşularının hızına bakıp "1 sn içinde çarpışmayacağım" bir hız seçer. İki taraf da yarı yarıya kaçtığı için kafa kafaya gelişte kilitlenmez.</li>
+<li>Godot'nun <code>NavigationAgent3D</code>'sinde yerleşik. Biz istenen hızı veririz, motor güvenli hızı <code>velocity_computed</code> sinyaliyle döndürür.</li>
+<li><strong>İtilebilir kutu</strong> haritada yok (oyuncu onu taşıyor). Kutuya bir <code>NavigationObstacle3D</code> koyduk: düşman onu bir engel gibi görüp etrafından dolanır. Engel olmadan testte düşman kutuya takılıp varamıyor.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Kapılar ve ulaşılamaz hedef</h2>
+<div class="scroll">
+<table>
+<tr><th>Durum</th><th>Ne olur</th><th>Testte</th></tr>
+<tr><td>Hedef Core'da, kapı kapalı</td><td><code>path_not_found</code>, düşman yerinde durur</td><td>0,00 m kıpırdadı</td></tr>
+<tr><td><code>set_door_open(&amp;"HubCoreGate", true)</code></td><td>kapı parçası haritaya eklenir, yol bulunur</td><td>kapıdan geçti (z 17,1)</td></tr>
+<tr><td>Hedef 3 m havada</td><td>altındaki zemine yürür, varır</td><td>0,25 m yakında, yerde</td></tr>
+<tr><td>Oyuncu gizli odada (walk_test)</td><td>"no path" der, durur; oyuncu çıkınca takip yeniden başlar</td><td>Godot'ta denendi</td></tr>
+</table>
+</div>
+<p class="dim">Kapı kararını bileşen vermez: kapı 7.1'de açılınca yürüme haritası değişir, bileşen sadece yeni haritayı kullanır.</p>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<tr><th>Ayar</th><th>Varsayılan</th><th>Etkisi</th></tr>
+<tr><td><code>acceleration</code></td><td>12 m/s²</td><td>kalkış ve duruşun yumuşaklığı (animasyon için düzgün hız)</td></tr>
+<tr><td><code>turn_speed</code></td><td>8</td><td>yürüdüğü yöne dönme hızı</td></tr>
+<tr><td><code>gravity</code></td><td>19,6 m/s²</td><td>oyuncuyla aynı</td></tr>
+<tr><td><code>arrive_distance</code></td><td>0,6 m</td><td>bu kadar yaklaşınca "vardı"</td></tr>
+<tr><td><code>retarget_distance</code></td><td>0,5 m</td><td>bundan az oynayan hedef için yol yeniden hesaplanmaz</td></tr>
+<tr><td><code>avoidance_radius</code></td><td>0,6 m</td><td>diğer düşmanlardan korunan kişisel alan</td></tr>
+<tr><td><code>neighbor_distance</code> / <code>time_horizon</code></td><td>6 m / 1 sn</td><td>kimlere ve ne kadar ileriye bakılacağı</td></tr>
+<tr><td><code>stuck_time</code> / <code>stuck_min_move</code> / <code>stuck_retries</code></td><td>1 sn / 0,3 m / 2</td><td>takılma kontrolü ve vazgeçme</td></tr>
+<tr><td><code>movement_enabled</code></td><td>açık</td><td>kapalıyken gövdeye dokunmaz (vuruş tepkisi)</td></tr>
+<tr><td><code>debug_draw</code></td><td>kapalı</td><td>yolu çizer</td></tr>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><code>world/walk_test/walk_test.tscn</code> → F6. Solda mavi takipçi, ileride kırmızı gözcü.</li>
+<li><strong>F</strong> ile takibi aç. Mavi yol çizgisi oyuncuya uzanır; takipçi 1,5 m'de fren yapıp durur.</li>
+<li><strong>Kaçınma:</strong> gözcünün arkasına geç. Takipçi gözcünün içinden değil, etrafından dolanır. Aynısı siper duvarı ve Memory'deki kutu için.</li>
+<li><strong>Kat:</strong> rampadan üst kata çık; yol rampadan geçer.</li>
+<li><strong>Ulaşılamaz:</strong> gizli odaya gir. Etikette "no path" çıkar, takipçi durur. Odadan çıkınca yeniden takip eder.</li>
+<li><strong>Test:</strong> <code>"$GODOT" --headless --path . --script tools/tests/test_navigation.gd</code> → <span class="pass">24 PASS</span>, ~14 sn.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Yol bulmayı siz mi yazdınız?</b>Yol aramayı (A*) Godot'nun NavigationServer'ı yapıyor; harita bizim hesap betiğimizden (1.10). Bizim yazdığımız: hedefi haritaya oturtma, ulaşılabilirlik kararı, ivmeli yürüme, dönüş, takılma tespiti, knockback ve sinyaller.</div>
+<div><b>Takılmayı nasıl anlıyor?</b>Saniyede bir yer değiştirmeyi ölçüyor. 0,3 m'den azsa yeni yol istiyor, iki denemeden sonra <code>stuck</code> diyor. Gerçek ilerleme sayacı sıfırlıyor.</div>
+<div><b>Neden bileşen gövdeyi yürütüyor?</b>Bug, Worm ve boss aynı hareket kodunu tekrar yazmasın diye. Vuruş tepkisi için <code>movement_enabled</code> ve <code>apply_knockback</code> var.</div>
+<div><b>RVO neden kafa kafaya kilitlenmiyor?</b>İki taraf da kaçınmanın yarısını üstleniyor ("reciprocal"). Testte karşılıklı yürüyen iki düşman yana çekilip geçti, ikisi de vardı.</div>
+<div><b>Kapı kapalıyken neden kapıya kadar gitmiyor?</b>Tasarım kararı: ulaşılamaz hedefte bileşen durup <code>path_not_found</code> veriyor, ne yapılacağına Bug karar veriyor (ör. Return'e dönmek). Bileşen karar vermiyor.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 9</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
