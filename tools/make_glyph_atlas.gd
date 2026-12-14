@@ -1,15 +1,15 @@
 extends SceneTree
 ## Builds the ASCII glyph atlas (stage 2.1): one row per glyph set, drawn with
 ## JetBrains Mono, each row sorted dark -> bright by measured ink. Glyphs whose
-## ink is almost the same as a darker one are dropped, so every kept glyph is a
-## real brightness step (at most GlyphInk.MAX_GLYPHS per row). Saves the PNG
+## ink is almost the same as a darker one are dropped from the long default list,
+## so each of its glyphs is a real brightness step (at most GlyphInk.MAX_GLYPHS). Saves the PNG
 ## and a .txt report next to it. Cells are as wide as one monospace glyph and
 ## LINE_HEIGHT em tall, so a glyph fills its cell like in a terminal.
 ## Opens a window briefly. Run from the repo root:
 ##   "$GODOT" --path . --script tools/make_glyph_atlas.gd -- <res://out.png> [cell_height_px]
 
 const FONT_PATH := "res://assets/fonts/JetBrainsMono-Regular.ttf"
-# Row order = the shader's glyph_row. Order inside a set does not matter: it is measured.
+# Row order = the shader's glyph_row and AsciiStyle.glyph_set. Order inside a set does not matter: it is measured.
 # Every set starts with a space so the darkest cells stay empty.
 const SETS := {
 	# Long ramp: about 90 candidates, measuring keeps the distinct steps.
@@ -24,12 +24,22 @@ const SETS := {
 	"network": " .-~=<>^v",
 	"storage": " .-=[]|#",
 	"core": " .:*%&$#@",
+	# Material sets (AsciiMaterialMap): props look built from their material.
+	"metal": " .,:-=[]#%",
+	"trim": " .-_=|",
+	"chip": " .:+=[]#",
+	"cable": " .-~=:",
+	"glow": " .+*oO@",
+	"pickup": " .'+*$",
 }
 # Cell height in em. Tighter than the font's own line (~1.32 em) so glyphs fill
 # the cell; long descenders such as `$` and `|` lose a pixel or two.
 const LINE_HEIGHT := 1.2
 # Smallest ink gap (share of the cell) between two kept glyphs of a set.
 const MIN_INK_STEP := 0.004
+# Only these long candidate lists are thinned to distinct steps. Hand-picked sets
+# keep every glyph: equal-ink glyphs give the shader's surface variation choices.
+const THINNED_SETS := ["default"]
 # Frames to wait so the viewport has really drawn the labels.
 const WAIT_FRAMES := 6
 
@@ -96,8 +106,10 @@ func _process(_delta: float) -> bool:
 	var kept: Array = []
 	var columns := 0
 	var row := 0
-	for glyphs: String in SETS.values():
-		var order := _distinct_steps(_sorted_by_ink(drawn, glyphs, row))
+	for set_name: String in SETS:
+		var order := _sorted_by_ink(drawn, SETS[set_name], row)
+		if set_name in THINNED_SETS:
+			order = _distinct_steps(order)
 		kept.append(order)
 		columns = maxi(columns, order.size())
 		row += 1

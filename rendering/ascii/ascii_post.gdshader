@@ -74,8 +74,8 @@ uniform float depth_fade : hint_range(0.0, 1.0) = 0.6;
 uniform float edge_threshold : hint_range(0.005, 0.5) = 0.05;
 // Brightness an outline cell gets (1 = brightest glyph).
 uniform float edge_strength : hint_range(0.0, 1.0) = 0.85;
-// Brightness of the outline where two differently tagged assets meet (the front
-// one gets it), so assets stand apart even when they are equally bright.
+// Brightness of the outline where a style with outline on meets another style
+// (the front one gets it), so assets stand apart even when equally bright.
 uniform float tag_edge_strength : hint_range(0.0, 1.0) = 0.9;
 group_uniforms;
 
@@ -182,8 +182,12 @@ void fragment() {
 	float gain = 1.0;
 	float fade = depth_fade;
 	vec3 tag = textureLod(ascii_mask, c_uv, 0.0).rgb;
+	// tag.r * 16 = set + 1, plus 0.5 when the style wants outlines.
+	bool outlined = false;
 	if (use_mask && tag.r > 0.5 / 16.0) {
-		row = clamp(int(round(tag.r * 16.0)) - 1, 0, atlas_rows - 1);
+		float set_code = tag.r * 16.0;
+		row = clamp(int(floor(set_code + 0.1)) - 1, 0, atlas_rows - 1);
+		outlined = fract(set_code + 0.1) > 0.4;
 		gain = tag.g * 2.0;
 		fade = tag.b;
 	}
@@ -206,7 +210,7 @@ void fragment() {
 		float nd = linear_depth(n_uv, INV_PROJECTION_MATRIX);
 		d_max = max(d_max, nd);
 		vec3 n_tag = textureLod(ascii_mask, n_uv, 0.0).rgb;
-		if (use_mask && nd > d && distance(n_tag, tag) > 0.02) {
+		if (outlined && nd > d && distance(n_tag, tag) > 0.02) {
 			tag_edge = true;
 		}
 	}

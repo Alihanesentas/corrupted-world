@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://player/root_motion.gd" id="21_root_motion"]
 [ext_resource type="Script" path="res://combat/vfx/attack_effects.gd" id="22_attack_fx"]
 [ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="23_ascii_tag"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_style.gd" id="24_ascii_style"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -38,6 +39,13 @@ height = 1.5
 [sub_resource type="CapsuleShape3D" id="hurt_shape"]
 radius = 0.4
 height = 1.7
+
+[sub_resource type="Resource" id="ascii_style_player"]
+script = ExtResource("24_ascii_style")
+glyph_set = 3
+brightness = 0.8
+depth_fade = 0.0
+outline = true
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
@@ -161,6 +169,4 @@ body = NodePath("..")
 
 [node name="AsciiTag" type="Node" parent="."]
 script = ExtResource("23_ascii_tag")
-glyph_set = 3
-brightness = 0.8
-depth_fade = 0.0
+style = SubResource("ascii_style_player")

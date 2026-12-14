@@ -11,7 +11,7 @@ var _source: Camera3D
 
 
 func _ready() -> void:
-	_camera.cull_mask = 1 << (AsciiTag.MASK_LAYER - 1)
+	_camera.cull_mask = 1 << (AsciiTwins.MASK_LAYER - 1)
 	_screen.size_changed.connect(_fit_screen)
 	_fit_screen()
 
@@ -38,7 +38,7 @@ func _follow_camera() -> void:
 	if game_camera != _source:
 		_source = game_camera
 		# The game view never needs the twins; skip drawing them there.
-		_source.set_cull_mask_value(AsciiTag.MASK_LAYER, false)
+		_source.set_cull_mask_value(AsciiTwins.MASK_LAYER, false)
 	_camera.global_transform = _source.global_transform
 	_camera.projection = _source.projection
 	_camera.fov = _source.fov

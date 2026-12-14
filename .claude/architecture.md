@@ -71,15 +71,20 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 | # | İsim | Kim |
 |---|---|---|
 | 1 | (varsayılan) | her şey |
-| 20 | ascii_mask | `AsciiTag` ikizleri; sadece ASCII maske kamerası görür (2.6, 15 Ara 2026) |
+| 20 | ascii_mask | `AsciiTwins` ikizleri; sadece ASCII maske kamerası görür (2.6, 15 Ara 2026) |
 
-## ASCII asset etiketi (2.6)
-- `AsciiTag` (Node, `rendering/ascii/ascii_tag.gd`): bir modelin/bölgenin altına konur. `@export glyph_set`
-  (atlas satırı: default, floor, enemy, player, hub, memory, network, storage, core), `brightness` (0-2),
-  `depth_fade` (0-1, 0 = uzaklıkla sönmez). Altındaki MeshInstance3D, MultiMeshInstance3D ve kök CSG
-  şekillerinin ikizini layer 20'ye çizer. En yakın etiket kazanır. Etiketsiz yerler `ascii_post` global ayarıyla.
-- Yeni setler `tools/make_glyph_atlas.gd` `SETS` listesine eklenir; araç tekrar çalıştırılır ve
-  `ascii_post.tscn`'deki `atlas_columns`/`atlas_rows`, `glyph_atlas.txt` raporuna göre güncellenir.
+## ASCII stilleri (2.6)
+- `AsciiStyle` (Resource, `rendering/ascii/ascii_style.gd`): `glyph_set` (atlas satırı: default, floor, enemy,
+  player, hub, memory, network, storage, core, metal, trim, chip, cable, glow, pickup), `brightness` (0-2),
+  `depth_fade` (0-1, 0 = uzaklıkla sönmez), `outline` (başka stille buluştuğu yerde parlak dış çizgi; karakterler açık,
+  zemin plakaları kapalı).
+- **Malzemeye göre** (varsayılan): `rendering/ascii/ascii_materials.tres` (`AsciiMaterialMap`, Material → AsciiStyle).
+  Yeni prop malzemesi buraya bir satır eklenir; prop sahnelerine dokunmak gerekmez.
+- **Asset'e göre** (öncelikli): `AsciiTag` (Node, `@export style`) bir modelin altına konur, altındaki her mesh o stili alır.
+- `AsciiTwins` (`AsciiPost` altında) sahnedeki her mesh'e layer 20'de ikiz verir (stilsizler siyah, örter). Sonradan
+  eklenen mesh'leri `node_added` ile yakalar. MeshInstance3D, MultiMeshInstance3D, kök CSG desteklenir.
+- Yeni set: `tools/make_glyph_atlas.gd` `SETS` sonuna eklenir (en çok 15), araç çalıştırılır, `ascii_post.tscn`
+  `atlas_columns`/`atlas_rows` rapora göre, `AsciiStyle.glyph_set` enum'u aynı sırayla güncellenir.
 
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler).
