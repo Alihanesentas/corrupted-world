@@ -124,7 +124,8 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
-`zoom_in`, `zoom_out`, `pause`, `open_progression`.
+`zoom_in`, `zoom_out`, `pause`, `open_progression`, `debug_hitboxes` (F3: aktif hitbox'ları
+kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.

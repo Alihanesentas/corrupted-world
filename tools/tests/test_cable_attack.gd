@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test for cable hits (4.5): the tip reaches out during the active
-## window, the hit comes from the cable (a dummy at 4 m is hit by the cable,
-## not by the short blade; one at 8 m is not hit at all) and the cable goes
+## window, the hit comes from the cable (a dummy at 2.8 m is hit by the cable,
+## not by the short blade; one at 6 m is not hit at all) and the cable goes
 ## back to its rest length afterwards.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_cable_attack.gd
@@ -71,14 +71,14 @@ func _run() -> void:
 	driver = player.get_node("CableDriver")
 	dummy = DUMMY.instantiate()
 	root.add_child(dummy)
-	dummy.global_position = Vector3(0, 0, 4.0)  # in front, past blade reach
+	dummy.global_position = Vector3(0, 0, 2.8)  # in front, past blade reach (1.8 m)
 	await _frames(60)
 
 	_check("cable hangs at rest length", is_equal_approx(rope.length, driver.rest_length) and not rope.tip_pinned)
 
-	# Blade (left) is too short for a dummy 4 m away.
+	# Blade (left) is too short for a dummy 2.8 m away.
 	await _swing(&"attack_light")
-	_check("blade does not reach 4 m", dummy.hits == 0)
+	_check("blade does not reach 2.8 m", dummy.hits == 0)
 
 	# Cable (right): tip goes out to the hit's reach in the active window.
 	_tap(&"attack_heavy")
@@ -93,13 +93,13 @@ func _run() -> void:
 		pinned_in_window = pinned_in_window or rope.tip_pinned
 	_check("tip is pinned during the hit", pinned_in_window)
 	_check("tip reaches about the hit's reach", absf(farthest - attack.reach) < 0.4)
-	_check("cable hit the dummy at 4 m", dummy.hits == 1 and dummy.last_damage == attack.damage)
+	_check("cable hit the dummy at 2.8 m", dummy.hits == 1 and dummy.last_damage == attack.damage)
 	_check("tip let go after the hit", not rope.tip_pinned)
 	await _frames(45)
 	_check("cable back to rest length", absf(rope.length - driver.rest_length) < 0.05)
 
-	# Out of reach: nothing at 8 m is hit.
-	dummy.global_position = Vector3(0, 0, 8.0)
+	# Out of reach: nothing at 6 m is hit.
+	dummy.global_position = Vector3(0, 0, 6.0)
 	await _frames(5)
 	var hits_before := dummy.hits
 	await _swing(&"attack_heavy")
