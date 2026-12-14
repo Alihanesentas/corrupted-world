@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="ascii_tag"]
+[ext_resource type="Resource" path="res://rendering/ascii/styles/wire.tres" id="ascii_style"]
 [ext_resource type="Script" path="res://combat/cable/cable_rope.gd" id="1_rope"]
 [ext_resource type="Script" path="res://combat/cable/cable_mesh.gd" id="2_mesh"]
 [ext_resource type="Material" path="res://combat/cable/data_cable_mat.tres" id="3_mat"]
@@ -27,3 +29,7 @@ tip_node = NodePath("../TipPlug")
 [node name="TipPlug" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 mesh = SubResource("plug_mesh")
+
+[node name="AsciiTag" type="Node" parent="."]
+script = ExtResource("ascii_tag")
+style = ExtResource("ascii_style")

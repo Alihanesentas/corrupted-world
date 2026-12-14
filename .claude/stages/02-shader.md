@@ -68,6 +68,12 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > karakter/düşmanda (zemin plakalarında ızgara çiziyordu). Çeşitlilik: hedefe `variation` (0.12) payı içindeki glifler
   > arasından dünya konumu hash'i seçer; desen ızgarası ~1 hücre, 2'nin kuvvetine yuvarlı (zoom'da kat kat değişir).
   > **Açık:** x testi; 2.7 performans (maske geçişi çizim sayısını ikiye katlar); y'nin yeni malzemeleri map'e eklenmeli.
+  > **x testi (15 Ara): "çok karanlık; el ve silahlar ayrılmıyor."** Yapıldı: exposure 1.35, gamma 0.8, min_intensity 0.3,
+  > glyph_gain 2.2, derinlik sönmesi 18 → 60 m (kamera 15 m'de olduğu için eskisi hep sönüyordu). Silahlar kendi seti:
+  > `blade` (`' ! | / \ I`) katana'da, `wire` (`~ = + * S`) veri kablosunda; ikisi de `AsciiTag` + dış çizgi, en yakın
+  > etiket oyuncunun setini ezer. Set sınırı 15 → 31 (`SET_STEP 1/32`). Stiller artık dosya: `rendering/ascii/styles/`
+  > (player, enemy, blade, wire); **4.11 envanter silahı gösterirken aynı stil dosyasını kullanmalı** (x: envanterde
+  > silahlar iyi görünsün). Oyuncu brightness 0.6, kapalı bit 0.5 (parlaklık artınca tavana vuruyordu).
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.

@@ -23,7 +23,7 @@ uniform bool use_mask = true;
 // Ink (0..1) of each glyph: x = glyph, y = atlas row, dark -> bright. Built from
 // the atlas by ascii_post.gd, together with the glyph count of every row.
 uniform sampler2D ink_table : filter_nearest;
-uniform int glyph_counts[16];
+uniform int glyph_counts[32];
 // On: pick the glyph whose ink is closest to the cell's brightness.
 // Off: split brightness into equal steps (the old way).
 uniform bool match_ink = true;
@@ -41,7 +41,7 @@ uniform float variation : hint_range(0.0, 0.5) = 0.12;
 // Size of the variation pattern on the surface, in cells.
 uniform float variation_scale : hint_range(0.25, 8.0) = 1.0;
 // Brightens averaged glyphs: small cells make strokes thinner than a pixel.
-uniform float glyph_gain : hint_range(1.0, 3.0) = 1.8;
+uniform float glyph_gain : hint_range(1.0, 3.0) = 2.2;
 
 group_uniforms zoom;
 // Written by camera_rig.gd every frame: the smoothed camera distance in metres.
@@ -58,22 +58,22 @@ uniform float far_rows : hint_range(16.0, 240.0) = 180.0;
 
 group_uniforms brightness;
 // Overall ASCII brightness before the glyph is picked.
-uniform float exposure : hint_range(0.5, 4.0) = 1.0;
+uniform float exposure : hint_range(0.5, 4.0) = 1.35;
 // Below 1 lifts dark models into brighter glyphs.
-uniform float gamma : hint_range(0.3, 1.5) = 1.0;
+uniform float gamma : hint_range(0.3, 1.5) = 0.8;
 // Levels: cells darker than black_point stay empty, white_point and up get the
 // brightest glyph. This keeps empty space black so objects stand out.
 uniform float black_point : hint_range(0.0, 1.0) = 0.06;
 uniform float white_point : hint_range(0.0, 1.0) = 1.0;
 // Dimmest a glyph is drawn, so dark cells still show their shape.
-uniform float min_intensity : hint_range(0.0, 1.0) = 0.15;
+uniform float min_intensity : hint_range(0.0, 1.0) = 0.3;
 // How much of the cell's hue the glyph keeps: 0 = black and white, 1 = full colour.
 uniform float tint_saturation : hint_range(0.0, 1.0) = 0.8;
 
 group_uniforms depth;
 // Metres from the camera where fading starts and where it is full.
-uniform float fade_start = 10.0;
-uniform float fade_end = 45.0;
+uniform float fade_start = 18.0;
+uniform float fade_end = 60.0;
 // How much far cells dim (0 = no fade). Tagged assets use their own value.
 uniform float depth_fade : hint_range(0.0, 1.0) = 0.6;
 // Relative depth jump to a neighbour that counts as an outline (0.05 = 5 %).
@@ -213,10 +213,10 @@ void fragment() {
 	float gain = 1.0;
 	float fade = depth_fade;
 	vec3 tag = textureLod(ascii_mask, c_uv, 0.0).rgb;
-	// tag.r * 16 = set + 1, plus 0.5 when the style wants outlines.
+	// tag.r * 32 = set + 1, plus 0.5 when the style wants outlines (AsciiStyle.code()).
 	bool outlined = false;
-	if (use_mask && tag.r > 0.5 / 16.0) {
-		float set_code = tag.r * 16.0;
+	if (use_mask && tag.r > 0.5 / 32.0) {
+		float set_code = tag.r * 32.0;
 		row = clamp(int(floor(set_code + 0.1)) - 1, 0, atlas_rows - 1);
 		outlined = fract(set_code + 0.1) > 0.4;
 		gain = tag.g * 2.0;

@@ -31,13 +31,16 @@ const SETS := {
 	"cable": " .-~=:",
 	"glow": " .+*oO@",
 	"pickup": " .'+*$",
+	# Weapon sets: they must stand apart from the hand holding them.
+	"blade": " .'`-/\\|!I",
+	"wire": " .,-~=+*S",
 }
 # Cell height in em. Tighter than the font's own line (~1.32 em) so glyphs fill
 # the cell; long descenders such as `$` and `|` lose a pixel or two.
 const LINE_HEIGHT := 1.2
 # Smallest ink gap (share of the cell) between two kept glyphs of a set.
 const MIN_INK_STEP := 0.004
-# Only these long candidate lists are thinned to distinct steps. Hand-picked sets
+# At most 31 sets (AsciiStyle.SET_STEP). Only these long candidate lists are thinned to distinct steps. Hand-picked sets
 # keep every glyph: equal-ink glyphs give the shader's surface variation choices.
 const THINNED_SETS := ["default"]
 # Frames to wait so the viewport has really drawn the labels.

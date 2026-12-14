@@ -75,15 +75,16 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
 ## ASCII stilleri (2.6)
 - `AsciiStyle` (Resource, `rendering/ascii/ascii_style.gd`): `glyph_set` (atlas satırı: default, floor, enemy,
-  player, hub, memory, network, storage, core, metal, trim, chip, cable, glow, pickup), `brightness` (0-2),
+  player, hub, memory, network, storage, core, metal, trim, chip, cable, glow, pickup, blade, wire), `brightness` (0-2),
   `depth_fade` (0-1, 0 = uzaklıkla sönmez), `outline` (başka stille buluştuğu yerde parlak dış çizgi; karakterler açık,
   zemin plakaları kapalı).
 - **Malzemeye göre** (varsayılan): `rendering/ascii/ascii_materials.tres` (`AsciiMaterialMap`, Material → AsciiStyle).
   Yeni prop malzemesi buraya bir satır eklenir; prop sahnelerine dokunmak gerekmez.
 - **Asset'e göre** (öncelikli): `AsciiTag` (Node, `@export style`) bir modelin altına konur, altındaki her mesh o stili alır.
+  Paylaşılan stiller `rendering/ascii/styles/*.tres` (player, enemy, blade, wire); silah/envanter aynı dosyayı kullanır.
 - `AsciiTwins` (`AsciiPost` altında) sahnedeki her mesh'e layer 20'de ikiz verir (stilsizler siyah, örter). Sonradan
   eklenen mesh'leri `node_added` ile yakalar. MeshInstance3D, MultiMeshInstance3D, kök CSG desteklenir.
-- Yeni set: `tools/make_glyph_atlas.gd` `SETS` sonuna eklenir (en çok 15), araç çalıştırılır, `ascii_post.tscn`
+- Yeni set: `tools/make_glyph_atlas.gd` `SETS` sonuna eklenir (en çok 15), araç çalıştırılır (en çok 31 set), `ascii_post.tscn`
   `atlas_columns`/`atlas_rows` rapora göre, `AsciiStyle.glyph_set` enum'u aynı sırayla güncellenir.
 
 ## Group'lar

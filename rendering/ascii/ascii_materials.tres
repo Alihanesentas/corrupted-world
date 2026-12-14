@@ -69,7 +69,7 @@ depth_fade = 0.5
 [sub_resource type="Resource" id="Resource_qwc6i"]
 script = ExtResource("2_mytt8")
 glyph_set = 5
-brightness = 0.8
+brightness = 0.5
 
 [sub_resource type="Resource" id="Resource_e3m7x"]
 script = ExtResource("2_mytt8")

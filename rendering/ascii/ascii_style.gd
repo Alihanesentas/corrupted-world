@@ -3,12 +3,13 @@ extends Resource
 ## How the ASCII pass draws one asset or material: its glyph set, brightness and
 ## depth fade. Used by AsciiTag (per asset) and AsciiMaterialMap (per material).
 
-# Code step per glyph set, so a set survives rounding in the mask (15 sets max, 0 = none).
-const SET_STEP := 1.0 / 16.0
+# Code step per glyph set in the mask (31 sets max, 0 = none). The mask is a
+# float (HDR) target, so half steps for the outline flag stay exact.
+const SET_STEP := 1.0 / 32.0
 
 ## Atlas row (same order as SETS in tools/make_glyph_atlas.gd).
 @export_enum("default", "floor", "enemy", "player", "hub", "memory", "network", "storage", "core",
-		"metal", "trim", "chip", "cable", "glow", "pickup")
+		"metal", "trim", "chip", "cable", "glow", "pickup", "blade", "wire")
 var glyph_set: int = 0
 ## Multiplies the brightness before the glyph is picked.
 @export_range(0.0, 2.0, 0.05) var brightness: float = 1.0

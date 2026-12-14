@@ -52,6 +52,8 @@ func _add_twin(node: GeometryInstance3D) -> void:
 	twin.layers = 1 << (MASK_LAYER - 1)
 	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	twin.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	# Moving procedural meshes (the cable) are never culled by a stale box.
+	twin.extra_cull_margin = node.extra_cull_margin
 	# As a child with no offset it follows every move of the original.
 	node.add_child(twin, false, Node.INTERNAL_MODE_BACK)
 	if node is MeshInstance3D and not node.skeleton.is_empty():
