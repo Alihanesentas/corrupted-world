@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/signal_mast.gd" id="s_mast"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="s_tag"]
+[ext_resource type="Resource" path="res://world/props/styles/network_structure.tres" id="st_net"]
+[ext_resource type="Material" path="res://world/props/materials/net_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/net_dead.tres" id="m_dead"]
+[ext_resource type="Material" path="res://world/props/materials/trim_teal.tres" id="m_glow"]
+[ext_resource type="Material" path="res://world/props/materials/strip_dead.tres" id="m_glow_dead"]
+
+[node name="SignalMast" type="Node3D"]
+script = ExtResource("s_mast")
+body_material = ExtResource("m_body")
+dead_body_material = ExtResource("m_dead")
+glow_material = ExtResource("m_glow")
+dead_glow_material = ExtResource("m_glow_dead")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="AsciiTag" type="Node" parent="Body"]
+script = ExtResource("s_tag")
+style = ExtResource("st_net")
+
+[node name="Glow" type="Node3D" parent="."]

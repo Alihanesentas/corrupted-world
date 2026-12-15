@@ -1,8 +1,229 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/net_floor.tres" id="m_net_floor"]
+[ext_resource type="Material" path="res://world/props/materials/net_dead.tres" id="m_net_dead"]
+[ext_resource type="Material" path="res://world/props/materials/strip_dead.tres" id="m_strip_dead"]
+[ext_resource type="Material" path="res://world/props/materials/trim_teal.tres" id="m_teal"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_dead.tres" id="m_line_dead"]
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="s_tag"]
+[ext_resource type="Resource" path="res://world/props/styles/network_structure.tres" id="st_net"]
+[ext_resource type="PackedScene" path="res://world/props/signal_mast.tscn" id="p_mast"]
+[ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_strip"]
+[ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
+[ext_resource type="Material" path="res://world/props/materials/net_cable_dead.tres" id="m_net_cable_dead"]
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="ConvexPolygonShape3D" id="prism_0_shape"]
+points = PackedVector3Array(0, -2, 0.95, 0.6718, -2, 0.6718, 0.95, -2, 0, 0.6718, -2, -0.6718, 0, -2, -0.95, -0.6718, -2, -0.6718, -0.95, -2, 0, -0.6718, -2, 0.6718, 0, 2, 0.95, 0.6718, 2, 0.6718, 0.95, 2, 0, 0.6718, 2, -0.6718, 0, 2, -0.95, -0.6718, 2, -0.6718, -0.95, 2, 0, -0.6718, 2, 0.6718)
+
+[sub_resource type="BoxShape3D" id="box_1_shape"]
+size = Vector3(2, 1.5, 4)
+
+[sub_resource type="BoxMesh" id="box_1_mesh"]
+size = Vector3(2, 1.5, 4)
+
+[sub_resource type="BoxShape3D" id="trim_0_shape"]
+size = Vector3(2, 0.1, 0.04)
+
+[sub_resource type="BoxShape3D" id="trim_1_shape"]
+size = Vector3(0.04, 0.1, 4)
+
+[sub_resource type="Curve3D" id="CableBridge_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.4, -0.05, 0, -3.6, 2.65, -6.9, -0.35, 0, 0, 0.12, -0.02, 0, -2.5, 2.52, -6.95, 0, 0.18, 0, 0, 0, 0, -2.3, 2.32, -7),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="CableBridgeEast_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.15, -0.03, 0.2, 1.5, 2.65, -7.2, 0, 0.2, 0, 0, 0, 0, 1.25, 2.35, -6.8),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="SnappedLinkWest_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.35, 0, 0, -3.85, 4.1, -5, -0.35, 0, 0, 0.25, -0.05, 0, -2.85, 4.06, -5, 0, 0.6, 0, 0, 0, 0, -2.6, 2.4, -4.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="SnappedLinkEast_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.35, 0, 0, 1.85, 4.1, -5, 0.35, 0, 0, -0.25, -0.05, 0, 0.85, 4.06, -5, 0, 0.6, 0, 0, 0, 0, 0.6, 2.4, -4.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="CablePlatform_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.45, -0.1, 0.21, 4.6, 2.95, -4.95, 0, 0.6, 0, 0.1833, 0, 0.1267, 4.75, 0.06, -4.88, -0.1833, 0, -0.1267, 0, 0, 0, 5.3, 0.06, -4.5),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropPlatformEast_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.21, -0.1, 0, 6.05, 2.95, -6.5, 0, 0.6, 0, 0.3933, 0, 0.2333, 6.12, 0.06, -6.5, -0.3933, 0, -0.2333, 0, 0, 0, 7.3, 0.06, -5.8),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropWallEast_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.27, -0.1, 0, 8.95, 2.8, -3.5, 0, 0.6, 0, -0.2533, 0, -0.2667, 8.86, 0.06, -3.5, 0.2533, 0, 0.2667, 0, 0, 0, 8.1, 0.06, -4.3),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropWallSouth_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, -0.27, -6, 2.8, 9.95, 0, 0.6, 0, 0.2333, 0, -0.2867, -6, 0.06, 9.86, -0.2333, 0, 0.2867, 0, 0, 0, -5.3, 0.06, 9),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="CableEastWall_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0233, 0, 0.3333, 8.8, 0.06, 2.4, -0.0133, 0, -1.2667, 0.0133, 0, 1.2667, 8.66, 0.06, 4.4, -0.03, 0, -0.3, 0, 0, 0, 8.84, 0.06, 6.2),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="CableSouthWall_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.2667, 0, -0.0233, -4.6, 0.06, 9.8, -1, 0, -0.0133, 1, 0, 0.0133, -3, 0.06, 9.66, -0.2333, 0, -0.03, 0, 0, 0, -1.6, 0.06, 9.84),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="CableSouthWallEast_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.25, 0, -0.0233, 1.9, 0.06, 9.82, -1, 0, -0.0067, 1, 0, 0.0067, 3.4, 0.06, 9.68, -0.25, 0, -0.0267, 0, 0, 0, 4.9, 0.06, 9.84),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="CableEastWallNorth_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0233, 0, 0.3, 8.84, 0.06, -2.2, -0.0067, 0, -1.2, 0.0067, 0, 1.2, 8.7, 0.06, -0.4, -0.0267, 0, -0.3, 0, 0, 0, 8.86, 0.06, 1.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.1226, 0, -0.0582, 1.538, 0.06, -1.9409, 0.5049, 0, 0.0378, -0.5049, 0, -0.0378, 0.8026, 0.06, -2.2898, 0.1299, 0, -0.0392, 0, 0, 0, 0.0234, 0.06, -2.0544),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0591, 0, 0.0532, -3.2511, 0.06, -1.2928, 0.0641, 0, -0.2559, -0.0641, 0, 0.2559, -3.6055, 0.06, -0.9737, -0.027, 0, -0.0747, 0, 0, 0, -3.4433, 0.06, -0.5252),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap3_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.1605, 0, 0.0623, -1.753, 0.06, 7.5908, 0.4905, 0, -0.4242, -0.4905, 0, 0.4242, -2.7159, 0.06, 7.9644, 0.0848, 0, -0.1498, 0, 0, 0, -3.2244, 0.06, 8.8634),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap4_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1543, 0, 0.0032, -4.4636, 0.06, -3.1449, -0.5382, 0, -0.2127, 0.5382, 0, 0.2127, -3.5378, 0.06, -3.1257, -0.1148, 0, -0.1031, 0, 0, 0, -2.8489, 0.06, -2.5069),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap5_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0532, 0, 0.0726, 2.5294, 0.06, -2.9223, 0.286, 0, -0.1555, -0.286, 0, 0.1555, 2.2103, 0.06, -2.4868, 0.0898, 0, -0.0052, 0, 0, 0, 1.6713, 0.06, -2.4558),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap6_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0203, 0, -0.0978, -5.0469, 0.06, -0.8808, -0.0534, 0, 0.3721, 0.0534, 0, -0.3721, -5.1684, 0.06, -1.4678, -0.047, 0, 0.0882, 0, 0, 0, -4.8867, 0.06, -1.997),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap7_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0562, 0, 0.0646, 5.6974, 0.06, 3.9891, 0.0834, 0, -0.2979, -0.0834, 0, 0.2979, 5.3602, 0.06, 4.3766, -0.0145, 0, -0.0844, 0, 0, 0, 5.4473, 0.06, 4.8828),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap8_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1015, 0, -0.0031, 3.3655, 0.06, 3.8159, -0.158, 0, -0.1918, 0.158, 0, 0.1918, 3.9746, 0.06, 3.7972, 0.0225, 0, -0.099, 0, 0, 0, 3.8395, 0.06, 4.3915),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap9_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0642, 0, 0.008, 7.2197, 0.06, 5.494, -0.2359, 0, 0.0562, 0.2359, 0, -0.0562, 7.6052, 0.06, 5.5421, -0.0537, 0, 0.0361, 0, 0, 0, 7.9276, 0.06, 5.3253),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap10_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.1457, 0, -0.0735, 3.4907, 0.06, 2.5604, 0.4755, 0, 0.4166, -0.4755, 0, -0.4166, 2.6165, 0.06, 2.1192, 0.0921, 0, 0.1348, 0, 0, 0, 2.0641, 0.06, 1.3106),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap11_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.1344, 0, 0.0822, 7.1407, 0.06, 4.9039, 0.579, 0, -0.2211, -0.579, 0, 0.2211, 6.334, 0.06, 5.3972, 0.155, 0, -0.0283, 0, 0, 0, 5.4038, 0.06, 5.5672),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Scrap12_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1236, 0, 0.0282, -4.6216, 0.06, -2.5714, -0.4841, 0, -0.1471, 0.4841, 0, 0.1471, -3.8799, 0.06, -2.402, -0.1184, 0, -0.0453, 0, 0, 0, -3.1692, 0.06, -2.1302),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
 
 [node name="DeadLink" type="Node3D"]
 
@@ -23,17 +244,17 @@ collision_layer = 1
 [node name="RoomFloor" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 size = Vector3(19, 0.2, 21)
-material = ExtResource("m_floor")
+material = ExtResource("m_net_floor")
 
 [node name="EntryCorridorFloor" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, -0.105, -12)
 size = Vector3(19, 0.2, 4)
-material = ExtResource("m_floor")
+material = ExtResource("m_net_floor")
 
 [node name="ExitPassageFloor" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.105, -12)
 size = Vector3(4, 0.2, 4)
-material = ExtResource("m_floor")
+material = ExtResource("m_net_floor")
 
 [node name="WallNorth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10.25)
@@ -42,7 +263,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
-size = Vector3(19, 0.06, 0.5)
+size = Vector3(19, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="EntryDoorCut" type="CSGBox3D" parent="Geometry/Walls/WallNorth"]
@@ -64,7 +285,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestHigh"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
-size = Vector3(0.5, 0.06, 11)
+size = Vector3(0.08, 0.06, 11)
 material = ExtResource("m_trim")
 
 [node name="WallWestLow" type="CSGBox3D" parent="Geometry/Walls"]
@@ -74,7 +295,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestLow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 9)
+size = Vector3(0.08, 0.06, 9)
 material = ExtResource("m_trim")
 
 [node name="WallEast" type="CSGBox3D" parent="Geometry/Walls"]
@@ -84,7 +305,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 20)
+size = Vector3(0.08, 0.06, 20)
 material = ExtResource("m_trim")
 
 [node name="WallSouth" type="CSGBox3D" parent="Geometry/Walls"]
@@ -94,7 +315,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(19, 0.06, 0.5)
+size = Vector3(19, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="EntryCorridorWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
@@ -104,7 +325,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryCorridorWallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(8.5, 0.06, 0.5)
+size = Vector3(8.5, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="EntryCorridorWallWest" type="CSGBox3D" parent="Geometry/Walls"]
@@ -114,7 +335,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryCorridorWallWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 3)
+size = Vector3(0.08, 0.06, 3)
 material = ExtResource("m_trim")
 
 [node name="EntryCorridorWallEast" type="CSGBox3D" parent="Geometry/Walls"]
@@ -124,7 +345,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryCorridorWallEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 3)
+size = Vector3(0.08, 0.06, 3)
 material = ExtResource("m_trim")
 
 [node name="ExitPassageWallWest" type="CSGBox3D" parent="Geometry/Walls"]
@@ -134,7 +355,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitPassageWallWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 3)
+size = Vector3(0.08, 0.06, 3)
 material = ExtResource("m_trim")
 
 [node name="ExitPassageWallEast" type="CSGBox3D" parent="Geometry/Walls"]
@@ -144,96 +365,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitPassageWallEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
-size = Vector3(0.5, 0.06, 3)
-material = ExtResource("m_trim")
-
-[node name="RouterPillarWest" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, -5)
-radius = 0.95
-height = 4
-sides = 8
-material = ExtResource("m_body")
-
-[node name="RouterPillarEast" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, -5)
-radius = 0.95
-height = 4
-sides = 8
-material = ExtResource("m_body")
-
-[node name="ServerBoxA" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.75, 5)
-size = Vector3(2, 1.5, 4)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBoxA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBoxA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
-material = ExtResource("m_trim")
-
-[node name="ServerBoxB" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.75, 5)
-size = Vector3(2, 1.5, 4)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBoxB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBoxB"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
-material = ExtResource("m_trim")
-
-[node name="ServerBoxC" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.75, 0)
-size = Vector3(2, 1.5, 4)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxC"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxC"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBoxC"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBoxC"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
+size = Vector3(0.08, 0.06, 3)
 material = ExtResource("m_trim")
 
 [node name="RampNW" type="CSGBox3D" parent="Geometry/Ramps"]
@@ -347,3 +479,425 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
 
 [node name="CorridorExitDoor" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -10.25)
+
+[node name="RouterPillarWestCut" type="CSGCylinder3D" parent="Geometry/Floor/RoomFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -5)
+operation = 2
+radius = 0.95
+height = 0.4
+sides = 8
+
+[node name="RouterPillarEastCut" type="CSGCylinder3D" parent="Geometry/Floor/RoomFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -5)
+operation = 2
+radius = 0.95
+height = 0.4
+sides = 8
+
+[node name="ServerBoxACut" type="CSGBox3D" parent="Geometry/Floor/RoomFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 5)
+operation = 2
+size = Vector3(2, 0.4, 4)
+
+[node name="ServerBoxBCut" type="CSGBox3D" parent="Geometry/Floor/RoomFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 5)
+operation = 2
+size = Vector3(2, 0.4, 4)
+
+[node name="ServerBoxCCut" type="CSGBox3D" parent="Geometry/Floor/RoomFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+operation = 2
+size = Vector3(2, 0.4, 4)
+
+[node name="Dress" type="Node3D" parent="."]
+
+[node name="StructureColliders" type="StaticBody3D" parent="Dress"]
+collision_mask = 0
+
+[node name="RouterPillarWest" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, -5)
+shape = SubResource("prism_0_shape")
+
+[node name="RouterPillarEast" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, -5)
+shape = SubResource("prism_0_shape")
+
+[node name="ServerBoxA" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.75, 5)
+shape = SubResource("box_1_shape")
+
+[node name="ServerBoxB" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.75, 5)
+shape = SubResource("box_1_shape")
+
+[node name="ServerBoxC" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.75, 0)
+shape = SubResource("box_1_shape")
+
+[node name="EdgeTrim1" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.45, 2.98)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim2" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.45, 7.02)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim3" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.02, 1.45, 5)
+shape = SubResource("trim_1_shape")
+
+[node name="EdgeTrim4" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 1.45, 5)
+shape = SubResource("trim_1_shape")
+
+[node name="EdgeTrim5" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.45, 2.98)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim6" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.45, 7.02)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim7" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 1.45, 5)
+shape = SubResource("trim_1_shape")
+
+[node name="EdgeTrim8" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 1.45, 5)
+shape = SubResource("trim_1_shape")
+
+[node name="EdgeTrim9" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.45, -2.02)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim10" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.45, 2.02)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim11" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.98, 1.45, 0)
+shape = SubResource("trim_1_shape")
+
+[node name="EdgeTrim12" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.02, 1.45, 0)
+shape = SubResource("trim_1_shape")
+
+[node name="Structures" type="Node3D" parent="Dress"]
+
+[node name="Bodies" type="Node3D" parent="Dress/Structures"]
+
+[node name="AsciiTag" type="Node" parent="Dress/Structures/Bodies"]
+script = ExtResource("s_tag")
+style = ExtResource("st_net")
+
+[node name="ServerBoxA" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.75, 5)
+mesh = SubResource("box_1_mesh")
+material_override = ExtResource("m_net_dead")
+
+[node name="ServerBoxB" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.75, 5)
+mesh = SubResource("box_1_mesh")
+material_override = ExtResource("m_net_dead")
+
+[node name="ServerBoxC" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.75, 0)
+mesh = SubResource("box_1_mesh")
+material_override = ExtResource("m_net_dead")
+
+[node name="EdgeTrims" type="Node3D" parent="Dress/Structures"]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_strip_dead")
+transforms = Array[Transform3D]([Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, -2, 1.45, 2.98), Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, -2, 1.45, 7.02), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, -3.02, 1.45, 5), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, -0.98, 1.45, 5), Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 2, 1.45, 2.98), Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 2, 1.45, 7.02), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, 0.98, 1.45, 5), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, 3.02, 1.45, 5), Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 6, 1.45, -2.02), Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 6, 1.45, 2.02), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, 4.98, 1.45, 0), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, 7.02, 1.45, 0)])
+
+[node name="Masts" type="Node3D" parent="Dress"]
+
+[node name="RouterPillarWest" parent="Dress/Masts" instance=ExtResource("p_mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -5)
+lit = false
+mast_height = 4
+
+[node name="RouterPillarEast" parent="Dress/Masts" instance=ExtResource("p_mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -5)
+lit = false
+mast_height = 4
+
+[node name="DataPath" type="Node3D" parent="Dress"]
+
+[node name="CorridorWest" parent="Dress/DataPath" instance=ExtResource("p_strip")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13, 0, -12)
+
+[node name="Traces" parent="Dress/DataPath/CorridorWest"]
+material = ExtResource("m_teal")
+
+[node name="Pads" parent="Dress/DataPath/CorridorWest"]
+material = ExtResource("m_teal")
+
+[node name="Vias" parent="Dress/DataPath/CorridorWest"]
+material = ExtResource("m_teal")
+
+[node name="CorridorEast" parent="Dress/DataPath" instance=ExtResource("p_strip")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.5, 0, -12)
+
+[node name="Traces" parent="Dress/DataPath/CorridorEast"]
+material = ExtResource("m_teal")
+
+[node name="Pads" parent="Dress/DataPath/CorridorEast"]
+material = ExtResource("m_teal")
+
+[node name="Vias" parent="Dress/DataPath/CorridorEast"]
+material = ExtResource("m_teal")
+
+[node name="RoomLit" parent="Dress/DataPath" instance=ExtResource("p_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -7.5)
+
+[node name="Traces" parent="Dress/DataPath/RoomLit"]
+material = ExtResource("m_teal")
+
+[node name="Pads" parent="Dress/DataPath/RoomLit"]
+material = ExtResource("m_teal")
+
+[node name="Vias" parent="Dress/DataPath/RoomLit"]
+material = ExtResource("m_teal")
+
+[node name="RoomDead" parent="Dress/DataPath" instance=ExtResource("p_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
+
+[node name="Traces" parent="Dress/DataPath/RoomDead"]
+material = ExtResource("m_strip_dead")
+
+[node name="Pads" parent="Dress/DataPath/RoomDead"]
+material = ExtResource("m_strip_dead")
+
+[node name="Vias" parent="Dress/DataPath/RoomDead"]
+material = ExtResource("m_strip_dead")
+
+[node name="Signal" parent="Dress/DataPath/RoomDead"]
+visible = false
+
+[node name="BrokenCables" type="Node3D" parent="Dress"]
+
+[node name="CableBridge" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("CableBridge_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="CableBridgeEast" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("CableBridgeEast_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="SnappedLinkWest" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("SnappedLinkWest_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="SnappedLinkEast" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("SnappedLinkEast_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="CablePlatform" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("CablePlatform_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="DropPlatformEast" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("DropPlatformEast_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="DropWallEast" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("DropWallEast_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="DropWallSouth" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("DropWallSouth_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="CableEastWall" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("CableEastWall_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="CableSouthWall" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("CableSouthWall_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="CableSouthWallEast" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("CableSouthWallEast_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="CableEastWallNorth" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("CableEastWallNorth_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap1" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap2" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap3" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap3_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap4" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap4_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap5" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap5_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap6" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap6_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap7" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap7_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap8" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap8_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap9" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap9_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap10" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap10_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap11" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap11_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[node name="Scrap12" parent="Dress/BrokenCables" instance=ExtResource("p_cable")]
+curve = SubResource("Scrap12_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable_dead")
+line_material = ExtResource("m_line_dead")
+
+[editable path="Dress/DataPath/CorridorWest"]
+
+[editable path="Dress/DataPath/CorridorEast"]
+
+[editable path="Dress/DataPath/RoomLit"]
+
+[editable path="Dress/DataPath/RoomDead"]

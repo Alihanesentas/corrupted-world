@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Network ve ölü bağlantı odası giydirmesi</title>
+<meta name="claude:search" content="On slaytlık Türkçe ders sunumu: gri kutulardan oluşan bir oyun bölgesinin sinyal kuleleri, veri hatları ve kablolarla teal renkli bir ağ bölgesine dönüştürülmesi ve yanındaki kopuk bağlantı odasının sönük gösterilmesi. Üstten bölge şeması, çarpışmayı ayırma yöntemi, ASCII filtresi altında ölçülen parlaklık sırası, sinyal direği kodu, doğrulama sonuçları, ayar tablosu, demo adımları ve olası sorular. Koyu terminal renklerinde, ok tuşlarıyla yana kayan slayt destesi; seviye tasarımı, çarpışma, yürüme haritası.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a top-down map of a network room still carrying signal, with a cut line leading into a dead room
+   PICTURE the plus-shaped upper floor, five masts, the landmark in a corner, teal data paths that go grey after a cut
+   COLOUR fixed night palette shared with decks 01-12: ground #0A0F14, ink #E6F1FF, teal live signal, grey dead parts, gold labels, green player, red enemies
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; map large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166;--teal:#5F8A8B;--tealhi:#8FD3D4;--dead:#3A4A4D}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--tealhi);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:30px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Network: sinyal hâlâ akıyor</h1>
+<p class="lede">Görev 1.7, bölge giydirme. Network'ün gri kutuları teal ağ yapısına döndü. Yanındaki ölü bağlantı odasında hat kopuyor ve sönüyor.</p>
+<p>Çarpışma, geçit genişlikleri ve marker'lar <b>aynı kaldı</b>. Değişen tek şey görünüş.</p>
+<div class="facts">
+<div class="fact"><b>1</b><span>yeni parça (sinyal direği)</span></div>
+<div class="fact"><b>15</b><span>yapı CSG'den ayrıldı</span></div>
+<div class="fact"><b>0</b><span>çarpışma farkı (ışın testi)</span></div>
+<div class="fact"><b>194</b><span>test kontrolü geçti</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 360 540" role="img" aria-labelledby="map-t map-d">
+<title id="map-t">Network ve ölü bağlantı odası, üstten</title>
+<desc id="map-d">Artı biçimli üst kat, beş sinyal direği, kuzeydoğu köşesinde landmark kulesi. Teal veri hatları köprü altlarından merkeze akıyor, biri güney duvardaki gizli geçitten ölü bağlantı odasına giriyor; odada kesilip griye dönüyor. Odada iki sönük direk, üç sönük sunucu kutusu ve dört kopuk kablo var.</desc>
+<rect x="20" y="10" width="320" height="320" fill="#0B0F11" stroke="#22303d" stroke-width="2"/>
+<text x="28" y="26" class="sub">NETWORK  41 × 41 m</text>
+<g fill="#1d2a2c" stroke="#5F8A8B" stroke-width="1.5">
+<rect x="148" y="138" width="64" height="64"/>
+<rect x="156" y="42" width="48" height="48"/>
+<rect x="260" y="146" width="48" height="48"/>
+<rect x="156" y="250" width="48" height="48"/>
+<rect x="292" y="258" width="16" height="32"/>
+</g>
+<g fill="#14201f" stroke="#22303d">
+<rect x="166.4" y="90" width="27.2" height="48"/>
+<rect x="212" y="156.4" width="48" height="27.2"/>
+<rect x="166.4" y="202" width="27.2" height="48"/>
+<rect x="166.4" y="10" width="27.2" height="32"/>
+</g>
+<text x="180" y="174" text-anchor="middle" class="lab">merkez</text>
+<text x="180" y="70" text-anchor="middle" class="sub">router</text>
+<text x="284" y="174" text-anchor="middle" class="sub">router</text>
+<text x="180" y="278" text-anchor="middle" class="sub">router</text>
+<g stroke="#8FD3D4" stroke-width="3" stroke-dasharray="3 3" fill="none">
+<path d="M180 98 V130"/><path d="M220 170 H252"/><path d="M180 210 V242"/><path d="M52 294 V326"/>
+</g>
+<g fill="#5F8A8B" stroke="#8FD3D4" stroke-width="1.5">
+<circle cx="236" cy="114" r="7.6"/><circle cx="236" cy="226" r="7.6"/><circle cx="124" cy="226" r="7.6"/><circle cx="292" cy="58" r="7.6"/><circle cx="68" cy="232.4" r="7.6"/>
+</g>
+<rect x="306" y="16" width="28" height="28" fill="none" stroke="#FFD166" stroke-width="2"/>
+<circle cx="320" cy="30" r="4" fill="#FFD166" class="pulse"/>
+<text x="300" y="56" text-anchor="end" class="lab" fill="#FFD166">landmark</text>
+<rect x="44" y="326" width="16" height="8" fill="#0A0F14"/>
+<text x="64" y="318" class="lab">gizli duvar</text>
+<rect x="36" y="330" width="152" height="32" fill="#0B0F11" stroke="#22303d"/>
+<rect x="224" y="330" width="32" height="32" fill="#0B0F11" stroke="#22303d"/>
+<rect x="108" y="362" width="144" height="160" fill="#0B0F11" stroke="#22303d" stroke-width="2"/>
+<text x="114" y="536" class="sub">ÖLÜ BAĞLANTI  18 × 20 m</text>
+<g stroke="#8FD3D4" stroke-width="3" stroke-dasharray="3 3" fill="none">
+<path d="M60 346 H92"/><path d="M136 346 H168"/><path d="M172 366 V398"/>
+</g>
+<g stroke="#3A4A4D" stroke-width="3" stroke-dasharray="3 3" fill="none"><path d="M172 418 V450"/></g>
+<text x="178" y="412" class="lab" fill="#FF2E63">kesik</text>
+<g fill="#1a2224" stroke="#3A4A4D" stroke-width="1.5">
+<circle cx="148" cy="402" r="7.6"/><circle cx="196" cy="402" r="7.6"/>
+<rect x="156" y="466" width="16" height="32"/><rect x="188" y="466" width="16" height="32"/><rect x="220" y="426" width="16" height="32"/>
+</g>
+<g stroke="#6B7C80" stroke-width="1.6" fill="none">
+<path d="M151 386 q6 4 14 2"/><path d="M217 403 q2 3 5 2"/><path d="M249.6 437 q-2 12 0 23"/><path d="M143 519.6 q12 -2 24 0"/>
+</g>
+<text x="240" y="480" class="lab">24 kopuk kablo</text>
+</svg>
+<figcaption>Üstten şema, ölçekli (1 m = 8 px). Teal hat yanık, gri hat sönük.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem: gri kutuda kimlik yok</h2>
+<div class="half">
+<div>
+<p>1.6'da Network yalnızca ölçüsü doğru gri kutulardan oluşuyordu. Oyuncu bölgeyi Memory'den ayıramıyordu. Sanat yönü (1.1) Network için şunu istiyor: <b>teal, <code>&lt; &gt; = -</code> glifleri, "sinyal hâlâ akıyor"</b>.</p>
+<p>Aynı anda bozulmaması gerekenler:</p>
+<ul>
+<li>Çarpışma ve geçit genişlikleri (düşman yolları, 2 m geçitler)</li>
+<li>Marker'lar (spawn, sürü evi, router noktaları)</li>
+<li>Parlaklık sırası: <b>zemin &lt; sönük kablo ve hat &lt; yapı &lt; canlı kablo ve şerit &lt; oyuncu ve düşmanlar</b>, ASCII filtresi altında ölçülerek</li>
+</ul>
+</div>
+<div class="steps">
+<div class="step"><i>1</i><div><b>Malzeme + glif stili</b><br><span class="dim">5 malzeme, 1 AsciiStyle, filtre altında ölçüldü</span></div></div>
+<div class="step"><i>2</i><div><b>Sinyal direği</b><br><span class="dim">tek yeni parça, yanık / sönük</span></div></div>
+<div class="step"><i>3</i><div><b>Network</b><br><span class="dim">yapılar CSG'den ayrıldı, veri hatları, 58 kablo, landmark</span></div></div>
+<div class="step"><i>4</i><div><b>Ölü bağlantı odası</b><br><span class="dim">kesik hat, sönük direkler, 24 kopuk kablo</span></div></div>
+<div class="step"><i>5</i><div><b>Doğrulama</b><br><span class="dim">ışın karşılaştırma, marker, yürüme haritası, testler</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Yapıları CSG'den ayırmak</h2>
+<div class="two">
+<div>
+<p>ASCII filtresi bir glif setini <code>AsciiTag</code> ile <b>ayrı bir mesh'e</b> verebiliyor. Bölgenin CSG'si ise tek bir mesh olarak çiziliyor. CSG içindeki bir kutuya etiket koymak işe yaramaz.</p>
+<p>Bu yüzden her yapı ikiye ayrıldı (Memory'deki <code>SlabColliders</code> yöntemi):</p>
+<ul>
+<li><b>Çarpışma</b>: <code>Dress/StructureColliders</code> (StaticBody3D, layer 1), eski konum ve ölçüde. Sütunlarda aynı 8 kenarlı prizma.</li>
+<li><b>Görünüş</b>: <code>Dress/Structures/Bodies</code>, tek bir <code>AsciiTag</code> hepsine <code>network</code> glifini verir.</li>
+<li><b>Kenar şeritleri</b>: etiketin dışında, <code>trim_teal</code>. Eski CSG şeritleri 2-4 cm taşıyordu; onlar da çarpışma olarak korundu.</li>
+<li><b>Zemine delik</b>: yapının ayak izinde CSG çıkarma. Eski birleşim kutu altındaki zemini siliyordu; delik olmasa yürüme haritası kutuların içinde zemin buluyordu.</li>
+</ul>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 520 300" role="img" aria-labelledby="split-t">
+<title id="split-t">Bir router'ın önce ve sonra düğüm ağacı</title>
+<rect x="10" y="20" width="200" height="120" fill="#111922" stroke="#22303d"/>
+<text x="22" y="44">Geometry (CSG)</text>
+<text x="34" y="70" class="sub">└ Platforms</text>
+<text x="46" y="94">  └ RouterEast</text>
+<text x="58" y="118" class="sub">    └ EdgeTrim × 4</text>
+<text x="10" y="164" class="sub">önce: çarpışma + görünüş tek parça</text>
+<path d="M214 80 H262" stroke="#9FB3C8" stroke-width="2" marker-end="url(#a)"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#9FB3C8"/></marker></defs>
+<rect x="270" y="10" width="240" height="78" fill="#111922" stroke="#5F8A8B"/>
+<text x="282" y="32">StructureColliders</text>
+<text x="294" y="54" class="sub">RouterEast  BoxShape3D 6×3×6</text>
+<text x="294" y="74" class="sub">EdgeTrim1..19  ince kutular</text>
+<rect x="270" y="100" width="240" height="78" fill="#111922" stroke="#8FD3D4"/>
+<text x="282" y="122">Structures/Bodies</text>
+<text x="294" y="144" class="sub">AsciiTag → network glifi</text>
+<text x="294" y="164" class="sub">RouterEast  BoxMesh + net_body</text>
+<rect x="270" y="190" width="240" height="44" fill="#111922" stroke="#22303d"/>
+<text x="282" y="217">EdgeTrims + Ports  trim_teal</text>
+<rect x="270" y="246" width="240" height="44" fill="#111922" stroke="#22303d"/>
+<text x="282" y="273">RegionFloor/RouterEastCut</text>
+<text x="10" y="200" class="sub">sonra: aynı çarpışma,</text>
+<text x="10" y="220" class="sub">ayrı ve etiketli görünüş</text>
+</svg>
+<figcaption>Değişikliği tekrar çalıştırılabilir bir dönüştürme betiği yaptı: ölçüler elle kopyalanmadı, eski CSG değerlerinden okundu.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Glif ve parlaklık: ekranda ölçülür</h2>
+<div class="half">
+<div>
+<p>Yapılar atlastaki hazır <code>network</code> setini (<code>&nbsp;.-~=&lt;&gt;^v</code>) kullanıyor. Stil dosyası: <code>world/props/styles/network_structure.tres</code>. Atlasa ve malzeme eşlemesine dokunulmadı.</p>
+<p>Stil çarpanı 0,55 iken yapılar filtre altında zeminle aynı çıktı (0,046'ya 0,040). Kural <b>ekranda ölçülen sıra</b> olarak kondu: çarpan 0,8. Oyuncunun çarpanı 0,6, ama o çok daha parlak bir modele uygulanıyor.</p>
+<p class="dim">Ölçüm: oyunun kamerası, gerçek Network zemini; nesnenin <b>tam doldurduğu</b> glif hücrelerinin ortalaması. Değerler filtre altında 0-1 arası parlaklık. Kablolar 6 cm kalın: daha incesi (2,2 cm) hiçbir hücreyi doldurmuyordu.</p>
+<p class="dim">4 cm'lik veri hatları çoğu açıda bir hücreyi tam doldurmuyor; malzeme karosunda <code>trim_teal</code> 0,163, <code>strip_dead</code> 0,08 (aynı karoda zemin 0,041, yapı 0,117).</p>
+</div>
+<div class="bars" aria-label="Filtre altında ölçülen parlaklık">
+<div class="bar"><span>zemin net_floor</span><div class="track"><span style="width:16%;background:#3A4A4D;color:var(--ink)">0,072</span></div></div>
+<div class="bar"><span>sönük kablo</span><div class="track"><span style="width:25%;background:#3A4A4D;color:var(--ink)">0,10-0,12</span></div></div>
+<div class="bar"><span>yapı (etiketli)</span><div class="track"><span style="width:30%;background:#5F8A8B">0,131</span></div></div>
+<div class="bar"><span>canlı kablo</span><div class="track"><span style="width:50%;background:#8FD3D4">0,19-0,24</span></div></div>
+<div class="bar"><span>oyuncu</span><div class="track"><span style="width:71%;background:#33FF66">0,31</span></div></div>
+<div class="bar"><span>Worm / Bug</span><div class="track"><span style="width:100%;background:#FF2E63">0,42-0,44</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Sinyal direği: tek yeni parça</h2>
+<div class="half">
+<div>
+<p><code>world/props/signal_mast.tscn</code> + <code>signal_mast.gd</code> (<code>@tool</code>). Parçaları betik kurar ve sahneye kaydetmez; Memory'deki <code>repeat_mesh.gd</code> gibi.</p>
+<ul>
+<li><code>Body</code>: taban, yaka, direk, halkalar, çanak. Altındaki <code>AsciiTag</code> network glifini verir.</li>
+<li><code>Glow</code>: tepe lambası + 3 şerit. Etiket dışında, kendi glifinde.</li>
+<li><code>lit = false</code>: gövde <code>net_dead</code>, ışıklar <code>strip_dead</code>. Ölü odadaki router'lar ayrı parça olmadan böyle yapıldı.</li>
+<li>Kendi çarpışması yok. Taban yarıçapı 0,9 m, eski sütunun 0,95 m'lik prizmasının içinde.</li>
+</ul>
+</div>
+<pre><span class="c"># signal_mast.gd (kısaltılmış)</span>
+@export var lit: bool = true:
+	set(value):
+		lit = value
+		_rebuild()
+
+func _rebuild() -> void:
+	...
+	var body_mat := body_material if lit else dead_body_material
+	var glow_mat := glow_material if lit else dead_glow_material
+	_add(_body, _cylinder(0.12, 0.18, top - 0.6), ..., body_mat)
+	for i in ring_count:
+		var y := lerpf(1.4, top - 1.0, (i + 1.0) / (ring_count + 1.0))
+		_add(_body, _torus(0.5, 0.58), Vector3(0, y, 0), body_mat)
+	_add(_glow, _cylinder(0.11, 0.11, 0.3), Vector3(0, top + 0.15, 0), glow_mat)
+
+<span class="c"># internal child: rebuilt on load, never saved</span>
+holder.add_child(part, false, Node.INTERNAL_MODE_BACK)</pre>
+</div>
+</section>
+
+<section class="slide">
+<h2>Ölü bağlantı odası: hat kopuyor</h2>
+<div class="half">
+<div>
+<p>Network'te gizli duvara akan teal hat, giriş koridoru boyunca yanık devam eder. Kapıdan köprünün altına girer. <b>Odanın ortasında 2,5 m'lik bir kesik</b> var, sonra hat <code>strip_dead</code> ile söner ve içindeki sinyal paketleri kaybolur.</p>
+<ul>
+<li>İki router sütunu → sönük sinyal direği. Pas yok (pas karantinanın ve Worm'ların işareti), sadece ışımasız koyu teal.</li>
+<li>Sunucu kutuları <code>net_dead</code>, kenar şeritleri sönük.</li>
+<li>Mimari şeritler <code>trim_dim</code> kaldı: gri oda, teal Network'le zıt.</li>
+</ul>
+</div>
+<div>
+<p><b>24 kopuk kablo</b>, hepsi çarpışmasız ve ışımasız (<code>net_cable_dead</code>):</p>
+<ul>
+<li>12 kısa parça yerde dağınık, 4'ü duvar diplerinde</li>
+<li>4'ü platform ya da duvar kenarından inip yerde biter</li>
+<li>4'ü havada: bir ucu köprü altına ya da direk tepesine bağlı, <b>kopuk ucu dikey sarkar</b>, en alçak nokta 2,3 m. İkisi iki sönük router arasındaki kopmuş bağlantı.</li>
+</ul>
+<p>Network'te 58 canlı kablo (<code>net_cable</code>, hafif teal): yerde 36 (demetler, duvar dipleri, yapı araları), asılı 22. Asılı kabloların <b>iki ucu da bağlı</b>: köprü altı, yapı ya da duvar yüzü, direk tepesi, zemin.</p>
+<p>Denetim iki aşamalı. Yerleşim betiği her kabloyu geçit, rampa, kapı ağzı, köprü üstü, router noktası ve marker alanlarına karşı denetledi. Fizik betiği kurulmuş eğrinin her noktasını sınadı: çarpışma içinde değil, 2,2 m altı yalnız yüzeye yaslı. Bağlı uçların yüzeye uzaklığı −2 ile 0 cm arasında. Sonuç: <span class="pass">0 sorun</span>.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Doğrulama</h2>
+<div class="half">
+<div>
+<p><b>Çarpışma.</b> main'deki ve yeni sahne yan yana yüklendi. Yukarıdan aşağı ve bölgenin iki ucundan yatay ışınlar atıldı, ilk çarpma noktası karşılaştırıldı.</p>
+<ul>
+<li>Network: 175.916 ışın. Kalan 34 fark köprünün <i>içinden</i> başlayan ışınlar (ölçüm hatası).</li>
+<li>Ölü bağlantı: 120.416 ışın, <span class="pass">0 fark</span>.</li>
+<li>Bilinçli tek fark: 3,5 m'lik duvar tepesindeki şerit 50 cm'den 8 cm'e indi (Memory'deki gibi). Oraya kimse çıkamıyor.</li>
+</ul>
+<p><b>Marker'lar</b> main ile birebir aynı: Network 11, ölü bağlantı 9.</p>
+<p><b>Yürüme haritası</b> betikle yeniden hesaplandı. İlk hesapta iki tuzak çıktı: kutuların içinde zemin (zemine delikle çözüldü) ve landmark kaidesinin tepesi (0,4 m) ada oldu (<code>NavigationObstacle3D</code> ile oyuldu).</p>
+</div>
+<div class="scroll">
+<table>
+<thead><tr><th>Test</th><th>Sonuç</th></tr></thead>
+<tbody>
+<tr><td><code>test_navmesh</code></td><td class="pass">58 / 58</td></tr>
+<tr><td><code>test_navigation</code></td><td class="pass">28 / 28</td></tr>
+<tr><td><code>test_bug</code></td><td class="pass">35 / 35</td></tr>
+<tr><td><code>test_worm</code></td><td class="pass">45 / 45</td></tr>
+<tr><td><code>test_alarm</code></td><td class="pass">28 / 28</td></tr>
+</tbody>
+</table>
+<p class="dim" style="margin-top:12px"><code>test_navmesh</code> üst katları ve 2 m geçidi artık yeni collider düğümlerinden okuyor. Kontroller ve eşikler aynı.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Yer</th><th>Değer</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>SignalMast</code></td><td><code>lit</code></td><td>Yanık (teal) ya da sönük direk</td></tr>
+<tr><td><code>SignalMast</code></td><td><code>ring_count</code>, <code>mast_height</code>, <code>base_radius</code></td><td>Halka sayısı, boy, taban (çarpışma kutusunun içinde kalmalı)</td></tr>
+<tr><td><code>SignalMast</code></td><td>4 malzeme</td><td>Yanık/sönük gövde ve ışık malzemeleri</td></tr>
+<tr><td><code>network_structure.tres</code></td><td><code>brightness</code> 0,8 · <code>bold</code> 0,4</td><td>Yapıların filtre altındaki parlaklığı ve çizgi kalınlığı</td></tr>
+<tr><td><code>net_floor</code> / <code>net_body</code> / <code>net_dead</code></td><td>albedo</td><td>Zemin (#0B0F11), canlı ve sönük gövde tonu</td></tr>
+<tr><td><code>floor_strip</code> (Traces, Pads, Vias)</td><td><code>material</code></td><td><code>trim_teal</code> yanık hat, <code>strip_dead</code> sönük hat; <code>Signal</code> gizlenince paket kalmaz</td></tr>
+<tr><td><code>cable</code></td><td><code>curve</code>, <code>radius</code> 0,06, <code>body_material</code>, <code>line_material</code></td><td>Kablonun yolu ve kalınlığı; <code>net_cable</code> canlı, <code>net_cable_dead</code> + <code>cable_line_dead</code> sönük</td></tr>
+<tr><td><code>LandmarkTower/NavBlocker</code></td><td><code>affect_navigation_mesh</code></td><td>Kaide tepesini yürüme haritasından oyar, kaçınma kapalı</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<div class="steps">
+<div class="step"><i>1</i><div>Network'e gir. Kuzeydoğu köşesindeki <b>landmark kulesi</b> bölgenin her yerinden görünür.</div></div>
+<div class="step"><i>2</i><div>Köprülerin altından yürü. Router'lardan merkeze akan <b>teal veri hatlarını</b> ve sarkan kabloları göster.</div></div>
+<div class="step"><i>3</i><div>ASCII filtresi açıkken yapılardaki <code>&lt; = -</code> gliflerini, şeritlerin ve karakterlerin onlardan parlak olduğunu göster.</div></div>
+<div class="step"><i>4</i><div>Güneybatıdaki hattı izle: <b>gizli duvara</b> gidiyor. Şalteri aç ve hattı koridor boyunca takip et.</div></div>
+<div class="step"><i>5</i><div>Ölü bağlantı odasında hattın <b>kesildiği ve söndüğü</b> yeri, sönük direkleri ve kopuk kabloları göster.</div></div>
+<div class="step"><i>6</i><div>Yürüme haritasını aç (walk_test, <code>show_navmesh</code>): kutuların içi boş, kaidenin tepesi oyulmuş.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Neden yapıları CSG'den çıkardınız?</b>Glif etiketi sadece ayrı bir mesh'te çalışıyor; CSG bölgesi tek mesh olarak çiziliyor. Çarpışma ayrı bir StaticBody'de aynı ölçüde kaldı.</div>
+<div><b>Çarpışmanın değişmediğini nasıl biliyorsunuz?</b>Eski ve yeni sahneye aynı ışınlar atıldı (toplam ~296 bin). Tek fark köprünün içinden başlayan ışınlardı; o da ölçüm hatası.</div>
+<div><b>Zemine neden delik açtınız?</b>Eski CSG birleşimi kutunun altındaki zemini siliyordu. Ayrı çarpışmada o zemin kaldı ve yürüme haritası 3 m'lik kutuların içinde zemin buldu. Delik eski davranışı geri getirdi.</div>
+<div><b>Yapı stili 0,8, oyuncu 0,6. Kural bozulmadı mı?</b>Kural ekranda ölçülen sıra. Çarpan farklı albedolara uygulanıyor; ölçümde zemin &lt; sönük kablo &lt; yapı &lt; canlı kablo &lt; oyuncu &lt; Worm ve Bug.</div>
+<div><b>Kablolar neden çarpışmasız?</b>Yolu kapatmasınlar diye. Bir betik hepsinin geçit, rampa, kapı ve router alanları dışında kaldığını; sarkanın 2,2 m'nin üstünde olduğunu doğruladı.</div>
+<div><b>82 kablo kare hızını düşürmüyor mu?</b>Önce ve sonra ölçüldü: kare süresi ~2,5 ms'den en fazla 0,1 ms arttı. Kablolar 6 kenarlı, 6 cm adımlı ve çarpışmasız.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 10</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

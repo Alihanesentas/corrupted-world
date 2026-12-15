@@ -67,14 +67,13 @@ func _test_doors_open() -> void:
 
 	# Upper floors: the map must lie on top of them and reach them.
 	for top: String in [
-		"Network/Geometry/Platforms/CenterTower", "Network/Geometry/Platforms/RouterNorth",
-		"Network/Geometry/Platforms/RouterEast", "Network/Geometry/Platforms/RouterSouth",
+		"Network/Dress/StructureColliders/CenterTower", "Network/Dress/StructureColliders/RouterNorth",
+		"Network/Dress/StructureColliders/RouterEast", "Network/Dress/StructureColliders/RouterSouth",
 		"Network/Geometry/Platforms/ShortcutLedge", "Memory/Geometry/Platforms/TerminalPlatform",
 		"Quarantine/Geometry/Platforms/ExitLedge", "DeadLink/Geometry/Platforms/PlatformNW",
 		"DeadLink/Geometry/Platforms/PlatformNE", "RecycleBin/Geometry/Platforms/PlatformNW",
 		"RecycleBin/Geometry/Platforms/PlatformNE"]:
-		var box := world.get_node("Navigation/" + top) as CSGBox3D
-		var p := box.global_position + Vector3(0.0, box.size.y / 2.0, 0.0)
+		var p := _box_top(world.get_node("Navigation/" + top))
 		var on_map := NavigationServer3D.map_get_closest_point(map, p).distance_to(p) < ARRIVE
 		_check("upper floor %s on the map and reachable" % top.get_file(), on_map and _reachable(p))
 
@@ -84,9 +83,11 @@ func _test_doors_open() -> void:
 		var across := Vector3.BACK if BAKE.passage_along_x(door, world) else Vector3.RIGHT
 		var w := _width(BAKE.door_center(door, world), across)
 		_check("door %s open width %.2f m >= %.1f" % [door.name, w, MIN_DOOR_WIDTH], w >= MIN_DOOR_WIDTH)
-	for gap: Array in [["DeadLink", "ServerBoxA", "ServerBoxB"], ["RecycleBin", "ServerBox1", "ServerBox2"]]:
-		var a := _pos("Navigation/%s/Geometry/Walls/%s" % [gap[0], gap[1]])
-		var b := _pos("Navigation/%s/Geometry/Walls/%s" % [gap[0], gap[2]])
+	# DeadLink's server boxes are dressed: their collision lives in Dress/StructureColliders.
+	for gap: Array in [["DeadLink", "Dress/StructureColliders", "ServerBoxA", "ServerBoxB"],
+			["RecycleBin", "Geometry/Walls", "ServerBox1", "ServerBox2"]]:
+		var a := _pos("Navigation/%s/%s/%s" % [gap[0], gap[1], gap[2]])
+		var b := _pos("Navigation/%s/%s/%s" % [gap[0], gap[1], gap[3]])
 		var mid := Vector3((a.x + b.x) / 2.0, 0.0, (a.z + b.z) / 2.0)
 		var w := _width(mid, Vector3.RIGHT)
 		_check("%s 2 m gap width %.2f m >= %.1f" % [gap[0], w, MIN_DOOR_WIDTH], w >= MIN_DOOR_WIDTH)
@@ -150,6 +151,16 @@ func _test_set_door_open() -> void:
 
 func _pos(path: String) -> Vector3:
 	return (world.get_node(path) as Node3D).global_position
+
+
+## Middle of a box's top face: a CSG box, or a box collider of a dressed structure.
+func _box_top(node: Node) -> Vector3:
+	var height: float
+	if node is CSGBox3D:
+		height = (node as CSGBox3D).size.y
+	else:
+		height = ((node as CollisionShape3D).shape as BoxShape3D).size.y
+	return (node as Node3D).global_position + Vector3(0.0, height / 2.0, 0.0)
 
 
 ## Middle of the vault room, from its two inner walls.

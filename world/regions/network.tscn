@@ -1,8 +1,526 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
-[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/trim_teal.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/net_floor.tres" id="m_net_floor"]
+[ext_resource type="Material" path="res://world/props/materials/net_body.tres" id="m_net_body"]
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="s_tag"]
+[ext_resource type="Resource" path="res://world/props/styles/network_structure.tres" id="st_net"]
+[ext_resource type="PackedScene" path="res://world/props/signal_mast.tscn" id="p_mast"]
+[ext_resource type="PackedScene" path="res://world/props/landmark_tower.tscn" id="p_landmark"]
+[ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_strip"]
+[ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
+[ext_resource type="Material" path="res://world/props/materials/net_cable.tres" id="m_net_cable"]
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="box_0_shape"]
+size = Vector3(8, 3, 8)
+
+[sub_resource type="BoxMesh" id="box_0_mesh"]
+size = Vector3(8, 3, 8)
+
+[sub_resource type="BoxShape3D" id="box_1_shape"]
+size = Vector3(6, 3, 6)
+
+[sub_resource type="BoxMesh" id="box_1_mesh"]
+size = Vector3(6, 3, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="prism_2_shape"]
+points = PackedVector3Array(0, -2, 0.95, 0.6718, -2, 0.6718, 0.95, -2, 0, 0.6718, -2, -0.6718, 0, -2, -0.95, -0.6718, -2, -0.6718, -0.95, -2, 0, -0.6718, -2, 0.6718, 0, 2, 0.95, 0.6718, 2, 0.6718, 0.95, 2, 0, 0.6718, 2, -0.6718, 0, 2, -0.95, -0.6718, 2, -0.6718, -0.95, 2, 0, -0.6718, 2, 0.6718)
+
+[sub_resource type="BoxShape3D" id="box_3_shape"]
+size = Vector3(2, 1.5, 4)
+
+[sub_resource type="BoxMesh" id="box_3_mesh"]
+size = Vector3(2, 1.5, 4)
+
+[sub_resource type="BoxShape3D" id="trim_0_shape"]
+size = Vector3(8, 0.1, 0.04)
+
+[sub_resource type="BoxShape3D" id="trim_1_shape"]
+size = Vector3(0.04, 0.1, 8)
+
+[sub_resource type="BoxShape3D" id="trim_2_shape"]
+size = Vector3(1.3, 0.1, 0.04)
+
+[sub_resource type="BoxShape3D" id="trim_3_shape"]
+size = Vector3(6, 0.1, 0.04)
+
+[sub_resource type="BoxShape3D" id="trim_4_shape"]
+size = Vector3(0.04, 0.1, 6)
+
+[sub_resource type="BoxShape3D" id="trim_5_shape"]
+size = Vector3(2, 0.1, 0.04)
+
+[sub_resource type="BoxShape3D" id="trim_6_shape"]
+size = Vector3(0.04, 0.1, 4)
+
+[sub_resource type="Curve3D" id="BundleNorth1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0167, 0, 0.3967, 1, 0.06, -9.88, 0.0167, 0, -1.46, -0.0167, 0, 1.46, 1.0859, 0.06, -7.5279, 0.0333, 0, -1.1267, -0.0333, 0, 1.1267, 0.9621, 0.06, -5.5342, -0.0083, 0, -0.23, 0, 0, 0, 1, 0.06, -4.12),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="BundleEast1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.3967, 0, -0.0167, 9.88, 0.06, -1, 1.46, 0, -0.0167, -1.46, 0, 0.0167, 7.5029, 0.06, -1.1107, 1.1267, 0, -0.0333, -1.1267, 0, 0.0333, 5.4646, 0.06, -0.9494, 0.23, 0, 0.0083, 0, 0, 0, 4.12, 0.06, -1),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="BundleNorth2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0167, 0, 0.3967, 1.16, 0.06, -9.88, 0.0167, 0, -1.46, -0.0167, 0, 1.46, 1.223, 0.06, -7.5053, 0.0333, 0, -1.1267, -0.0333, 0, 1.1267, 1.0756, 0.06, -5.5327, -0.0083, 0, -0.23, 0, 0, 0, 1.16, 0.06, -4.12),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="BundleEast2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.3967, 0, -0.0167, 9.88, 0.06, -1.16, 1.46, 0, -0.0167, -1.46, 0, 0.0167, 7.494, 0.06, -1.2339, 1.1267, 0, -0.0333, -1.1267, 0, 0.0333, 5.4699, 0.06, -1.1321, 0.23, 0, 0.0083, 0, 0, 0, 4.12, 0.06, -1.16),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="BundleNorth3_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0167, 0, 0.3967, 1.32, 0.06, -9.88, 0.0167, 0, -1.46, -0.0167, 0, 1.46, 1.4302, 0.06, -7.4642, 0.0333, 0, -1.1267, -0.0333, 0, 1.1267, 1.2762, 0.06, -5.5083, -0.0083, 0, -0.23, 0, 0, 0, 1.32, 0.06, -4.12),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="BundleEast3_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.3967, 0, -0.0167, 9.88, 0.06, -1.32, 1.46, 0, -0.0167, -1.46, 0, 0.0167, 7.5381, 0.06, -1.4563, 1.1267, 0, -0.0333, -1.1267, 0, 0.0333, 5.5287, 0.06, -1.2868, 0.23, 0, 0.0083, 0, 0, 0, 4.12, 0.06, -1.32),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="BundleSouth1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0167, 0, 0.3967, -1, 0.06, 4.12, -0.0167, 0, -1.46, 0.0167, 0, 1.46, -1.1285, 0.06, 6.4694, -0.0333, 0, -1.1267, 0.0333, 0, 1.1267, -0.9653, 0.06, 8.5253, 0.0083, 0, -0.23, 0, 0, 0, -1, 0.06, 9.88),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="BundleSouth2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.0167, 0, 0.3967, -1.16, 0.06, 4.12, -0.0167, 0, -1.46, 0.0167, 0, 1.46, -1.2855, 0.06, 6.5065, -0.0333, 0, -1.1267, 0.0333, 0, 1.1267, -1.0989, 0.06, 8.4898, 0.0083, 0, -0.23, 0, 0, 0, -1.16, 0.06, 9.88),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="WallNorth1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.75, 0, 0, -18.5, 0.06, -19.84, -3.1667, 0, 0, 3.1667, 0, 0, -13.9971, 0.06, -19.8662, -3.1667, 0, 0, 3.1667, 0, 0, -9.0264, 0.06, -19.8576, -0.75, 0, 0, 0, 0, 0, -4.5, 0.06, -19.84),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="WallEast1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 1.3333, 19.84, 0.06, -14, 0, 0, -5.3333, 0, 0, 5.3333, 19.8508, 0.06, -6.0043, 0, 0, -5, 0, 0, 5, 19.8288, 0.06, 2.0051, 0, 0, -1.1667, 0, 0, 0, 19.84, 0.06, 9),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="WallSouth1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 1.0833, 0, 0, -13.5, 0.06, 19.84, -4.5, 0, 0, 4.5, 0, 0, -7.0028, 0.06, 19.828, -4.1667, 0, 0, 4.1667, 0, 0, 0.0177, 0.06, 19.8519, -0.9167, 0, 0, 0, 0, 0, 5.5, 0.06, 19.84),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="WallNorth2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.75, 0, 0, -18.5, 0.06, -19.7, -3.1667, 0, 0, 3.1667, 0, 0, -14.0154, 0.06, -19.6955, -3.1667, 0, 0, 3.1667, 0, 0, -8.9985, 0.06, -19.6775, -0.75, 0, 0, 0, 0, 0, -4.5, 0.06, -19.7),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="WallEast2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 1.3333, 19.7, 0.06, -14, 0, 0, -5.3333, 0, 0, 5.3333, 19.7138, 0.06, -6.0127, 0, 0, -5, 0, 0, 5, 19.7288, 0.06, 1.9771, 0, 0, -1.1667, 0, 0, 0, 19.7, 0.06, 9),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="WallSouth2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 1.0833, 0, 0, -13.5, 0.06, 19.7, -4.5, 0, 0, 4.5, 0, 0, -7.0049, 0.06, 19.7154, -4.1667, 0, 0, 4.1667, 0, 0, -0.0209, 0.06, 19.6993, -0.9167, 0, 0, 0, 0, 0, 5.5, 0.06, 19.7),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="WallWest1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0.9167, -19.84, 0.06, 4.5, 0, 0, -4.1, 0, 0, 4.1, -19.8676, 0.06, 10.0101, 0, 0, -1.1333, 0, 0, 0, -19.84, 0.06, 16.8),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="WallWest2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 1.1667, -19.84, 0.06, -18, 0, 0, -4.5, 0, 0, 4.5, -19.8241, 0.06, -10.9956, 0, 0, -1.0833, 0, 0, 0, -19.84, 0.06, -4.5),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="RouterEastToServer_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.05, 0, 0.48, 13.8, 0.06, 3.12, 0.0333, 0, -1.7933, -0.0333, 0, 1.7933, 14.1901, 0.06, 5.9553, 0.0333, 0, -1.6267, -0.0333, 0, 1.6267, 13.7469, 0.06, 8.5226, -0.05, 0, -0.3967, 0, 0, 0, 14, 0.06, 10.88),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="ServerToRouterSouth_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.48, 0, -0.05, 12.88, 0.06, 11.6, 2.1267, 0, 0.0333, -2.1267, 0, -0.0333, 10.0192, 0.06, 11.2895, 2.2933, 0, -0.1333, -2.2933, 0, 0.1333, 6.5816, 0.06, 11.6067, 0.5633, 0, -0.0333, 0, 0, 0, 3.12, 0.06, 11.7),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="RouterNorthToMastNE_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.48, 0, -0.1333, 3.12, 0.06, -13, -2.1267, 0, 0.4333, 2.1267, 0, -0.4333, 5.9938, 0.06, -13.7606, -2.3, 0, 0.2, 2.3, 0, -0.2, 9.3946, 0.06, -14.2516, -0.5667, 0, 0.0167, 0, 0, 0, 12.9, 0.06, -14.4),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="MastNEToLandmark_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.05, 0, -0.1333, 15.2, 0.06, -14.4, -0.14, 0, 0.7333, 0.14, 0, -0.7333, 15.5, 0.06, -15.2, -0.02, 0, 0.2333, 0, 0, 0, 15.62, 0.06, -16.6),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="TowerToMast3_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.13, 0, 0.2667, -4.12, 0.06, 2.6, 0.56, 0, -1, -0.56, 0, 1, -4.8227, 0.06, 4.1483, 0.15, 0, -0.2333, 0, 0, 0, -5.8, 0.06, 5.6),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="TowerToMast2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1467, 0, 0.2667, 4.12, 0.06, 3, -0.66, 0, -1, 0.66, 0, 1, 4.9726, 0.06, 4.6405, -0.1833, 0, -0.2333, 0, 0, 0, 6.1, 0.06, 6),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="TowerToMast1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1467, 0, -0.2667, 4.12, 0.06, -3, -0.66, 0, 1, 0.66, 0, -1, 4.8854, 0.06, -4.6092, -0.1833, 0, 0.2333, 0, 0, 0, 6.1, 0.06, -6),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="RouterEastToWall_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.28, 0, 0.0833, 16.12, 0.06, 0.4, -1.1433, 0, -0.3, 1.1433, 0, 0.3, 17.7203, 0.06, 0.8081, -0.2917, 0, -0.0667, 0, 0, 0, 19.55, 0.06, 1.3),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="RouterSouthToWall_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.05, 0, 0.28, 0.6, 0.06, 16.12, -0.2, 0, -1.1433, 0.2, 0, 1.1433, 0.7941, 0.06, 17.8644, -0.05, 0, -0.2917, 0, 0, 0, 1.2, 0.06, 19.55),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="RouterNorthToWall_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0333, 0, -0.28, 2.3, 0.06, -16.12, -0.0333, 0, 1.1433, 0.0333, 0, -1.1433, 2.411, 0.06, -17.8606, 0.0167, 0, 0.2917, 0, 0, 0, 2.4, 0.06, -19.55),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="LedgeToMast3_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0667, 0, 0.3133, -8.2, 0.06, 2.12, -0.2333, 0, -1.2767, 0.2333, 0, 1.2767, -7.8262, 0.06, 4.0891, -0.05, 0, -0.325, 0, 0, 0, -7.5, 0.06, 5.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="MastSWToWall_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.325, 0, 0.1667, -15.05, 0.06, 8.4, 1.5, 0, -0.4667, -1.5, 0, 0.4667, -17.1007, 0.06, 9.3878, 0.425, 0, -0.0667, 0, 0, 0, -19.55, 0.06, 9.8),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose1_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1433, 0, -0.2055, -3.2187, 0.06, -5.3667, -0.7278, 0, 0.6482, 0.7278, 0, -0.6482, -2.3592, 0.06, -6.5997, -0.2206, 0, 0.1186, 0, 0, 0, -1.0353, 0.06, -7.3114),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose2_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0033, 0, 0.1734, -12.3037, 0.06, -10.1856, -0.0722, 0, -0.6872, 0.0722, 0, 0.6872, -12.284, 0.06, -9.1455, -0.0328, 0, -0.1702, 0, 0, 0, -12.0871, 0.06, -8.1241),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose3_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.1411, 0, 0.0661, -9.0156, 0.06, -18.8444, 0.5427, 0, -0.303, -0.5427, 0, 0.303, -9.862, 0.06, -18.4478, 0.1303, 0, -0.0854, 0, 0, 0, -10.6437, 0.06, -17.9353),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose4_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.1889, 0, -0.0479, 17.2177, 0.06, 7.2388, 0.7669, 0, 0.0749, -0.7669, 0, -0.0749, 16.0845, 0.06, 6.9511, 0.1946, 0, -0.0105, 0, 0, 0, 14.917, 0.06, 7.0141),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose5_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.092, 0, -0.2178, -16.9483, 0.06, 15.1823, -0.1731, 0, 0.9084, 0.1731, 0, -0.9084, -16.396, 0.06, 13.8755, 0.0055, 0, 0.2364, 0, 0, 0, -16.429, 0.06, 12.4572),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose6_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1426, 0, 0.0896, -16.4408, 0.06, -11.067, -0.3162, 0, -0.5146, 0.3162, 0, 0.5146, -15.5852, 0.06, -10.5293, -0.0155, 0, -0.1677, 0, 0, 0, -15.4921, 0.06, -9.5231),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose7_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.1713, 0, 0.0284, -18.9911, 0.06, -13.2519, -0.4967, 0, -0.3679, 0.4967, 0, 0.3679, -17.9636, 0.06, -13.0813, -0.0771, 0, -0.1555, 0, 0, 0, -17.5009, 0.06, -12.1481),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Loose8_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.2394, 0, 0.0397, 12.4965, 0.06, -12.8653, -0.9604, 0, -0.1404, 0.9604, 0, 0.1404, 13.933, 0.06, -12.6268, -0.2408, 0, -0.0304, 0, 0, 0, 15.3777, 0.06, -12.4443),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangNorthA_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, -1.475, 1.3, 2.65, -4.05, 0, 0, 1.475, 0, 0, -1.475, 1.3, 2.32, -7, 0, -0.1, 1.475, 0, 0, 0, 1.3, 2.65, -9.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangEastA_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 1.475, -0.1, 0, 4.05, 2.65, 1.3, -1.475, 0, 0, 1.475, 0, 0, 7, 2.32, 1.3, -1.475, -0.1, 0, 0, 0, 0, 9.95, 2.65, 1.3),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangSouthA_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, 1.475, 1.3, 2.65, 4.05, 0, 0, -1.475, 0, 0, 1.475, 1.3, 2.32, 7, 0, -0.1, -1.475, 0, 0, 0, 1.3, 2.65, 9.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangShortcutA_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, -0.975, 1.3, 2.65, -16.05, 0, 0, 0.975, 0, 0, -0.975, 1.3, 2.37, -18, 0, -0.1, 0.975, 0, 0, 0, 1.3, 2.65, -19.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangNorthB_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, -1.475, -1.3, 2.65, -4.05, 0, 0, 1.475, 0, 0, -1.475, -1.3, 2.32, -7, 0, -0.1, 1.475, 0, 0, 0, -1.3, 2.65, -9.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangEastB_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 1.475, -0.1, 0, 4.05, 2.65, -1.3, -1.475, 0, 0, 1.475, 0, 0, 7, 2.32, -1.3, -1.475, -0.1, 0, 0, 0, 0, 9.95, 2.65, -1.3),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangSouthB_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, 1.475, -1.3, 2.65, 4.05, 0, 0, -1.475, 0, 0, 1.475, -1.3, 2.32, 7, 0, -0.1, -1.475, 0, 0, 0, -1.3, 2.65, 9.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="HangShortcutB_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, -0.975, -1.3, 2.65, -16.05, 0, 0, 0.975, 0, 0, -0.975, -1.3, 2.37, -18, 0, -0.1, 0.975, 0, 0, 0, -1.3, 2.65, -19.95),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropTowerSouth_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, 0.21, 2.8, 2.95, 4.09, 0, 0.6, 0, -0.0667, 0, 0.4133, 2.8, 0.06, 4.16, 0.0667, 0, -0.4133, 0, 0, 0, 2.6, 0.06, 5.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropTowerWest_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.21, -0.1, 0, -4.09, 2.95, -2.5, 0, 0.6, 0, -0.48, 0, -0.1333, -4.16, 0.06, -2.5, 0.48, 0, 0.1333, 0, 0, 0, -5.6, 0.06, -2.9),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropRouterEast_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, -0.21, 12, 2.95, -3.09, 0, 0.6, 0, 0.2, 0, -0.6133, 12, 0.06, -3.16, -0.2, 0, 0.6133, 0, 0, 0, 12.6, 0.06, -5),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropRouterSouth_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.21, -0.1, 0, 3.09, 2.95, 14.5, 0, 0.6, 0, 0.4467, 0, 0.3, 3.16, 0.06, 14.5, -0.4467, 0, -0.3, 0, 0, 0, 4.5, 0.06, 15.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropRouterNorth_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.21, -0.1, 0, 3.09, 2.95, -14.9, 0, 0.6, 0, 0.38, 0, -0.4333, 3.16, 0.06, -14.9, -0.38, 0, 0.4333, 0, 0, 0, 4.3, 0.06, -16.2),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropLedge_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, 0.21, -10, 2.95, 2.09, 0, 0.6, 0, -0.2, 0, 0.48, -10, 0.06, 2.16, 0.2, 0, -0.48, 0, 0, 0, -10.6, 0.06, 3.6),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropWallNorth_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, -0.1, 0.33, 8, 3.3, -19.95, 0, 0.6, 0, 0.3, 0, 0.3467, 8, 0.06, -19.84, -0.3, 0, -0.3467, 0, 0, 0, 8.9, 0.06, -18.8),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="DropWallEast_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.33, -0.1, 0, 19.95, 3.3, 12, 0, 0.6, 0, -0.3133, 0, 0.3, 19.84, 0.06, 12, 0.3133, 0, -0.3, 0, 0, 0, 18.9, 0.06, 12.9),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="SpanMast1Router_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.21, 0, 0.28, 7.09, 4.1, -6.88, -0.21, 0, -0.28, 0.6525, -0.1, 0.7475, 7.69, 4.08, -6.08, -0.6525, 0, -0.7475, 0.6525, 0, 0.7475, 8.995, 2.6, -4.585, -0.6525, -0.1, -0.7475, 0, 0, 0, 10.3, 2.95, -3.09),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="SpanMast2Router_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.28, 0, 0.21, 6.88, 4.1, 7.09, 0.28, 0, -0.21, -0.845, -0.1, 0.555, 6.08, 4.08, 7.69, 0.845, 0, -0.555, -0.845, 0, 0.555, 4.39, 2.6, 8.8, 0.845, -0.1, -0.555, 0, 0, 0, 2.7, 2.95, 9.91),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="SpanMast3Tower_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.2475, 0, -0.2475, -6.8939, 4.1, 6.8939, -0.2475, 0, 0.2475, 0.6217, -0.1, -0.5242, -6.1868, 4.08, 6.1868, -0.6217, 0, 0.5242, 0.6217, 0, -0.5242, -4.9434, 2.6, 5.1384, -0.6217, -0.1, 0.5242, 0, 0, 0, -3.7, 2.95, 4.09),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="SpanMastNERouter_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.0626, 0, 0.3444, 14.0268, 4.1, -13.8524, -0.0626, 0, -0.3444, 0.3736, -0.1, 2.4446, 14.2057, 4.08, -12.8685, -0.3736, 0, -2.4446, 0.3736, 0, 2.4446, 14.9529, 2.5, -7.9793, -0.3736, -0.1, -2.4446, 0, 0, 0, 15.7, 2.95, -3.09),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="SpanMastSWWall_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.3432, 0, 0.0686, -14.1471, 4.1, 7.8294, 0.3432, 0, -0.0686, -1.2056, -0.1, 0.2436, -15.1277, 4.08, 8.0255, 1.2056, 0, -0.2436, -1.2056, 0, 0.2436, -17.5388, 2.7, 8.5128, 1.2056, -0.1, -0.2436, 0, 0, 0, -19.95, 3.2, 9),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="SpanMast1MastNE_curve"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.2475, 0, -0.2475, 7.1061, 4.1, -7.1061, -0.2475, 0, 0.2475, 0.6717, -0.1, -0.6717, 7.8132, 4.08, -7.8132, -0.6717, 0, 0.6717, 0.6717, 0, -0.6717, 9.1566, 2.9, -9.1566, -0.6717, -0.1, 0.6717, -0.6717, 0.1, 0.6717, 10.5, 3, -10.5, -0.6717, 0, 0.6717, 0.6717, 0, -0.6717, 11.8434, 2.9, -11.8434, -0.6717, -0.1, 0.6717, 0.2475, 0, -0.2475, 13.1868, 4.08, -13.1868, -0.2475, 0, 0.2475, 0, 0, 0, 13.8939, 4.1, -13.8939),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
 
 [node name="Network" type="Node3D"]
 
@@ -23,7 +541,7 @@ collision_layer = 1
 [node name="RegionFloor" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 size = Vector3(41, 0.2, 41)
-material = ExtResource("m_floor")
+material = ExtResource("m_net_floor")
 
 [node name="OuterWallNorth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -20.25)
@@ -32,7 +550,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(41, 0.06, 0.5)
+size = Vector3(41, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="ShortcutCut" type="CSGBox3D" parent="Geometry/Walls/OuterWallNorth"]
@@ -48,7 +566,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(41, 0.06, 0.5)
+size = Vector3(41, 0.06, 0.08)
 material = ExtResource("m_trim")
 
 [node name="HiddenWallCut" type="CSGBox3D" parent="Geometry/Walls/OuterWallSouth"]
@@ -70,7 +588,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallWestA"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(0.5, 0.06, 17.5)
+size = Vector3(0.08, 0.06, 17.5)
 material = ExtResource("m_trim")
 
 [node name="OuterWallWestB" type="CSGBox3D" parent="Geometry/Walls"]
@@ -80,7 +598,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallWestB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(0.5, 0.06, 17.5)
+size = Vector3(0.08, 0.06, 17.5)
 material = ExtResource("m_trim")
 
 [node name="OuterWallEast" type="CSGBox3D" parent="Geometry/Walls"]
@@ -90,102 +608,7 @@ material = ExtResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(0.5, 0.06, 41)
-material = ExtResource("m_trim")
-
-[node name="CenterTower" type="CSGBox3D" parent="Geometry/Platforms"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-size = Vector3(8, 3, 8)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Platforms/CenterTower"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -4.02)
-size = Vector3(8, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/CenterTower"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 4.02)
-size = Vector3(8, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Platforms/CenterTower"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 8)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Platforms/CenterTower"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 8)
-material = ExtResource("m_trim")
-
-[node name="RouterNorth" type="CSGBox3D" parent="Geometry/Platforms"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -13)
-size = Vector3(6, 3, 6)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorthA" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 1.45, -3.02)
-size = Vector3(1.3, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimNorthB" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 1.45, -3.02)
-size = Vector3(1.3, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 3.02)
-size = Vector3(6, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Platforms/RouterNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 6)
-material = ExtResource("m_trim")
-
-[node name="RouterEast" type="CSGBox3D" parent="Geometry/Platforms"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.5, 0)
-size = Vector3(6, 3, 6)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Platforms/RouterEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -3.02)
-size = Vector3(6, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/RouterEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 3.02)
-size = Vector3(6, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Platforms/RouterEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 6)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Platforms/RouterEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 6)
-material = ExtResource("m_trim")
-
-[node name="RouterSouth" type="CSGBox3D" parent="Geometry/Platforms"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 13)
-size = Vector3(6, 3, 6)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Platforms/RouterSouth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, -3.02)
-size = Vector3(6, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Platforms/RouterSouth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 3.02)
-size = Vector3(6, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Platforms/RouterSouth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 1.45, 0)
-size = Vector3(0.04, 0.1, 6)
+size = Vector3(0.08, 0.06, 41)
 material = ExtResource("m_trim")
 
 [node name="BridgeNorth" type="CSGBox3D" parent="Geometry/Platforms"]
@@ -353,66 +776,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0.1, 0)
 size = Vector3(0.04, 0.1, 6.7082)
 material = ExtResource("m_trim")
 
-[node name="Pillar1" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, -7)
-radius = 0.95
-height = 4
-sides = 8
-material = ExtResource("m_body")
-
-[node name="Pillar2" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, 7)
-radius = 0.95
-height = 4
-sides = 8
-material = ExtResource("m_body")
-
-[node name="Pillar3" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, 7)
-radius = 0.95
-height = 4
-sides = 8
-material = ExtResource("m_body")
-
-[node name="PillarCornerNE" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, -14)
-radius = 0.95
-height = 4
-sides = 8
-material = ExtResource("m_body")
-
-[node name="PillarCornerSW" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 7.8)
-radius = 0.95
-height = 4
-sides = 8
-material = ExtResource("m_body")
-
-[node name="ServerBoxSE" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.75, 13)
-size = Vector3(2, 1.5, 4)
-material = ExtResource("m_body")
-
-[node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxSE"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBoxSE"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 2.02)
-size = Vector3(2, 0.1, 0.04)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBoxSE"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
-material = ExtResource("m_trim")
-
-[node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBoxSE"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.02, 0.7, 0)
-size = Vector3(0.04, 0.1, 4)
-material = ExtResource("m_trim")
-
 [node name="Terminal" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 3, -1)
 
@@ -445,3 +808,840 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 6.6)
 
 [node name="HiddenExitDoor" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 20.25)
+
+[node name="CenterTowerCut" type="CSGBox3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+operation = 2
+size = Vector3(8, 0.4, 8)
+
+[node name="RouterNorthCut" type="CSGBox3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+operation = 2
+size = Vector3(6, 0.4, 6)
+
+[node name="RouterEastCut" type="CSGBox3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+operation = 2
+size = Vector3(6, 0.4, 6)
+
+[node name="RouterSouthCut" type="CSGBox3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+operation = 2
+size = Vector3(6, 0.4, 6)
+
+[node name="Pillar1Cut" type="CSGCylinder3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -7)
+operation = 2
+radius = 0.95
+height = 0.4
+sides = 8
+
+[node name="Pillar2Cut" type="CSGCylinder3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 7)
+operation = 2
+radius = 0.95
+height = 0.4
+sides = 8
+
+[node name="Pillar3Cut" type="CSGCylinder3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 7)
+operation = 2
+radius = 0.95
+height = 0.4
+sides = 8
+
+[node name="PillarCornerNECut" type="CSGCylinder3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
+operation = 2
+radius = 0.95
+height = 0.4
+sides = 8
+
+[node name="PillarCornerSWCut" type="CSGCylinder3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 7.8)
+operation = 2
+radius = 0.95
+height = 0.4
+sides = 8
+
+[node name="ServerBoxSECut" type="CSGBox3D" parent="Geometry/Floor/RegionFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 13)
+operation = 2
+size = Vector3(2, 0.4, 4)
+
+[node name="Dress" type="Node3D" parent="."]
+
+[node name="StructureColliders" type="StaticBody3D" parent="Dress"]
+collision_mask = 0
+
+[node name="CenterTower" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("box_0_shape")
+
+[node name="RouterNorth" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -13)
+shape = SubResource("box_1_shape")
+
+[node name="RouterEast" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.5, 0)
+shape = SubResource("box_1_shape")
+
+[node name="RouterSouth" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 13)
+shape = SubResource("box_1_shape")
+
+[node name="Pillar1" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, -7)
+shape = SubResource("prism_2_shape")
+
+[node name="Pillar2" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, 7)
+shape = SubResource("prism_2_shape")
+
+[node name="Pillar3" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, 7)
+shape = SubResource("prism_2_shape")
+
+[node name="PillarCornerNE" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, -14)
+shape = SubResource("prism_2_shape")
+
+[node name="PillarCornerSW" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 7.8)
+shape = SubResource("prism_2_shape")
+
+[node name="ServerBoxSE" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.75, 13)
+shape = SubResource("box_3_shape")
+
+[node name="EdgeTrim1" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, -4.02)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim2" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 4.02)
+shape = SubResource("trim_0_shape")
+
+[node name="EdgeTrim3" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 2.95, 0)
+shape = SubResource("trim_1_shape")
+
+[node name="EdgeTrim4" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02, 2.95, 0)
+shape = SubResource("trim_1_shape")
+
+[node name="EdgeTrim5" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 2.95, -16.02)
+shape = SubResource("trim_2_shape")
+
+[node name="EdgeTrim6" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 2.95, -16.02)
+shape = SubResource("trim_2_shape")
+
+[node name="EdgeTrim7" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, -9.98)
+shape = SubResource("trim_3_shape")
+
+[node name="EdgeTrim8" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 2.95, -13)
+shape = SubResource("trim_4_shape")
+
+[node name="EdgeTrim9" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.95, -3.02)
+shape = SubResource("trim_3_shape")
+
+[node name="EdgeTrim10" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.95, 3.02)
+shape = SubResource("trim_3_shape")
+
+[node name="EdgeTrim11" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.98, 2.95, 0)
+shape = SubResource("trim_4_shape")
+
+[node name="EdgeTrim12" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.02, 2.95, 0)
+shape = SubResource("trim_4_shape")
+
+[node name="EdgeTrim13" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 9.98)
+shape = SubResource("trim_3_shape")
+
+[node name="EdgeTrim14" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 16.02)
+shape = SubResource("trim_3_shape")
+
+[node name="EdgeTrim15" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 2.95, 13)
+shape = SubResource("trim_4_shape")
+
+[node name="EdgeTrim16" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.45, 10.98)
+shape = SubResource("trim_5_shape")
+
+[node name="EdgeTrim17" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.45, 15.02)
+shape = SubResource("trim_5_shape")
+
+[node name="EdgeTrim18" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.98, 1.45, 13)
+shape = SubResource("trim_6_shape")
+
+[node name="EdgeTrim19" type="CollisionShape3D" parent="Dress/StructureColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.02, 1.45, 13)
+shape = SubResource("trim_6_shape")
+
+[node name="Structures" type="Node3D" parent="Dress"]
+
+[node name="Bodies" type="Node3D" parent="Dress/Structures"]
+
+[node name="AsciiTag" type="Node" parent="Dress/Structures/Bodies"]
+script = ExtResource("s_tag")
+style = ExtResource("st_net")
+
+[node name="CenterTower" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("box_0_mesh")
+material_override = ExtResource("m_net_body")
+
+[node name="RouterNorth" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -13)
+mesh = SubResource("box_1_mesh")
+material_override = ExtResource("m_net_body")
+
+[node name="RouterEast" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.5, 0)
+mesh = SubResource("box_1_mesh")
+material_override = ExtResource("m_net_body")
+
+[node name="RouterSouth" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 13)
+mesh = SubResource("box_1_mesh")
+material_override = ExtResource("m_net_body")
+
+[node name="ServerBoxSE" type="MeshInstance3D" parent="Dress/Structures/Bodies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.75, 13)
+mesh = SubResource("box_3_mesh")
+material_override = ExtResource("m_net_body")
+
+[node name="EdgeTrims" type="Node3D" parent="Dress/Structures"]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(8, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 0, 2.95, -4.02), Transform3D(8, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 0, 2.95, 4.02), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 8, -4.02, 2.95, 0), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 8, 4.02, 2.95, 0), Transform3D(1.3, 0, 0, 0, 0.1, 0, 0, 0, 0.04, -2.35, 2.95, -16.02), Transform3D(1.3, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 2.35, 2.95, -16.02), Transform3D(6, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 0, 2.95, -9.98), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 6, 3.02, 2.95, -13), Transform3D(6, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 13, 2.95, -3.02), Transform3D(6, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 13, 2.95, 3.02), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 6, 9.98, 2.95, 0), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 6, 16.02, 2.95, 0), Transform3D(6, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 0, 2.95, 9.98), Transform3D(6, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 0, 2.95, 16.02), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 6, 3.02, 2.95, 13), Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 14, 1.45, 10.98), Transform3D(2, 0, 0, 0, 0.1, 0, 0, 0, 0.04, 14, 1.45, 15.02), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, 12.98, 1.45, 13), Transform3D(0.04, 0, 0, 0, 0.1, 0, 0, 0, 4, 15.02, 1.45, 13)])
+
+[node name="Ports" type="Node3D" parent="Dress/Structures"]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 3.01, 1.1, -13), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 3.01, 1.3, -13), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 3.01, 1.5, -13), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 0, 1.1, -16.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 0, 1.3, -16.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 0, 1.5, -16.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 13, 1.1, -3.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 13, 1.3, -3.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 13, 1.5, -3.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 13, 1.1, 3.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 13, 1.3, 3.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 13, 1.5, 3.01), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 16.01, 1.1, 0), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 16.01, 1.3, 0), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 16.01, 1.5, 0), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 3.01, 1.1, 13), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 3.01, 1.3, 13), Transform3D(0.02, 0, 0, 0, 0.05, 0, 0, 0, 0.7, 3.01, 1.5, 13), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 0, 1.1, 16.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 0, 1.3, 16.01), Transform3D(0.7, 0, 0, 0, 0.05, 0, 0, 0, 0.02, 0, 1.5, 16.01)])
+
+[node name="Masts" type="Node3D" parent="Dress"]
+
+[node name="Pillar1" parent="Dress/Masts" instance=ExtResource("p_mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -7)
+mast_height = 4
+
+[node name="Pillar2" parent="Dress/Masts" instance=ExtResource("p_mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 7)
+mast_height = 4
+
+[node name="Pillar3" parent="Dress/Masts" instance=ExtResource("p_mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 7)
+mast_height = 4
+
+[node name="PillarCornerNE" parent="Dress/Masts" instance=ExtResource("p_mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
+mast_height = 4
+
+[node name="PillarCornerSW" parent="Dress/Masts" instance=ExtResource("p_mast")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 7.8)
+mast_height = 4
+
+[node name="Landmark" parent="Dress" instance=ExtResource("p_landmark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, -17.5)
+
+[node name="AsciiTag" type="Node" parent="Dress/Landmark"]
+script = ExtResource("s_tag")
+style = ExtResource("st_net")
+
+[node name="DataPaths" type="Node3D" parent="Dress"]
+
+[node name="StripNorth" parent="Dress/DataPaths" instance=ExtResource("p_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+
+[node name="Traces" parent="Dress/DataPaths/StripNorth"]
+material = ExtResource("m_trim")
+
+[node name="Pads" parent="Dress/DataPaths/StripNorth"]
+material = ExtResource("m_trim")
+
+[node name="Vias" parent="Dress/DataPaths/StripNorth"]
+material = ExtResource("m_trim")
+
+[node name="StripEast" parent="Dress/DataPaths" instance=ExtResource("p_strip")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0, 0)
+
+[node name="Traces" parent="Dress/DataPaths/StripEast"]
+material = ExtResource("m_trim")
+
+[node name="Pads" parent="Dress/DataPaths/StripEast"]
+material = ExtResource("m_trim")
+
+[node name="Vias" parent="Dress/DataPaths/StripEast"]
+material = ExtResource("m_trim")
+
+[node name="StripSouth" parent="Dress/DataPaths" instance=ExtResource("p_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+
+[node name="Traces" parent="Dress/DataPaths/StripSouth"]
+material = ExtResource("m_trim")
+
+[node name="Pads" parent="Dress/DataPaths/StripSouth"]
+material = ExtResource("m_trim")
+
+[node name="Vias" parent="Dress/DataPaths/StripSouth"]
+material = ExtResource("m_trim")
+
+[node name="StripHiddenWall" parent="Dress/DataPaths" instance=ExtResource("p_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 17.5)
+
+[node name="Traces" parent="Dress/DataPaths/StripHiddenWall"]
+material = ExtResource("m_trim")
+
+[node name="Pads" parent="Dress/DataPaths/StripHiddenWall"]
+material = ExtResource("m_trim")
+
+[node name="Vias" parent="Dress/DataPaths/StripHiddenWall"]
+material = ExtResource("m_trim")
+
+[node name="Cables" type="Node3D" parent="Dress"]
+
+[node name="BundleNorth1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleNorth1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="BundleEast1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleEast1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="BundleNorth2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleNorth2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="BundleEast2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleEast2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="BundleNorth3" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleNorth3_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="BundleEast3" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleEast3_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="BundleSouth1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleSouth1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="BundleSouth2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("BundleSouth2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallNorth1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallNorth1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallEast1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallEast1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallSouth1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallSouth1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallNorth2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallNorth2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallEast2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallEast2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallSouth2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallSouth2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallWest1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallWest1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="WallWest2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("WallWest2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="RouterEastToServer" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("RouterEastToServer_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="ServerToRouterSouth" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("ServerToRouterSouth_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="RouterNorthToMastNE" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("RouterNorthToMastNE_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="MastNEToLandmark" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("MastNEToLandmark_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="TowerToMast3" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("TowerToMast3_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="TowerToMast2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("TowerToMast2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="TowerToMast1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("TowerToMast1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="RouterEastToWall" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("RouterEastToWall_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="RouterSouthToWall" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("RouterSouthToWall_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="RouterNorthToWall" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("RouterNorthToWall_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="LedgeToMast3" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("LedgeToMast3_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="MastSWToWall" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("MastSWToWall_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose1_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose2_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose3" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose3_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose4" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose4_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose5" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose5_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose6" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose6_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose7" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose7_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="Loose8" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loose8_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangNorthA" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangNorthA_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangEastA" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangEastA_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangSouthA" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangSouthA_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangShortcutA" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangShortcutA_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangNorthB" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangNorthB_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangEastB" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangEastB_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangSouthB" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangSouthB_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="HangShortcutB" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("HangShortcutB_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropTowerSouth" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropTowerSouth_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropTowerWest" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropTowerWest_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropRouterEast" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropRouterEast_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropRouterSouth" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropRouterSouth_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropRouterNorth" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropRouterNorth_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropLedge" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropLedge_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropWallNorth" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropWallNorth_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="DropWallEast" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("DropWallEast_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="SpanMast1Router" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("SpanMast1Router_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="SpanMast2Router" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("SpanMast2Router_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="SpanMast3Tower" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("SpanMast3Tower_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="SpanMastNERouter" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("SpanMastNERouter_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="SpanMastSWWall" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("SpanMastSWWall_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[node name="SpanMast1MastNE" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("SpanMast1MastNE_curve")
+radius = 0.06
+line_width = 0.03
+sides = 6
+step = 0.06
+body_material = ExtResource("m_net_cable")
+line_material = ExtResource("m_trim")
+
+[editable path="Dress/DataPaths/StripNorth"]
+
+[editable path="Dress/DataPaths/StripEast"]
+
+[editable path="Dress/DataPaths/StripSouth"]
+
+[editable path="Dress/DataPaths/StripHiddenWall"]
