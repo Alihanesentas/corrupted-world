@@ -30,11 +30,12 @@
 [ext_resource type="Material" path="res://world/props/materials/storage_floor.tres" id="st_storage_floor"]
 [ext_resource type="Material" path="res://world/props/materials/trim_brown.tres" id="st_trim_brown"]
 [ext_resource type="Material" path="res://world/props/materials/glow_amber.tres" id="st_glow_amber"]
+[ext_resource type="Material" path="res://world/props/materials/sector_off.tres" id="st_sector_off"]
+[ext_resource type="Material" path="res://world/props/materials/sector_on.tres" id="st_sector_on"]
+
 [sub_resource type="Resource" id="Resource_14xgn"]
 script = ExtResource("2_mytt8")
 glyph_set = 1
-[ext_resource type="Material" path="res://world/props/materials/sector_off.tres" id="st_sector_off"]
-[ext_resource type="Material" path="res://world/props/materials/sector_on.tres" id="st_sector_on"]
 
 [sub_resource type="Resource" id="Resource_qs5wa"]
 script = ExtResource("2_mytt8")
