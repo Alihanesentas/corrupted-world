@@ -196,6 +196,13 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 - Inspector bayrakları (`Perception.debug_draw`, `EnemyAlarm.debug_draw`, `WormSwarm.debug_draw`) debug build'de
   bağımsız çalışmaya devam eder; F1 bunlara `debug_forced` ile eklenir.
 
+## Düşman can barı (5.8)
+- `EnemyHealthBar` (`enemies/enemy_health_bar.gd`, düşman kökünün çocuğu, `health` → `HealthComponent`, `head_offset`):
+  sadece `damaged` / `healed` / `died` dinler, canı karede okumaz. Kendi `CanvasLayer`'ı (`layer` 15: ASCII 10 üstü, envanter 20,
+  pause/zafer 30, F1 100 altı) bu node'un çocuğu; düşman silinince birlikte gider. Gizliyken `_process` kapalı.
+- Kafa noktasının altına asılır (F1 `EnemyDebug` etiketi üstüne): ikisi aynı `head_offset`'i kullanır, çakışmaz.
+  DebugAI'ye bağlı değildir. Yeni düşman tipine aynı node konur. Metin `AsciiBar.bar_text()` (static) ile.
+
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
   yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`. Sarsıntı (4.7): `add_trauma(0-1)`, trauma² kadar
