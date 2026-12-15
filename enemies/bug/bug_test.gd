@@ -2,16 +2,12 @@ extends Node3D
 ## Bug test (5.4): the real player and camera in the hub with two patrolling Bugs and a cover
 ## wall to hide behind. player.tscn is unchanged: this scene gives the player instance a
 ## NoiseEmitter and makes the sounds here (steps, landing, attacks), so the Bugs can hear.
-## The info label shows each Bug's state, FPS and the worst recent frame; a dead player is
-## put back at the start. Alarm (5.3): a Bug that starts a chase warns the other one if it is
+## The info label shows FPS and the worst recent frame (each Bug's state: F1); a dead player
+## is put back at the start. Alarm (5.3): a Bug that starts a chase warns the other one if it is
 ## within 12 m (6 m through a wall); the info line shows the last alarm.
 
-## Draw the enemy walk map (debug builds only).
+## Draw the enemy walk map (debug builds only). Cones, alarms and states: F1 (DebugAI, 3.8).
 @export var show_navmesh := false
-## Draw each Bug's sight cone and hearing circle.
-@export var show_perception := true
-## Draw each alarm: a ring of its radius and a line to every Bug it warned (off by default).
-@export var show_alarm := false
 ## Seconds before a dead player stands up again at the start.
 @export var player_respawn_time := 1.5
 
@@ -52,13 +48,7 @@ func _ready() -> void:
 	_start = (_world.get_node("Navigation/Hub/Markers/PlayerStart") as Node3D).global_position
 	_player.global_position = _start
 	_world.get_node("GreyboxPreview/PlayerReference").visible = false
-	if show_perception and OS.is_debug_build():
-		for bug: Bug in _bugs:
-			var drawer := PerceptionDebug.new()
-			drawer.perception = bug.perception
-			bug.perception.add_child(drawer)
 	for bug: Bug in _bugs:
-		bug.alarm.debug_draw = show_alarm
 		bug.alarm.alarm_raised.connect(_on_alarm_raised.bind(bug.name))
 	Events.noise_emitted.connect(_on_noise_emitted)
 	Events.enemy_killed.connect(_on_enemy_killed)

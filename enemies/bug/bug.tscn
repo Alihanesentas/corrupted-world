@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://enemies/bug/states/hit.gd" id="s_hit"]
 [ext_resource type="Script" path="res://enemies/bug/states/dead.gd" id="s_dead"]
 [ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="s_animator"]
+[ext_resource type="Script" path="res://ai/debug/enemy_debug.gd" id="s_debug"]
+[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_debug"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.4
@@ -123,3 +125,8 @@ run_speed = 0.89
 walk_full_speed = 1.8
 run_full_speed = 3.8
 max_playback_scale = 3.0
+
+[node name="EnemyDebug" type="Node3D" parent="."]
+script = ExtResource("s_debug")
+head_offset = 2.0
+font = ExtResource("f_debug")

@@ -18,3 +18,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 12 | Oyun akışı: menü, pause, zafer, ölüm döngüsü (8.1) | x | `pres/12-oyun-akisi/index.html` | https://claude.ai/artifact/9hPam99P3EmfsiE17euJp1 |
 | 13 | Network ve ölü bağlantı odası giydirmesi (1.7) | y | `pres/13-network-giydirme/index.html` | https://claude.ai/artifact/E34zPNSk6P9b6JkJkK9TNm |
 | 14 | Düşman animasyonu: hıza bağlı blend, saldırı/vurulma/ölüm (5.7) | y | `pres/14-dusman-animasyonu/index.html` | https://claude.ai/artifact/Sy8XKtxDtqJm5KXMMvhXig |
+| 15 | Debug araçları: F1 ile durum etiketi, koni, alarm, sürü, FPS (3.8) | y | `pres/15-debug-araclari/index.html` | https://claude.ai/artifact/Ut8TtRtNknUiMEsEcZxggy |
