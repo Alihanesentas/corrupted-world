@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://npcs/helper/helper_animator.gd" id="s_animator"]
 [ext_resource type="Script" path="res://npcs/helper/threat_sense.gd" id="s_sense"]
 [ext_resource type="Script" path="res://ai/enemy_alarm.gd" id="s_alarm"]
+[ext_resource type="Script" path="res://npcs/helper/hide_spot_finder.gd" id="s_finder"]
+[ext_resource type="Script" path="res://npcs/helper/states/hide.gd" id="s_hide"]
 
 [sub_resource type="SphereShape3D" id="sight_shape"]
 radius = 12.0
@@ -46,11 +48,17 @@ alarm = NodePath("../EnemyAlarm")
 [node name="SightShape" type="CollisionShape3D" parent="ThreatSense"]
 shape = SubResource("sight_shape")
 
+[node name="HideSpotFinder" type="Node3D" parent="."]
+script = ExtResource("s_finder")
+
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("s_machine")
 
 [node name="Follow" type="Node" parent="StateMachine"]
 script = ExtResource("s_follow")
+
+[node name="Hide" type="Node" parent="StateMachine"]
+script = ExtResource("s_hide")
 
 [node name="HelperAnimator" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
 script = ExtResource("s_animator")

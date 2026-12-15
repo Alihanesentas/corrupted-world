@@ -109,6 +109,7 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler).
+`hide_spot` (6.2): level'a konan saklanma noktası `Marker3D`'leri; Helper'ın `HideSpotFinder`'ı bonus verir (zorunlu değil).
 
 ## Ortak component'ler (Aşama 3)
 - `HealthComponent` (Node): `@export max_hp`, `take_damage(amount, source)`,

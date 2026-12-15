@@ -18,6 +18,9 @@ signal danger_changed(in_danger: bool)
 @export var danger_radius: float = 6.0
 ## Seconds an enemy alarm keeps the Helper alert.
 @export var alarm_memory: float = 4.0
+## Seconds a seen enemy is remembered at its last seen place after it goes out of sight
+## (turning away while running must not make the Helper forget it).
+@export var forget_time: float = 3.0
 ## Seconds between sight checks.
 @export_range(0.02, 1.0, 0.01) var check_interval: float = 0.15
 ## What blocks sight: only the static world (layer 1), as for the enemies.
@@ -29,6 +32,8 @@ signal danger_changed(in_danger: bool)
 
 ## Enemies seen at the last check, nearest first.
 var visible_threats: Array[Node3D] = []
+## Enemies seen lately (visible ones included), nearest last seen place first.
+var known_threats: Array[Node3D] = []
 var is_alert: bool = false
 var in_danger: bool = false
 ## Where the last alarm said the player was seen.
@@ -39,6 +44,8 @@ var _nearby: Array[Node3D] = []
 var _health: Dictionary[Node3D, HealthComponent] = {}
 var _check_left: float = 0.0
 var _alarm_left: float = 0.0
+var _last_seen: Dictionary[Node3D, Vector3] = {}
+var _forget_left: Dictionary[Node3D, float] = {}
 
 
 func _ready() -> void:
@@ -55,19 +62,25 @@ func _physics_process(delta: float) -> void:
 		return
 	_check_left = check_interval
 	_look()
-	_set_alert(not visible_threats.is_empty() or _alarm_left > 0.0)
+	_remember()
+	_set_alert(not known_threats.is_empty() or _alarm_left > 0.0)
 	_set_danger(nearest_distance() <= danger_radius)
 
 
-## Nearest seen enemy, or null.
+## Nearest known enemy (seen now or lately), or null.
 func nearest_threat() -> Node3D:
-	return visible_threats[0] if not visible_threats.is_empty() else null
+	return known_threats[0] if not known_threats.is_empty() else null
 
 
-## Flat distance to the nearest seen enemy (INF if none).
+## Flat distance to where the nearest known enemy was last seen (INF if none).
 func nearest_distance() -> float:
 	var enemy := nearest_threat()
-	return _flat_distance(enemy.global_position) if enemy else INF
+	return _flat_distance(_last_seen[enemy]) if enemy else INF
+
+
+## Where a known enemy was last seen.
+func last_seen_position(enemy: Node3D) -> Vector3:
+	return _last_seen.get(enemy, enemy.global_position)
 
 
 ## True if a wall (blocking_mask) is between the two points.
@@ -95,6 +108,22 @@ func _look() -> void:
 		visible_threats.append(enemy)
 	visible_threats.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return _flat_distance(a.global_position) < _flat_distance(b.global_position))
+
+
+## Refreshes the memory: visible enemies are remembered where they stand now, the others
+## fade out after forget_time; dead or freed ones are dropped at once.
+func _remember() -> void:
+	for enemy in visible_threats:
+		_last_seen[enemy] = enemy.global_position
+		_forget_left[enemy] = forget_time
+	for enemy in _forget_left.keys():
+		_forget_left[enemy] -= check_interval
+		if _forget_left[enemy] <= 0.0 or not is_instance_valid(enemy) or _is_dead(enemy):
+			_forget_left.erase(enemy)
+			_last_seen.erase(enemy)
+	known_threats.assign(_last_seen.keys())
+	known_threats.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		return _flat_distance(_last_seen[a]) < _flat_distance(_last_seen[b]))
 
 
 func _is_dead(enemy: Node3D) -> bool:

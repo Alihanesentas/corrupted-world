@@ -7,7 +7,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 12
+const EXPECTED_CHECKS := 20
 ## Walking runs four times faster than real time.
 const FAST := 4.0
 
@@ -43,6 +43,10 @@ func _run() -> void:
 	await _wait(1.0)
 	await _test_sense()
 	Engine.time_scale = FAST
+	await _test_hide()
+	player.global_position = hub + Vector3(6, 0.1, 0)
+	helper.global_position = hub + Vector3(6, 0.1, 2)
+	await _wait(1.0)
 	await _test_follow()
 	Engine.time_scale = 1.0
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
@@ -111,6 +115,9 @@ func _make_enemy(at: Vector3) -> CharacterBody3D:
 
 
 func _test_sense() -> void:
+	# Only the senses here: the states would make the helper run away from the test enemies.
+	helper.state_machine.process_mode = Node.PROCESS_MODE_DISABLED
+	helper.navigation.process_mode = Node.PROCESS_MODE_DISABLED
 	var sense: Node = helper.threat_sense
 	var eye: Vector3 = helper.global_position
 	var forward: Vector3 = -helper.global_basis.z
@@ -134,7 +141,10 @@ func _test_sense() -> void:
 	wall.global_position = eye + forward * 2.0 + Vector3.UP * 1.5
 	wall.look_at(wall.global_position + forward)
 	await _wait(0.5)
-	_check("does not see an enemy behind a wall", sense.nearest_threat() == null and not sense.in_danger)
+	_check("does not see an enemy behind a wall", sense.visible_threats.is_empty())
+	_check("but remembers where it just was", sense.nearest_threat() == enemy and sense.in_danger)
+	await _wait(sense.forget_time + 0.3)
+	_check("forgets it after forget_time", sense.nearest_threat() == null and not sense.in_danger)
 	wall.queue_free()
 	await _wait(0.5)
 
@@ -155,4 +165,62 @@ func _test_sense() -> void:
 	sense.sight_angle_deg = 220.0
 	caller.queue_free()
 	await _wait(0.3)
+	helper.state_machine.process_mode = Node.PROCESS_MODE_INHERIT
+	helper.navigation.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _make_wall(at: Vector3, size: Vector3) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	var box := CollisionShape3D.new()
+	box.shape = BoxShape3D.new()
+	box.shape.size = size
+	wall.add_child(box)
+	root.add_child(wall)
+	wall.global_position = at + Vector3.UP * size.y / 2.0
+	return wall
+
+
+func _state() -> StringName:
+	return helper.state_machine.get_current_name()
+
+
+func _test_hide() -> void:
+	var finder: Node = helper.hide_finder
+	var from: Vector3 = helper.global_position
+	# Enemy 8 m east, a wall 6 m west: the best spot is behind the wall (out of sight).
+	var enemy := _make_enemy(from + Vector3(8, 0, 0))
+	var wall := _make_wall(from + Vector3(-5, 0, 0), Vector3(0.5, 3, 6))
+	await _wait(0.3)
+	var threats: Array[Node3D] = [enemy]
+	var spot: Vector3 = finder.find(from, threats)
+	_check("finder picks a spot out of the enemy's sight", finder.is_hidden(spot, threats))
+	_check("the spot is away from the enemy (%.1f m)" % spot.distance_to(enemy.global_position),
+		spot.distance_to(enemy.global_position) > from.distance_to(enemy.global_position))
+
+	var marker := Marker3D.new()
+	marker.add_to_group("hide_spot")
+	root.add_child(marker)
+	marker.global_position = from + Vector3(-6.5, 0, 2.0)
+	spot = finder.find(from, threats)
+	_check("prefers a HideSpot marker behind the wall (%.1f m off)" % spot.distance_to(marker.global_position),
+		spot.distance_to(marker.global_position) < 1.0)
+	marker.queue_free()
+
+	# The enemy walks up to 4 m: the helper hides and ends up out of reach.
+	var ahead: Vector3 = -helper.global_basis.z
+	ahead.y = 0.0
+	enemy.global_position = helper.global_position + ahead.normalized() * 4.0
+	await _wait(0.5)
+	_check("a close enemy sends it to Hide (state %s)" % _state(), _state() == &"Hide")
+	await _wait(4.0)
+	var d: float = Vector2(helper.global_position.x - enemy.global_position.x,
+		helper.global_position.z - enemy.global_position.z).length()
+	var hidden: bool = finder.is_hidden(helper.global_position, threats)
+	_check("hid out of reach (%.1f m from the enemy, out of sight %s)" % [d, hidden],
+		d > helper.threat_sense.danger_radius)
+
+	enemy.queue_free()
+	wall.queue_free()
+	await _wait(helper.threat_sense.alarm_memory + 1.0)
+	_check("back to Follow when the fight is over (state %s)" % _state(), _state() == &"Follow")
 
