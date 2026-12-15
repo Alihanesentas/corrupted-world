@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="5_ascii"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://ui/menus/inventory_screen.tscn" id="7_inv"]
+[ext_resource type="PackedScene" path="res://ui/menus/pause_menu.tscn" id="8_pause"]
+[ext_resource type="PackedScene" path="res://ui/menus/victory_screen.tscn" id="9_victory"]
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="World" parent="." instance=ExtResource("2_world")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_rig")]
+target = NodePath("../Player")
+
+[node name="AsciiPost" parent="." instance=ExtResource("5_ascii")]
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]
+
+[node name="InventoryScreen" parent="." node_paths=PackedStringArray("inventory") instance=ExtResource("7_inv")]
+inventory = NodePath("../Player/WeaponInventory")
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+
+[node name="VictoryScreen" parent="." instance=ExtResource("9_victory")]

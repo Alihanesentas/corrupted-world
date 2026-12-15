@@ -17,7 +17,8 @@ ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
-ui/              hud/, menus/, world_ui/
+ui/              hud/, menus/, world_ui/, theme/
+game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1)
 intro/           intro.tscn
 audio/           music/, sfx/, buses
 assets/          models/, textures/, fonts/, CREDITS.md
@@ -33,7 +34,9 @@ docs/            tasarım dokümanları
   Her sinyalin yayan/dinleyen listesi `events.gd`'de yorum olarak durur.
 - `GameState` (`autoload/game_state.gd`): oyun durumu, `enum Phase` (MENU, INTRO, PLAYING, PAUSED,
   GAME_OVER, VICTORY), bölge/görev bayrakları (7.1), sahne geçişleri. API (3.2):
-  `change_state(phase)`, `toggle_pause()`, `change_scene(path, phase) -> bool`; sinyaller
+  `change_state(phase)`, `toggle_pause()`, `change_scene(path, phase) -> bool`; akış (8.1): `start_game()`,
+  `finish_intro()` (intro bitince), `restart_game()`, `go_to_menu()`, `quit_game()`, sahneler `MENU_SCENE`,
+  `GAME_SCENE`, `INTRO_SCENE` (yoksa atlanır). Ekranlar `state_changed`'i dinler (PauseMenu PAUSED, VictoryScreen VICTORY); sinyaller
   `state_changed(previous, current)`, `scene_change_started(path)`. Pause sadece PLAYING'den.
 
 - `GameTime` (`autoload/game_time.gd`, 4.7): `Engine.time_scale`'i yavaşlatan tek yer. `request(scale, gerçek_sn) -> id`,
