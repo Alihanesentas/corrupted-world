@@ -46,3 +46,17 @@ signal player_respawned(position: Vector3)
 ## Emitter: PlayerLife on start, damage, heal and respawn (8.2). Listeners: HUD health bar.
 ## player_damaged stays for reactions to the hit itself (flash, audio).
 signal player_health_changed(current_hp: int, max_hp: int)
+## Emitter: TakedownTarget when its enemy staggers at low HP (4.14). real_seconds = how long
+## the takedown stays possible. Listeners: PlayerTakedown (candidates).
+signal takedown_window_opened(target: TakedownTarget, real_seconds: float)
+## Emitter: TakedownTarget when the window ends: missed, or the takedown began.
+## Listeners: PlayerTakedown.
+signal takedown_window_closed(target: TakedownTarget)
+## Emitter: PlayerTakedown when the closest reachable window changes; null = hide.
+## Listeners: HUD prompt.
+signal takedown_prompt(target: TakedownTarget, real_seconds_left: float)
+## Emitter: Takedown state when a takedown begins. Listeners: HUD (name), audio.
+signal takedown_started(takedown_name: String)
+## Emitter: TakedownTarget on each blow; final = the killing one.
+## Listeners: HUD screen flash, audio.
+signal takedown_impact(position: Vector3, strength: float, final: bool)
