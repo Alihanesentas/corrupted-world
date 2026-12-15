@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "net_cable"
+albedo_color = Color(0.17, 0.26, 0.27, 1)
+roughness = 0.6
+emission_enabled = true
+emission = Color(0.37, 0.54, 0.55, 1)
+emission_energy_multiplier = 0.25

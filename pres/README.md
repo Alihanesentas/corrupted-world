@@ -16,3 +16,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 10 | Alarm yayılımı (5.3) | y | `pres/10-alarm/index.html` | https://claude.ai/artifact/9PRES7SDvfgLbrZPJTwGiS |
 | 11 | Worm sürüsü: çevreleme, sırayla ısırık, kaçış (5.5) | y | `pres/11-worm/index.html` | https://claude.ai/artifact/3FDhKvVinrGTD14BQYS5np |
 | 12 | Oyun akışı: menü, pause, zafer, ölüm döngüsü (8.1) | x | `pres/12-oyun-akisi/index.html` | https://claude.ai/artifact/9hPam99P3EmfsiE17euJp1 |
+| 13 | Network ve ölü bağlantı odası giydirmesi (1.7) | y | `pres/13-network-giydirme/index.html` | https://claude.ai/artifact/E34zPNSk6P9b6JkJkK9TNm |

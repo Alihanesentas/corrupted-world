@@ -22,6 +22,8 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 10 | Ses | bekliyor | 0/3 | `stages/10-ses.md` |
 | 11 | Cila, test ve teslim | bekliyor | 0/7 | `stages/11-teslim.md` |
 
+1.7 açık: Memory + Network (y) bitti, Storage + Core (x) kaldı. Aşama 1 sayacı bu yüzden 11/13.
+
 **Etiketler:** Boyut **S** ≈ 1-2 saat, **M** ≈ yarım gün, **L** ≈ 1 gün+ · **[P]** sunum dosyası
 gerekir · **[K]** kesilebilir · **R:** rubrik kriteri · **Sahip:** `x`, `y` veya `?` (atanmadı)
 

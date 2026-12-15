@@ -24,7 +24,7 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
 - [x] **1.6** Greybox: CSG/GridMap ile bloklama, metriklere göre. Eğimler, platformlar, engeller. **L** · R: Level · Sahip: y
   > Sonuç: CSG. `world/world.tscn` (sahibi y) → `Navigation` altında `world/regions/` hub, corridors, memory, network, storage, core. Her bölge: `Geometry` (CSGCombiner, çarpışma açık, layer 1; Floor/Walls/Ramps/Platforms) + `Markers` (Marker3D: Terminal, BugSpawnN, WormSwarmSpawn1, TrojanSpawn, Switch, VaultDoor, LandmarkTower, PickupXPN/PickupHealN, PlayerStart, GuideSpot, HelperSpot, CoreGate, BossSpawn, PlayerEntry). Süs yerine aynı ölçüde gri kutular. Duvar ve platform kenarlarında `trim_dim` şerit, zemin `regions/greybox/greybox_floor.tres`. Memory: 5 sütun × 2 sıra blok, ortada geçiş. Network: artı biçimli üst kat (3 m), 6 m köprüler, 2,5 m kestirme. Storage: 7 × 7 raf labirenti (5,03 m koridor), kasa kuzeybatı, şalter güneybatı. Core: 30 m arena, 4 çapraz sütun. Storage ve Core'u 1.7'de x giydirir. Deneme yürüme haritası (r 0,4 m, 35°, 0,25 m basamak): her şey tek parça; kopuklar sadece sütun ve kutu tepeleri ile Memory kutu çıkıntısı (bilerek). Kamera ölçümü (50°, 15 m, fov 30, 1152 × 648): oyuncu hizasında 14,3 m genişlik, 11,1 m derinlik, önde 6,8 m. `world.tscn` içindeki `GreyboxPreview` geçici (1.8 ışık / 4.2 kamera gelince silinir).
 - [ ] **1.7** Bölge giydirme: modüler asset yerleşimi, her bölgeye ayırt edici kimlik. **L** · R: Level · Sahip: y (Memory, Network) + x (Storage, Core)
-  > **Memory + karantina odası bitti** (14 Ara 2026, y, branch `y/dress-memory`). Network ve ölü bağlantı odası sonra, görev açık.
+  > **Memory + karantina odası bitti** (14 Ara 2026, y, branch `y/dress-memory`). **Network + ölü bağlantı odası bitti** (15 Ara 2026, y, aşağıda). **Görev açık: Storage ve Core x'te.**
   > Kimlik "sıra sıra ölü bellek hücreleri": gri bloklar yerine `memory_slab` modelleri, zeminde bit ızgarası (`world/props/bit_grid.gd`,
   > 1 m plakalar, sönük "0" / hafif yanan "1" / paslı bozuk, MultiMesh, çarpışmasız), koridorlarda terminale akan `floor_strip`'ler,
   > kuzeybatıda landmark `memory_landmark.tscn` (10 m yarı çıkmış, eğik RAM çubuğu), güney kapıda 2 pillar, kopuk kablo, düşmüş çipler,
@@ -37,6 +37,27 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > yanan bit 0,51 > sönük bit 0,3 > zemin 0,24.
   > **Risk:** yanan bit ASCII glif basamağının hemen üstünde (0,49'un altında filtrede tamamen kayboluyor). **1.8 ışığından sonra
   > `bit_on.tres` ışıması (şu an 0,23) filtre altında kontrol edilmeli.**
+  > **Network + ölü bağlantı odası bitti** (15 Ara 2026, y, branch `y/dress-network`, sunum `pres/13-network-giydirme/`).
+  > Kimlik "sinyal hâlâ akıyor": `net_floor` (#0B0F11) zemin, bütün şeritler `trim_teal`, router yüzlerinde `=` port çubukları,
+  > 5 sütun yerine tek yeni parça `world/props/signal_mast.tscn` (`lit`, `ring_count`, `mast_height`, `base_radius` @export),
+  > landmark `landmark_tower.tscn` kuzeydoğu köşede (17.5, 0, −17.5; marker'daki yeri köprü girişlerini kapatıyordu, y kararı),
+  > köprü altlarında 4 cm veri hatları (`floor_strip`), bir hat gizli duvara akar. 58 canlı kablo (`net_cable`, 6 cm, hafif teal): yerde 36
+  > (demetler, duvar dipleri, yapı araları), asılı 22, asılıların iki ucu da bağlı (köprü altı, yüz, direk tepesi, zemin).
+  > Ölü bağlantı: hat koridorda yanık, odada 2,5 m kesik sonra `strip_dead`; router'lar sönük direk (pas yok), sunucu kutuları `net_dead`,
+  > 24 kopuk kablo (`net_cable_dead`): bir ucu bağlı, kopuk ucu dikey sarkar ya da yerde durur. Hiçbir kablo çarpışmalı değil; geçit, rampa,
+  > kapı ağzı, köprü üstü ve router noktalarının dışında, 2,2 m altında yalnız yüzeye yaslı; direk tepesinden çıkanlar direğin görünmez
+  > prizmasının (0,95 m, 4 m) üstünden. Kablo kalınlığı ölçüyle seçildi: 2,2 cm filtre altında hiçbir glif hücresini doldurmuyordu.
+  > Yapılar (Network 10, ölü bağlantı 5) CSG'den ayrıldı: çarpışma `Dress/StructureColliders` (eski ölçü, sütunlarda aynı 8 kenarlı prizma,
+  > 2-4 cm'lik CSG kenar şeritleri de), görsel `Dress/Structures/Bodies` + `AsciiTag` (`world/props/styles/network_structure.tres`,
+  > hazır `network` glifi, parlaklık 0,8, bold 0,4). Zeminde her yapının ayak izinde CSG delik: yoksa yürüme haritası kutu içinde zemin buluyor.
+  > Landmark'a `NavBlocker` (`NavigationObstacle3D`, sadece harita oyar): kaide tepesi ada oluyordu. Çarpışma ışınla doğrulandı
+  > (~296 bin ışın, fark yok; duvar tepe şeridi 8 cm'e indi), marker'lar aynı, `test_navmesh` yolları yeni collider'lara çevrildi.
+  > **Parlaklık kuralı ekranda ölçülür** (filtre altında, gerçek zemin, tam dolu glif hücresi): zemin 0,072 < sönük kablo 0,10-0,12 <
+  > yapı 0,131 < canlı kablo 0,19-0,24 < oyuncu 0,31 < Worm 0,42 / Bug 0,44. 4 cm hatlar hücreyi nadiren doldurur; malzeme karosunda
+  > zemin 0,041 < `strip_dead` 0,08 < yapı 0,117 < `trim_teal` 0,163. 82 kablo kare süresine en fazla 0,1 ms ekledi.
+  > **Açık notlar:** Worm bir router'ın önünde zayıf ayrışıyor (kutusu 0,18 → 0,20; açık zeminde 0,06 → 0,32), x'e not edildi.
+  > Landmark lambasının en parlak pikselleri (0,91) Bug'ın (0,91) hemen altında. `bit_on` (0,26) filtre altında `trim_teal`'den (0,19)
+  > parlak: Memory malzemesi (y), ayrı işte düzeltilecek.
 - [ ] **1.8** Işık ve ortam: `WorldEnvironment`, bölge ışıkları, oyuncuyu yönlendiren ışıklar, gölge ayarları (performans). **M** · R: Level · Sahip: x
 - [x] **1.9** Collision ve layer ataması (statik dünya = layer 1). **S** · R: Fizik · Sahip: y
   > Sonuç (11 Ara 2026): 9 bölgede de çarpışma ve katmanlar doğru. Her sahnede tek çarpışan kök `Geometry` (layer 1), kapalı çarpışma yok, Marker3D'ler `Markers` altında, çarpışma eklemiyor. `project.godot` katman adları `architecture.md` ile aynı. Rampa/köprü ağızlarında `EdgeTrim` basamağı hesapla arandı (betik `e23c93d` öncesindeki 4 hatayı da buluyor): basamak yok, sahnelere dokunulmadı. Yürüme testinde takılma yok.
