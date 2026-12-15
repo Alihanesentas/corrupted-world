@@ -15,3 +15,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 09 | Dövüş: kablo ve blade (4.5) | x | `pres/09-dovus/index.html` | https://claude.ai/artifact/HnXfacbtAXofxqPYdh36Np |
 | 10 | Alarm yayılımı (5.3) | y | `pres/10-alarm/index.html` | https://claude.ai/artifact/9PRES7SDvfgLbrZPJTwGiS |
 | 11 | Worm sürüsü: çevreleme, sırayla ısırık, kaçış (5.5) | y | `pres/11-worm/index.html` | https://claude.ai/artifact/3FDhKvVinrGTD14BQYS5np |
+| 12 | Oyun akışı: menü, pause, zafer, ölüm döngüsü (8.1) | x | `pres/12-oyun-akisi/index.html` | https://claude.ai/artifact/9hPam99P3EmfsiE17euJp1 |

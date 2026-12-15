@@ -1,6 +1,12 @@
 ## Aşama 8 — Oyun döngüsü ve UI
 
 - [ ] **8.1** `GameState` akışı: Ana menü → Intro → Oyun ↔ Pause → Game over/Restart → Victory. **M** · [P] · R: Core loop · Sahip: x
+  > **16 Ara gece (Claude, x yokken; branch `x/menus`, #47'nin üstünde):** Yapıldı. `GameState`: `start_game` (intro dosyası
+  > `intro/intro.tscn` varsa INTRO, yoksa oyun), `finish_intro` (y'nin intro'su bitince çağırır), `restart_game`,
+  > `go_to_menu`, `quit_game`. Game over yok (4.9 kararı), "restart" oyunu baştan açar. Oyun sahnesi `game/game.tscn`
+  > (y'nin dünyası + oyuncu, kamera, ASCII açık, HUD, envanter, pause, zafer; oyuncu `PlayerStart` marker'ında).
+  > **Ana sahne artık `ui/menus/main_menu.tscn`** (eskiden `world/world_test.tscn`; y F6 ile kendi sahnelerini açar).
+  > Test: `test_menus.gd` (20 kontrol). Sunum: `pres/12-oyun-akisi` (artifact linki README'de). x test edince kutu işaretlenir.
 - [ ] **8.2** HUD: can, XP, skill cooldown'ları. Sadece sinyalle güncellenir. **M** · R: UI · Sahip: x
   > **16 Ara gece (Claude, x yokken; branch `x/hud`, #46'nın üstünde):** Yapıldı (cooldown'lar hariç: skill sistemi 7.3'te
   > yok). Terminal görünümü: sol üstte `INTEGRITY [####....] 56/100` (%30 altı kırmızı, vurulunca parlar), XP barı
@@ -11,4 +17,10 @@
   > Test: `test_hud.gd` (19 kontrol). **x'e sorulacak:** metinler (Türkçe mi İngilizce mi, "INTEGRITY" adı), konum,
   > boyut. **Açık:** skill cooldown'ları 7.3 gelince; HUD'un ASCII glif barları yerine görsel bar istenirse kolay değişir.
 - [ ] **8.3** Menüler: ana menü, pause, ayarlar (ses), game over, victory. Klavye/gamepad ile gezinme. **M** · R: UI, Ses · Sahip: x
+  > **16 Ara gece (Claude, `x/menus`):** Ana menü (new process / controls / volume / exit), pause (resume / controls / volume /
+  > restart / main menu / exit; Esc), zafer ekranı ("SYSTEM RESTORED", `boss_defeated` ile). Terminal teması ortak.
+  > Ses: Master bus kaydırıcısı (`VolumeSlider`; kaydedilmiyor). Klavye/gamepad: Godot focus (panel açılınca ilk buton seçili).
+  > Game over ekranı yok (karar). **x'e sorulacak:** metinler/başlık (şimdilik proje adı), ayarların kaydedilmesi.
 - [ ] **8.4** Kontroller ekranı. **S** · R: Kontrol · Sahip: x
+  > **16 Ara gece (Claude, `x/menus`):** `ControlsList` menü ve pause'da: satırlar Input Map'ten okunur (tuş değişince ekran
+  > kendiliğinden doğru). Gamepad tuşları henüz listelenmiyor (map'te gamepad yok).
