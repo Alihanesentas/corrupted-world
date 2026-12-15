@@ -96,6 +96,18 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > 10 Ara 2026 kararı (x): **maske geçişi.** İkinci kamera her modeli düz bir kimlik rengiyle hücre çözünürlüğünde (~200×112) bir SubViewport'a çizer; ASCII shader hücrenin kimliğine göre seti seçer. Renk tonuna göre seçim reddedildi (ışık/bölge renkleri karıştırır).
   > 10 Ara 2026 (x, harita önizlemesi sonrası): her model (oyuncu, Bug, Worm, Helper, Guide, boss) kendi ASCII karakterleriyle çizilir, modeller glif şeklinden ayırt edilir.
 - [ ] **2.7** Performans kontrolü: shader + ışık ile M1'de FPS. **S** · R: Build · Sahip: x
+  > **16 Ara gece ölçüm (Claude, branch `x/perf`; araç `tools/perf_probe.gd`, pencereli, vsync kapalı, `game/game.tscn`):**
+  > | Renderer, çözünürlük | ASCII açık | ASCII kapalı |
+  > |---|---|---|
+  > | Forward+ 1280×720 | 72 fps (13,9 ms) | 145 fps |
+  > | Forward+ 1920×1080 | **48 fps (20,9 ms)** | 89 fps |
+  > | Mobile 1920×1080 | **81 fps (12,4 ms)** | 169 fps |
+  > Ayrıştırma (Forward+ 1080p): maske geçişi ~1 ms; ekranı ve derinliği bir kez okuyan **boş** shader bile ~6,5 ms
+  > (Forward+'ın screen texture kopyası); ASCII hesabının kendisi ~3,5 ms. Bold'suz stillerde 18 atlas okumasını atlamak
+  > ölçülebilir kazanç vermedi (geri alındı). İlk karede ~150 ms sıçrama (shader derleme). Draw call 35, VRAM 98-175 MB.
+  > **x'e karar:** (a) **renderer'ı Mobile yap** (önerim: ASCII her şeyi örttüğü için Forward+'a özgü SDFGI/SSR/hacimsel sis
+  > zaten görünmüyor; +%70 fps; x görüntüyü bir kez karşılaştırmalı), (b) Forward+ kalsın, hedef 720p/900p,
+  > (c) ASCII'yi SubViewport + canvas shader'a taşı (kopya kalkar, derinlik ayrıca lazım, büyük iş).
 - [ ] **2.8** Derinlik ve parlaklık: ASCII görüntüye derinlik hissi (depth buffer: uzak yüzeyler daha sönük/seyrek glif, yakın kenarlar belirgin) ve genel ASCII parlaklığının ayarı. Inspector'dan ayarlanır. **M** · R: Görsel · Sahip: x
   > 10 Ara 2026 (x, harita önizlemesi sonrası): şu anki görüntü düz ve sönük.
   > 11 Ara 2026: `rendering/ascii/ascii_post.gdshader` (derinlik kenarı, derinlikle sönme, 5 px hücre, exposure/gamma) main'de (#19). Önizleme: `rendering/previews/character_lineup.tscn` (E = ASCII aç/kapa), `rendering/previews/ascii_map_preview.tscn`. **Açık:** x görüntüyü onaylayınca kutu işaretlenir.

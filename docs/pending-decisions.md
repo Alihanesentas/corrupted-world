@@ -44,7 +44,12 @@ işlenir ve bu dosyadan satır silinir.
 | 8.3 menü | başlık şimdilik proje adı; ses ayarı kaydedilmiyor | `ui/menus/main_menu.tscn` |
 | 4.8 kutu | 20 kg blok 2,5 m/s, 200 kg 0,5 m/s | `Player/PropPusher` |
 
-## C. y ile konuşulacak
+## C. Performans (2.7)
+- M1'de 1080p'de ASCII açık Forward+ **48 fps**, Mobile renderer **81 fps** (ayrıntı: `.claude/stages/02-shader.md` 2.7).
+  Öneri: **Mobile'a geç** (`project.godot` → Rendering → Renderer), görüntüyü bir kez karşılaştır.
+  Denemek için: `"$GODOT" --path . --rendering-method mobile` (proje ayarı değişmeden).
+
+## D. y ile konuşulacak
 - y'nin `bug_test`/`worm_test` sahneleri ölümde canı kendileri dolduruyor; artık gerek yok (`PlayerLife` yapıyor). Kalsa da
   bozmuyor (oyuncu olduğu yerde kalkıyor).
 - `test_navigation` bir kontrolde kırık ("path goes to the asked target", 18 m sapma), gece değişikliklerinden önce de kırıktı.
