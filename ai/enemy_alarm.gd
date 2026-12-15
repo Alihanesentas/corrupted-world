@@ -49,6 +49,9 @@ signal alarm_received(target_position: Vector3, from: EnemyAlarm)
 @export var debug_draw: bool = false
 @export_range(0.1, 3.0, 0.05) var debug_draw_time: float = 1.0
 
+## Set by EnemyDebug while the F1 view is on its FULL level (works in exports too).
+var debug_forced: bool = false
+
 ## Seconds until this enemy may raise / receive again (game time, follows Engine.time_scale).
 var raise_cooldown_left: float = 0.0
 var receive_cooldown_left: float = 0.0
@@ -95,7 +98,7 @@ func raise(target_position: Vector3) -> int:
 	if _mark != null:
 		_mark.visible = true
 		_mark_left = mark_time
-	if debug_draw and OS.is_debug_build():
+	if (debug_draw and OS.is_debug_build()) or debug_forced:
 		_draw(reached)
 	alarm_raised.emit(target_position, reached.size())
 	return reached.size()

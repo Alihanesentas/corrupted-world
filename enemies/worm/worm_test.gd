@@ -2,17 +2,12 @@ extends Node3D
 ## Worm test (5.5): the real player and camera in the hub with a swarm of three Worms (home in
 ## the north-east) and one Bug patrolling the north side, so the alarm can be seen going both
 ## ways. Same layout as bug_test: player.tscn is unchanged, this scene gives the player a
-## NoiseEmitter and makes the sounds (steps, landing, attacks). The info lines show each
-## enemy's state, the swarm's mode, FPS and the worst recent frame; a dead player is put back.
+## NoiseEmitter and makes the sounds (steps, landing, attacks). The info lines show FPS,
+## the worst recent frame and the swarm's mode (each enemy's state: F1); a dead player is put back.
 
-## Draw the enemy walk map (debug builds only).
+## Draw the enemy walk map (debug builds only). Cones, alarms, ring places and states: F1
+## (DebugAI, 3.8).
 @export var show_navmesh := false
-## Draw each enemy's sight cone and hearing circle.
-@export var show_perception := false
-## Draw each alarm: a ring of its radius and a line to every enemy it warned.
-@export var show_alarm := false
-## Draw the places in the surround ring as small yellow balls.
-@export var show_slots := false
 ## Seconds before a dead player stands up again at the start.
 @export var player_respawn_time := 1.5
 
@@ -36,7 +31,8 @@ extends Node3D
 @onready var _status: Label = $Info/Lines/Status
 ## Writes the status line twice a second (FPS, worst frame, HP, last sound, alarm, kills).
 @onready var _status_timer: Timer = $Info/StatusTimer
-@onready var _states: WormStateLabel = $Info/Lines/States
+## The Worms and the Bug (only their roots are CharacterBody3D).
+@onready var _enemies: Array[Node] = $Enemies.find_children("*", "CharacterBody3D", true, false)
 
 var _start := Vector3.ZERO
 var _was_on_floor := true
@@ -54,16 +50,8 @@ func _ready() -> void:
 	_start = (_world.get_node("Navigation/Hub/Markers/PlayerStart") as Node3D).global_position
 	_player.global_position = _start
 	_world.get_node("GreyboxPreview/PlayerReference").visible = false
-	_swarm.debug_draw = show_slots
-	for e in _states.enemies:
-		if show_perception and OS.is_debug_build():
-			var drawer := PerceptionDebug.new()
-			drawer.perception = e.perception
-			e.perception.add_child(drawer)
-		e.alarm.debug_draw = show_alarm
+	for e in _enemies:
 		e.alarm.alarm_raised.connect(_on_alarm_raised.bind(e.name))
-	_swarm.swarm_alerted.connect(func(_p: Vector3) -> void: _states.update_text())
-	_swarm.swarm_searching.connect(func(_p: Vector3) -> void: _states.update_text())
 	Events.noise_emitted.connect(_on_noise_emitted)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	_player_health.died.connect(_on_player_died)
@@ -127,6 +115,7 @@ func _on_player_died() -> void:
 
 
 func _show_status() -> void:
-	_status.text = "FPS %d   worst frame %.0f ms   player HP %d/%d   last sound %s   last alarm %s   kills %d\n(sounds: walk 2 m, run 5 m, land 6 m, attack 10 m)" \
-		% [Engine.get_frames_per_second(), _worst_frame_ms, _player_health.current_hp, _player_health.max_hp, _last_noise, _last_alarm, _kills]
+	_status.text = "FPS %d   worst frame %.0f ms   player HP %d/%d   last sound %s   last alarm %s   kills %d\nswarm: %s   biting %d/%d   (sounds: walk 2 m, run 5 m, land 6 m, attack 10 m)" \
+		% [Engine.get_frames_per_second(), _worst_frame_ms, _player_health.current_hp, _player_health.max_hp, _last_noise, _last_alarm, _kills,
+		_swarm.mode_name(), _swarm.ring.attackers(), _swarm.max_attackers]
 	_worst_frame_ms = 0.0

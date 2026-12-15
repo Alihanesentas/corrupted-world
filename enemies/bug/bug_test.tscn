@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="p_ascii"]
 [ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
 [ext_resource type="Script" path="res://components/noise_emitter.gd" id="s_noise"]
-[ext_resource type="Script" path="res://enemies/bug/bug_state_label.gd" id="s_label"]
 
 [node name="BugTest" type="Node3D"]
 script = ExtResource("s_test")
@@ -61,21 +60,11 @@ size = Vector3(0.5, 2.5, 4)
 
 [node name="Info" type="CanvasLayer" parent="."]
 
-[node name="States" type="Label" parent="Info" node_paths=PackedStringArray("bugs")]
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 800.0
-offset_bottom = 60.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-script = ExtResource("s_label")
-bugs = [NodePath("../../Bugs/BugNorth"), NodePath("../../Bugs/BugWest")]
-
 [node name="Status" type="Label" parent="Info"]
 offset_left = 12.0
-offset_top = 60.0
+offset_top = 8.0
 offset_right = 900.0
-offset_bottom = 110.0
+offset_bottom = 58.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 

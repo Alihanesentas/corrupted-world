@@ -32,6 +32,8 @@ docs/            tasarım dokümanları
   farklı sistemlerdeyse (dövüş → HUD, düşman → ilerleme, her şey → ses) `Events`. Aynı sahnede
   ya da ebeveyn/çocuk ilişkisindeyse (Hurtbox → HealthComponent) node'un kendi sinyali.
   Her sinyalin yayan/dinleyen listesi `events.gd`'de yorum olarak durur.
+- `DebugAI` (`ai/debug/debug_ai.tscn`, 3.8): AI debug görünümünün seviyesi (OFF / LABELS / FULL), `debug_ai`
+  (F1) ile döner, kendi `level_changed` sinyali. Bkz. "Debug görünümü (3.8)".
 - `GameState` (`autoload/game_state.gd`): oyun durumu, `enum Phase` (MENU, INTRO, PLAYING, PAUSED,
   GAME_OVER, VICTORY), bölge/görev bayrakları (7.1), sahne geçişleri. API (3.2):
   `change_state(phase)`, `toggle_pause()`, `change_scene(path, phase) -> bool`; akış (8.1): `start_game()`,
@@ -176,6 +178,30 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   çocuğu `Ring`): hedef çevresinde eşit açılı yerler (`slot_for`, 0,5 sn'de bir), saldırı jetonu
   (`try_take_attack` / `release_attack`), `blind_time` (kimse görmüyorsa arama). Debug: `SwarmDebug`.
 - Alarm: fark eden Worm `EnemyAlarm.raise()` (Bug'lar gelir); Wander'daki Worm alarm ya da ses alınca sürü arar.
+- `EnemyAnimator` (`enemies/enemy_animator.gd`, düşmanın çocuğu; 5.7): state'ler animasyona dokunmaz. `_ready`'de
+  kendi AnimationTree'sini kurar (Locomotion BlendSpace1D → Speed TimeScale → Action Transition: Move/Attack/Hit/Death).
+  Girdi `EnemyNavigation.get_speed()` + `StateMachine.state_changed`; klip adları, yer hızları (`walk_speed`/`run_speed`),
+  tam görünme hızları (`walk_full_speed`/`run_full_speed`) `@export`. `attack_signal` doluysa saldırı o sinyalle başlar
+  (Worm: `bite_started`). Model sahnesine dokunmaz; ortak `Animation` kaynağı değişmez.
+- `ModelReaction` (`enemies/model_reaction.gd`): klibi olmayan düşmanda Hit → ezilme, Dead → devrilme (Worm).
+
+## Debug görünümü (3.8)
+- `DebugAI` autoload: F1 her basışta OFF → LABELS → FULL → OFF; `level_changed(level)`. Kendi `CanvasLayer`'ı
+  (`overlay_layer` 100) içinde `Labels` (etiketlerin kabı) ve sağ üstte FPS (timer'la, 0,5 sn). 2D olduğu için ASCII
+  pass'ten etkilenmez. `allow_in_release` açıkken export'ta da çalışır.
+- `EnemyDebug` (`ai/debug/enemy_debug.gd`, düşman kökünün çocuğu, `head_offset`): LABELS'ta overlay'e bir Label ekler
+  (durum, önceki durum, şüphe, varsa sürü modu); metin sinyalle, konum açıkken her kare. FULL'de `PerceptionDebug`
+  (bir kez), `EnemyAlarm.debug_forced`, `WormSwarm.debug_forced`. Düşmandan `state_machine`, `perception`, `alarm`,
+  `swarm` alanlarını okur, olmayanı atlar: yeni düşman tipine aynı node konur.
+- Inspector bayrakları (`Perception.debug_draw`, `EnemyAlarm.debug_draw`, `WormSwarm.debug_draw`) debug build'de
+  bağımsız çalışmaya devam eder; F1 bunlara `debug_forced` ile eklenir.
+
+## Düşman can barı (5.8)
+- `EnemyHealthBar` (`enemies/enemy_health_bar.gd`, düşman kökünün çocuğu, `health` → `HealthComponent`, `head_offset`):
+  sadece `damaged` / `healed` / `died` dinler, canı karede okumaz. Kendi `CanvasLayer`'ı (`layer` 15: ASCII 10 üstü, envanter 20,
+  pause/zafer 30, F1 100 altı) bu node'un çocuğu; düşman silinince birlikte gider. Gizliyken `_process` kapalı.
+- Kafa noktasının altına asılır (F1 `EnemyDebug` etiketi üstüne): ikisi aynı `head_offset`'i kullanır, çakışmaz.
+  DebugAI'ye bağlı değildir. Yeni düşman tipine aynı node konur. Metin `AsciiBar.bar_text()` (static) ile.
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
@@ -192,6 +218,13 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   (`next_attack` yok) + kurbanın `radius`'unda yaşayan başka "enemy" yoksa `GameTime.request(slow_scale, duration)` ve
   `CameraRig.punch_in(orta_nokta, close_distance, duration)`. Sinyal `triggered(victim)`. Kamera artık gerçek zamanla
   takip eder (hitstop/ağır çekimde ağırlaşmaz).
+- Takedown (4.14): `TakedownTarget` (Node3D, `combat/takedown/takedown_target.gd`) düşmanın altında göğüs hizasında;
+  `health`, `freeze_nodes` (AI düğümleri, kök değil), `visual` (model). Fazlar READY → OPEN (sendeleme penceresi) → LOCKED
+  (takedown sürüyor) → SPENT; tam can gelince READY. API: `begin()`, `impact(strength, from)`, `finish(strength, from)`,
+  `release()`. Oyuncu tarafı `PlayerTakedown` (`player/player_takedown.gd`, `Player.takedown`) + `Takedown` state'i
+  (`player/states/takedown.gd`); veri `TakedownData` / `TakedownBeat` (`combat/takedown/`). Animatör `beat_started`'ı
+  dinler (`PlayerAnimator.play_clip`). Efekt `GlyphShatter` (`combat/vfx/glyph_shatter.gd`). `CameraRig.punch_in` artık
+  isteğe bağlı `yaw_offset`, `pitch` alır.
 - `PropPusher` (`player/prop_pusher.gd`, 4.8): oyuncu `RigidBody3D` prop'a yürürken ona kütlesine göre hız verir
   (`strength` kg, `max_push_speed`); StateMachine'den sonra durmalı (o karenin çarpışmaları).
 - `Player.apply_knockback(impulse)` (4.7): yürüme hızından ayrı tutulan itme, `move()` içinde eklenir, sürtünmeyle söner,
@@ -214,7 +247,8 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
 `zoom_in`, `zoom_out`, `pause`, `open_progression`, `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
-`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür).
+`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
+`debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),

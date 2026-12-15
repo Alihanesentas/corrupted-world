@@ -343,7 +343,7 @@ func _test_hit_and_death() -> void:
 		await _swing(hitbox)
 	_check("dead after 5 hits", is_instance_valid(bug) and bug.health.is_dead() and _state(e) == &"Dead")
 	_check("enemy_killed once: %s" % str(kills), kills.size() == 1 and kills[0][0] == &"bug" and kills[0][1] == 10)
-	await _frames(60)
+	await _frames(ceili((bug.remove_delay + 0.2) * Engine.physics_ticks_per_second / Engine.time_scale))
 	_check("the Bug left the scene", not is_instance_valid(bug))
 	events.enemy_killed.disconnect(on_kill)
 	hitbox.free()

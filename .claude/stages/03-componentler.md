@@ -14,5 +14,12 @@ Mekaniklerin ve AI'ın üstüne kurulacağı ortak parçalar.
 - [ ] **3.6** `Interactable` temeli: Area3D, prompt metni, `interact()`. **S** · R: Fizik · Sahip: y
 - [x] **3.7** `NoiseEmitter`: ses olayı yayar (duyma için). **S** · R: AI · Sahip: y
   > `components/noise_emitter.gd`: `emit_noise(r)` tek seferlik, `start_repeating(r)`/`stop_repeating()` aralıklı; `Events.noise_emitted` yayar, `source` boşsa parent. `debug_draw` yarıçapı halka olarak çizer. Oyuncu yarıçapları (y, 14 Ara): yürüme 2, koşma 5, iniş 6, dodge 4, vuruş 10, kapı 8 m; oyuncuya bağlamak x'te (PR notu). Deneme: walk_test. Test: `tools/tests/test_noise_emitter.gd` (17/17).
-- [ ] **3.8** Debug araçları: kafa üstü state etiketi, görüş konisi ve duyma yarıçapı çizimi, FPS göstergesi. Tek tuşla aç/kapa. **M** · Sahip: y
+- [x] **3.8** Debug araçları: kafa üstü state etiketi, görüş konisi ve duyma yarıçapı çizimi, FPS göstergesi. Tek tuşla aç/kapa. **M** · Sahip: y
   > Demoda AI'ı anlatmanın en kolay yolu bu. AI puanının görünür olmasını sağlar.
+  > Kararlar (y, 15 Ara): `debug_ai` action'ı F1; durum küçük autoload `DebugAI`'da (`ai/debug/debug_ai.tscn`, kendi
+  > `level_changed` sinyali, `Events`'e ekleme yok); her basış OFF → LABELS (etiket + FPS) → FULL (+ koni/duyma/son ses,
+  > alarm halkası, sürü halkası) → OFF; export'ta da çalışır (`allow_in_release`). Etiket: durum, önceki durum, şüphe,
+  > Worm'da sürü modu (HP yok); ASCII'de okunsun diye 2D overlay (CanvasLayer), konum `unproject_position`. Bileşen
+  > `EnemyDebug` (`ai/debug/enemy_debug.gd`) bug.tscn ve worm.tscn'de; kapalıyken hiçbir şey oluşturmaz, metin sinyalle.
+  > `BugStateLabel`/`WormStateLabel` ve test sahnelerinin `show_perception`/`show_alarm`/`show_slots` seçenekleri
+  > silindi (F1 yeter). Deneme: bug_test, worm_test. Test: `tools/tests/test_debug_tools.gd` (30/30). Sunum: `pres/15-debug-araclari`.

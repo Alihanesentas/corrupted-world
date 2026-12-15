@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Düşman animasyonu (EnemyAnimator)</title>
+<meta name="claude:search" content="On slaytlık Türkçe ders sunumu: oyun düşmanlarının yürüme ve koşma animasyonunun gerçek hıza bağlanması, ayak kaymasının kemik ölçümüyle giderilmesi, saldırı, vurulma ve ölüm animasyonlarının durum makinesiyle eşlenmesi. Hız çizgisi ve animasyon ağacı şeması, ölçüm tablosu, kod parçaları, ayar tablosu, demo adımları ve olası sorular içeriyor. Koyu terminal renklerinde, ok tuşlarıyla yana kayan slayt destesi; Godot AnimationTree, blend, oyun yapay zekâsı.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA an enemy's animation follows its real speed like a dial: Idle fades into Walk, Walk into Run
+   PICTURE a speed line with three overlapping clip bands and a pulsing green dot for the current speed
+   COLOUR fixed night palette shared with decks 01-13: ground #0A0F14, ink #E6F1FF, grey Idle, cyan Walk, gold Run, green live speed, red states
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Düşman animasyonu</h1>
+<p class="lede">Bug ve Worm artık gerçek hızlarına göre yürüyor ya da koşuyor. Saldırı, vurulma ve ölüm de durum makinesindeki durumu gösteriyor.</p>
+<div class="facts">
+<div class="fact"><b>1</b><span>ortak animatör, iki düşman</span></div>
+<div class="fact"><b>0,35</b><span>m/s Walk klibinin ölçülen yer hızı</span></div>
+<div class="fact"><b class="pass">23/23</b><span>animasyon testi</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 560 300" role="img" aria-label="Hız çizgisi: 0,2 m/s'ye kadar Idle, 1,8'de tam Walk, 3,8'de tam Run; aralarda karışım">
+  <line x1="40" y1="200" x2="530" y2="200" stroke="#22303d" stroke-width="2"/>
+  <rect x="40" y="150" width="22" height="40" fill="#9FB3C8"/>
+  <path d="M62 190 L62 150 L200 190 Z" fill="#9FB3C8" opacity=".35"/>
+  <path d="M62 190 L200 150 L200 190 Z" fill="#2EC5FF" opacity=".6"/>
+  <path d="M200 150 L380 190 L200 190 Z" fill="#2EC5FF" opacity=".6"/>
+  <path d="M200 190 L380 150 L380 190 Z" fill="#FFD166" opacity=".6"/>
+  <rect x="380" y="150" width="150" height="40" fill="#FFD166" opacity=".6"/>
+  <text x="30" y="140">Idle</text><text x="180" y="140">Walk</text><text x="365" y="140">Run</text>
+  <g class="sub"><text x="40" y="222">0,2</text><text x="190" y="222">1,8</text><text x="370" y="222">3,8 m/s</text></g>
+  <text class="sub" x="40" y="262">devriye 1,8 → tam Walk · kovalama 3,8 → tam Run</text>
+  <circle class="pulse" cx="290" cy="200" r="7" fill="#33FF66"/>
+  <text class="lab" x="250" y="240" fill="#33FF66">gerçek hız</text>
+</svg>
+<figcaption>Hız arttıkça bir klip söner, diğeri belirir; atlama yok.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem</h2>
+<div class="half">
+<div>
+<p><b>Önce:</b> düşman modelleri hiç klip oynatmıyordu; yürüyen bir Bug donuk kayıyordu. Vurulma bir sarsıntı, ölüm bir küçülmeydi (<code>dead.gd</code>'de "5.7'ye kadar yer tutucu").</p>
+<p><b>Rubrik iki şey istiyor:</b></p>
+<ul>
+<li>Animasyon ajanın <b>gerçek hızını</b> takip etsin.</li>
+<li>Saldırı, vurulma ve ölüm durum makinesindeki <b>durumla</b> eşleşsin.</li>
+</ul>
+</div>
+<div>
+<p><b>Kısıtlar:</b></p>
+<ul>
+<li>Model sahneleri (<code>bug_model.tscn</code>, <code>worm_model.tscn</code>) Alihan'ın: onlara dokunulmaz, animatör düşman sahnesine eklenir.</li>
+<li>State'ler animasyonu bilmesin: karar kodu ile görüntü ayrı kalsın.</li>
+<li>Worm'da Run, Hit ve ölüm klibi yok.</li>
+<li>Bütün eşikler Inspector'dan ayarlanabilsin.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<figure>
+<svg class="flow" viewBox="0 0 760 320" role="img" aria-label="EnemyNavigation get_speed ve StateMachine state_changed EnemyAnimator'a girer; animatör AnimationTree'yi sürer: Locomotion, Speed, Action">
+  <rect x="10" y="40" width="180" height="56" fill="#111922" stroke="#2EC5FF"/><text x="22" y="64">EnemyNavigation</text><text class="sub" x="22" y="84">get_speed() her kare</text>
+  <rect x="10" y="200" width="180" height="56" fill="#111922" stroke="#FF2E63"/><text x="22" y="224">StateMachine</text><text class="sub" x="22" y="244">state_changed sinyali</text>
+  <rect x="250" y="120" width="150" height="56" fill="#111922" stroke="#33FF66"/><text x="262" y="144">EnemyAnimator</text><text class="sub" x="262" y="164">dinler, seçer</text>
+  <path d="M190 68 L250 136" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <path d="M190 228 L250 162" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <g>
+  <rect x="440" y="20" width="140" height="50" fill="#111922" stroke="#2EC5FF"/><text x="452" y="42">Locomotion</text><text class="sub" x="452" y="60">Idle-Walk-Run</text>
+  <rect x="440" y="100" width="140" height="50" fill="#111922" stroke="#2EC5FF"/><text x="452" y="122">Speed</text><text class="sub" x="452" y="140">oynatma hızı</text>
+  <rect x="610" y="150" width="140" height="64" fill="#111922" stroke="#FFD166"/><text x="622" y="174">Action</text><text class="sub" x="622" y="194">Move/Attack/Hit/Death</text>
+  <rect x="440" y="230" width="140" height="70" fill="#111922" stroke="#FF2E63"/><text x="452" y="252">Attack</text><text x="452" y="270">Hit</text><text x="452" y="288">Death klipleri</text>
+  </g>
+  <path d="M510 70 L510 100" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <path d="M580 125 L620 152" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <path d="M580 262 L620 212" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <path d="M400 140 L440 50" stroke="#33FF66" stroke-dasharray="3 4" marker-end="url(#a)"/>
+  <path d="M400 150 L440 125" stroke="#33FF66" stroke-dasharray="3 4" marker-end="url(#a)"/>
+  <path d="M400 160 L610 182" stroke="#33FF66" stroke-dasharray="3 4" marker-end="url(#a)"/>
+  <text class="sub" x="420" y="316">AnimationTree: _ready'de bir kez kodla kurulur</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#E6F1FF"/></marker></defs>
+</svg>
+<figcaption>Yeşil kesikli çizgiler animatörün her karede ya da durum değişince yazdığı parametreler.</figcaption>
+</figure>
+</section>
+
+<section class="slide">
+<h2>Ayaklar kaymasın: ölçüm</h2>
+<div class="half">
+<div>
+<p>Bir klip "yerinde yürür". Klip 1x oynarken yere basan ayak saniyede belirli bir yol kadar geriye gider: bu, klibin <b>yer hızı</b>. Gövde bundan hızlı giderse ayak kayar.</p>
+<p><b>Nasıl ölçüldü:</b> model, sahnedeki ölçeğiyle (0,4) yüklendi; <code>Foot.L</code> ve <code>Foot.R</code> kemikleri klip boyunca 240 noktada örneklendi. Ayak en alçak noktasının yakınındayken (yere basarken) aldığı yatay yol ÷ süre.</p>
+<div class="scroll"><table>
+<thead><tr><th>Klip</th><th>Yere basma</th><th>Yol</th><th>Yer hızı</th></tr></thead>
+<tbody>
+<tr><td>Walk (1,67 sn)</td><td>0,98 sn</td><td>0,345 m</td><td><b>0,35 m/s</b></td></tr>
+<tr><td>Run (0,83 sn)</td><td>0,46 sn</td><td>0,405 m</td><td><b>0,89 m/s</b></td></tr>
+</tbody></table></div>
+</div>
+<div>
+<pre><span class="c"># enemies/enemy_animator.gd</span>
+func playback_scale(speed: float) -> float:
+	if speed &lt;= idle_max_speed:
+		return 1.0
+	var ground := walk_speed
+	if not run_clip.is_empty() and speed > _walk_point():
+		var t := clampf((speed - _walk_point())
+			/ (_run_point() - _walk_point()), 0.0, 1.0)
+		ground = lerpf(walk_speed, run_speed, t)
+	return clampf(speed / ground,
+		min_playback_scale, max_playback_scale)</pre>
+<p><b>Oynatma hızı = gövde hızı ÷ klibin yer hızı.</b> Tam kaymasızlık 5 kat hız isterdi; bacaklar telaşlı görünüyordu. y kararıyla tavan <code>max_playback_scale</code> = 3,0: az kayma, doğal görünüm.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Durumlar ve klipler</h2>
+<div class="scroll"><table>
+<thead><tr><th>State</th><th>Bug</th><th>Worm</th></tr></thead>
+<tbody>
+<tr><td>Patrol, Chase, Wander, Surround…</td><td>Hıza göre Idle / Walk / Run</td><td>Hıza göre Idle / Walk (koşuda Walk hızlanır)</td></tr>
+<tr><td>Attack</td><td>Attack klibi, state'e girince</td><td>Önce atılma (hıza göre yürüme), <code>bite_started</code> gelince Snake_Attack</td></tr>
+<tr><td>Hit</td><td>Hit klibi + eski sarsıntı</td><td>Klip yok: ezilme (<code>ModelReaction</code>) + sarsıntı</td></tr>
+<tr><td>Dead</td><td>TurnOff (kapanma) 1 sn, sonra 0,3 sn küçülme</td><td>Poz donar, 0,4 sn yana devrilme, sonra küçülme</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px"><b>Saldırı zamanlaması:</b> Bug'ın Attack klibi 0,27 sn, ısırık 0,8 sn. Ağaçtaki saldırı düğümü <code>timeline_length</code> ile ısırık süresine esnetilir; görüntü hasar anına denk gelir. Modelin kendi <code>Animation</code> kaynağına dokunulmaz (testte kontrol ediliyor).</p>
+<p><b>Worm'a tek ekleme:</b> <code>worm.gd</code>'de <code>bite_started</code> sinyali ve <code>start_bite()</code>; Attack state'i atılma bitince çağırır. Davranış aynı.</p>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<pre><span class="c"># Her fizik karesi: gerçek hız, yumuşatılmış</span>
+var speed := navigation.get_speed()
+_blend_speed = lerpf(_blend_speed, speed,
+	1.0 - exp(-delta / blend_smoothing))
+animation_tree.set(
+	&amp;"parameters/Locomotion/blend_position", _blend_speed)
+animation_tree.set(
+	&amp;"parameters/Speed/scale", playback_scale(_blend_speed))</pre>
+<pre><span class="c"># Durum değişince: hangi Action girişi</span>
+func _on_state_changed(_from, to) -> void:
+	if to == dead_state:
+		_play(DEATH)       <span class="c"># klip yoksa poz donar</span>
+	elif to == hit_state and not hit_clip.is_empty():
+		_play(HIT)
+	elif to == attack_state and attack_signal.is_empty():
+		_play(ATTACK)
+	else:
+		_play(MOVE)</pre>
+</div>
+<div>
+<p><b>Dosyalar</b></p>
+<ul>
+<li><code>enemies/enemy_animator.gd</code>: ortak animatör (ağacı kurar, hız ve durum).</li>
+<li><code>enemies/model_reaction.gd</code>: klibi olmayan düşman için ezilme ve devrilme.</li>
+<li><code>enemies/bug/bug.tscn</code>, <code>enemies/worm/worm.tscn</code>: node'lar ve değerler.</li>
+<li><code>enemies/*/states/dead.gd</code>: küçülme, ölüm hareketinden sonra başlar.</li>
+<li><code>tools/tests/test_enemy_animation.gd</code>: 23 kontrol.</li>
+</ul>
+<p class="dim">Fikir oyuncununkiyle aynı (<code>player/player_animator.gd</code>): state'ler animasyona dokunmaz, animatör sadece dinler.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Klibi olmayan Worm</h2>
+<div class="two">
+<div>
+<p><b>Koşma:</b> Run noktası yok; hız Walk noktasını geçince aynı klip hızlanır (3,4 m/s'de 2,27x).</p>
+<p><b>Vurulma:</b> model 0,07 sn'de %25 basıklaşır, 0,13 sn'de hafif yaylanarak geri döner.</p>
+<p><b>Ölüm:</b> poz donar, model kendi ileri ekseni etrafında 0,4 sn'de 90° devrilir (hızlanarak, düşer gibi), son 0,3 sn'de küçülür.</p>
+<p class="dim">Devrilme <code>quaternion</code> ile: aynı anda çalışan küçülme ölçeği bozulmaz.</p>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 520 240" role="img" aria-label="Worm: normal, ezilmiş, devrilmiş">
+  <g fill="#111922" stroke="#2EC5FF" stroke-width="2">
+  <rect x="30" y="80" width="90" height="90" rx="20"/>
+  <rect x="190" y="125" width="130" height="45" rx="18"/>
+  <rect x="390" y="110" width="90" height="60" rx="20" transform="rotate(90 435 170)"/>
+  </g>
+  <line x1="10" y1="170" x2="510" y2="170" stroke="#22303d" stroke-width="2"/>
+  <text x="45" y="205">normal</text><text x="215" y="205">Hit: ezilme</text><text x="390" y="205">Dead: devrilme</text>
+</svg>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll"><table>
+<thead><tr><th>Yer</th><th>Değer (Bug / Worm)</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>EnemyAnimator</code> › Clips</td><td>Idle, Walk, Run, Attack, Hit, TurnOff / Snake_*</td><td>Hangi klip; boşsa o durum klipsiz.</td></tr>
+<tr><td><code>EnemyAnimator</code> › Speed</td><td><code>idle_max_speed</code> 0,2</td><td>Bunun altında sadece Idle.</td></tr>
+<tr><td></td><td><code>walk_speed</code> 0,35 / 1,5 · <code>run_speed</code> 0,89</td><td>Klibin yer hızı: oynatma hızı buna bölünür.</td></tr>
+<tr><td></td><td><code>walk_full_speed</code> 1,8 · <code>run_full_speed</code> 3,8 (0 = yer hızı)</td><td>Klibin tam göründüğü gövde hızı.</td></tr>
+<tr><td></td><td><code>blend_smoothing</code> 0,12 · <code>min/max_playback_scale</code> 0,5 / 3,0 (Worm 2,5)</td><td>Geçiş yumuşaklığı, oynatma hızı sınırları.</td></tr>
+<tr><td><code>EnemyAnimator</code> › States</td><td><code>blend_time</code> 0,15 · <code>attack_signal</code> — / bite_started · <code>fit_attack_to_duration</code> açık</td><td>Durumlar arası geçiş, saldırının başladığı an, ısırığa esnetme.</td></tr>
+<tr><td><code>ModelReaction</code> (Worm)</td><td><code>squash_amount</code> 0,25 · <code>squash_time</code> 0,2 · <code>topple_angle_deg</code> 90 · <code>topple_time</code> 0,4</td><td>Ezilme ve devrilme.</td></tr>
+<tr><td><code>Bug</code> / <code>Worm</code> › Dead</td><td><code>remove_delay</code> 1,3 / 0,8 · <code>shrink_time</code> 0,3</td><td>Ölüm hareketinin süresi ve son küçülme.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><code>enemies/bug/bug_test.tscn</code>'i aç, F6. Scene panelinde Local sekmesinde kal (Remote'ta seçili node editörü yavaşlatır).</li>
+<li>Bekle: Bug devriyede Walk. Görün: kovalarken Run; yavaşlarken Walk'a, dururken Idle'a yumuşak geçer.</li>
+<li>Ayaklara bak: yerde neredeyse kaymıyor. Inspector'da <code>max_playback_scale</code>'i değiştirip farkı göster.</li>
+<li>Yakın dur: ısırırken Attack. Vur: Hit. Öldür: TurnOff, sonra küçülme.</li>
+<li><code>enemies/worm/worm_test.tscn</code>, F6: atılma sırasında yürüme, ısırık anında Snake_Attack; vurunca ezilme, öldürünce devrilme.</li>
+<li>Test: <code>"$GODOT" --headless --path . --script tools/tests/test_enemy_animation.gd</code> → <span class="pass">23/23</span>.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Hız nereden geliyor?</b><code>EnemyNavigation.get_speed()</code>: gövdenin gerçek yatay hızı. İstenen hız değil; geri itilince ya da takılınca da doğru animasyon görünür.</div>
+<div><b>Neden state'lerde <code>play()</code> yok?</b>Karar ile görüntü ayrı kalsın. State'ler animasyonu bilmez; animatör sinyali dinler. Yeni düşman aynı animatörü klip adlarını değiştirerek kullanır.</div>
+<div><b>Ayak neden yine biraz kayıyor?</b>Tam kaymasızlık devriyede 5x oynatma isterdi, çok telaşlı görünüyordu. Tavan 3,0: görünüş için bilinçli bir uzlaşma, Inspector'dan değişir.</div>
+<div><b>Ağaç neden kodla kuruluyor?</b>Klip adları ve hız noktaları düşmana göre değişiyor; tek script iki düşmana da ağaç kuruyor, model sahnesine dokunmadan.</div>
+<div><b>Worm'un klibi yokken ne oluyor?</b>Run yerine Walk hızlanıyor; Hit ve ölüm <code>ModelReaction</code>'daki kısa tween'lerle yapılıyor.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 10</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

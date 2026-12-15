@@ -19,6 +19,8 @@ const STATE_TO_ANIM: Dictionary[StringName, StringName] = {
 @export var health: HealthComponent
 @export var animation_tree: AnimationTree
 @export var combat: PlayerCombat
+## Plays the moves of a takedown (4.14). Optional.
+@export var takedown: PlayerTakedown
 ## Seconds the locomotion blend takes to catch up with the speed (higher = softer).
 @export var blend_smoothing: float = 0.15
 
@@ -32,6 +34,8 @@ func _ready() -> void:
 	state_machine.state_changed.connect(_on_state_changed)
 	health.damaged.connect(_on_damaged)
 	combat.attack_started.connect(_on_attack_started)
+	if takedown:
+		takedown.beat_started.connect(_on_beat_started)
 
 
 func _physics_process(delta: float) -> void:
@@ -54,8 +58,8 @@ func _fit_dodge_to_duration() -> void:
 
 
 func _on_state_changed(from: StringName, to: StringName) -> void:
-	if to == &"Attack":
-		return  # _on_attack_started picks the clip, once per hit
+	if to == &"Attack" or to == &"Takedown":
+		return  # the hit or the takedown move picks the clip
 	var anim: StringName = STATE_TO_ANIM.get(to, &"Locomotion")
 	# Landing without input plays Land; it auto-advances to Locomotion.
 	# Landing while running skips it so the legs keep going.
@@ -70,17 +74,25 @@ func _on_damaged(current_hp: int, _max_hp: int) -> void:
 	animation_tree.set(&"parameters/Hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
-## Puts the hit's clip into the free attack slot, fitted to the hit's duration.
-## With clip_end the timeline is made longer than the hit, so only the first
-## clip_end seconds play before the hit ends and the tree blends on.
+## A hit plays its clip, faster after a dodge.
 func _on_attack_started(attack: AttackData) -> void:
+	play_clip(attack.animation, attack.duration / combat.time_scale, attack.clip_end)
+
+
+func _on_beat_started(beat: TakedownBeat) -> void:
+	play_clip(beat.animation, beat.duration, beat.clip_end)
+
+
+## Puts a clip into the free attack slot, fitted to `seconds`; the two slots
+## alternate so each clip cross-fades from the last. With clip_end the timeline
+## is made longer, so only the first clip_end seconds play before the next.
+func play_clip(animation: StringName, seconds: float, clip_end: float = 0.0) -> void:
 	_attack_slot = &"AttackA" if _attack_slot == &"AttackB" else &"AttackB"
 	var tree := animation_tree.tree_root as AnimationNodeBlendTree
 	var clip := tree.get_node(_attack_slot) as AnimationNodeAnimation
-	clip.animation = attack.animation
-	clip.timeline_length = attack.duration
-	var source := animation_tree.get_animation(attack.animation)
-	if attack.clip_end > 0.0 and source and attack.clip_end < source.length:
-		clip.timeline_length = attack.duration * source.length / attack.clip_end
-	clip.timeline_length /= combat.time_scale  # faster after a dodge
+	clip.animation = animation
+	clip.timeline_length = seconds
+	var source := animation_tree.get_animation(animation)
+	if clip_end > 0.0 and source and clip_end < source.length:
+		clip.timeline_length = seconds * source.length / clip_end
 	animation_tree.set(&"parameters/Body/transition_request", _attack_slot)

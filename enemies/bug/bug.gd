@@ -41,8 +41,10 @@ extends CharacterBody3D
 @export var shake_strength: float = 0.08
 
 @export_group("Dead")
-## Seconds the dead Bug stays before it leaves the scene.
-@export var remove_delay: float = 0.6
+## Seconds the dead Bug stays before it leaves the scene (room for the TurnOff clip, 5.7).
+@export var remove_delay: float = 1.3
+## The last part of remove_delay in which the model shrinks away.
+@export var shrink_time: float = 0.3
 
 @onready var perception: Perception = $Perception
 @onready var navigation: EnemyNavigation = $EnemyNavigation

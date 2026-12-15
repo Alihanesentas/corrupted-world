@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Debug araçları (DebugAI, EnemyDebug)</title>
+<meta name="claude:search" content="Dokuz slaytlık Türkçe ders sunumu: oyun düşmanlarının yapay zekâsını göstermek için tek tuşla açılan debug görünümü. Kafa üstü durum etiketi, görüş konisi, duyma çemberi, alarm ve sürü halkası, FPS göstergesi; üç seviyeli aç-kapa, sinyalle güncelleme, ASCII filtresi altında okunurluk. Akış şeması, kod parçaları, ayar tablosu, demo adımları ve olası sorular. Koyu terminal renklerinde yana kayan slayt destesi; Godot, GDScript, oyun yapay zekâsı.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA one key opens the enemies' minds: state over the head, sight and hearing on the floor
+   PICTURE a three-box F1 cycle OFF -> LABELS -> FULL with a pulsing green dot on the active level
+   COLOUR fixed night palette shared with decks 01-14: ground #0A0F14, ink #E6F1FF, grey off, cyan labels, red full view, gold keys
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Debug araçları</h1>
+<p class="lede">F1'e basınca her düşmanın kafasında o anki durumu ve şüphesi, yerde görüş konisi, duyma çemberi, alarm ve sürü halkası belirir. Yapay zekânın kafasının içi ekranda.</p>
+<div class="facts">
+<div class="fact"><b>F1</b><span>tek tuş, 3 seviye</span></div>
+<div class="fact"><b>0</b><span>kapalıyken oluşturulan node</span></div>
+<div class="fact"><b>1</b><span>ortak bileşen: Bug, Worm, Trojan</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 560 300" role="img" aria-label="F1 döngüsü: Kapalı, Etiketler ve FPS, Tam görünüm, sonra tekrar Kapalı">
+  <rect x="20" y="120" width="140" height="60" fill="#111922" stroke="#9FB3C8"/><text x="34" y="146">OFF</text><text class="sub" x="34" y="166">hiçbir şey yok</text>
+  <rect x="210" y="40" width="150" height="60" fill="#111922" stroke="#2EC5FF"/><text x="224" y="66">LABELS</text><text class="sub" x="224" y="86">etiket + FPS</text>
+  <rect x="400" y="120" width="140" height="60" fill="#111922" stroke="#FF2E63"/><text x="414" y="146">FULL</text><text class="sub" x="414" y="166">+ koni, alarm, sürü</text>
+  <path d="M120 120 L215 95" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <path d="M355 95 L440 120" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <path d="M460 180 Q290 280 100 180" fill="none" stroke="#E6F1FF" marker-end="url(#a)"/>
+  <g class="lab"><text x="140" y="96" fill="#FFD166">F1</text><text x="400" y="96" fill="#FFD166">F1</text><text x="280" y="250" fill="#FFD166">F1</text></g>
+  <circle class="pulse" cx="340" cy="60" r="6" fill="#33FF66"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#E6F1FF"/></marker></defs>
+</svg>
+<figcaption>Önce sade (sadece durumlar), sonra detaylı (algılama geometrisi).</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem</h2>
+<div class="half">
+<div>
+<p><b>Önce:</b> koni çizici (<code>PerceptionDebug</code>), alarm halkası ve sürü topları vardı ama sadece <code>bug_test</code> / <code>worm_test</code>'te Inspector'dan açılıyordu. Durumlar sol üstte iki ayrı label script'inde (<code>BugStateLabel</code>, <code>WormStateLabel</code>) yazıyordu.</p>
+<p><b>Demoda gereken:</b> oyunun içinde, hangi sahne olursa olsun, tek tuşla "bu düşman şu an ne düşünüyor?" sorusunu göstermek.</p>
+</div>
+<div>
+<p><b>Kısıtlar:</b></p>
+<ul>
+<li>Kapalıyken maliyet yok: her karede iş yok, node yok.</li>
+<li>Metin her karede değil, sinyal gelince yenilensin.</li>
+<li>ASCII filtresi (F2) açıkken de okunsun.</li>
+<li><code>events.gd</code>, HUD ve Alihan'ın F2-F4 tuşlarına dokunulmasın.</li>
+<li>Export edilmiş oyunda da çalışsın (demo export'la yapılabilir).</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<figure>
+<svg class="flow" viewBox="0 0 760 330" role="img" aria-label="DebugAI autoload level_changed yayar; her düşmandaki EnemyDebug dinler, overlay'e etiket ekler ve FULL'de PerceptionDebug, alarm ve sürü bayraklarını açar">
+  <rect x="10" y="20" width="200" height="70" fill="#111922" stroke="#33FF66"/><text x="22" y="46">DebugAI (autoload)</text><text class="sub" x="22" y="66">F1 → level, level_changed</text><text class="sub" x="22" y="82">CanvasLayer + FPS</text>
+  <rect x="280" y="20" width="200" height="70" fill="#111922" stroke="#2EC5FF"/><text x="292" y="46">EnemyDebug</text><text class="sub" x="292" y="66">her düşmanda bir tane</text><text class="sub" x="292" y="82">bug.tscn, worm.tscn</text>
+  <path d="M210 55 L280 55" stroke="#E6F1FF" marker-end="url(#a2)"/><text class="lab" x="214" y="46" fill="#FFD166">sinyal</text>
+  <rect x="10" y="150" width="200" height="60" fill="#111922" stroke="#2EC5FF"/><text x="22" y="176">2D Label</text><text class="sub" x="22" y="196">overlay'de, ASCII'den etkilenmez</text>
+  <path d="M300 90 L150 150" stroke="#E6F1FF" marker-end="url(#a2)"/>
+  <rect x="280" y="150" width="200" height="60" fill="#111922" stroke="#FF2E63"/><text x="292" y="176">PerceptionDebug</text><text class="sub" x="292" y="196">koni, duyma, son ses</text>
+  <path d="M380 90 L380 150" stroke="#FF2E63" stroke-dasharray="3 4" marker-end="url(#a2)"/>
+  <rect x="540" y="150" width="200" height="60" fill="#111922" stroke="#FF2E63"/><text x="552" y="176">alarm / swarm</text><text class="sub" x="552" y="196">debug_forced = true</text>
+  <path d="M460 90 L600 150" stroke="#FF2E63" stroke-dasharray="3 4" marker-end="url(#a2)"/>
+  <rect x="540" y="20" width="200" height="70" fill="#111922" stroke="#FFD166"/><text x="552" y="46">Düşmanın sinyalleri</text><text class="sub" x="552" y="66">state_changed, suspicion_changed</text><text class="sub" x="552" y="82">swarm_alerted …</text>
+  <path d="M540 55 L480 55" stroke="#E6F1FF" marker-end="url(#a2)"/>
+  <text class="sub" x="10" y="260">Düz çizgi: LABELS seviyesinde de. Kırmızı kesikli: sadece FULL seviyesinde.</text>
+  <text class="sub" x="10" y="282">Her karede yapılan tek iş: açıkken etiketin ekran konumu (unproject_position).</text>
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#E6F1FF"/></marker></defs>
+</svg>
+</figure>
+</section>
+
+<section class="slide">
+<h2>Adım adım</h2>
+<div class="steps">
+<div class="step"><i>1</i><div>F1 → <code>DebugAI.cycle()</code>: seviye OFF → LABELS → FULL → OFF, <code>level_changed</code> yayılır.</div></div>
+<div class="step"><i>2</i><div>OFF'tan çıkınca overlay görünür, FPS timer'ı başlar (0,5 sn'de bir yazar).</div></div>
+<div class="step"><i>3</i><div>Her <code>EnemyDebug</code> ilk açılışta düşmanın parçalarını bir kez bulur, overlay'e bir Label ekler ve sinyallere bağlanır.</div></div>
+<div class="step"><i>4</i><div>Durum değişince metin hemen yenilenir; şüphe sık değiştiği için en fazla 0,1 sn'de bir.</div></div>
+<div class="step"><i>5</i><div>FULL: <code>PerceptionDebug</code> bir kez oluşturulur, sonra sadece görünürlüğü değişir; alarm ve sürüye <code>debug_forced</code> verilir.</div></div>
+<div class="step"><i>6</i><div>Düşman ölüp silinince <code>_exit_tree</code> Label'ı da siler: hata yok, yetim etiket yok.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>ASCII'de okunurluk</h2>
+<div class="half">
+<div>
+<p>ASCII filtresi 3D sahnenin önünde duran tam ekran bir quad (<code>render_priority</code> 127). 3D'de çizilen her şeyi, <code>Label3D</code> dahil, glyph'e çevirir.</p>
+<p>Etiketler ve FPS bu yüzden 3D değil, <code>DebugAI</code>'ın kendi <code>CanvasLayer</code>'ında 2D <code>Label</code>. 2D katman filtreden sonra çizilir, harfler bozulmaz. Siyah outline karışık zeminde de okunur.</p>
+</div>
+<div>
+<p>Konum her karede kameradan hesaplanır:</p>
+<pre>var cam := get_viewport().get_camera_3d()
+_label.position = cam.unproject_position(global_position)
+    - Vector2(_label.size.x * 0.5, _label.size.y)</pre>
+<p class="dim">Koniler ve halkalar 3D kalır: ASCII'de glyph olarak görünür, dünyadaki yerleri doğru kalır.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<p><code>ai/debug/debug_ai.gd</code> (autoload)</p>
+<pre>func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("debug_ai"):
+        cycle()
+
+func cycle() -> void:
+    set_level((level + 1) % Level.size() as Level)</pre>
+<p><code>ai/enemy_alarm.gd</code></p>
+<pre><span class="c"># Inspector flag (debug build) or the F1 view</span>
+if (debug_draw and OS.is_debug_build()) or debug_forced:
+    _draw(reached)</pre>
+</div>
+<div>
+<p><code>ai/debug/enemy_debug.gd</code></p>
+<pre><span class="c"># any enemy with these fields works</span>
+_state_machine = body.get("state_machine") as StateMachine
+_perception = body.get("perception") as Perception
+_alarm = body.get("alarm") as EnemyAlarm
+_swarm = body.get("swarm") as WormSwarm
+
+<span class="c"># a new state is shown at once</span>
+_state_machine.state_changed.connect(_refresh_text.unbind(2))
+<span class="c"># suspicion waits for the refresh interval</span>
+_perception.suspicion_changed.connect(_mark_dirty.unbind(1))</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll"><table>
+<thead><tr><th>Yer</th><th>Değer</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td><code>debug_ai.tscn</code></td><td><code>allow_in_release</code> açık</td><td>Export'ta da F1 çalışır.</td></tr>
+<tr><td></td><td><code>overlay_layer</code> 100</td><td>Overlay HUD'un üstünde.</td></tr>
+<tr><td></td><td><code>fps_settings</code> · <code>fps_margin</code> 8,8 · <code>fps_interval</code> 0,5</td><td>FPS yazısının görünüşü, köşe boşluğu, yazma sıklığı.</td></tr>
+<tr><td><code>EnemyDebug</code> (Bug / Worm)</td><td><code>head_offset</code> 2,0 / 1,4</td><td>Etiketin düşmanın ayağından yüksekliği.</td></tr>
+<tr><td></td><td><code>show_previous_state</code> · <code>show_suspicion</code> · <code>show_swarm_mode</code></td><td>Etiketteki satırlar.</td></tr>
+<tr><td></td><td><code>font</code> · <code>font_size</code> 16 · <code>outline_size</code> 6</td><td>Okunurluk.</td></tr>
+<tr><td></td><td><code>text_color</code> · <code>alerted_color</code></td><td>Normal / düşman alarmdayken renk.</td></tr>
+<tr><td></td><td><code>text_refresh_interval</code> 0,1</td><td>Şüphe metninin en sık yenilenme aralığı.</td></tr>
+<tr><td><code>PerceptionDebug</code></td><td><code>calm/suspicious/alerted_color</code> · <code>hearing_color</code></td><td>Koni rengi durumu gösterir.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><code>enemies/worm/worm_test.tscn</code>'i aç, F6.</li>
+<li>F1: kafalarda <code>Wander</code>, <code>suspicion 0.00</code>, <code>swarm: wandering</code>; Bug'da <code>Patrol</code>. Sağ üstte FPS.</li>
+<li>F1 tekrar: gri koniler ve mavi duyma çemberleri. Yürü: duyan düşmanda mavi top.</li>
+<li>Bug'ın konisine gir: şüphe yükselir, koni sarı → kırmızı, etiket <code>Chase &lt;- Patrol</code>, alarm halkası belirip söner.</li>
+<li>Sürüye görün: <code>swarm: fighting</code>, yerde sarı halka yerleri, Worm'lar <code>Surround</code> / <code>Attack</code>.</li>
+<li>F2 ile ASCII'yi aç: etiketler okunur kalır. Bir düşmanı öldür: <code>Dead</code>, sonra etiketi kaybolur.</li>
+<li>F1: her şey kapanır.</li>
+<li>Test: <code>"$GODOT" --headless --path . --script tools/tests/test_debug_tools.gd</code></li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Olası sorular</h2>
+<div class="qa">
+<div><b>Kapalıyken neden maliyeti yok?</b>OFF'ta hiçbir Label ya da çizici oluşturulmaz, <code>_process</code> kapalıdır, FPS timer'ı durur. Seviye değişince sinyal gelir; kimse her karede "açık mıyım" diye sormaz.</div>
+<div><b>Neden Label3D değil de 2D?</b>ASCII filtresi 3D'deki her şeyi glyph'e çeviriyor; Label3D okunmaz oluyordu. 2D CanvasLayer filtreden etkilenmez; konumu kameradan hesaplanır.</div>
+<div><b>Etiket her karede yazılıyor mu?</b>Hayır. Durum değişince hemen, şüphe değişince en fazla 0,1 sn'de bir. Her karede sadece konum güncellenir, o da sadece açıkken.</div>
+<div><b>Trojan'a nasıl eklenir?</b>Aynı <code>EnemyDebug</code> node'u sahnesine konur. Bileşen düşmanın <code>state_machine</code>, <code>perception</code>, <code>alarm</code>, <code>swarm</code> alanlarını okur; olmayanı atlar.</div>
+<div><b>Neden autoload?</b>Aç-kapa durumu tek yerde olmalı ve her sahnede (test sahneleri, oyun sahnesi) sahneye dokunmadan çalışmalı. <code>events.gd</code>'ye sinyal eklemek yerine kendi <code>level_changed</code> sinyali var.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 9</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

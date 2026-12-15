@@ -35,6 +35,23 @@
   > (`finishers_only`), 2 sn bekleme. Yakın çekim oyuncu ile kurbanın ortasına bakar. Kamera takibi artık gerçek zamanla
   > (hitstop ve ağır çekimde kamera donmaz). Deneme: `player_test.tscn`'de mankeni combo bitirişiyle öldür (mankenler
   > "enemy" grubunda değil, birbirini engellemez). Test: `test_kill_cam.gd` (14 kontrol).
+- [x] **4.14** Takedown (infaz): düşmanın canı %25 altına inince kısa süre sendeler, ekranda `[E] TAKEDOWN` çıkar; zamanında
+  basılırsa mevcut kliplerden kurulu vahşi bitiriş oynar, düşman parçalanır. **M** · R: Görsel · Sahip: x
+  > **15 Ara (x denedi, onayladı). x'in kararları:** klipler mevcut UAL1/UAL2'den birleştirilir (indirme yok); tetik "can düşük + sendeleme";
+  > düşman tarafı ayrı bileşen (`TakedownTarget`), Bug/Worm'a eklemek için y'ye sorulacak; görsel: glif parçalanma, kırmızı
+  > glif kan, sinematik kamera, ekran efekti, "çok kanlı". **Akış:** `TakedownTarget` (düşmanın altında, göğüs hizası)
+  > `HealthComponent.damaged`'ı dinler; can `threshold` (0,25) altına inince `window` (1 gerçek sn) açar: AI düğümleri
+  > (`freeze_nodes`) durur, düşmanın Hitbox'ları kapanır, model titrer, oyun %35 hıza iner, `Events.takedown_window_opened`.
+  > `PlayerTakedown` (oyuncunun altında) açık pencereleri sinyalle tutar, `reach` (3 m) içindeki en yakını için
+  > `Events.takedown_prompt` yayar; `interact` basılınca `target.begin()` ve `Takedown` state'i. State oyuncuyu düşmanın
+  > `stand_distance` önüne sabitler, hasar almaz, hareketleri (`TakedownBeat`) sırayla oynatır: her darbe `target.impact`
+  > (kan patlaması 10 sn leke, sarsıntı, hitstop), son darbe `target.finish` → `GlyphShatter` (18 fizikli parça + kan gölü),
+  > model gizlenir, `health.kill()`, ağır çekim. Kamera `punch_in`'e açı eklendi (yan ve alçak açı, rastgele taraf).
+  > HUD: ortada `[E] TAKEDOWN` + boşalan çubuk (tween), takedown adı, son darbede kırmızı ekran (ekranı okumayan shader).
+  > Takedown'lar (`combat/takedown/*.tres`): SHRED (4 kesik + ağır bitiriş), IMPALE (kanca, saplama, sökme), EXECUTE
+  > (jab, cross, kanca, tepeden kılıç), CLEAVE (çömelip atılma, saplama, yarma). Aynısı üst üste gelmez. Kaçırılan pencere
+  > o can boyunca geri gelmez. **x oyunda deneyecek:** kliplerin görüntüsü, süreler, 1 sn pencere, %25 eşik. Test:
+  > `test_takedown.gd` (48 kontrol). Deneme: `player_test.tscn` mankenleri.
 - [ ] **4.6** Repair strike: düşmana ekstra hasar, terminali tamir eder. **S** · Sahip: x
 - [ ] **4.7** Game feel: hitstop, kamera sarsıntısı, knockback. **M** · R: Görsel · Sahip: x
   > **15-16 Ara gece (Claude, x yokken; branch `x/game-feel`, PR #43'ün üstünde):** Yapıldı, **değerler varsayılan, x oyunda

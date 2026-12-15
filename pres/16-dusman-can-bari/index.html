@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Düşman can barı (EnemyHealthBar)</title>
+<meta name="claude:search" content="Sekiz slaytlık Türkçe ders sunumu: oyunda her düşmanın kafasının altında beliren, terminal görünümlü küçük can barı. Yalnızca hasar, iyileşme ve ölüm sinyalleriyle güncellenir, vurulunca birkaç saniye görünür, düşük canda kırmızılaşır, ASCII filtresinin üstündeki ayrı bir 2D katmanda okunur kalır. Akış şeması, katman sırası, kod parçaları, ayar tablosu, demo adımları ve olası sorular; koyu terminal renklerinde yana kayan slayt destesi. Godot, GDScript, oyun arayüzü.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a hit makes a tiny terminal bar appear under the enemy's head, then it fades out of the way
+   PICTURE an enemy silhouette with the F1 label above the head point and the HP bar hanging below it
+   COLOUR fixed night palette shared with decks 01-15: ground #0A0F14, ink #E6F1FF, green bar, red low HP, cyan F1, gold keys
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Düşman can barı</h1>
+<p class="lede">Vurduğun düşmanın kafasının altında küçük bir terminal barı belirir: <code>[######....]</code>. Birkaç saniye sonra kendiliğinden kaybolur, can azalınca kırmızıya döner, düşman ölünce hemen gider.</p>
+<div class="facts">
+<div class="fact"><b>3</b><span>sinyal: damaged, healed, died</span></div>
+<div class="fact"><b>0</b><span>gizliyken kare işi</span></div>
+<div class="fact"><b>15</b><span>kendi CanvasLayer'ı</span></div>
+<div class="fact"><b>4 sn</b><span>son vuruştan sonra görünür</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 520 420" role="img" aria-label="Düşmanın kafa noktası: F1 etiketi noktanın üstünde, can barı noktanın altında">
+  <rect x="190" y="210" width="140" height="190" rx="22" fill="#111922" stroke="#22303d" stroke-width="2"/>
+  <circle cx="260" cy="200" r="46" fill="#111922" stroke="#22303d" stroke-width="2"/>
+  <circle cx="244" cy="196" r="6" fill="#FF2E63"/><circle cx="276" cy="196" r="6" fill="#FF2E63"/>
+  <line x1="120" y1="120" x2="400" y2="120" stroke="#9FB3C8" stroke-dasharray="5 6"/>
+  <circle cx="260" cy="120" r="7" fill="#FFD166"/>
+  <text x="408" y="124" class="sub">head_offset</text>
+  <rect x="160" y="52" width="200" height="54" fill="none" stroke="#2EC5FF" stroke-dasharray="4 4"/>
+  <text x="260" y="76" text-anchor="middle" fill="#2EC5FF" style="fill:#2EC5FF">Chase &lt;- Investigate</text>
+  <text x="260" y="96" text-anchor="middle" class="sub">F1 etiketi: noktanın üstü</text>
+  <text x="260" y="148" text-anchor="middle" style="fill:#33FF66;font-size:20px" class="pulse">[######....]</text>
+  <text x="260" y="170" text-anchor="middle" class="sub lab">can barı: noktanın altı</text>
+  <text x="20" y="30" class="sub">ekran (2D, katman 15)</text>
+</svg>
+<figcaption>Bar ve F1 etiketi aynı kafa noktasını kullanır; biri üstüne, biri altına oturur, hiç üst üste binmez.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem</h2>
+<div class="half">
+<div>
+<p>Oyuncu bir Bug'a beş kez vuruyor ama düşmanın ne kadar dayanacağını bilmiyor. Worm sürüsünde hangisinin yaralı olduğunu da göremiyor. Kendi canı HUD'da var, düşmanınki yok.</p>
+<p>Üç zorluk vardı:</p>
+<ul>
+<li><b>ASCII filtresi</b> (F2) 3D sahneyi karakterlere çeviriyor. Dünyaya konan 3D bir bar da glyph olur, okunmaz.</li>
+<li><b>Kalabalık:</b> 3 Worm ve 1 Bug'ın hepsinde sürekli bar olursa ekran dolar.</li>
+<li><b>Performans ve kural:</b> HUD her karede değil, sinyal gelince güncellenmeli.</li>
+</ul>
+</div>
+<div>
+<p>Çözüm: her düşmanda bir <code>EnemyHealthBar</code> node'u. Canı okumaz, <code>HealthComponent</code>'in sinyallerini dinler. Çizimi 3D'de değil, ASCII katmanının üstündeki bir 2D katmanda yapar. Sadece vurulunca görünür.</p>
+<p class="dim">Bug, Worm ve ileride Trojan aynı bileşeni kullanır. Takılması için bir node eklemek yeter.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<svg class="flow" viewBox="0 0 900 300" role="img" aria-label="Sinyal akışı: HealthComponent sinyalleri barı yazar, gösterir, zamanlayıcı ya da ölüm gizler">
+  <rect x="10" y="110" width="170" height="70" fill="#111922" stroke="#22303d"/>
+  <text x="95" y="140" text-anchor="middle">HealthComponent</text>
+  <text x="95" y="162" text-anchor="middle" class="sub">take_damage / heal</text>
+  <g>
+  <line x1="180" y1="125" x2="300" y2="50" stroke="#FF2E63" stroke-width="2"/>
+  <text x="200" y="70" class="lab" style="fill:#FF2E63">damaged</text>
+  <line x1="180" y1="145" x2="300" y2="150" stroke="#33FF66" stroke-width="2"/>
+  <text x="205" y="140" class="lab" style="fill:#33FF66">healed</text>
+  <line x1="180" y1="165" x2="300" y2="250" stroke="#9FB3C8" stroke-width="2"/>
+  <text x="200" y="235" class="lab dim">died</text>
+  </g>
+  <rect x="300" y="20" width="250" height="60" fill="#111922" stroke="#FF2E63"/>
+  <text x="425" y="46" text-anchor="middle">_write + parlama + _show</text>
+  <text x="425" y="66" text-anchor="middle" class="sub">metin, renk, timer baştan</text>
+  <rect x="300" y="120" width="250" height="60" fill="#111922" stroke="#33FF66"/>
+  <text x="425" y="146" text-anchor="middle">_write, tam canda _hide</text>
+  <text x="425" y="166" text-anchor="middle" class="sub">değilse _show</text>
+  <rect x="300" y="220" width="250" height="60" fill="#111922" stroke="#9FB3C8"/>
+  <text x="425" y="256" text-anchor="middle">_hide (hemen)</text>
+  <line x1="550" y1="50" x2="640" y2="110" stroke="#9FB3C8"/>
+  <line x1="550" y1="150" x2="640" y2="140" stroke="#9FB3C8"/>
+  <rect x="640" y="90" width="250" height="70" fill="#111922" stroke="#FFD166"/>
+  <text x="765" y="118" text-anchor="middle">görünür: _process açık</text>
+  <text x="765" y="140" text-anchor="middle" class="sub">sadece konum (unproject_position)</text>
+  <line x1="765" y1="160" x2="765" y2="230" stroke="#FFD166" stroke-dasharray="4 4"/>
+  <text x="775" y="200" class="sub">HideTimer bitti</text>
+  <rect x="640" y="230" width="250" height="50" fill="#111922" stroke="#22303d"/>
+  <text x="765" y="260" text-anchor="middle">gizli: _process kapalı</text>
+</svg>
+<div class="steps">
+<div class="step"><i>1</i><div>Düşman vurulur; <code>HealthComponent</code> <code>damaged(current, max)</code> yayar.</div></div>
+<div class="step"><i>2</i><div>Bar metni yazar (<code>AsciiBar.bar_text</code>), oran <code>low_ratio</code>'nun altındaysa rengi kırmızı yapar, bir an beyaz parlar.</div></div>
+<div class="step"><i>3</i><div>Katman görünür olur, <code>HideTimer</code> <code>visible_time</code>'dan baştan sayar, <code>_process</code> açılır ve barı kafanın altında tutar.</div></div>
+<div class="step"><i>4</i><div>Süre biterse ya da <code>died</code> gelirse bar gizlenir ve <code>_process</code> kapanır. Düşman silinince bar da onunla gider.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>ASCII altında okunurluk: katman sırası</h2>
+<p>ASCII filtresi, 10. CanvasLayer'da ekranı okuyan bir shader. Altında kalan her şey glyph'e döner. Bar 2D bir Label olarak 15. katmana çizilir; 3D konumu <code>unproject_position</code> ile ekrana çevrilir (F1 etiketinin 3.8'deki yöntemi).</p>
+<div class="bars">
+<div class="bar"><span>F1 debug</span><div class="track"><span style="width:100%;background:#2EC5FF">katman 100</span></div></div>
+<div class="bar"><span>Pause / zafer</span><div class="track"><span style="width:30%;background:#9FB3C8">30</span></div></div>
+<div class="bar"><span>Envanter</span><div class="track"><span style="width:20%;background:#9FB3C8">20</span></div></div>
+<div class="bar"><span>Can barı</span><div class="track"><span style="width:15%;background:#33FF66">15</span></div></div>
+<div class="bar"><span>ASCII filtresi</span><div class="track"><span style="width:10%;background:#FFD166">10</span></div></div>
+<div class="bar"><span>3D dünya</span><div class="track"><span style="width:2%;background:#22303d"></span></div></div>
+</div>
+<p class="dim">Bar ASCII'nin üstünde olduğu için okunur kalıyor. Menülerin altında olduğu için pause açılınca menünün arkasında kalıyor. F1 etiketleri de her zaman üstte.</p>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<p><code>enemies/enemy_health_bar.gd</code> — sinyaller ve görünürlük</p>
+<pre><span class="c"># _ready: sadece sinyale bağlan</span>
+health.damaged.connect(_on_damaged)
+health.healed.connect(_on_healed)
+health.died.connect(_hide)
+
+func _on_damaged(current_hp, max_hp):
+    _write(current_hp, max_hp)
+    if current_hp &lt;= 0:
+        return  <span class="c"># died gizler</span>
+    _flash()
+    _show()
+
+func _show():
+    _layer.visible = true
+    _hide_timer.start(visible_time)
+    set_process(true)</pre>
+</div>
+<div>
+<p>Metin: Alihan'ın HUD barının static fonksiyonu, dosyasına dokunmadan</p>
+<pre>var text := AsciiBar.bar_text(
+    current_hp, max_hp, cells,
+    fill_char, empty_char)
+var low := float(current_hp) / max_hp &lt; low_ratio
+_label.self_modulate = low_color if low else color</pre>
+<p>Konum: sadece görünürken, her karede</p>
+<pre>var p := camera.unproject_position(global_position)
+_label.position = p - Vector2(_label.size.x * 0.5, 0) \
+    + screen_offset</pre>
+<p class="dim">CanvasLayer bu node'un çocuğu: düşman <code>queue_free</code> olunca bar da silinir, elle temizlik yok.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector ayarları</h2>
+<div class="scroll">
+<table>
+<tr><th>Ayar</th><th>Varsayılan</th><th>Etkisi</th></tr>
+<tr><td><code>head_offset</code></td><td>2.0 (Worm 1.4)</td><td>Kafa noktasının ayaktan yüksekliği; bar bunun altına asılır.</td></tr>
+<tr><td><code>screen_offset</code></td><td>(0, 4)</td><td>Ekranda ek kaydırma, piksel.</td></tr>
+<tr><td><code>layer</code></td><td>15</td><td>CanvasLayer sırası: ASCII'nin üstü, menülerin altı.</td></tr>
+<tr><td><code>cells</code></td><td>10</td><td>Köşeli parantez içindeki hücre sayısı.</td></tr>
+<tr><td><code>fill_char</code> / <code>empty_char</code></td><td># / .</td><td>Dolu ve boş hücre karakteri.</td></tr>
+<tr><td><code>show_numbers</code></td><td>kapalı</td><td>Açıksa barın yanına <code>30/50</code> yazar.</td></tr>
+<tr><td><code>color</code> / <code>low_color</code></td><td>yeşil / kırmızı</td><td>Normal ve düşük can rengi.</td></tr>
+<tr><td><code>low_ratio</code></td><td>0.3</td><td>Bu oranın altında kırmızı. 0 = hiç kırmızı olmaz.</td></tr>
+<tr><td><code>visible_time</code></td><td>4 sn</td><td>Son vuruştan sonra görünme süresi.</td></tr>
+<tr><td><code>flash_time</code></td><td>0.2 sn</td><td>Vuruştaki beyaz parlamanın süresi. 0 = yok.</td></tr>
+<tr><td><code>font</code>, <code>font_size</code>, <code>outline_*</code></td><td>JetBrains Mono, 14, 5</td><td>Yazı tipi ve koyu kontur (ASCII üstünde okunurluk).</td></tr>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<div class="half">
+<div class="steps">
+<div class="step"><i>1</i><div><code>bug_test.tscn</code>'yi aç: başta barı yok.</div></div>
+<div class="step"><i>2</i><div>Sol tıkla vur: bar çıkar ve parlar. Bırak, 4 sn sonra kaybolur.</div></div>
+<div class="step"><i>3</i><div>Sağ tıkla vurmaya devam et: %30'un altında kırmızı. Öldür: bar hemen kaybolur.</div></div>
+<div class="step"><i>4</i><div><code>worm_test.tscn</code>: bir Worm'a vur, bar sadece onda çıkar.</div></div>
+<div class="step"><i>5</i><div>F2 (ASCII) aç: bar düz kalır. F1 aç: etiket üstte, bar altta. ESC: bar menünün altında.</div></div>
+</div>
+<div>
+<p>Otomatik test: <code>tools/tests/test_enemy_health_bar.gd</code></p>
+<pre>"$GODOT" --headless --path . \
+  --script tools/tests/test_enemy_health_bar.gd</pre>
+<p><span class="pass">27/27 PASS</span>: başta gizli, hasarda değişip görünme, iyileşmede değişme ve tam canda gizlenme, süre dolunca gizlenme ve <code>_process</code>'in kapanması, düşük can rengi, ölünce gizlenme, düşman silinince barın da silinmesi, F1 kapalıyken çalışma, motor hatası 0.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Sorulabilecek sorular</h2>
+<div class="qa">
+<div><b>Neden 3D bir Label3D değil de 2D overlay?</b>ASCII filtresi 3D görüntüyü glyph'e çeviriyor; 3D bar okunmaz olurdu. 2D katman filtreden sonra çizildiği için net kalıyor, konumu da <code>unproject_position</code> ile 3D'den hesaplanıyor.</div>
+<div><b>Bar her karede canı okuyor mu?</b>Hayır. Metin ve renk sadece <code>damaged</code> ve <code>healed</code> sinyallerinde yazılıyor. Her karede yapılan tek iş, bar görünürken konumu güncellemek. Gizliyken <code>_process</code> kapalı.</div>
+<div><b>Neden hep görünmüyor?</b>Sürüde 3 Worm ve 1 Bug varken sürekli bar kalabalık yapıyor. Bar, oyuncunun o an ilgilendiği düşmanda, vurulunca 4 saniye görünüyor. Süre Inspector'dan değişiyor.</div>
+<div><b>F1 etiketiyle nasıl çakışmıyor?</b>İkisi aynı kafa noktasını kullanıyor: F1 etiketinin alt kenarı noktada, barın üst kenarı noktada. Bu yüzden biri üstte, biri altta kalıyor; iki koda da birbirini bilme zorunluluğu getirmedim.</div>
+<div><b>Düşman ölünce bar neden hata vermiyor?</b><code>died</code> gelince bar hemen gizleniyor. CanvasLayer barın çocuğu, bar da düşmanın çocuğu; düşman <code>queue_free</code> olunca hepsi birlikte siliniyor. Testte iki yoldan da (Dead state ve doğrudan silme) kontrol ediliyor.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 8</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
