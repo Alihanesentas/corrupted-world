@@ -58,7 +58,7 @@ func _test_storage_scene() -> void:
 	_check("no maze CSG walls left", storage.get_node_or_null("Geometry/Walls/MazeWalls") == null)
 	var sectors := storage.get_node("Dress/SectorGrid").get_children(true).filter(
 		func(n: Node) -> bool: return n is MultiMeshInstance3D and n.multimesh != null)
-	var plates := sectors.reduce(func(sum: int, n: MultiMeshInstance3D) -> int: return sum + n.multimesh.instance_count, 0)
+	var plates: int = sectors.reduce(func(sum: int, n: MultiMeshInstance3D) -> int: return sum + n.multimesh.instance_count, 0)
 	_check("sector floor covers the region with 2 m plates (%d)" % plates, plates == 400)
 	var body: StaticBody3D = storage.get_node("Dress/ShelfColliders")
 	_check("shelf colliders on layer 1", body.collision_layer == 1)
