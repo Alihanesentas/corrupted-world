@@ -3,23 +3,7 @@
 [ext_resource type="Script" path="res://ui/menus/inventory_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://ui/menus/weapon_preview.gd" id="2_preview"]
 [ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="3_ascii"]
-[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="4_font"]
-
-[sub_resource type="FontVariation" id="mono"]
-base_font = ExtResource("4_font")
-opentype_features = {
-1667329140: 0,
-1818847073: 0
-}
-
-[sub_resource type="Theme" id="terminal"]
-default_font = SubResource("mono")
-default_font_size = 15
-Button/colors/font_color = Color(0.7, 0.86, 0.72, 1)
-Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
-Button/colors/font_pressed_color = Color(1, 1, 1, 1)
-Label/colors/font_color = Color(0.72, 0.92, 0.74, 1)
+[ext_resource type="Theme" path="res://ui/theme/terminal_theme.tres" id="4_theme"]
 
 [sub_resource type="Environment" id="preview_env"]
 background_mode = 1
@@ -40,7 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("terminal")
+theme = ExtResource("4_theme")
 
 [node name="Backdrop" type="ColorRect" parent="Root"]
 layout_mode = 1

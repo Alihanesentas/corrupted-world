@@ -43,3 +43,6 @@ signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)
 signal respawn_requested
 ## Emitter: PlayerLife after moving the player back. Listeners: CameraRig (snap), HUD, enemies.
 signal player_respawned(position: Vector3)
+## Emitter: PlayerLife on start, damage, heal and respawn (8.2). Listeners: HUD health bar.
+## player_damaged stays for reactions to the hit itself (flash, audio).
+signal player_health_changed(current_hp: int, max_hp: int)

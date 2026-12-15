@@ -59,6 +59,7 @@ signal hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool)  # 4.7: Hurtbo
 signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)  # 4.9: Checkpoint yayar; GameState, checkpoint'ler
 signal respawn_requested                          # 4.9: GameState yayar (ölümden RESPAWN_DELAY sonra); PlayerLife
 signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; CameraRig (snap), HUD
+signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
@@ -217,6 +218,16 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 - `InventoryScreen` (`ui/menus/inventory_screen.tscn`, `@export inventory`): `I` açar, oyunu durdurur. Silahın görünümü
   `WeaponData` Look grubundan: `ascii_icon`, `ascii_art`, `ascii_style` (eldeki modelin `AsciiTag`'iyle aynı dosya),
   `preview_model`.
+
+## HUD ve arayüz (8.2)
+- Ortak tema: `ui/theme/terminal_theme.tres` (JetBrains Mono, ligatür kapalı, yeşil terminal renkleri). Envanter, HUD ve
+  menüler bunu kullanır; renk/boyut değişikliği tek yerden.
+- `Hud` (`ui/hud/hud.tscn`, CanvasLayer 5): sadece `Events` sinyalleriyle değişir. `INTEGRITY` barı
+  (`player_health_changed`, `player_damaged`'de parlama), XP barı (ilk `xp_changed`'e kadar gizli), orta mesaj
+  (`show_message(text)`: checkpoint, level up, bölge tamiri, yeni skill), ölüm ekranı (`player_died` → `player_respawned`).
+  Her level sahnesine bir instance konur.
+- `AsciiBar` (Label, `ui/hud/ascii_bar.gd`): `title [####....] 56/100`, `set_value`, `flash`, `low_ratio` altı kırmızı;
+  `bar_text()` statik.
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.

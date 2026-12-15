@@ -22,6 +22,7 @@ func _ready() -> void:
 	player.health.died.connect(_on_died)
 	player.health.healed.connect(_on_healed)
 	Events.respawn_requested.connect(_on_respawn_requested)
+	_announce_health.call_deferred()  # after every _ready, so the HUD hears it
 
 
 func _physics_process(_delta: float) -> void:
@@ -47,8 +48,13 @@ func respawn(at: Transform3D) -> void:
 	Events.player_respawned.emit(player.global_position)
 
 
+func _announce_health() -> void:
+	Events.player_health_changed.emit(player.health.current_hp, player.health.max_hp)
+
+
 func _on_damaged(current_hp: int, max_hp: int) -> void:
 	Events.player_damaged.emit(current_hp, max_hp)
+	Events.player_health_changed.emit(current_hp, max_hp)
 
 
 func _on_died() -> void:
@@ -58,7 +64,8 @@ func _on_died() -> void:
 
 ## HP given back from elsewhere while lying dead (older test scenes reset health
 ## themselves): stand up where the body is.
-func _on_healed(_current_hp: int, _max_hp: int) -> void:
+func _on_healed(current_hp: int, max_hp: int) -> void:
+	Events.player_health_changed.emit(current_hp, max_hp)
 	if player.state_machine.get_current_name() == &"Dead" and not is_dead():
 		player.state_machine.transition_to(&"Idle")
 		Events.player_respawned.emit(player.global_position)
