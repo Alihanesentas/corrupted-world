@@ -9,6 +9,11 @@ signal state_changed(previous: Phase, current: Phase)
 ## Emitted right before the current scene is replaced (fade, music change).
 signal scene_change_started(path: String)
 
+const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
+const GAME_SCENE: String = "res://game/game.tscn"
+## Optional (9.2, y): played between the menu and the game when the file exists.
+const INTRO_SCENE: String = "res://intro/intro.tscn"
+
 ## Real seconds between the player's death and the respawn (stops while paused).
 const RESPAWN_DELAY: float = 2.5
 
@@ -65,6 +70,32 @@ func change_scene(path: String, next: Phase) -> bool:
 	get_tree().change_scene_to_file.call_deferred(path)
 	change_state(next)
 	return true
+
+
+## Menu "new process": the intro if there is one, otherwise straight into the game.
+func start_game() -> void:
+	if ResourceLoader.exists(INTRO_SCENE):
+		change_scene(INTRO_SCENE, Phase.INTRO)
+	else:
+		change_scene(GAME_SCENE, Phase.PLAYING)
+
+
+## The intro calls this when it ends (or is skipped).
+func finish_intro() -> void:
+	change_scene(GAME_SCENE, Phase.PLAYING)
+
+
+## Starts the game scene again from the beginning (checkpoints are forgotten).
+func restart_game() -> void:
+	change_scene(GAME_SCENE, Phase.PLAYING)
+
+
+func go_to_menu() -> void:
+	change_scene(MENU_SCENE, Phase.MENU)
+
+
+func quit_game() -> void:
+	get_tree().quit()
 
 
 func clear_respawn_point() -> void:
