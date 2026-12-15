@@ -6,22 +6,6 @@ işlenir ve bu dosyadan satır silinir.
 
 ## A. AI tasarımı (rubrik: "AI mantığı öğrencinin kendi işi", kodu yazmadan önce x seçer)
 
-### 6.2 Helper process (müttefik), Follow → Guide → Hide → Assist
-1. **Tehlikeyi nasıl anlıyor?**
-   a) **Düşmanların alarmını dinler** (`EnemyAlarm`/`Perception.is_alerted`, mevcut altyapı) + yakın düşman sayısı.
-   b) Kendi `Perception`'ı (görüş konisi) ile düşman görür. c) Oyuncunun canı düşünce.
-   Öneri: **a + b**. Kendi algısı olunca rubrikteki "algılama" Helper için de sayılır.
-2. **Hide ne demek?** a) **En yakın "saklanma noktası" marker'ına koşar** (level'a `HideSpot` konur, NavMesh ile gider).
-   b) Düşmandan uzağa doğru kaçış noktası hesaplar (marker yok). c) Oyuncunun arkasına geçer.
-   Öneri: **b, yakında marker varsa a**. Marker'sız da çalışır, y'nin haritasına bağımlı değil.
-3. **Assist ne yapar?** a) Düşmanı kısa süre yavaşlatır/sersemletir (bug'ı "dondurur").
-   b) Oyuncuyu iyileştirir (can paketi bırakır). c) Düşmanın yerini işaretler (ping).
-   Öneri: **a**. Dövüşte görünür; demoda açıklaması kolay.
-4. **Guide:** oyuncu duraksayınca bir sonraki hedefe birkaç metre önden yürür, oyuncu yaklaşınca bekler. Hedef =
-   7.1 görev bayraklarından "sıradaki bölge". Öneri: **evet, 7.1'den hedef okur; yoksa hub'daki marker**.
-5. **Kaç tane?** a) **Tek Helper, hikâyede kurtarılan süreç** (dead_link'teki atılmış süreç, design.md 127).
-   b) Her bölgede bir tane.
-
 ### 9.3 Virus boss: fazlar + "oyuncunun alışkanlığını öğrenip karşı koyar"
 1. **Ne öğreniyor?** a) **Hangi silahla/hangi slotla vurulduğunu sayar** (blade mi kablo mu), çoğunluğa karşı direnç ya da
    karşı hareket. b) Oyuncunun dodge yönünü sayar, o tarafa saldırır. c) Oyuncunun mesafesini (yakın/uzak) ölçer.
