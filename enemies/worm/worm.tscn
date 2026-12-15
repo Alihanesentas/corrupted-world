@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://enemies/model_reaction.gd" id="s_reaction"]
 [ext_resource type="Script" path="res://ai/debug/enemy_debug.gd" id="s_debug"]
 [ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_debug"]
+[ext_resource type="Script" path="res://enemies/enemy_health_bar.gd" id="s_health_bar"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.3
@@ -129,5 +130,11 @@ model = NodePath("../WormModel")
 
 [node name="EnemyDebug" type="Node3D" parent="."]
 script = ExtResource("s_debug")
+head_offset = 1.4
+font = ExtResource("f_debug")
+
+[node name="EnemyHealthBar" type="Node3D" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("s_health_bar")
+health = NodePath("../HealthComponent")
 head_offset = 1.4
 font = ExtResource("f_debug")

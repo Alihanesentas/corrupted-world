@@ -19,3 +19,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 13 | Network ve ölü bağlantı odası giydirmesi (1.7) | y | `pres/13-network-giydirme/index.html` | https://claude.ai/artifact/E34zPNSk6P9b6JkJkK9TNm |
 | 14 | Düşman animasyonu: hıza bağlı blend, saldırı/vurulma/ölüm (5.7) | y | `pres/14-dusman-animasyonu/index.html` | https://claude.ai/artifact/Sy8XKtxDtqJm5KXMMvhXig |
 | 15 | Debug araçları: F1 ile durum etiketi, koni, alarm, sürü, FPS (3.8) | y | `pres/15-debug-araclari/index.html` | https://claude.ai/artifact/Ut8TtRtNknUiMEsEcZxggy |
+| 16 | Düşman can barı: sinyalle güncellenen, ASCII üstünde 2D kafa barı (5.8) | y | `pres/16-dusman-can-bari/index.html` | https://claude.ai/artifact/G7Eu84AvbR5JSWmk6V2CTx |
