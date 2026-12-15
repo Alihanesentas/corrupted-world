@@ -56,7 +56,11 @@ signal dialogue_started(npc_id: StringName)
 signal dialogue_finished(npc_id: StringName)
 signal boss_defeated
 signal hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool)  # 4.7: Hurtbox yayar; GameTime, CameraRig
+signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)  # 4.9: Checkpoint yayar; GameState, checkpoint'ler
+signal respawn_requested                          # 4.9: GameState yayar (ölümden RESPAWN_DELAY sonra); PlayerLife
+signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; CameraRig (snap), HUD
 ```
+`player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
 ## Physics layer'ları
 | # | İsim | Kim |
@@ -173,6 +177,13 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
   yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`. Sarsıntı (4.7): `add_trauma(0-1)`, trauma² kadar
   `h/v_offset` + hafif roll, gerçek zamanla söner; `Events.hit_landed`'den kendisi ekler.
+- `PlayerLife` (`player/player_life.gd`, 4.9): ölüm ve respawn. Ölünce `Dead` state + `Events.player_died`; `GameState`
+  `RESPAWN_DELAY` (2,5 gerçek sn, pause'da durur) sonra `respawn_requested` → son checkpoint (`GameState.respawn_transform`)
+  ya da başlangıç noktası, tam can, 1,5 sn i-frame, Idle. `fall_death_height` (-40) altı ölüm. Dead'deyken can başka yerden
+  dolarsa ayağa kalkar. `HealthComponent.kill()` i-frame'i aşar. Game over yok (x, 11 Ara).
+- `Checkpoint` (Area3D, `world/interactables/checkpoint/checkpoint.tscn`, sahibi x): `@export id`, `Spawn` Marker3D (oyuncu
+  +Z'sine bakar), `heal_on_touch`. İlk dokunuşta yanar, `checkpoint_reached` yayar; başka biri yanınca söner. Sahne
+  değişince `GameState.clear_respawn_point()`.
 - `Player.apply_knockback(impulse)` (4.7): yürüme hızından ayrı tutulan itme, `move()` içinde eklenir, sürtünmeyle söner,
   duvar içine gideni yutar. Oyuncu kendi Hurtbox'ı vurulunca `knockback_scale` (0,8) ile kendine uygular.
 - Dünyadaki duvar/prop materyalleri `rendering/cutout/world_cutout.gdshader` kullanır
@@ -193,7 +204,7 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
 `zoom_in`, `zoom_out`, `pause`, `open_progression`, `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
-`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11).
+`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür).
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),

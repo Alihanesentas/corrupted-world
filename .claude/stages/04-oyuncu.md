@@ -45,4 +45,13 @@
 - [ ] **4.8** Etkileşim: `interact` ile terminal/NPC, `RigidBody3D` kutuları itme. **S** · R: Fizik · Sahip: x
 - [ ] **4.9** Ölüm, checkpoint ve respawn. **S** · R: Core loop · Sahip: x
   > Karar (x, 11 Ara 2026): oyuncu ölünce game over yok, son checkpoint'ten ya da son kayıt (save) noktasından devam eder. `GameState` `Events.player_died`'ı burada dinler.
+  > **16 Ara gece (Claude, x yokken; branch `x/death-respawn`, #44'ün üstünde):** Yapıldı. `PlayerLife` component'i
+  > (oyuncunun altında): can/ölüm olaylarını `Events`'e verir, ölünce `Dead` state'i (girdi yok, `Death01` klibi, ağaçta yeni
+  > `Death` girişi). `GameState` ölümden 2,5 sn sonra `respawn_requested` yayar; oyuncu son checkpoint'e (yoksa başladığı
+  > yere) tam canla, 1,5 sn i-frame ile döner, kamera atlar (süpürmez). Haritadan düşmek (y < -40) ölüm. `Checkpoint`
+  > sahnesi: zemin halkası + dönen halka + ışın, ASCII `glow` seti, renk sahneden (yanınca yeşil). Deneme: `player_test.tscn`
+  > (başlangıcın iki yanında checkpoint, **F4 = öl**). Test: `test_death_respawn.gd` (25 kontrol).
+  > **Varsayılanlar, x'e sorulacak:** bekleme 2,5 sn; checkpoint dokununca can doldursun mu (`heal_on_touch`, şu an kapalı);
+  > düşmanlar oyuncu ölünce sıfırlansın mı (şu an olduğu gibi kalıyor); ceza var mı (XP kaybı yok). **"Kayıt noktası" (save)**
+  > ayrı iş: kaydetme sistemi yok, 7.x/8.x ile konuşulmalı; checkpoint şimdilik sadece sahne içi.
 - [ ] **4.10** Oyuncu sesleri: adım, kablo, dodge, hasar. **S** · R: Ses · Sahip: x

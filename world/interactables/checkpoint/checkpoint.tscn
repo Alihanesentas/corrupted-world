@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/checkpoint/checkpoint.gd" id="1_cp"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="2_tag"]
+[ext_resource type="Resource" path="res://rendering/ascii/styles/checkpoint.tres" id="3_style"]
+
+[sub_resource type="CylinderShape3D" id="zone"]
+height = 2.0
+radius = 1.2
+
+[sub_resource type="CylinderMesh" id="base_mesh"]
+top_radius = 1.0
+bottom_radius = 1.1
+height = 0.08
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+inner_radius = 0.75
+outer_radius = 0.85
+rings = 24
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="beam_mesh"]
+top_radius = 0.04
+bottom_radius = 0.12
+height = 3.0
+radial_segments = 8
+rings = 1
+
+[node name="Checkpoint" type="Area3D"]
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("1_cp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("zone")
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Base" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("base_mesh")
+
+[node name="Ring" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("ring_mesh")
+
+[node name="Beam" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("beam_mesh")
+
+[node name="AsciiTag" type="Node" parent="Visual"]
+script = ExtResource("2_tag")
+style = ExtResource("3_style")

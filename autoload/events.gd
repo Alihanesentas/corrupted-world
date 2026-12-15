@@ -36,3 +36,10 @@ signal boss_defeated
 ## Emitter: Hurtbox, after the damage went through (4.7). killed = that hit emptied the HP.
 ## Listeners: GameTime (hitstop), CameraRig (shake).
 signal hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool)
+## Emitter: Checkpoint when the player first touches it (4.9). spawn = where to come back.
+## Listeners: GameState (respawn point), other checkpoints (dim), HUD toast, audio.
+signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)
+## Emitter: GameState, respawn_delay after player_died. Listeners: PlayerLife.
+signal respawn_requested
+## Emitter: PlayerLife after moving the player back. Listeners: CameraRig (snap), HUD, enemies.
+signal player_respawned(position: Vector3)

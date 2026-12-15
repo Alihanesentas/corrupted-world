@@ -11,6 +11,7 @@ const STATE_TO_ANIM: Dictionary[StringName, StringName] = {
 	&"Jump": &"JumpStart",
 	&"Fall": &"Air",
 	&"Dodge": &"Dodge",
+	&"Dead": &"Death",
 }
 
 @export var player: Player
@@ -63,7 +64,9 @@ func _on_state_changed(from: StringName, to: StringName) -> void:
 	animation_tree.set(&"parameters/Body/transition_request", anim)
 
 
-func _on_damaged(_current_hp: int, _max_hp: int) -> void:
+func _on_damaged(current_hp: int, _max_hp: int) -> void:
+	if current_hp <= 0:
+		return  # the Dead state plays Death instead of the flinch
 	animation_tree.set(&"parameters/Hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 

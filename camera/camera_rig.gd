@@ -66,6 +66,7 @@ func _ready() -> void:
 	_target_distance = distance
 	_shake_noise.frequency = 1.0
 	Events.hit_landed.connect(_on_hit_landed)
+	Events.player_respawned.connect(_on_player_respawned)
 	camera.make_current()
 	if target:
 		global_position = target.global_position
@@ -117,6 +118,17 @@ func _shake(delta: float) -> void:
 	camera.h_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(_shake_time, 0.0)
 	camera.v_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(0.0, _shake_time)
 	camera.rotation.z = deg_to_rad(shake_max_roll) * amount * _shake_noise.get_noise_2d(_shake_time, 100.0)
+
+
+## Jumps to the target without the follow lag (respawn: no sweep across the map).
+func snap_to_target() -> void:
+	if target:
+		global_position = target.global_position
+		trauma = 0.0
+
+
+func _on_player_respawned(_position: Vector3) -> void:
+	snap_to_target()
 
 
 func _on_hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool) -> void:
