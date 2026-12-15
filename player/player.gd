@@ -170,6 +170,10 @@ func apply_knockback(impulse: Vector3) -> void:
 	_knockback += Vector3(impulse.x, 0.0, impulse.z)
 
 
+func clear_knockback() -> void:
+	_knockback = Vector3.ZERO
+
+
 func _on_hurt(hitbox: Hitbox) -> void:
 	apply_knockback(hurtbox.knockback_from(hitbox) * knockback_scale)
 

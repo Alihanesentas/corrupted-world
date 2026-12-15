@@ -37,6 +37,15 @@ func take_damage(amount: int, _source: Node = null) -> bool:
 	return true
 
 
+## Empties the HP at once, past i-frames (falling out of the world, 4.9).
+func kill() -> void:
+	if is_dead():
+		return
+	current_hp = 0
+	damaged.emit(current_hp, max_hp)
+	died.emit()
+
+
 func heal(amount: int) -> void:
 	if amount <= 0 or is_dead():
 		return

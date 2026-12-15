@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="5_ascii"]
 [ext_resource type="PackedScene" path="res://combat/training_dummy.tscn" id="6_dummy"]
 [ext_resource type="PackedScene" path="res://ui/menus/inventory_screen.tscn" id="9_inv"]
+[ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="10_cp"]
 
 [node name="PlayerTest" type="Node3D"]
 script = ExtResource("1_test")
@@ -31,6 +32,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -5.5)
 
 [node name="Dummy3" parent="Dummies" instance=ExtResource("6_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -5.5)
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="CheckpointEast" parent="Checkpoints" instance=ExtResource("10_cp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 2)
+id = &"east"
+
+[node name="CheckpointWest" parent="Checkpoints" instance=ExtResource("10_cp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 2)
+id = &"west"
 
 [node name="InventoryScreen" parent="." node_paths=PackedStringArray("inventory") instance=ExtResource("9_inv")]
 inventory = NodePath("../Player/WeaponInventory")
