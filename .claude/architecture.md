@@ -176,6 +176,12 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   çocuğu `Ring`): hedef çevresinde eşit açılı yerler (`slot_for`, 0,5 sn'de bir), saldırı jetonu
   (`try_take_attack` / `release_attack`), `blind_time` (kimse görmüyorsa arama). Debug: `SwarmDebug`.
 - Alarm: fark eden Worm `EnemyAlarm.raise()` (Bug'lar gelir); Wander'daki Worm alarm ya da ses alınca sürü arar.
+- `EnemyAnimator` (`enemies/enemy_animator.gd`, düşmanın çocuğu; 5.7): state'ler animasyona dokunmaz. `_ready`'de
+  kendi AnimationTree'sini kurar (Locomotion BlendSpace1D → Speed TimeScale → Action Transition: Move/Attack/Hit/Death).
+  Girdi `EnemyNavigation.get_speed()` + `StateMachine.state_changed`; klip adları, yer hızları (`walk_speed`/`run_speed`),
+  tam görünme hızları (`walk_full_speed`/`run_full_speed`) `@export`. `attack_signal` doluysa saldırı o sinyalle başlar
+  (Worm: `bite_started`). Model sahnesine dokunmaz; ortak `Animation` kaynağı değişmez.
+- `ModelReaction` (`enemies/model_reaction.gd`): klibi olmayan düşmanda Hit → ezilme, Dead → devrilme (Worm).
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak

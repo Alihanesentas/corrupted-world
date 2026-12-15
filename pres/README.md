@@ -17,3 +17,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 11 | Worm sürüsü: çevreleme, sırayla ısırık, kaçış (5.5) | y | `pres/11-worm/index.html` | https://claude.ai/artifact/3FDhKvVinrGTD14BQYS5np |
 | 12 | Oyun akışı: menü, pause, zafer, ölüm döngüsü (8.1) | x | `pres/12-oyun-akisi/index.html` | https://claude.ai/artifact/9hPam99P3EmfsiE17euJp1 |
 | 13 | Network ve ölü bağlantı odası giydirmesi (1.7) | y | `pres/13-network-giydirme/index.html` | https://claude.ai/artifact/E34zPNSk6P9b6JkJkK9TNm |
+| 14 | Düşman animasyonu: hıza bağlı blend, saldırı/vurulma/ölüm (5.7) | y | `pres/14-dusman-animasyonu/index.html` | https://claude.ai/artifact/Sy8XKtxDtqJm5KXMMvhXig |

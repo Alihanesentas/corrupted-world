@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://enemies/bug/states/attack.gd" id="s_attack"]
 [ext_resource type="Script" path="res://enemies/bug/states/hit.gd" id="s_hit"]
 [ext_resource type="Script" path="res://enemies/bug/states/dead.gd" id="s_dead"]
+[ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="s_animator"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.4
@@ -104,3 +105,21 @@ script = ExtResource("s_hit")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("s_dead")
+
+[node name="EnemyAnimator" type="Node" parent="." node_paths=PackedStringArray("navigation", "state_machine", "model")]
+script = ExtResource("s_animator")
+navigation = NodePath("../EnemyNavigation")
+state_machine = NodePath("../StateMachine")
+model = NodePath("../BugModel")
+enemy_data = ExtResource("r_data")
+idle_clip = &"Idle"
+walk_clip = &"Walk"
+run_clip = &"Run"
+attack_clip = &"Attack"
+hit_clip = &"Hit"
+death_clip = &"TurnOff"
+walk_speed = 0.35
+run_speed = 0.89
+walk_full_speed = 1.8
+run_full_speed = 3.8
+max_playback_scale = 3.0

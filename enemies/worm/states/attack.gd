@@ -46,6 +46,7 @@ func _dash(attack: AttackData, target: Node3D) -> void:
 		worm.attack_cooldown_left = worm.attack_cooldown
 		_biting = true
 		_time = 0.0
+		worm.start_bite()
 	elif _time > worm.lunge_time:
 		# Could not get close: wait a little before asking for the next turn.
 		worm.attack_cooldown_left = worm.attack_cooldown * 0.5
