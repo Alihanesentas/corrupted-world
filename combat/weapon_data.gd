@@ -8,6 +8,17 @@ extends Resource
 @export var display_name: String
 @export_multiline var description: String
 
+@export_group("Look")
+## One-line ASCII icon for the inventory list.
+@export var ascii_icon: String
+## Hand-drawn ASCII picture for the inventory detail (monospace, any size).
+@export_multiline var ascii_art: String
+## Colour and glyphs of this weapon in the ASCII view; the same file is put on
+## the weapon model's AsciiTag, so it looks the same in hand and in the inventory.
+@export var ascii_style: AsciiStyle
+## Model turned in the inventory preview. Empty = only the ASCII picture.
+@export var preview_model: PackedScene
+
 @export_group("Combo")
 ## Hits when this weapon's button is pressed again and again; chain[0] also
 ## starts a combo. chain[n] is hit n + 1.

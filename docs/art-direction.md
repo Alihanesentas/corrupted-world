@@ -32,6 +32,11 @@ second and hue last.
    (performance on M1, and emissive reads better through the filter).
 
 ## Colour
+> **Change, 15 Dec 2026 (x):** after comparing with an ASCII MMORPG reference, colour goes to
+> **natural, about 0.8** (`tint_saturation`). Models keep their own colours; the dystopian tone
+> now comes from black empty space, a dark sparse floor and few lights. The 0.35 text below is
+> the old decision, kept for history.
+
 The shader keeps only part of each cell's hue: `tint_saturation` on the ASCII material
 (0 = pure black and white, 1 = full colour).
 

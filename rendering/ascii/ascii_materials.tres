@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="AsciiMaterialMap" format=3]
+
+[ext_resource type="Script" path="res://rendering/ascii/ascii_material_map.gd" id="1_g5msc"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_style.gd" id="2_mytt8"]
+[ext_resource type="Material" path="res://world/props/materials/memory_floor.tres" id="3_5yfuj"]
+[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="4_o8g5m"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="5_y8yfs"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="6_yyp7l"]
+[ext_resource type="Material" path="res://world/props/materials/trim_olive.tres" id="7_ffyeg"]
+[ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="8_iv4vn"]
+[ext_resource type="Material" path="res://world/props/materials/trim_teal.tres" id="9_jcgqd"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="10_sfvap"]
+[ext_resource type="Material" path="res://world/props/materials/bit_off.tres" id="11_ukhre"]
+[ext_resource type="Material" path="res://world/props/materials/bit_on.tres" id="12_b0ri2"]
+[ext_resource type="Material" path="res://world/props/materials/bit_corrupt.tres" id="13_irap2"]
+[ext_resource type="Material" path="res://world/props/materials/cable_body.tres" id="14_55und"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_blue.tres" id="15_kvcs3"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_green.tres" id="16_0lstt"]
+[ext_resource type="Material" path="res://world/props/materials/cable_line_yellow.tres" id="17_6ue8d"]
+[ext_resource type="Material" path="res://world/props/materials/glow_guide.tres" id="18_8hr3n"]
+[ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="19_yjn2t"]
+[ext_resource type="Material" path="res://world/props/materials/glow_olive.tres" id="20_s3v2j"]
+[ext_resource type="Material" path="res://world/props/materials/beacon.tres" id="21_mkv5w"]
+[ext_resource type="Material" path="res://world/props/materials/pickup_data.tres" id="22_sgqrj"]
+[ext_resource type="Material" path="res://world/props/materials/pickup_heal.tres" id="23_j3hqt"]
+
+[sub_resource type="Resource" id="Resource_14xgn"]
+script = ExtResource("2_mytt8")
+glyph_set = 1
+
+[sub_resource type="Resource" id="Resource_qs5wa"]
+script = ExtResource("2_mytt8")
+glyph_set = 1
+
+[sub_resource type="Resource" id="Resource_pburh"]
+script = ExtResource("2_mytt8")
+glyph_set = 9
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Resource_8ywmf"]
+script = ExtResource("2_mytt8")
+glyph_set = 10
+brightness = 1.2
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Resource_ec52m"]
+script = ExtResource("2_mytt8")
+glyph_set = 10
+brightness = 1.2
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Resource_0tn05"]
+script = ExtResource("2_mytt8")
+glyph_set = 10
+brightness = 1.2
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Resource_mpueq"]
+script = ExtResource("2_mytt8")
+glyph_set = 10
+brightness = 1.2
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Resource_r2nb4"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Resource_qwc6i"]
+script = ExtResource("2_mytt8")
+glyph_set = 5
+brightness = 0.5
+
+[sub_resource type="Resource" id="Resource_e3m7x"]
+script = ExtResource("2_mytt8")
+glyph_set = 5
+brightness = 1.2
+depth_fade = 0.4
+
+[sub_resource type="Resource" id="Resource_226ub"]
+script = ExtResource("2_mytt8")
+glyph_set = 2
+brightness = 1.2
+depth_fade = 0.3
+
+[sub_resource type="Resource" id="Resource_kj8ci"]
+script = ExtResource("2_mytt8")
+glyph_set = 12
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Resource_dne1f"]
+script = ExtResource("2_mytt8")
+glyph_set = 12
+brightness = 1.2
+depth_fade = 0.4
+
+[sub_resource type="Resource" id="Resource_h42a4"]
+script = ExtResource("2_mytt8")
+glyph_set = 12
+brightness = 1.2
+depth_fade = 0.4
+
+[sub_resource type="Resource" id="Resource_aetel"]
+script = ExtResource("2_mytt8")
+glyph_set = 12
+brightness = 1.2
+depth_fade = 0.4
+
+[sub_resource type="Resource" id="Resource_q2nrv"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+depth_fade = 0.2
+
+[sub_resource type="Resource" id="Resource_36a4n"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+depth_fade = 0.2
+
+[sub_resource type="Resource" id="Resource_er45e"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+depth_fade = 0.2
+
+[sub_resource type="Resource" id="Resource_h344k"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+depth_fade = 0.1
+
+[sub_resource type="Resource" id="Resource_ilumq"]
+script = ExtResource("2_mytt8")
+glyph_set = 14
+brightness = 1.2
+depth_fade = 0.2
+
+[sub_resource type="Resource" id="Resource_pgnxc"]
+script = ExtResource("2_mytt8")
+glyph_set = 14
+brightness = 1.2
+depth_fade = 0.2
+
+[resource]
+script = ExtResource("1_g5msc")
+styles = Dictionary[Material, ExtResource("2_mytt8")]({
+ExtResource("23_j3hqt"): SubResource("Resource_pgnxc"),
+ExtResource("22_sgqrj"): SubResource("Resource_ilumq"),
+ExtResource("21_mkv5w"): SubResource("Resource_h344k"),
+ExtResource("20_s3v2j"): SubResource("Resource_er45e"),
+ExtResource("19_yjn2t"): SubResource("Resource_36a4n"),
+ExtResource("18_8hr3n"): SubResource("Resource_q2nrv"),
+ExtResource("17_6ue8d"): SubResource("Resource_aetel"),
+ExtResource("16_0lstt"): SubResource("Resource_h42a4"),
+ExtResource("15_kvcs3"): SubResource("Resource_dne1f"),
+ExtResource("14_55und"): SubResource("Resource_kj8ci"),
+ExtResource("13_irap2"): SubResource("Resource_226ub"),
+ExtResource("12_b0ri2"): SubResource("Resource_e3m7x"),
+ExtResource("11_ukhre"): SubResource("Resource_qwc6i"),
+ExtResource("10_sfvap"): SubResource("Resource_r2nb4"),
+ExtResource("9_jcgqd"): SubResource("Resource_mpueq"),
+ExtResource("8_iv4vn"): SubResource("Resource_0tn05"),
+ExtResource("7_ffyeg"): SubResource("Resource_ec52m"),
+ExtResource("6_yyp7l"): SubResource("Resource_8ywmf"),
+ExtResource("5_y8yfs"): SubResource("Resource_pburh"),
+ExtResource("4_o8g5m"): SubResource("Resource_qs5wa"),
+ExtResource("3_5yfuj"): SubResource("Resource_14xgn")
+})

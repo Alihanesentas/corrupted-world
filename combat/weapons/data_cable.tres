@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
+[ext_resource type="Resource" path="res://rendering/ascii/styles/wire.tres" id="look_style"]
+[ext_resource type="PackedScene" path="res://combat/cable/data_cable_preview.tscn" id="look_model"]
 [ext_resource type="Script" path="res://combat/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://combat/weapon_data.gd" id="2_weapon"]
 [ext_resource type="PackedScene" path="res://combat/vfx/shockwave.tscn" id="3_wave"]
@@ -73,3 +75,13 @@ display_name = "Data Cable"
 description = "A live data line used as a whip. Long reach, wide arcs, light damage."
 chain = Array[ExtResource("1_attack")]([SubResource("cable_a"), SubResource("cable_b"), SubResource("cable_dash"), SubResource("cable_spin")])
 links = Array[ExtResource("1_attack")]([SubResource("cable_b"), SubResource("cable_dash"), SubResource("cable_spin")])
+ascii_icon = "o~~~~~~=[]>"
+ascii_art = "         .-~~~~~~-.
+      .-'  .-~~-.  '-.
+     /    /      \\    \\
+    |    |   ()   |    |=====[]==>
+     \\    \\      /    /
+      '-.  '-~~-'  .-'
+         '-~~~~~~-'"
+ascii_style = ExtResource("look_style")
+preview_model = ExtResource("look_model")

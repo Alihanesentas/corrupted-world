@@ -67,6 +67,29 @@ signal boss_defeated
 Line-of-sight raycast maskesi: sadece `world` (1). Gözden hedefe ışın bir şeye çarpmazsa
 görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 
+## Render layer'ları
+| # | İsim | Kim |
+|---|---|---|
+| 1 | (varsayılan) | her şey |
+| 20 | ascii_mask | `AsciiTwins` ikizleri; sadece ASCII maske kamerası görür (2.6, 15 Ara 2026) |
+
+## ASCII stilleri (2.6)
+- `AsciiStyle` (Resource, `rendering/ascii/ascii_style.gd`): `glyph_set` (atlas satırı: default, floor, enemy,
+  player, hub, memory, network, storage, core, metal, trim, chip, cable, glow, pickup, blade, wire, armor, cloth),
+  `brightness` (0-2), `depth_fade` (0-1). Ayrım grubu: `outline` (arkasındaki başka stile karşı parlak kenar), `gap`
+  (çevresindeki başka stil hücrelerini boşaltır), `colour` + `colour_mix` (0 = sahne rengi, 1 = stil rengi), `bold`.
+  Silah/kıyafet setleri **ortak parlak glif paylaşmaz** (gövde `% 8 & @`, blade `/ \ | I`, wire `~ c s S`,
+  armor `= [ ] { } H`, cloth `^ v w V W`); yeni set eklerken bu kurala uyulur.
+- **Malzemeye göre** (varsayılan): `rendering/ascii/ascii_materials.tres` (`AsciiMaterialMap`, Material → AsciiStyle).
+  Yeni prop malzemesi buraya bir satır eklenir; prop sahnelerine dokunmak gerekmez.
+- **Asset'e göre** (öncelikli): `AsciiTag` (Node, `@export style`) bir modelin altına konur, altındaki her mesh o stili alır.
+  Paylaşılan stiller `rendering/ascii/styles/*.tres` (player, enemy, blade, wire); silah/envanter aynı dosyayı kullanır.
+- `AsciiTwins` (`AsciiPost` altında) sahnedeki her mesh'e layer 20'de ikiz verir (stilsizler 0, örter). Maske
+  sadece stil numarası taşır (1-255); stil değerleri `style_table` texture'ında (satır = numara). Sonradan
+  eklenen mesh'leri `node_added` ile yakalar. MeshInstance3D, MultiMeshInstance3D, kök CSG desteklenir.
+- Yeni set: `tools/make_glyph_atlas.gd` `SETS` sonuna eklenir (en çok 15), araç çalıştırılır, `ascii_post.tscn`
+  `atlas_columns`/`atlas_rows` rapora göre, `AsciiStyle.glyph_set` enum'u aynı sırayla güncellenir.
+
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler).
 
@@ -159,6 +182,15 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
 `zoom_in`, `zoom_out`, `pause`, `open_progression`, `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
+`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11).
+
+## Envanter (4.11)
+- `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
+  `owned`, `slot(i)`, `equip(weapon, slot)` (0 = sol tık, 1 = sağ tık; diğer slottaysa takas), `add_weapon(weapon)`
+  (pickup'lar, 4.12). Sinyaller: `slots_changed(left, right)`, `weapon_added(weapon)`.
+- `InventoryScreen` (`ui/menus/inventory_screen.tscn`, `@export inventory`): `I` açar, oyunu durdurur. Silahın görünümü
+  `WeaponData` Look grubundan: `ascii_icon`, `ascii_art`, `ascii_style` (eldeki modelin `AsciiTag`'iyle aynı dosya),
+  `preview_model`.
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.

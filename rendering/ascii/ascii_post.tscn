@@ -1,13 +1,27 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://rendering/ascii/ascii_post.gd" id="3_script"]
 [ext_resource type="Shader" path="res://rendering/ascii/ascii_post.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://rendering/ascii/glyphs_rough.png" id="2_atlas"]
+[ext_resource type="Texture2D" path="res://rendering/ascii/glyph_atlas.png" id="2_atlas"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_mask.gd" id="4_mask"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_twins.gd" id="5_twins"]
+[ext_resource type="Resource" path="res://rendering/ascii/ascii_materials.tres" id="6_materials"]
 
 [sub_resource type="ShaderMaterial" id="ascii_mat"]
+resource_local_to_scene = true
 render_priority = 127
 shader = ExtResource("1_shader")
 shader_parameter/glyph_atlas = ExtResource("2_atlas")
-shader_parameter/glyph_count = 10
+shader_parameter/atlas_columns = 36
+shader_parameter/atlas_rows = 21
+shader_parameter/glyph_row = 0
+
+[sub_resource type="Environment" id="mask_env"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+tonemap_mode = 0
 
 [sub_resource type="QuadMesh" id="quad"]
 size = Vector2(2, 2)
@@ -17,3 +31,18 @@ cast_shadow = 0
 extra_cull_margin = 16384.0
 mesh = SubResource("quad")
 surface_material_override/0 = SubResource("ascii_mat")
+script = ExtResource("3_script")
+
+[node name="AsciiMask" type="SubViewport" parent="."]
+use_hdr_2d = true
+positional_shadow_atlas_size = 0
+render_target_update_mode = 4
+script = ExtResource("4_mask")
+
+[node name="MaskCamera" type="Camera3D" parent="AsciiMask"]
+environment = SubResource("mask_env")
+current = true
+
+[node name="AsciiTwins" type="Node" parent="."]
+script = ExtResource("5_twins")
+materials = ExtResource("6_materials")
