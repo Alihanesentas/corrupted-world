@@ -63,8 +63,12 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > `Dress/Shelves` (`ShelfRows`, `world/props/shelf_rows.gd`: y'nin `shelf_rack`'ini sıralar boyunca dizer, her parça tek MultiMesh →
   > 65 raf 11 çizim; malzemeler `material_swaps` ile kahverengi). Zemin `SectorGrid` (BitGrid, 2 m sektör, amber dosya izleri, paslı
   > bozuk izler). Malzemeler `storage_*`, `sector_*`, `trim_brown`, `glow_amber`; ASCII: raf/duvar `storage` seti, kutu `chip`.
-  > Test: `test_shelf_rows.gd` (15 kontrol). **Açık:** landmark (arşiv kulesi), vault çerçevesi, gizli duvar ipucu, dağınık prop'lar;
-  > x oyunda renk/parlaklığa bakacak.
+  > Test: `test_shelf_rows.gd` (15 kontrol). x oyunda baktı (15 Ara): "güzel olmuş".
+  > **Arşiv kulesi** (landmark, `world/props/archive_spire.tscn` + `ArchiveSpire`): 11,8 m sabit disk yığını, 7 gümüş plaka (`metal`
+  > glif seti, kahverengi bölgeden ayrılsın diye), amber izli; bozukken yalpalayarak döner, okuma kolu plakalar arasında arar;
+  > `Events.region_repaired(&"storage")` gelince plakalar 2,5 sn'de düzelir. Gövde: kaide kutusu + yığın silindiri + kol direği.
+  > Duvar üst şeritleri 8 cm orta çizgiye indi (Memory'deki gibi; tam genişlik çok parlıyordu). Test: `test_archive_spire.gd` (6).
+  > **Açık:** vault çerçevesi, gizli duvar ipucu, dağınık prop'lar.
 - [ ] **1.8** Işık ve ortam: `WorldEnvironment`, bölge ışıkları, oyuncuyu yönlendiren ışıklar, gölge ayarları (performans). **M** · R: Level · Sahip: x
 - [x] **1.9** Collision ve layer ataması (statik dünya = layer 1). **S** · R: Fizik · Sahip: y
   > Sonuç (11 Ara 2026): 9 bölgede de çarpışma ve katmanlar doğru. Her sahnede tek çarpışan kök `Geometry` (layer 1), kapalı çarpışma yok, Marker3D'ler `Markers` altında, çarpışma eklemiyor. `project.godot` katman adları `architecture.md` ile aynı. Rampa/köprü ağızlarında `EdgeTrim` basamağı hesapla arandı (betik `e23c93d` öncesindeki 4 hatayı da buluyor): basamak yok, sahnelere dokunulmadı. Yürüme testinde takılma yok.

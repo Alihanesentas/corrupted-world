@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://world/props/shelf_rows.gd" id="s_rows"]
 [ext_resource type="PackedScene" path="res://world/props/shelf_rack.tscn" id="p_rack"]
 [ext_resource type="PackedScene" path="res://world/props/bit_grid.tscn" id="p_bits"]
+[ext_resource type="PackedScene" path="res://world/props/archive_spire.tscn" id="p_spire"]
 [ext_resource type="Material" path="res://world/props/materials/sector_off.tres" id="m_sector_off"]
 [ext_resource type="Material" path="res://world/props/materials/sector_on.tres" id="m_sector_on"]
 
@@ -71,7 +72,7 @@ material = ExtResource("m_wall")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(41, 0.06, 0.5)
+size = Vector3(41, 0.06, 0.08)
 material = ExtResource("m_trim_brown")
 
 [node name="OuterWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
@@ -81,7 +82,7 @@ material = ExtResource("m_wall")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(41, 0.06, 0.5)
+size = Vector3(41, 0.06, 0.08)
 material = ExtResource("m_trim_brown")
 
 [node name="HiddenWallCut" type="CSGBox3D" parent="Geometry/Walls/OuterWallSouth"]
@@ -97,7 +98,7 @@ material = ExtResource("m_wall")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(0.5, 0.06, 41)
+size = Vector3(0.08, 0.06, 41)
 material = ExtResource("m_trim_brown")
 
 [node name="OuterWallEastA" type="CSGBox3D" parent="Geometry/Walls"]
@@ -107,7 +108,7 @@ material = ExtResource("m_wall")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallEastA"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(0.5, 0.06, 17.5)
+size = Vector3(0.08, 0.06, 17.5)
 material = ExtResource("m_trim_brown")
 
 [node name="OuterWallEastB" type="CSGBox3D" parent="Geometry/Walls"]
@@ -117,7 +118,7 @@ material = ExtResource("m_wall")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/OuterWallEastB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(0.5, 0.06, 17.5)
+size = Vector3(0.08, 0.06, 17.5)
 material = ExtResource("m_trim_brown")
 
 [node name="Note" type="Node" parent="."]
@@ -132,7 +133,7 @@ material = ExtResource("m_wall")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/VaultRoom/VaultWallEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(0.8, 0.06, 11.65714)
+size = Vector3(0.08, 0.06, 11.6571)
 material = ExtResource("m_trim_brown")
 
 [node name="DoorCut" type="CSGBox3D" parent="Geometry/Walls/VaultRoom/VaultWallEast"]
@@ -148,7 +149,7 @@ material = ExtResource("m_wall")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/VaultRoom/VaultWallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
-size = Vector3(11.65714, 0.06, 0.8)
+size = Vector3(11.6571, 0.06, 0.08)
 material = ExtResource("m_trim_brown")
 
 [node name="Terminal" type="Marker3D" parent="Markers"]
@@ -282,3 +283,7 @@ corrupt_ratio = 0.12
 random_seed = 7
 off_material = ExtResource("m_sector_off")
 on_material = ExtResource("m_sector_on")
+
+[node name="ArchiveSpire" parent="Dress" instance=ExtResource("p_spire")]
+editor_description = "Landmark (Markers/LandmarkTower). Calms down on Events.region_repaired(&\"storage\")."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -17.5)

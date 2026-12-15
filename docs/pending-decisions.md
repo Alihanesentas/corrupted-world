@@ -56,3 +56,7 @@ işlenir ve bu dosyadan satır silinir.
 - Ana sahne artık ana menü; y kendi sahnelerini F6 ile açar.
 - Checkpoint'lerin haritadaki yerleri (y'nin bölgeleri): `world/interactables/checkpoint/checkpoint.tscn` instance edilir.
 - 4.8 `interact` için 3.6 `Interactable` bekleniyor.
+- **Storage giydirmesi (1.7, x):** kule (`Dress/ArchiveSpire`, vault'un kuzeybatı köşesi) yeni çarpışma ekledi; kayıtlı
+  `world_navmesh.res` bir sonraki bake'te onu içerir (labirent rafları eski duvar iziyle aynı, değişiklik yok).
+  `test_navmesh.gd` `world.tscn`'i `preload` ettiği için kulenin script'i (`Events`'e bağlanıyor) derleme anında
+  "Identifier not found: Events" yazıyor; kontroller yine geçiyor (58/58). architecture.md kuralı: `_run` içinde `load()`.

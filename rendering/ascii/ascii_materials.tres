@@ -32,6 +32,7 @@
 [ext_resource type="Material" path="res://world/props/materials/glow_amber.tres" id="st_glow_amber"]
 [ext_resource type="Material" path="res://world/props/materials/sector_off.tres" id="st_sector_off"]
 [ext_resource type="Material" path="res://world/props/materials/sector_on.tres" id="st_sector_on"]
+[ext_resource type="Material" path="res://world/props/materials/storage_platter.tres" id="st_storage_platter"]
 
 [sub_resource type="Resource" id="Resource_14xgn"]
 script = ExtResource("2_mytt8")
@@ -189,6 +190,12 @@ glyph_set = 7
 brightness = 1.2
 depth_fade = 0.4
 
+[sub_resource type="Resource" id="Style_storage_platter"]
+script = ExtResource("2_mytt8")
+glyph_set = 9
+brightness = 1.3
+depth_fade = 0.3
+
 [resource]
 script = ExtResource("1_g5msc")
 styles = Dictionary[Material, ExtResource("2_mytt8")]({
@@ -220,5 +227,6 @@ ExtResource("st_storage_floor"): SubResource("Style_storage_floor"),
 ExtResource("st_trim_brown"): SubResource("Style_trim_brown"),
 ExtResource("st_glow_amber"): SubResource("Style_glow_amber"),
 ExtResource("st_sector_off"): SubResource("Style_sector_off"),
-ExtResource("st_sector_on"): SubResource("Style_sector_on")
+ExtResource("st_sector_on"): SubResource("Style_sector_on"),
+ExtResource("st_storage_platter"): SubResource("Style_storage_platter")
 })
