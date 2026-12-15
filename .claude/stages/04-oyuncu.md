@@ -35,9 +35,9 @@
   > (`finishers_only`), 2 sn bekleme. Yakın çekim oyuncu ile kurbanın ortasına bakar. Kamera takibi artık gerçek zamanla
   > (hitstop ve ağır çekimde kamera donmaz). Deneme: `player_test.tscn`'de mankeni combo bitirişiyle öldür (mankenler
   > "enemy" grubunda değil, birbirini engellemez). Test: `test_kill_cam.gd` (14 kontrol).
-- [ ] **4.14** Takedown (infaz): düşmanın canı %25 altına inince kısa süre sendeler, ekranda `[E] TAKEDOWN` çıkar; zamanında
+- [x] **4.14** Takedown (infaz): düşmanın canı %25 altına inince kısa süre sendeler, ekranda `[E] TAKEDOWN` çıkar; zamanında
   basılırsa mevcut kliplerden kurulu vahşi bitiriş oynar, düşman parçalanır. **M** · R: Görsel · Sahip: x
-  > **15 Ara (x'in kararları):** klipler mevcut UAL1/UAL2'den birleştirilir (indirme yok); tetik "can düşük + sendeleme";
+  > **15 Ara (x denedi, onayladı). x'in kararları:** klipler mevcut UAL1/UAL2'den birleştirilir (indirme yok); tetik "can düşük + sendeleme";
   > düşman tarafı ayrı bileşen (`TakedownTarget`), Bug/Worm'a eklemek için y'ye sorulacak; görsel: glif parçalanma, kırmızı
   > glif kan, sinematik kamera, ekran efekti, "çok kanlı". **Akış:** `TakedownTarget` (düşmanın altında, göğüs hizası)
   > `HealthComponent.damaged`'ı dinler; can `threshold` (0,25) altına inince `window` (1 gerçek sn) açar: AI düğümleri
