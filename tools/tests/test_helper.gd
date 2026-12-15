@@ -7,7 +7,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 5
+const EXPECTED_CHECKS := 12
 ## Walking runs four times faster than real time.
 const FAST := 4.0
 
@@ -41,6 +41,7 @@ func _run() -> void:
 	root.add_child(helper)
 	helper.global_position = hub + Vector3(6, 0.1, 2)
 	await _wait(1.0)
+	await _test_sense()
 	Engine.time_scale = FAST
 	await _test_follow()
 	Engine.time_scale = 1.0
@@ -87,3 +88,71 @@ func _test_follow() -> void:
 	await _wait(0.3)
 	d = helper.distance_to_player()
 	_check("jumps to a player in another region (%.1f m)" % d, d <= helper.follow_distance + 0.5)
+
+
+## A stand-in enemy: in the "enemy" group on the enemy layer, with health and an alarm.
+func _make_enemy(at: Vector3) -> CharacterBody3D:
+	var enemy := CharacterBody3D.new()
+	enemy.add_to_group("enemy")
+	enemy.collision_layer = 4
+	var shape := CollisionShape3D.new()
+	shape.shape = CapsuleShape3D.new()
+	shape.position.y = 0.9
+	enemy.add_child(shape)
+	var health: Node = load("res://components/health_component.gd").new()
+	health.name = "HealthComponent"
+	enemy.add_child(health)
+	var alarm: Node3D = load("res://ai/enemy_alarm.gd").new()
+	alarm.name = "EnemyAlarm"
+	enemy.add_child(alarm)
+	root.add_child(enemy)
+	enemy.global_position = at
+	return enemy
+
+
+func _test_sense() -> void:
+	var sense: Node = helper.threat_sense
+	var eye: Vector3 = helper.global_position
+	var forward: Vector3 = -helper.global_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var enemy := _make_enemy(eye + forward * 9.0)
+	await _wait(0.5)
+	_check("sees an enemy 9 m away in the open", sense.nearest_threat() == enemy and sense.is_alert)
+	_check("9 m is not danger yet", not sense.in_danger)
+
+	enemy.global_position = eye + forward * 4.0
+	await _wait(0.5)
+	_check("an enemy 4 m away is danger", sense.in_danger)
+
+	var wall := StaticBody3D.new()
+	var box := CollisionShape3D.new()
+	box.shape = BoxShape3D.new()
+	box.shape.size = Vector3(6, 3, 0.4)
+	wall.add_child(box)
+	root.add_child(wall)
+	wall.global_position = eye + forward * 2.0 + Vector3.UP * 1.5
+	wall.look_at(wall.global_position + forward)
+	await _wait(0.5)
+	_check("does not see an enemy behind a wall", sense.nearest_threat() == null and not sense.in_danger)
+	wall.queue_free()
+	await _wait(0.5)
+
+	enemy.get_node("HealthComponent").kill()
+	await _wait(0.5)
+	_check("ignores a dead enemy", sense.nearest_threat() == null)
+	enemy.queue_free()
+
+	# Another enemy out of sight (behind the helper, beyond the cone) raises an alarm.
+	var caller := _make_enemy(eye - forward * 8.0 + Vector3(0, 0, 0))
+	await _wait(0.3)
+	sense.sight_angle_deg = 60.0
+	caller.get_node("EnemyAlarm").raise(player.global_position)
+	await _wait(0.5)
+	_check("an enemy alarm makes it alert without seeing anyone", sense.is_alert and sense.nearest_threat() == null)
+	await _wait(sense.alarm_memory + 0.5)
+	_check("calms down after the alarm memory runs out", not sense.is_alert)
+	sense.sight_angle_deg = 220.0
+	caller.queue_free()
+	await _wait(0.3)
+

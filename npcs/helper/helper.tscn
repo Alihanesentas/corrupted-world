@@ -6,6 +6,11 @@
 [ext_resource type="Script" path="res://components/state_machine.gd" id="s_machine"]
 [ext_resource type="Script" path="res://npcs/helper/states/follow.gd" id="s_follow"]
 [ext_resource type="Script" path="res://npcs/helper/helper_animator.gd" id="s_animator"]
+[ext_resource type="Script" path="res://npcs/helper/threat_sense.gd" id="s_sense"]
+[ext_resource type="Script" path="res://ai/enemy_alarm.gd" id="s_alarm"]
+
+[sub_resource type="SphereShape3D" id="sight_shape"]
+radius = 12.0
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.3
@@ -26,6 +31,20 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("s_navigation")
 avoidance_radius = 0.4
 agent_height = 1.2
+
+[node name="EnemyAlarm" type="Node3D" parent="."]
+script = ExtResource("s_alarm")
+
+[node name="ThreatSense" type="Area3D" parent="." node_paths=PackedStringArray("alarm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("s_sense")
+alarm = NodePath("../EnemyAlarm")
+
+[node name="SightShape" type="CollisionShape3D" parent="ThreatSense"]
+shape = SubResource("sight_shape")
 
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("s_machine")

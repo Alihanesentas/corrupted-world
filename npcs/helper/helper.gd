@@ -18,6 +18,7 @@ extends CharacterBody3D
 
 @onready var navigation: EnemyNavigation = $EnemyNavigation
 @onready var state_machine: StateMachine = $StateMachine
+@onready var threat_sense: ThreatSense = $ThreatSense
 
 ## The player it helps. Found once when the scene starts.
 var player: Node3D
