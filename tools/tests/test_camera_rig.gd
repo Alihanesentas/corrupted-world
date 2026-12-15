@@ -5,7 +5,9 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_camera_rig.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const RIG := preload("res://camera/camera_rig.tscn")
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const RIG_PATH := "res://camera/camera_rig.tscn"
 
 var failures := 0
 
@@ -31,33 +33,33 @@ func _press(action: StringName) -> void:
 func _run() -> void:
 	var target := Node3D.new()
 	root.add_child(target)
-	var rig: CameraRig = RIG.instantiate()
+	var rig = (load(RIG_PATH) as PackedScene).instantiate()
 	rig.target = target
 	rig.look_ahead_ratio = 0.0  # follow checks without the mouse
 	root.add_child(rig)
 	await process_frame
 
-	# Zoom: 1.5 m per wheel step, clamped to 9-18 m, signal only on change.
+	# Zoom: 1.5 m per wheel step, clamped to min_distance-max_distance, signal only on change.
 	var zooms: Array = []
 	rig.zoom_changed.connect(func(d: float) -> void: zooms.append(d))
 	_press(&"zoom_in")
 	_check("one wheel step zooms in 1.5 m", is_equal_approx(rig.get_target_distance(), 13.5))
 	for i in 10:
 		_press(&"zoom_in")
-	_check("zoom stops at 9 m", is_equal_approx(rig.get_target_distance(), 9.0))
+	_check("zoom stops at min_distance", is_equal_approx(rig.get_target_distance(), rig.min_distance))
 	var count := zooms.size()
 	_press(&"zoom_in")
 	_check("no signal when already at the limit", zooms.size() == count)
 	for i in 20:
 		_press(&"zoom_out")
-	_check("zoom stops at 18 m", is_equal_approx(rig.get_target_distance(), 18.0))
+	_check("zoom stops at max_distance", is_equal_approx(rig.get_target_distance(), rig.max_distance))
 	rig.set_zoom(15.0)
 
 	# Look-ahead: a quarter of the way to the aim, never more than 2 m, flat.
 	rig.look_ahead_ratio = 0.25
-	var near := rig.look_ahead_offset(Vector3.ZERO, Vector3(4, 3, 0))
+	var near: Vector3 = rig.look_ahead_offset(Vector3.ZERO, Vector3(4, 3, 0))
 	_check("look-ahead is 25 % of the way", near.is_equal_approx(Vector3(1, 0, 0)))
-	var far := rig.look_ahead_offset(Vector3.ZERO, Vector3(0, 0, -20))
+	var far: Vector3 = rig.look_ahead_offset(Vector3.ZERO, Vector3(0, 0, -20))
 	_check("look-ahead capped at 2 m", is_equal_approx(far.length(), 2.0))
 
 	# Follow: after one real second the rig sits on the moved target.
@@ -70,10 +72,10 @@ func _run() -> void:
 
 	# Camera sits back along the 50 degree line and looks at the rig.
 	var p := deg_to_rad(50.0)
-	var expected := Vector3(0, sin(p), cos(p)) * rig.distance
+	var expected: Vector3 = Vector3(0, sin(p), cos(p)) * rig.distance
 	_check("camera placed on the pitch line", rig.camera.position.distance_to(expected) < 0.05)
-	var centre := rig.get_viewport().get_visible_rect().size / 2.0
-	var hit := rig.ground_point(centre, 0.0)
+	var centre: Vector2 = rig.get_viewport().get_visible_rect().size / 2.0
+	var hit: Vector3 = rig.ground_point(centre, 0.0)
 	_check("screen centre hits the ground at the rig", hit.distance_to(rig.global_position) < 0.1)
 
 	print("DONE, failures: %d" % failures)

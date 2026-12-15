@@ -7,14 +7,18 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_cable_attack.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const PLAYER := preload("res://player/player.tscn")
-const DUMMY := preload("res://combat/training_dummy.tscn")
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const PLAYER_PATH := "res://player/player.tscn"
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const DUMMY_PATH := "res://combat/training_dummy.tscn"
 
 var failures := 0
-var player: Player
-var rope: CableRope
-var driver: CableDriver
-var dummy: TrainingDummy
+var player  # Player
+var rope  # CableRope
+var driver  # CableDriver
+var dummy  # TrainingDummy
 
 
 func _init() -> void:
@@ -64,12 +68,12 @@ func _run() -> void:
 	floor_body.add_child(shape)
 	root.add_child(floor_body)
 
-	player = PLAYER.instantiate()
+	player = (load(PLAYER_PATH) as PackedScene).instantiate()
 	root.add_child(player)
 	player.global_position = Vector3(0, 0.05, 0)
 	rope = player.get_node("Cable")
 	driver = player.get_node("CableDriver")
-	dummy = DUMMY.instantiate()
+	dummy = (load(DUMMY_PATH) as PackedScene).instantiate()
 	root.add_child(dummy)
 	dummy.global_position = Vector3(0, 0, 3.4)  # past blade reach (1.9 m + 0.77 m clip travel + 0.5 m dummy radius)
 	await _frames(60)
@@ -84,7 +88,7 @@ func _run() -> void:
 	# Cable (right): tip goes out to the hit's reach in the active window.
 	_tap(&"attack_heavy")
 	await _frames(2)
-	var attack := player.combat.current
+	var attack: AttackData = player.combat.current
 	_check("right click is a cable lash", attack != null and attack.cable_move == AttackData.CableMove.LASH_TO_RIGHT)
 	var farthest := 0.0
 	var pinned_in_window := false
@@ -104,7 +108,7 @@ func _run() -> void:
 	player.global_position = Vector3(0, 0.05, 0)
 	dummy.global_position = Vector3(0, 0, 6.0)
 	await _frames(5)
-	var hits_before := dummy.hits
+	var hits_before: int = dummy.hits
 	await _swing(&"attack_heavy")
 	_check("cable does not hit past its reach", dummy.hits == hits_before)
 
@@ -117,7 +121,7 @@ func _run() -> void:
 	_check("blade still hits up close", dummy.hits == hits_before + 1)
 
 	# The blade leaves a slash trail during its hit, and none from a cable hit.
-	var trail: BladeTrail = player.get_node("BladeTrail")
+	var trail = player.get_node("BladeTrail")
 	_tap(&"attack_light")
 	await _frames(2)
 	var most := 0

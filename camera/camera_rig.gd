@@ -37,16 +37,35 @@ signal zoom_changed(distance: float)
 ## Height of the hole's centre above the target's feet (chest).
 @export var cutout_height: float = 1.0
 
+@export_group("Shake")
+## Trauma model (4.7): hits add trauma (0-1), it fades by `shake_decay` per real
+## second and the shake is trauma squared, so small hits barely move the view.
+@export var shake_max_offset: float = 0.35
+## Most roll in degrees at full trauma.
+@export var shake_max_roll: float = 1.5
+@export var shake_decay: float = 2.2
+## Wobbles per second.
+@export var shake_frequency: float = 22.0
+## Trauma multiplier for the hit that kills and for hits the player takes.
+@export var shake_kill_multiplier: float = 1.6
+@export var shake_hurt_multiplier: float = 1.8
+
 ## Where the mouse points on the ground plane at the target's feet height.
 var aim_point: Vector3 = Vector3.ZERO
 
 @onready var camera: Camera3D = $Camera
 
 var _target_distance: float
+## Current shake amount, 0-1.
+var trauma: float = 0.0
+var _shake_noise := FastNoiseLite.new()
+var _shake_time: float = 0.0
 
 
 func _ready() -> void:
 	_target_distance = distance
+	_shake_noise.frequency = 1.0
+	Events.hit_landed.connect(_on_hit_landed)
 	camera.make_current()
 	if target:
 		global_position = target.global_position
@@ -76,10 +95,37 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(focus, 1.0 - exp(-follow_speed * delta))
 	distance = lerpf(distance, _target_distance, 1.0 - exp(-zoom_speed * delta))
 	_place_camera()
+	_shake(delta)
 	RenderingServer.global_shader_parameter_set(&"cutout_center", feet + Vector3.UP * cutout_height)
 	RenderingServer.global_shader_parameter_set(&"cutout_radius", cutout_radius)
 	# The ASCII pass sizes its cells from this (2.3).
 	RenderingServer.global_shader_parameter_set(&"camera_distance", distance)
+
+
+## Adds shake; trauma is capped at 1.
+func add_trauma(amount: float) -> void:
+	trauma = clampf(trauma + amount, 0.0, 1.0)
+
+
+## Offsets the lens (h/v offset keeps placement and aim maths untouched) and rolls
+## it a little. Uses real time so a hitstop does not freeze the shake.
+func _shake(delta: float) -> void:
+	var real_delta := delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+	trauma = maxf(trauma - shake_decay * real_delta, 0.0)
+	_shake_time += real_delta * shake_frequency
+	var amount := trauma * trauma
+	camera.h_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(_shake_time, 0.0)
+	camera.v_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(0.0, _shake_time)
+	camera.rotation.z = deg_to_rad(shake_max_roll) * amount * _shake_noise.get_noise_2d(_shake_time, 100.0)
+
+
+func _on_hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool) -> void:
+	var amount := hitbox.shake
+	if killed:
+		amount *= shake_kill_multiplier
+	if hurtbox.owner and hurtbox.owner.is_in_group(&"player"):
+		amount *= shake_hurt_multiplier
+	add_trauma(amount)
 
 
 func set_zoom(new_distance: float) -> void:

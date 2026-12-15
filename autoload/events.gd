@@ -33,3 +33,6 @@ signal dialogue_started(npc_id: StringName)
 signal dialogue_finished(npc_id: StringName)
 ## Emitter: Virus boss. Listeners: GameState (VICTORY), music.
 signal boss_defeated
+## Emitter: Hurtbox, after the damage went through (4.7). killed = that hit emptied the HP.
+## Listeners: GameTime (hitstop), CameraRig (shake).
+signal hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool)

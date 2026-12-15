@@ -41,6 +41,12 @@ enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
 @export var effect: PackedScene
 @export var effect_color: Color = Color(1.0, 0.85, 0.45)
 
+@export_group("Feel")
+## Real seconds the game nearly freezes when this attack connects (hitstop, 4.7).
+@export_range(0.0, 0.3) var hit_stop: float = 0.05
+## Camera shake added on contact, 0-1 (trauma, 4.7).
+@export_range(0.0, 1.0) var shake: float = 0.2
+
 @export_group("Combo")
 ## Attack that follows if attack is pressed again in time. Null = combo ends.
 @export var next_attack: AttackData

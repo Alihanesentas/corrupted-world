@@ -40,6 +40,12 @@ extends CharacterBody3D
 ## Seconds a dodge press is remembered (e.g. pressed just before landing).
 @export var dodge_buffer: float = 0.1
 
+@export_group("Knockback")
+## Share of a hitbox's knockback the player takes (enemies take all of it).
+@export_range(0.0, 2.0) var knockback_scale: float = 0.8
+## m/s² a knockback slows down by; kept apart from walking so states cannot cancel it.
+@export var knockback_friction: float = 18.0
+
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var state_machine: StateMachine = $StateMachine
@@ -52,11 +58,14 @@ var _dodge_pressed_ms: int = -100000
 var _last_dodge_ms: int = -100000
 ## One dodge per stay in the air; touching the floor gives it back.
 var _air_dodge_used: bool = false
+## Flat push from the last hits, added on top of the states' velocity in move().
+var _knockback := Vector3.ZERO
 
 
 func _ready() -> void:
 	floor_max_angle = deg_to_rad(40.0)
 	floor_snap_length = 0.3
+	hurtbox.hit.connect(_on_hurt)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -103,9 +112,21 @@ func face(dir: Vector3, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-turn_speed * delta))
 
 
-## move_and_slide plus the floor timer used for coyote time.
+## move_and_slide plus the floor timer used for coyote time. The knockback rides
+## along for this move only, so the states keep steering their own velocity.
 func move() -> void:
-	move_and_slide()
+	if _knockback == Vector3.ZERO:
+		move_and_slide()
+	else:
+		var own := velocity
+		velocity += _knockback
+		move_and_slide()
+		velocity.x = own.x  # vertical keeps the slide result (landing)
+		velocity.z = own.z
+		if is_on_wall():  # a wall eats the part of the push that goes into it
+			var n := get_wall_normal()
+			_knockback -= n * minf(_knockback.dot(n), 0.0)
+		_knockback = _knockback.move_toward(Vector3.ZERO, knockback_friction * get_physics_process_delta_time())
 	if is_on_floor():
 		_last_on_floor_ms = Time.get_ticks_msec()
 		_air_dodge_used = false
@@ -142,6 +163,15 @@ func start_dodge() -> void:
 	if not is_on_floor():
 		_air_dodge_used = true
 	health.make_invulnerable(dodge_iframes)
+
+
+## Adds a flat push (hits; 4.7).
+func apply_knockback(impulse: Vector3) -> void:
+	_knockback += Vector3(impulse.x, 0.0, impulse.z)
+
+
+func _on_hurt(hitbox: Hitbox) -> void:
+	apply_knockback(hurtbox.knockback_from(hitbox) * knockback_scale)
 
 
 ## Turns the body to dir at once (dodge, attack start).

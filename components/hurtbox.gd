@@ -23,6 +23,7 @@ func _on_area_entered(area: Area3D) -> void:
 		return
 	if health.take_damage(hitbox.damage, hitbox):
 		hit.emit(hitbox)
+		Events.hit_landed.emit(hitbox, self, health.is_dead())
 
 
 ## Direction to push the owner, flat on the ground, away from the hitbox.

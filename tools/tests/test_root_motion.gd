@@ -6,10 +6,12 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_root_motion.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const PLAYER := preload("res://player/player.tscn")
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const PLAYER_PATH := "res://player/player.tscn"
 
 var failures := 0
-var player: Player
+var player  # Player
 var shockwaves := 0
 
 
@@ -51,7 +53,7 @@ func _combo_travel(measure_id: StringName) -> float:
 	_tap(&"attack_light")
 	for i in 400:
 		await physics_frame
-		var current := player.combat.current
+		var current: AttackData = player.combat.current
 		if current == null:
 			break
 		if current.id == measure_id:
@@ -64,7 +66,7 @@ func _combo_travel(measure_id: StringName) -> float:
 
 func _run() -> void:
 	_box(Vector3(200, 1, 200), Vector3(0, -0.5, 0))
-	player = PLAYER.instantiate()
+	player = (load(PLAYER_PATH) as PackedScene).instantiate()
 	root.add_child(player)
 	player.global_position = Vector3(0, 0.05, 0)
 	for i in 30:
@@ -83,7 +85,7 @@ func _run() -> void:
 	# A wall 1.5 m ahead stops the dash.
 	for i in 60:
 		await physics_frame
-	var wall_z := player.global_position.z + 1.5
+	var wall_z: float = player.global_position.z + 1.5
 	_box(Vector3(10, 4, 0.5), Vector3(0, 2, wall_z + 0.25))
 	await _combo_travel(&"blade_dash")
 	_check("a wall stops the travel", player.global_position.z < wall_z)

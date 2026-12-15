@@ -8,13 +8,17 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_player_combat.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const PLAYER := preload("res://player/player.tscn")
-const DUMMY := preload("res://combat/training_dummy.tscn")
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const PLAYER_PATH := "res://player/player.tscn"
+## Loaded at run time and kept untyped: compiling it with this script would happen
+## before the Events autoload exists.
+const DUMMY_PATH := "res://combat/training_dummy.tscn"
 
 var failures := 0
-var player: Player
-var combat: PlayerCombat
-var dummy: TrainingDummy
+var player  # Player
+var combat  # PlayerCombat
+var dummy  # TrainingDummy
 
 
 func _init() -> void:
@@ -76,7 +80,7 @@ func _queue_next_now() -> void:
 
 ## Taps `action` once the current hit is past its active_start (queues it).
 func _queue_next(action: StringName) -> void:
-	var a := combat.current
+	var a: AttackData = combat.current
 	await _frames(int(ceil(a.active_start * 60.0)) + 1)
 	_tap(action)
 
@@ -91,11 +95,11 @@ func _run() -> void:
 	floor_body.add_child(shape)
 	root.add_child(floor_body)
 
-	player = PLAYER.instantiate()
+	player = (load(PLAYER_PATH) as PackedScene).instantiate()
 	root.add_child(player)
 	player.global_position = Vector3(0, 0.05, 0)
 	combat = player.combat
-	dummy = DUMMY.instantiate()
+	dummy = (load(DUMMY_PATH) as PackedScene).instantiate()
 	root.add_child(dummy)
 	dummy.global_position = Vector3(0, 0, 1.5)  # in front (+Z), inside blade reach
 	await _frames(30)
@@ -167,7 +171,7 @@ func _run() -> void:
 	await _frames(20)
 	_tap(&"attack_light")
 	await _frames(15)
-	var flat := Vector2(player.velocity.x, player.velocity.z).length()
+	var flat: float = Vector2(player.velocity.x, player.velocity.z).length()
 	_check("walks slowly while attacking", flat > 0.3 and flat <= player.max_speed * combat.move_scale + 0.05)
 	_tap(&"jump")
 	await _frames(2)
@@ -186,7 +190,7 @@ func _run() -> void:
 
 	# A press during the dodge: right after it, the combo's next hit, faster and lunging.
 	_tap(&"attack_light")
-	var lunge_start := player.global_position
+	var lunge_start: Vector3 = player.global_position
 	var waited := 0
 	while _state() == &"Dodge" and waited < 60:
 		await physics_frame
@@ -196,7 +200,7 @@ func _run() -> void:
 	_check("the hit after a dodge is faster", combat.is_dodge_attack() and is_equal_approx(combat.time_scale, combat.dodge_attack_speed))
 	lunge_start = player.global_position
 	await _frames(12)
-	var lunge := Vector2(player.global_position.x - lunge_start.x, player.global_position.z - lunge_start.z).length()
+	var lunge: float = Vector2(player.global_position.x - lunge_start.x, player.global_position.z - lunge_start.z).length()
 	_check("the hit after a dodge lunges forward", lunge > combat.dodge_lunge_distance * 0.7)
 	await _until_not_attacking()
 
