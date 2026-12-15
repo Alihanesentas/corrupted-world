@@ -12,6 +12,9 @@
 [ext_resource type="Material" path="res://world/props/materials/glow_amber.tres" id="m_amber"]
 [ext_resource type="Script" path="res://world/props/shelf_rows.gd" id="s_rows"]
 [ext_resource type="PackedScene" path="res://world/props/shelf_rack.tscn" id="p_rack"]
+[ext_resource type="PackedScene" path="res://world/props/bit_grid.tscn" id="p_bits"]
+[ext_resource type="Material" path="res://world/props/materials/sector_off.tres" id="m_sector_off"]
+[ext_resource type="Material" path="res://world/props/materials/sector_on.tres" id="m_sector_on"]
 
 [sub_resource type="BoxShape3D" id="shelf_12p4571_2_0p8"]
 size = Vector3(12.4571, 2, 0.8)
@@ -268,3 +271,14 @@ ExtResource("m_chip"): ExtResource("m_box"),
 ExtResource("m_trim"): ExtResource("m_trim_brown"),
 ExtResource("m_guide"): ExtResource("m_amber")
 })
+
+[node name="SectorGrid" parent="Dress" instance=ExtResource("p_bits")]
+editor_description = "Fragmented disk: 2 m sectors, file runs lit amber, broken runs rust. Visual only."
+size = Vector2(40, 40)
+cell = 2.0
+gap = 0.16
+on_ratio = 0.22
+corrupt_ratio = 0.35
+random_seed = 7
+off_material = ExtResource("m_sector_off")
+on_material = ExtResource("m_sector_on")
