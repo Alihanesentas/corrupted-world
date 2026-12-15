@@ -89,6 +89,9 @@ Yön (9 Ara 2026): soluk renk (`tint_saturation` ≈ 0,35), ASCII her zaman aç�
   > `shadow/light_colour` rampası ve `low_colour` yükseklik (ikisi parlaklığı korur, `hue_only`). Kenar yönü: `edges` satırı
   > (` -|/\`, sıralanmaz), komşulardan hangilerinin dışarıda olduğuna göre `- | / \` (`direction_glyphs`, `edge_row 20`).
   > Envanter önizlemesi için `AsciiTwins` sadece kendi viewport'unu ikizler, `use_cutout`, materyal `resource_local_to_scene`.
+  > **15 Ara (x, takedown sonrası):** "takedown'da kötü görünüyor, sınırları genişletelim, ama yakında glifler okunur kalsın."
+  > Ölçek **3-28 m, 64 → 260 satır** (eskiden 28 → 180, 22 m). Takedown yakın çekiminde (4,5-5 m) ~40 yerine ~80 satır;
+  > 3 m'de 720p'de glifler hâlâ seçiliyor. Shader `hint_range` tavanı 240 → 320. 1080p ASCII açık 82 fps (`perf_probe`).
 - [ ] **2.4** Bozulma (corruption) efekti: tamir edilmemiş bölgede glitch, tamirden sonra temiz görünüm. **M** · Sahip: x
 - [ ] **2.5** VFX: sembol parçacıkları (vuruş), ölümde sembollere dağılma, pickup parıltısı. **M** · R: Görsel · Sahip: x
   > İstek (x, 11 Ara): ölüm biraz "kanlı" olsun ama konsepte uygun: öneri **veri kanı**, kırmızı/magenta bozuk glifler (`# % & @`) fışkırır, yerde kısa süre kalan glif lekeleri. Detay 2.5'te x ile.
