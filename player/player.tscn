@@ -33,6 +33,12 @@
 [ext_resource type="Script" path="res://player/player_life.gd" id="30_life"]
 [ext_resource type="Script" path="res://player/kill_cam.gd" id="31_killcam"]
 [ext_resource type="Script" path="res://player/prop_pusher.gd" id="32_pusher"]
+[ext_resource type="Script" path="res://player/states/takedown.gd" id="33_takedown_state"]
+[ext_resource type="Script" path="res://player/player_takedown.gd" id="34_takedown"]
+[ext_resource type="Resource" path="res://combat/takedown/shred.tres" id="35_shred"]
+[ext_resource type="Resource" path="res://combat/takedown/impale.tres" id="36_impale"]
+[ext_resource type="Resource" path="res://combat/takedown/execute.tres" id="37_execute"]
+[ext_resource type="Resource" path="res://combat/takedown/cleave.tres" id="38_cleave"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -99,6 +105,15 @@ script = ExtResource("13_attack")
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("29_dead")
 
+[node name="Takedown" type="Node" parent="StateMachine"]
+script = ExtResource("33_takedown_state")
+
+[node name="PlayerTakedown" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine")]
+script = ExtResource("34_takedown")
+player = NodePath("..")
+state_machine = NodePath("../StateMachine")
+takedowns = Array[Resource]([ExtResource("35_shred"), ExtResource("36_impale"), ExtResource("37_execute"), ExtResource("38_cleave")])
+
 [node name="PlayerLife" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("30_life")
 player = NodePath("..")
@@ -112,13 +127,14 @@ script = ExtResource("31_killcam")
 player = NodePath("..")
 combat = NodePath("../PlayerCombat")
 
-[node name="PlayerAnimator" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine", "health", "animation_tree", "combat")]
+[node name="PlayerAnimator" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine", "health", "animation_tree", "combat", "takedown")]
 script = ExtResource("11_animator")
 player = NodePath("..")
 state_machine = NodePath("../StateMachine")
 health = NodePath("../HealthComponent")
 animation_tree = NodePath("../PlayerModel/AnimationTree")
 combat = NodePath("../PlayerCombat")
+takedown = NodePath("../PlayerTakedown")
 
 [node name="BodyLean" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
 script = ExtResource("12_lean")
