@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://player/states/dead.gd" id="29_dead"]
 [ext_resource type="Script" path="res://player/player_life.gd" id="30_life"]
 [ext_resource type="Script" path="res://player/kill_cam.gd" id="31_killcam"]
+[ext_resource type="Script" path="res://player/prop_pusher.gd" id="32_pusher"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -100,6 +101,10 @@ script = ExtResource("29_dead")
 
 [node name="PlayerLife" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("30_life")
+player = NodePath("..")
+
+[node name="PropPusher" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("32_pusher")
 player = NodePath("..")
 
 [node name="KillCam" type="Node" parent="." node_paths=PackedStringArray("player", "combat")]

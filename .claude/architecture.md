@@ -192,6 +192,8 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   (`next_attack` yok) + kurbanın `radius`'unda yaşayan başka "enemy" yoksa `GameTime.request(slow_scale, duration)` ve
   `CameraRig.punch_in(orta_nokta, close_distance, duration)`. Sinyal `triggered(victim)`. Kamera artık gerçek zamanla
   takip eder (hitstop/ağır çekimde ağırlaşmaz).
+- `PropPusher` (`player/prop_pusher.gd`, 4.8): oyuncu `RigidBody3D` prop'a yürürken ona kütlesine göre hız verir
+  (`strength` kg, `max_push_speed`); StateMachine'den sonra durmalı (o karenin çarpışmaları).
 - `Player.apply_knockback(impulse)` (4.7): yürüme hızından ayrı tutulan itme, `move()` içinde eklenir, sürtünmeyle söner,
   duvar içine gideni yutar. Oyuncu kendi Hurtbox'ı vurulunca `knockback_scale` (0,8) ile kendine uygular.
 - Dünyadaki duvar/prop materyalleri `rendering/cutout/world_cutout.gdshader` kullanır
