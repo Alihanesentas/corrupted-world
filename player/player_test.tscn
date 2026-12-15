@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/menus/inventory_screen.tscn" id="9_inv"]
 [ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="10_cp"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="11_hud"]
+[ext_resource type="PackedScene" path="res://world/interactables/pushable_block.tscn" id="12_block"]
 
 [node name="PlayerTest" type="Node3D"]
 script = ExtResource("1_test")
@@ -43,6 +44,11 @@ id = &"east"
 [node name="CheckpointWest" parent="Checkpoints" instance=ExtResource("10_cp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 2)
 id = &"west"
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="PushableBlock" parent="Props" instance=ExtResource("12_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.6, 4)
 
 [node name="Hud" parent="." instance=ExtResource("11_hud")]
 
