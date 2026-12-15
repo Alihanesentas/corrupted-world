@@ -23,7 +23,7 @@ enum Phase { READY, OPEN, LOCKED, SPENT }
 @export var visual: Node3D
 ## HP share at or under which a hit opens the window.
 @export_range(0.0, 1.0) var threshold: float = 0.25
-## Real seconds the takedown stays possible.
+## Real seconds the takedown stays possible; normal hits do no damage meanwhile.
 @export var window: float = 1.0
 ## Game speed while staggered.
 @export_range(0.05, 1.0) var stagger_slow_scale: float = 0.35
@@ -109,7 +109,7 @@ func release() -> void:
 
 func _on_damaged(current_hp: int, max_hp: int) -> void:
 	if phase == Phase.OPEN and current_hp <= 0:
-		_close()  # a normal hit killed it during the window
+		_close()  # killed past the i-frames during the window (health.kill())
 		return
 	if phase == Phase.READY and current_hp > 0 and current_hp <= max_hp * threshold:
 		_open()
@@ -131,6 +131,8 @@ func _open() -> void:
 	_window_id += 1
 	_closes_at_ms = Time.get_ticks_msec() + int(window * 1000.0)
 	_freeze(true)
+	# Normal hits (a combo still running) cannot kill it before E is pressed.
+	health.make_invulnerable(window)
 	_slow_id = GameTime.request(stagger_slow_scale, window)
 	_start_wobble()
 	staggered.emit()

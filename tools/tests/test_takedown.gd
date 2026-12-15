@@ -161,16 +161,18 @@ func _check_missed_window() -> void:
 	_check("AI runs again", brain.process_mode == Node.PROCESS_MODE_INHERIT)
 	_check("prompt hidden", not prompts.is_empty() and prompts.back() == null)
 	dummy.health.take_damage(5)
-	_check("no second window this life", not target.is_open())
+	_check("no second window this life", not target.is_open() and dummy.health.current_hp == 15)
 	_check("start refused without a window", not player.takedown.start(target))
 	target.freeze_nodes.clear()
 	dummy.health.reset()
 	await physics_frame
 
 
-## A normal hit that kills during the window closes it.
+## Normal hits cannot kill during the window; a kill past i-frames closes it.
 func _check_normal_kill_closes() -> void:
 	dummy.health.take_damage(80)
 	_check("window open again after reset", target.is_open())
 	dummy.health.take_damage(50)
-	_check("killing hit closes the window", target.phase == 3 and not target.is_open())
+	_check("normal hit during the window does nothing", target.is_open() and dummy.health.current_hp == 20)
+	dummy.health.kill()
+	_check("death during the window closes it", target.phase == 3 and not target.is_open())
