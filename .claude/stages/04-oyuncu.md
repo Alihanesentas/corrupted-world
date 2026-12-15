@@ -29,6 +29,12 @@
   > modeli henüz değiştirmiyor (katana + kablo hep elde); x test edince kutu işaretlenir; [P] değil.
 - [ ] **4.12** Fetch kancası ve format çekici (combo verisi + kendi mekanikleri); bulunma yerleri y ile. **M** · [K] · Sahip: x
 - [ ] **4.13** Son vuruş kapanışı: combo'nun son vuruşu bir düşmanı öldürür ve yakında başka düşman kalmamışsa yakın çekim + ağır çekim (kill cam). Yarıçap, süre ve yavaşlatma oranı yapılırken x'e sorulur. **S** · R: Görsel · Sahip: x
+  > **16 Ara gece (Claude, x yokken; branch `x/kill-cam`, #45'in üstünde):** x uyuduğu için değerler soruldu sayılmadı:
+  > **varsayılanlarla yazıldı, x oyunda deneyip seçecek** (hepsi `Player/KillCam` Inspector'unda): yarıçap **10 m**, süre
+  > **0,9 gerçek sn**, hız **%25**, kamera **7 m**'ye yaklaşır (ASCII glifleri de büyür), sadece combo bitirişi
+  > (`finishers_only`), 2 sn bekleme. Yakın çekim oyuncu ile kurbanın ortasına bakar. Kamera takibi artık gerçek zamanla
+  > (hitstop ve ağır çekimde kamera donmaz). Deneme: `player_test.tscn`'de mankeni combo bitirişiyle öldür (mankenler
+  > "enemy" grubunda değil, birbirini engellemez). Test: `test_kill_cam.gd` (14 kontrol).
 - [ ] **4.6** Repair strike: düşmana ekstra hasar, terminali tamir eder. **S** · Sahip: x
 - [ ] **4.7** Game feel: hitstop, kamera sarsıntısı, knockback. **M** · R: Görsel · Sahip: x
   > **15-16 Ara gece (Claude, x yokken; branch `x/game-feel`, PR #43'ün üstünde):** Yapıldı, **değerler varsayılan, x oyunda

@@ -60,6 +60,10 @@ var _target_distance: float
 var trauma: float = 0.0
 var _shake_noise := FastNoiseLite.new()
 var _shake_time: float = 0.0
+## Kill cam close-up (4.13): where to look, how close, until when (real msec).
+var _punch_focus := Vector3.ZERO
+var _punch_distance: float = 0.0
+var _punch_until_ms: int = 0
 
 
 func _ready() -> void:
@@ -91,12 +95,16 @@ func _process(delta: float) -> void:
 		return
 	var feet := target.global_position
 	aim_point = ground_point(get_viewport().get_mouse_position(), feet.y)
-	var focus := feet + look_ahead_offset(feet, aim_point)
+	# The camera moves on real time, so hitstop and slow motion do not drag it.
+	var real_delta := delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+	var punching := Time.get_ticks_msec() < _punch_until_ms
+	var focus := _punch_focus if punching else feet + look_ahead_offset(feet, aim_point)
+	var want := _punch_distance if punching else _target_distance
 	# Frame-rate independent smoothing: the same lag at 60 and 120 fps.
-	global_position = global_position.lerp(focus, 1.0 - exp(-follow_speed * delta))
-	distance = lerpf(distance, _target_distance, 1.0 - exp(-zoom_speed * delta))
+	global_position = global_position.lerp(focus, 1.0 - exp(-follow_speed * real_delta))
+	distance = lerpf(distance, want, 1.0 - exp(-zoom_speed * real_delta))
 	_place_camera()
-	_shake(delta)
+	_shake(real_delta)
 	RenderingServer.global_shader_parameter_set(&"cutout_center", feet + Vector3.UP * cutout_height)
 	RenderingServer.global_shader_parameter_set(&"cutout_radius", cutout_radius)
 	# The ASCII pass sizes its cells from this (2.3).
@@ -109,15 +117,26 @@ func add_trauma(amount: float) -> void:
 
 
 ## Offsets the lens (h/v offset keeps placement and aim maths untouched) and rolls
-## it a little. Uses real time so a hitstop does not freeze the shake.
-func _shake(delta: float) -> void:
-	var real_delta := delta / Engine.time_scale if Engine.time_scale > 0.0 else delta
+## it a little. Gets real time so a hitstop does not freeze the shake.
+func _shake(real_delta: float) -> void:
 	trauma = maxf(trauma - shake_decay * real_delta, 0.0)
 	_shake_time += real_delta * shake_frequency
 	var amount := trauma * trauma
 	camera.h_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(_shake_time, 0.0)
 	camera.v_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(0.0, _shake_time)
 	camera.rotation.z = deg_to_rad(shake_max_roll) * amount * _shake_noise.get_noise_2d(_shake_time, 100.0)
+
+
+## Close-up for `real_seconds`: the view moves to `point` and comes in to
+## `close_distance` (kill cam, 4.13), then eases back to the normal follow.
+func punch_in(point: Vector3, close_distance: float, real_seconds: float) -> void:
+	_punch_focus = point
+	_punch_distance = clampf(close_distance, min_distance, max_distance)
+	_punch_until_ms = Time.get_ticks_msec() + int(real_seconds * 1000.0)
+
+
+func is_punching() -> bool:
+	return Time.get_ticks_msec() < _punch_until_ms
 
 
 ## Jumps to the target without the follow lag (respawn: no sweep across the map).
