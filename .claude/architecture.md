@@ -7,7 +7,7 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ```
 project.godot
 autoload/        events.gd, game_state.gd
-components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd
+components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
@@ -90,6 +90,20 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 | 1 | (varsayılan) | her şey |
 | 20 | ascii_mask | `AsciiTwins` ikizleri; sadece ASCII maske kamerası görür (2.6, 15 Ara 2026) |
 
+## CanvasLayer katmanları
+ASCII filtresi (10) altındaki her şeyi glyph'e çevirir; okunması gereken 2D yazılar onun üstüne çizilir.
+Yeni bir katman açarken bu tabloya satır eklenir.
+
+| Katman | Kim |
+|---|---|
+| 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
+| 10 | ASCII filtresi (`AsciiPost`, 2.x) |
+| 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
+| 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
+| 20 | envanter (4.11) |
+| 30 | pause / zafer ekranları (8.1) |
+| 100 | F1 debug (`DebugAI`, 3.8) |
+
 ## ASCII stilleri (2.6)
 - `AsciiStyle` (Resource, `rendering/ascii/ascii_style.gd`): `glyph_set` (atlas satırı: default, floor, enemy,
   player, hub, memory, network, storage, core, metal, trim, chip, cable, glow, pickup, blade, wire, armor, cloth),
@@ -127,6 +141,8 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 - `NoiseEmitter` (Node3D, 3.7): kendi konumundan `Events.noise_emitted` yayar. `emit_noise(r)`
   tek seferlik, `start_repeating(r)` / `stop_repeating()` her `repeat_interval`'da. `@export`
   `enabled`, `radius`, `source` (boşsa parent), `debug_draw`. Aktörün çocuğu olarak eklenir.
+- `Interactable` (Area3D, 3.6) + `InteractPrompt` (Node3D, 6.5): E ile kullanılan nesneler ve `[E] Use` yazısı.
+  Bkz. "Etkileşim (3.6, 6.5)".
 
 ## Algılama (5.1)
 - `Perception` (Node3D, `ai/perception.gd`): düşmanın göz hizasına çocuk, kendi -Z'sine bakar.
@@ -202,6 +218,35 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   pause/zafer 30, F1 100 altı) bu node'un çocuğu; düşman silinince birlikte gider. Gizliyken `_process` kapalı.
 - Kafa noktasının altına asılır (F1 `EnemyDebug` etiketi üstüne): ikisi aynı `head_offset`'i kullanır, çakışmaz.
   DebugAI'ye bağlı değildir. Yeni düşman tipine aynı node konur. Metin `AsciiBar.bar_text()` (static) ile.
+
+## Etkileşim (3.6, 6.5)
+- `Interactable` (`components/interactable.gd`, Area3D): nesnenin **çocuğu**, kendi `CollisionShape3D`'si menzil.
+  Layer 8 `interactable`, mask 2 `player` (script `_init`'te koyar), `monitorable = false`. Oyuncuyu `body_entered/exited`
+  ile tanır (group `player`); autoload yok. Menzildekiler sınıfın static listesinde; **en yakın** (yatay) olan odak alır,
+  sadece o prompt gösterir ve `interact` action'ını `_unhandled_input`'ta alır (kullanınca `set_input_as_handled`).
+  - Sinyaller: `interacted(actor: Node3D)`, `focus_changed(focused: bool)` (vurgulama için).
+  - `@export`: `enabled` (kapalıyken prompt ve tuş yok; açılınca menzildeyse geri gelir), `one_shot` (ilk kullanımda
+    kendini kapatır), `action_text` (fiil: "Use", "Open", "Talk"), `prompt`, `prompt_height`.
+  - Fonksiyonlar: `interact(actor) -> bool` (koddan kullanmak; kapalıysa false), `is_focused()`, static `focused()`.
+  - **Takedown öncelikli:** `Events.takedown_prompt` (sadece dinlenir) açıkken odak yoktur, E takedown'a gider.
+  - Kare başına iş sadece odaklı nesnede ve sadece menzilde 2+ nesne varken (yeniden seçim). Silinen nesne listeden
+    düşer. Son Interactable ağaçtan çıkınca static durum (`_near`, `_focused`, `_player`, `_takedown_open`) sıfırlanır.
+- `InteractPrompt` (`components/interact_prompt.gd`, Node3D): yazının 3D noktası. Metin `[E] Use`, tuş
+  `ControlsList.action_keys(&"interact")`'ten. 2D Label + `unproject_position`, kendi CanvasLayer'ı (`layer` 16). İlk
+  gösterimde kurulur, gizliyken `_process` kapalı. `Interactable.prompt` boşsa çocuk InteractPrompt, o da yoksa
+  `prompt_height`'ta varsayılanı kurulur. Bir nesneye özel görünüm: altına elle InteractPrompt koy, Inspector'dan ayarla.
+- **Kullanım (ör. 4.8 kutusu, 7.1 terminal/kapı):** nesnenin altına `Interactable` (Area3D) + çocuğu `CollisionShape3D`
+  (menzil, nesneden biraz geniş) ekle, `action_text`'i yaz; nesnenin script'inde:
+  ```gdscript
+  @onready var _interactable: Interactable = $Interactable
+  func _ready() -> void:
+      _interactable.interacted.connect(_on_interacted)
+  func _on_interacted(actor: Node3D) -> void:
+      pass  # kutuyu tut/bırak, kapıyı aç...
+  ```
+  Geçici kapatma `_interactable.enabled = false`. Kutu taşınırken odak kutuda kalsın istenirse `enabled` açık bırakılır.
+- Deneme: `world/interactables/interactable_test.tscn`. Test: `tools/tests/test_interactable.gd`. Uyarı sayısı:
+  ControlsList'i yükleyen sahnelerde 26 (Alihan'ın `controls_list.gd:47` uyarısı), diğer test sahnelerinde 25.
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak

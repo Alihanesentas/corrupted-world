@@ -11,7 +11,18 @@ Mekaniklerin ve AI'ın üstüne kurulacağı ortak parçalar.
   > `EnemyData` içinde `StatBlock` var (zorluk = puan), combo `AttackData.next_attack` zinciri, süreler saniye. Test: `tools/tests/test_data_resources.gd` (19/19).
 - [x] **3.5** `StateMachine` + `State` temel sınıfı (oyuncu ve AI ortak kullanır). **M** · [P] · R: AI, Mimari · Sahip: x
   > Node tabanlı düz FSM, geçişi state ister (`request`), veri `enter(from, data)` ile, makine önceki state'i hatırlar. `GameState` enum'u `Phase` oldu (isim çakışması). Test: `tools/tests/test_state_machine.gd` (17/17). Sunum: `pres/03-state-machine`.
-- [ ] **3.6** `Interactable` temeli: Area3D, prompt metni, `interact()`. **S** · R: Fizik · Sahip: y
+- [x] **3.6** `Interactable` temeli: Area3D, prompt metni, `interact()`. **S** · R: Fizik · Sahip: y
+  > Kararlar (y, 15 Ara): iki dosya. `components/interactable.gd` (`Interactable`, Area3D, nesnenin çocuğu, kendi
+  > CollisionShape3D'si menzil; layer 8 `interactable`, mask 2 `player`): `body_entered/exited` ile algılar, autoload yok,
+  > project.godot değişmedi. Menzildekiler sınıfın static listesinde; **en yakın** (yatay) olan odak alır, sadece o
+  > prompt gösterir ve E'yi `_unhandled_input`'ta alır. **Takedown öncelikli:** `Events.takedown_prompt` açıkken odak yok
+  > (sadece dinlenir, Alihan'ın dosyasına dokunulmadı). `enabled` (kapalıyken prompt ve E yok), `one_shot` (ilk kullanımda
+  > kendini kapatır). Sinyaller `interacted(actor)`, `focus_changed(focused)`; `interact(actor) -> bool`, `focused()`.
+  > Son Interactable ağaçtan çıkınca static durum sıfırlanır (sahne değişimi, menü, restart). Prompt görünümü
+  > `components/interact_prompt.gd`'de (6.5). door/switch/terminal'e eklemek 7.1'e kaldı. Deneme:
+  > `world/interactables/interactable_test.tscn`. Test: `tools/tests/test_interactable.gd` (47 PASS). Uyarı: bu sahnede
+  > 26 (Alihan'ın `controls_list.gd:47` "name" uyarısı ControlsList yüklenince gelir, TakedownPrompt gibi); ControlsList'i
+  > kullanan sahnelerde beklenen sayı 26. Sunum: `pres/17-etkilesim`.
 - [x] **3.7** `NoiseEmitter`: ses olayı yayar (duyma için). **S** · R: AI · Sahip: y
   > `components/noise_emitter.gd`: `emit_noise(r)` tek seferlik, `start_repeating(r)`/`stop_repeating()` aralıklı; `Events.noise_emitted` yayar, `source` boşsa parent. `debug_draw` yarıçapı halka olarak çizer. Oyuncu yarıçapları (y, 14 Ara): yürüme 2, koşma 5, iniş 6, dodge 4, vuruş 10, kapı 8 m; oyuncuya bağlamak x'te (PR notu). Deneme: walk_test. Test: `tools/tests/test_noise_emitter.gd` (17/17).
 - [x] **3.8** Debug araçları: kafa üstü state etiketi, görüş konisi ve duyma yarıçapı çizimi, FPS göstergesi. Tek tuşla aç/kapa. **M** · Sahip: y
