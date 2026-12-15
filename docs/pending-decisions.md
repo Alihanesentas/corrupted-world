@@ -56,3 +56,8 @@ işlenir ve bu dosyadan satır silinir.
 - Ana sahne artık ana menü; y kendi sahnelerini F6 ile açar.
 - Checkpoint'lerin haritadaki yerleri (y'nin bölgeleri): `world/interactables/checkpoint/checkpoint.tscn` instance edilir.
 - 4.8 `interact` için 3.6 `Interactable` bekleniyor.
+- **Takedown (4.14) Bug/Worm'a bağlanacak (y'nin sahneleri, y'nin onayı lazım):** düşman sahnesine `TakedownTarget`
+  (`combat/takedown/takedown_target.gd`) çocuk olarak eklenir, göğüs hizasına konur; `health` = HealthComponent,
+  `freeze_nodes` = StateMachine (+ varsa AnimationPlayer/EnemyNavigation), `visual` = model, `body_size`/`body_color`
+  düşmana göre. Düşmanın ölüm mantığı `died` sinyalinde çalışmaya devam eder (takedown `health.kill()` ile öldürür).
+  Kod tarafında y'nin dosyalarına başka değişiklik gerekmez.

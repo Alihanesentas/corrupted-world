@@ -192,6 +192,13 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   (`next_attack` yok) + kurbanın `radius`'unda yaşayan başka "enemy" yoksa `GameTime.request(slow_scale, duration)` ve
   `CameraRig.punch_in(orta_nokta, close_distance, duration)`. Sinyal `triggered(victim)`. Kamera artık gerçek zamanla
   takip eder (hitstop/ağır çekimde ağırlaşmaz).
+- Takedown (4.14): `TakedownTarget` (Node3D, `combat/takedown/takedown_target.gd`) düşmanın altında göğüs hizasında;
+  `health`, `freeze_nodes` (AI düğümleri, kök değil), `visual` (model). Fazlar READY → OPEN (sendeleme penceresi) → LOCKED
+  (takedown sürüyor) → SPENT; tam can gelince READY. API: `begin()`, `impact(strength, from)`, `finish(strength, from)`,
+  `release()`. Oyuncu tarafı `PlayerTakedown` (`player/player_takedown.gd`, `Player.takedown`) + `Takedown` state'i
+  (`player/states/takedown.gd`); veri `TakedownData` / `TakedownBeat` (`combat/takedown/`). Animatör `beat_started`'ı
+  dinler (`PlayerAnimator.play_clip`). Efekt `GlyphShatter` (`combat/vfx/glyph_shatter.gd`). `CameraRig.punch_in` artık
+  isteğe bağlı `yaw_offset`, `pitch` alır.
 - `PropPusher` (`player/prop_pusher.gd`, 4.8): oyuncu `RigidBody3D` prop'a yürürken ona kütlesine göre hız verir
   (`strength` kg, `max_push_speed`); StateMachine'den sonra durmalı (o karenin çarpışmaları).
 - `Player.apply_knockback(impulse)` (4.7): yürüme hızından ayrı tutulan itme, `move()` içinde eklenir, sürtünmeyle söner,

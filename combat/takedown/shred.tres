@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="TakedownData" format=3]
+
+[ext_resource type="Script" path="res://combat/takedown/takedown_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://combat/takedown/takedown_beat.gd" id="2_beat"]
+
+[sub_resource type="Resource" id="beat_1"]
+script = ExtResource("2_beat")
+animation = &"ual2/Sword_Regular_A"
+duration = 0.3
+impact_at = 0.11
+impact_strength = 1.5
+hit_stop = 0.04
+shake = 0.2
+
+[sub_resource type="Resource" id="beat_2"]
+script = ExtResource("2_beat")
+animation = &"mirror/Sword_Regular_A"
+duration = 0.3
+impact_at = 0.11
+impact_strength = 1.8
+hit_stop = 0.04
+shake = 0.22
+
+[sub_resource type="Resource" id="beat_3"]
+script = ExtResource("2_beat")
+animation = &"ual2/Sword_Regular_B"
+duration = 0.32
+impact_at = 0.12
+impact_strength = 2.0
+hit_stop = 0.05
+shake = 0.25
+
+[sub_resource type="Resource" id="beat_4"]
+script = ExtResource("2_beat")
+animation = &"mirror/Sword_Regular_B"
+duration = 0.32
+impact_at = 0.12
+impact_strength = 2.2
+hit_stop = 0.05
+shake = 0.28
+
+[sub_resource type="Resource" id="beat_5"]
+script = ExtResource("2_beat")
+animation = &"ual2/Sword_Regular_C"
+duration = 0.85
+clip_end = 0.9
+impact_at = 0.4
+impact_strength = 6.0
+kills = true
+hit_stop = 0.1
+shake = 0.8
+
+[resource]
+script = ExtResource("1_data")
+display_name = "SHRED"
+beats = Array[ExtResource("2_beat")]([SubResource("beat_1"), SubResource("beat_2"), SubResource("beat_3"), SubResource("beat_4"), SubResource("beat_5")])
+stand_distance = 1.3
+camera_distance = 5.0
+camera_yaw = 35.0
+camera_pitch = 30.0
+final_slow_scale = 0.2
+final_slow_time = 0.6

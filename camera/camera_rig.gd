@@ -64,6 +64,11 @@ var _shake_time: float = 0.0
 var _punch_focus := Vector3.ZERO
 var _punch_distance: float = 0.0
 var _punch_until_ms: int = 0
+# Close-up angle (takedowns): offsets from yaw_degrees/pitch_degrees, eased.
+var _punch_yaw: float = 0.0
+var _punch_pitch: float = -1.0
+var _yaw_offset: float = 0.0
+var _pitch_offset: float = 0.0
 
 
 func _ready() -> void:
@@ -103,6 +108,7 @@ func _process(delta: float) -> void:
 	# Frame-rate independent smoothing: the same lag at 60 and 120 fps.
 	global_position = global_position.lerp(focus, 1.0 - exp(-follow_speed * real_delta))
 	distance = lerpf(distance, want, 1.0 - exp(-zoom_speed * real_delta))
+	_ease_angle(punching, real_delta)
 	_place_camera()
 	_shake(real_delta)
 	RenderingServer.global_shader_parameter_set(&"cutout_center", feet + Vector3.UP * cutout_height)
@@ -129,10 +135,29 @@ func _shake(real_delta: float) -> void:
 
 ## Close-up for `real_seconds`: the view moves to `point` and comes in to
 ## `close_distance` (kill cam, 4.13), then eases back to the normal follow.
-func punch_in(point: Vector3, close_distance: float, real_seconds: float) -> void:
+## A takedown (4.14) also turns the view by `yaw_offset` degrees and lowers it
+## to `pitch` degrees (-1 = keep the normal pitch).
+func punch_in(point: Vector3, close_distance: float, real_seconds: float,
+		yaw_offset: float = 0.0, pitch: float = -1.0) -> void:
 	_punch_focus = point
 	_punch_distance = clampf(close_distance, min_distance, max_distance)
 	_punch_until_ms = Time.get_ticks_msec() + int(real_seconds * 1000.0)
+	_punch_yaw = yaw_offset
+	_punch_pitch = pitch
+
+
+## Eases the angle offsets toward the close-up's angle, or back to 0 after it.
+## Without a turned close-up they stay exactly 0.
+func _ease_angle(punching: bool, real_delta: float) -> void:
+	var want_yaw := _punch_yaw if punching else 0.0
+	var want_pitch := (_punch_pitch - pitch_degrees) if punching and _punch_pitch > 0.0 else 0.0
+	var weight := 1.0 - exp(-follow_speed * 0.5 * real_delta)
+	_yaw_offset = lerpf(_yaw_offset, want_yaw, weight)
+	_pitch_offset = lerpf(_pitch_offset, want_pitch, weight)
+	if absf(_yaw_offset - want_yaw) < 0.01:
+		_yaw_offset = want_yaw
+	if absf(_pitch_offset - want_pitch) < 0.01:
+		_pitch_offset = want_pitch
 
 
 func is_punching() -> bool:
@@ -189,7 +214,7 @@ func ground_point(screen_pos: Vector2, height: float) -> Vector3:
 
 
 func _place_camera() -> void:
-	var pitch := deg_to_rad(pitch_degrees)
-	var yaw := deg_to_rad(yaw_degrees)
+	var pitch := deg_to_rad(pitch_degrees + _pitch_offset)
+	var yaw := deg_to_rad(yaw_degrees + _yaw_offset)
 	camera.position = Vector3(0.0, sin(pitch), cos(pitch)).rotated(Vector3.UP, yaw) * distance
 	camera.rotation = Vector3(-pitch, yaw, 0.0)
