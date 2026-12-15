@@ -54,10 +54,10 @@ uniform bool follow_zoom = true;
 // Few big glyphs up close (crisp characters), many small ones far away
 // (finer image). Past far_distance the rows stay at far_rows.
 uniform float near_distance = 3.0;
-uniform float far_distance = 22.0;
+uniform float far_distance = 28.0;
 // Rows of glyphs on screen at near_distance and at far_distance.
-uniform float near_rows : hint_range(16.0, 240.0) = 28.0;
-uniform float far_rows : hint_range(16.0, 240.0) = 180.0;
+uniform float near_rows : hint_range(16.0, 320.0) = 64.0;
+uniform float far_rows : hint_range(16.0, 320.0) = 260.0;
 
 group_uniforms brightness;
 // Overall ASCII brightness before the glyph is picked.
