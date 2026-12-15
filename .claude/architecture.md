@@ -184,6 +184,10 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 - `Checkpoint` (Area3D, `world/interactables/checkpoint/checkpoint.tscn`, sahibi x): `@export id`, `Spawn` Marker3D (oyuncu
   +Z'sine bakar), `heal_on_touch`. İlk dokunuşta yanar, `checkpoint_reached` yayar; başka biri yanınca söner. Sahne
   değişince `GameState.clear_respawn_point()`.
+- `KillCam` (`player/kill_cam.gd`, oyuncunun altında, 4.13): `hit_landed` öldüren + oyuncunun vuruşu + combo'nun son vuruşu
+  (`next_attack` yok) + kurbanın `radius`'unda yaşayan başka "enemy" yoksa `GameTime.request(slow_scale, duration)` ve
+  `CameraRig.punch_in(orta_nokta, close_distance, duration)`. Sinyal `triggered(victim)`. Kamera artık gerçek zamanla
+  takip eder (hitstop/ağır çekimde ağırlaşmaz).
 - `Player.apply_knockback(impulse)` (4.7): yürüme hızından ayrı tutulan itme, `move()` içinde eklenir, sürtünmeyle söner,
   duvar içine gideni yutar. Oyuncu kendi Hurtbox'ı vurulunca `knockback_scale` (0,8) ile kendine uygular.
 - Dünyadaki duvar/prop materyalleri `rendering/cutout/world_cutout.gdshader` kullanır
