@@ -41,6 +41,13 @@ signal wander_moved(point: Vector3)
 ## Small markers on the places in the ring (debug builds only).
 @export var debug_draw: bool = false
 
+## Set by EnemyDebug while the F1 view is on its FULL level (works in exports too).
+var debug_forced: bool = false:
+	set(value):
+		debug_forced = value
+		if not shows_debug() and ring != null:
+			ring.hide_debug()
+
 var members: Array[Worm] = []
 var is_fighting: bool = false
 var is_searching: bool = false
@@ -143,6 +150,18 @@ func _random_point() -> Vector3:
 		if not path.is_empty() and path[path.size() - 1].distance_to(goal) < 0.5 and goal.distance_to(global_position) <= wander_radius + 1.0:
 			return goal
 	return home
+
+
+## Ring markers drawn: the Inspector flag (debug builds) or the F1 view.
+func shows_debug() -> bool:
+	return (debug_draw and OS.is_debug_build()) or debug_forced
+
+
+## The swarm's mode as one word, for debug text.
+func mode_name() -> String:
+	if is_fighting:
+		return "fighting"
+	return "searching" if is_searching else "wandering"
 
 
 # --- Alert and search -------------------------------------------------------

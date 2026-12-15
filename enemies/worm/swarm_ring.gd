@@ -55,6 +55,11 @@ func leave(worm: Worm) -> void:
 func clear() -> void:
 	_slots.clear()
 	_attackers.clear()
+	hide_debug()
+
+
+## Hides the place markers (debug view switched off); they come back on the next share.
+func hide_debug() -> void:
 	if _debug != null:
 		_debug.clear()
 
@@ -97,7 +102,7 @@ func _share() -> void:
 			_slots[pair[1]] = places[pair[2]]
 			placed[pair[1]] = true
 			taken[pair[2]] = true
-	if swarm.debug_draw and OS.is_debug_build():
+	if swarm.shows_debug():
 		if _debug == null:
 			_debug = SwarmDebug.new()
 			add_child(_debug)

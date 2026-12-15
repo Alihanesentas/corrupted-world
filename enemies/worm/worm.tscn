@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://enemies/worm/states/dead.gd" id="s_dead"]
 [ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="s_animator"]
 [ext_resource type="Script" path="res://enemies/model_reaction.gd" id="s_reaction"]
+[ext_resource type="Script" path="res://ai/debug/enemy_debug.gd" id="s_debug"]
+[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_debug"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.3
@@ -124,3 +126,8 @@ attack_signal = &"bite_started"
 script = ExtResource("s_reaction")
 state_machine = NodePath("../StateMachine")
 model = NodePath("../WormModel")
+
+[node name="EnemyDebug" type="Node3D" parent="."]
+script = ExtResource("s_debug")
+head_offset = 1.4
+font = ExtResource("f_debug")

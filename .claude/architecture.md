@@ -32,6 +32,8 @@ docs/            tasarım dokümanları
   farklı sistemlerdeyse (dövüş → HUD, düşman → ilerleme, her şey → ses) `Events`. Aynı sahnede
   ya da ebeveyn/çocuk ilişkisindeyse (Hurtbox → HealthComponent) node'un kendi sinyali.
   Her sinyalin yayan/dinleyen listesi `events.gd`'de yorum olarak durur.
+- `DebugAI` (`ai/debug/debug_ai.tscn`, 3.8): AI debug görünümünün seviyesi (OFF / LABELS / FULL), `debug_ai`
+  (F1) ile döner, kendi `level_changed` sinyali. Bkz. "Debug görünümü (3.8)".
 - `GameState` (`autoload/game_state.gd`): oyun durumu, `enum Phase` (MENU, INTRO, PLAYING, PAUSED,
   GAME_OVER, VICTORY), bölge/görev bayrakları (7.1), sahne geçişleri. API (3.2):
   `change_state(phase)`, `toggle_pause()`, `change_scene(path, phase) -> bool`; akış (8.1): `start_game()`,
@@ -183,6 +185,17 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
   (Worm: `bite_started`). Model sahnesine dokunmaz; ortak `Animation` kaynağı değişmez.
 - `ModelReaction` (`enemies/model_reaction.gd`): klibi olmayan düşmanda Hit → ezilme, Dead → devrilme (Worm).
 
+## Debug görünümü (3.8)
+- `DebugAI` autoload: F1 her basışta OFF → LABELS → FULL → OFF; `level_changed(level)`. Kendi `CanvasLayer`'ı
+  (`overlay_layer` 100) içinde `Labels` (etiketlerin kabı) ve sağ üstte FPS (timer'la, 0,5 sn). 2D olduğu için ASCII
+  pass'ten etkilenmez. `allow_in_release` açıkken export'ta da çalışır.
+- `EnemyDebug` (`ai/debug/enemy_debug.gd`, düşman kökünün çocuğu, `head_offset`): LABELS'ta overlay'e bir Label ekler
+  (durum, önceki durum, şüphe, varsa sürü modu); metin sinyalle, konum açıkken her kare. FULL'de `PerceptionDebug`
+  (bir kez), `EnemyAlarm.debug_forced`, `WormSwarm.debug_forced`. Düşmandan `state_machine`, `perception`, `alarm`,
+  `swarm` alanlarını okur, olmayanı atlar: yeni düşman tipine aynı node konur.
+- Inspector bayrakları (`Perception.debug_draw`, `EnemyAlarm.debug_draw`, `WormSwarm.debug_draw`) debug build'de
+  bağımsız çalışmaya devam eder; F1 bunlara `debug_forced` ile eklenir.
+
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
   yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`. Sarsıntı (4.7): `add_trauma(0-1)`, trauma² kadar
@@ -227,7 +240,8 @@ görür (5.1, 14 Ara 2026; önceden `world | player` yazıyordu).
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
 `zoom_in`, `zoom_out`, `pause`, `open_progression`, `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
-`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür).
+`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
+`debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
