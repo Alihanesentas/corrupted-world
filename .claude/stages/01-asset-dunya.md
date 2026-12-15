@@ -58,6 +58,13 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > **Açık notlar:** Worm bir router'ın önünde zayıf ayrışıyor (kutusu 0,18 → 0,20; açık zeminde 0,06 → 0,32), x'e not edildi.
   > Landmark lambasının en parlak pikselleri (0,91) Bug'ın (0,91) hemen altında. `bit_on` (0,26) filtre altında `trim_teal`'den (0,19)
   > parlak: Memory malzemesi (y), ayrı işte düzeltilecek.
+  > **Storage başladı** (15 Ara 2026, x, branch `x/dress-storage`). Kimlik "tozlu arşiv / parçalanmış disk": labirentin gri CSG
+  > duvarları kalktı; yerine `Dress/ShelfColliders` (her duvar hattı tek kutu, greybox ile aynı iz: NavMesh yeniden bake gerekmez) +
+  > `Dress/Shelves` (`ShelfRows`, `world/props/shelf_rows.gd`: y'nin `shelf_rack`'ini sıralar boyunca dizer, her parça tek MultiMesh →
+  > 65 raf 11 çizim; malzemeler `material_swaps` ile kahverengi). Zemin `SectorGrid` (BitGrid, 2 m sektör, amber dosya izleri, paslı
+  > bozuk izler). Malzemeler `storage_*`, `sector_*`, `trim_brown`, `glow_amber`; ASCII: raf/duvar `storage` seti, kutu `chip`.
+  > Test: `test_shelf_rows.gd` (15 kontrol). **Açık:** landmark (arşiv kulesi), vault çerçevesi, gizli duvar ipucu, dağınık prop'lar;
+  > x oyunda renk/parlaklığa bakacak.
 - [ ] **1.8** Işık ve ortam: `WorldEnvironment`, bölge ışıkları, oyuncuyu yönlendiren ışıklar, gölge ayarları (performans). **M** · R: Level · Sahip: x
 - [x] **1.9** Collision ve layer ataması (statik dünya = layer 1). **S** · R: Fizik · Sahip: y
   > Sonuç (11 Ara 2026): 9 bölgede de çarpışma ve katmanlar doğru. Her sahnede tek çarpışan kök `Geometry` (layer 1), kapalı çarpışma yok, Marker3D'ler `Markers` altında, çarpışma eklemiyor. `project.godot` katman adları `architecture.md` ile aynı. Rampa/köprü ağızlarında `EdgeTrim` basamağı hesapla arandı (betik `e23c93d` öncesindeki 4 hatayı da buluyor): basamak yok, sahnelere dokunulmadı. Yürüme testinde takılma yok.
