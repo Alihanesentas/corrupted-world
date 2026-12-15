@@ -51,6 +51,7 @@ extends CharacterBody3D
 @onready var state_machine: StateMachine = $StateMachine
 @onready var combat: PlayerCombat = $PlayerCombat
 @onready var root_motion: RootMotion = $RootMotion
+@onready var takedown: PlayerTakedown = $PlayerTakedown
 
 var _last_on_floor_ms: int = -100000
 var _jump_pressed_ms: int = -100000
