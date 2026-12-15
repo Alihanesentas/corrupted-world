@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://enemies/worm/states/retreat.gd" id="s_retreat"]
 [ext_resource type="Script" path="res://enemies/worm/states/hit.gd" id="s_hit"]
 [ext_resource type="Script" path="res://enemies/worm/states/dead.gd" id="s_dead"]
+[ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="s_animator"]
+[ext_resource type="Script" path="res://enemies/model_reaction.gd" id="s_reaction"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.3
@@ -104,3 +106,21 @@ script = ExtResource("s_hit")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("s_dead")
+
+[node name="EnemyAnimator" type="Node" parent="." node_paths=PackedStringArray("navigation", "state_machine", "model")]
+script = ExtResource("s_animator")
+navigation = NodePath("../EnemyNavigation")
+state_machine = NodePath("../StateMachine")
+model = NodePath("../WormModel")
+enemy_data = ExtResource("r_data")
+idle_clip = &"SnakeArmature|Snake_Idle"
+walk_clip = &"SnakeArmature|Snake_Walk"
+attack_clip = &"SnakeArmature|Snake_Attack"
+walk_speed = 1.5
+max_playback_scale = 2.5
+attack_signal = &"bite_started"
+
+[node name="ModelReaction" type="Node" parent="." node_paths=PackedStringArray("state_machine", "model")]
+script = ExtResource("s_reaction")
+state_machine = NodePath("../StateMachine")
+model = NodePath("../WormModel")

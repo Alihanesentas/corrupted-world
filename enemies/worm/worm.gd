@@ -5,6 +5,9 @@ extends CharacterBody3D
 ## holds the tuning values; decisions live in enemies/worm/states/, sharing out (wander spot,
 ## surround places, whose turn to bite) in the WormSwarm. Hit and Dead can start from any state.
 
+## The bite itself starts (after the dash of the Attack state). For the bite animation.
+signal bite_started
+
 ## Speeds, HP, bite and senses: enemies/worm/worm_data.tres.
 @export var data: EnemyData
 
@@ -41,7 +44,10 @@ extends CharacterBody3D
 @export var shake_strength: float = 0.05
 
 @export_group("Dead")
-@export var remove_delay: float = 0.5
+## Seconds the dead Worm stays before it leaves the scene (room to tip over, 5.7).
+@export var remove_delay: float = 0.8
+## The last part of remove_delay in which the model shrinks away.
+@export var shrink_time: float = 0.3
 
 @onready var perception: Perception = $Perception
 @onready var navigation: EnemyNavigation = $EnemyNavigation
@@ -90,6 +96,11 @@ func _join_swarm() -> void:
 		# Home is where the Worm is once a spawner has moved it into place.
 		swarm.set_home.call_deferred(self)
 	swarm.join(self)
+
+
+## Called by the Attack state when the dash ends and the bite begins.
+func start_bite() -> void:
+	bite_started.emit()
 
 
 func _physics_process(delta: float) -> void:
