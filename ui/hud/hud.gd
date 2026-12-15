@@ -31,6 +31,7 @@ func _ready() -> void:
 	Events.level_up.connect(_on_level_up)
 	Events.region_repaired.connect(_on_region_repaired)
 	Events.skill_unlocked.connect(_on_skill_unlocked)
+	Events.takedown_started.connect(_on_takedown_started)
 
 
 ## Shows one line in the middle of the screen, then fades it.
@@ -90,3 +91,7 @@ func _on_region_repaired(region_id: StringName) -> void:
 
 func _on_skill_unlocked(skill_id: StringName) -> void:
 	show_message("> new skill: %s" % skill_id)
+
+
+func _on_takedown_started(takedown_name: String) -> void:
+	show_message("> takedown.exe: %s" % takedown_name)
