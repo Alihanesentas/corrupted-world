@@ -1,8 +1,32 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
-[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
-[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/core_floor.tres" id="m_floor"]
+[ext_resource type="Material" path="res://world/props/materials/core_wall.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/core_trace.tres" id="m_trace"]
+[ext_resource type="Script" path="res://world/props/core_heart.gd" id="s_heart"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="s_tag"]
+[ext_resource type="Resource" path="res://world/props/styles/core_heart.tres" id="st_heart"]
+[ext_resource type="Script" path="res://world/arena/boss_arena.gd" id="s_arena"]
+[ext_resource type="Script" path="res://world/arena/arena_gate.gd" id="s_gate"]
+[ext_resource type="PackedScene" path="res://world/arena/antivirus_terminal.tscn" id="p_antivirus"]
+[ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
+[ext_resource type="PackedScene" path="res://enemies/virus_boss/virus_boss.tscn" id="p_boss"]
+
+[sub_resource type="CylinderShape3D" id="arena_trigger"]
+height = 4.0
+radius = 12.5
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(6.4, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+material = ExtResource("m_body")
+size = Vector3(6.4, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="gate_stripe"]
+material = ExtResource("m_trace")
+size = Vector3(6.4, 0.12, 0.56)
 
 [node name="Core" type="Node3D"]
 
@@ -21,7 +45,7 @@ collision_layer = 1
 [node name="Markers" type="Node3D" parent="."]
 
 [node name="Note" type="Node" parent="."]
-editor_description = "Greybox by y (1.6). Dressing in 1.7 is x's. Arena 30 m, 4 m wall, 6 m north entry, 4 cover pillars at 8 m. Measurements: docs/level-metrics.md."
+editor_description = "Greybox by y (1.6). Dressing in 1.7 is x's. Arena 30 m, 4 m wall, 6 m north entry, 4 cover pillars at 8 m. Measurements: docs/level-metrics.md. Dressing (x, 1.7): dark rust walls, CoreHeart rings on the floor (calm after the boss dies). Arena (x, 9.4): Arena node runs the Virus fight; the gate rises at the entry, the checkpoint stands outside it in the south corridor."
 
 [node name="ArenaFloor" type="CSGCylinder3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
@@ -125,3 +149,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 3)
 
 [node name="PickupHeal2" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 3)
+
+[node name="Dress" type="Node3D" parent="."]
+
+[node name="CoreHeart" type="Node3D" parent="Dress"]
+script = ExtResource("s_heart")
+sick_material = ExtResource("m_trace")
+
+[node name="AsciiTag" type="Node" parent="Dress/CoreHeart"]
+script = ExtResource("s_tag")
+style = ExtResource("st_heart")
+
+[node name="VirusBoss" parent="." instance=ExtResource("p_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Arena" type="Node3D" parent="." node_paths=PackedStringArray("boss", "gate", "trigger", "terminal", "heart")]
+script = ExtResource("s_arena")
+boss = NodePath("../VirusBoss")
+gate = NodePath("Gate")
+trigger = NodePath("Trigger")
+terminal = NodePath("AntivirusTerminal/Antivirus")
+heart = NodePath("../Dress/CoreHeart")
+
+[node name="Trigger" type="Area3D" parent="Arena"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("arena_trigger")
+
+[node name="Gate" type="AnimatableBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -15.25)
+script = ExtResource("s_gate")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/Gate"]
+shape = SubResource("gate_shape")
+
+[node name="Body" type="MeshInstance3D" parent="Arena/Gate"]
+mesh = SubResource("gate_mesh")
+
+[node name="Stripe" type="MeshInstance3D" parent="Arena/Gate"]
+mesh = SubResource("gate_stripe")
+
+[node name="AntivirusTerminal" parent="Arena" instance=ExtResource("p_antivirus")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.6, 0, 0)
+
+[node name="Antivirus" parent="Arena/AntivirusTerminal" node_paths=PackedStringArray("boss")]
+boss = NodePath("../../../VirusBoss")
+
+[node name="CheckpointEntry" parent="Arena" instance=ExtResource("p_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -19)
+id = &"core_entry"

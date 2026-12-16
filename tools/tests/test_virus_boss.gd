@@ -39,6 +39,10 @@ func _run() -> void:
 	hurtbox_script = load("res://components/hurtbox.gd")
 	health_script = load("res://components/health_component.gd")
 	world = (load(WORLD_PATH) as PackedScene).instantiate() as Node3D
+	# The Core's own boss and arena (9.4) have their own test (test_boss_arena.gd); these
+	# checks place bosses by hand, so the arena's would stand in the way.
+	world.get_node(CORE + "/Arena").free()
+	world.get_node(CORE + "/VirusBoss").free()
 	root.add_child(world)
 	nav = NAV.instantiate() as Node3D
 	root.add_child(nav)

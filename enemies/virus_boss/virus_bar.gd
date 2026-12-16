@@ -35,6 +35,7 @@ func _ready() -> void:
 	boss.phases.phase_changed.connect(_refresh.unbind(1))
 	boss.habits.counts_changed.connect(_refresh)
 	boss.hurtbox.resisted.connect(_on_resisted)
+	boss.habits.forgotten.connect(_on_forgotten)
 	DebugAI.level_changed.connect(_refresh.unbind(1))
 
 
@@ -118,3 +119,11 @@ func _on_hp(current_hp: int, max_hp: int) -> void:
 func _on_resisted(_weapon_id: StringName) -> void:
 	info.modulate = Color(2.0, 2.0, 2.0)
 	create_tween().tween_property(info, ^"modulate", Color.WHITE, 0.25)
+
+
+## The antivirus signature ran: say so until the Virus learns something new.
+func _on_forgotten() -> void:
+	info.text = "PHASE %d/%d   antivirus: the virus forgot everything" % [boss.phases.phase, boss.phases.last_phase()]
+	info.add_theme_color_override(&"font_color", calm_colour)
+	info.modulate = Color(2.0, 2.0, 2.0)
+	create_tween().tween_property(info, ^"modulate", Color.WHITE, 0.6)

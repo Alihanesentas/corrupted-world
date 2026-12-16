@@ -89,8 +89,8 @@ func forget() -> void:
 	learned_dodge = &""
 	weapon_learned.emit(&"")
 	dodge_learned.emit(&"")
-	forgotten.emit()
 	counts_changed.emit()
+	forgotten.emit()  # after counts_changed, so the bar's "forgot" line is the last word
 
 
 ## A fresh fight after the player's death: nothing learned. No forgotten signal.

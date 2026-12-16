@@ -69,6 +69,13 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > `Events.region_repaired(&"storage")` gelince plakalar 2,5 sn'de düzelir. Gövde: kaide kutusu + yığın silindiri + kol direği.
   > Duvar üst şeritleri 8 cm orta çizgiye indi (Memory'deki gibi; tam genişlik çok parlıyordu). Test: `test_archive_spire.gd` (6).
   > **Açık:** vault çerçevesi, gizli duvar ipucu, dağınık prop'lar.
+  > **Core bitti** (16 Ara 2026, x, branch `x/virus-boss`, 9.4 ile birlikte). Kimlik "sistemin hasta kalbi": duvar ve sütunlar koyu
+  > pas (`core_wall`, ASCII `core` seti), zemin `core_floor`, tepe şeritleri `trim_rust`. Landmark yerde: `Dress/CoreHeart`
+  > (`world/props/core_heart.gd`): 4 segmentli halka (r 2,6 / 5,4 / 9,6 / 13,2) + duvara uzanan 8 iz, işlemci çekirdeği gibi;
+  > MultiMesh, çarpışmasız, dövüşü engellemez. Boss yaşarken halkalar ters yönlerde döner, ışık titrer (pas kırmızısı `core_trace`);
+  > boss ölünce 2,5 gerçek sn'de durur ve soluk griye döner ("Core repaired"). Arena kapısı, antivirus terminali ve girişin dışındaki
+  > checkpoint 9.4'te. Test: `test_boss_arena.gd`. **Görsel kontrol yapılmadı** (sadece headless test): filtre altında halka
+  > parlaklığı x'in Godot kontrolünde bakılmalı.
 - [ ] **1.8** Işık ve ortam: `WorldEnvironment`, bölge ışıkları, oyuncuyu yönlendiren ışıklar, gölge ayarları (performans). **M** · R: Level · Sahip: x
 - [x] **1.9** Collision ve layer ataması (statik dünya = layer 1). **S** · R: Fizik · Sahip: y
   > Sonuç (11 Ara 2026): 9 bölgede de çarpışma ve katmanlar doğru. Her sahnede tek çarpışan kök `Geometry` (layer 1), kapalı çarpışma yok, Marker3D'ler `Markers` altında, çarpışma eklemiyor. `project.godot` katman adları `architecture.md` ile aynı. Rampa/köprü ağızlarında `EdgeTrim` basamağı hesapla arandı (betik `e23c93d` öncesindeki 4 hatayı da buluyor): basamak yok, sahnelere dokunulmadı. Yürüme testinde takılma yok.

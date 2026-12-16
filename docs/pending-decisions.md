@@ -55,3 +55,9 @@ işlenir ve bu dosyadan satır silinir.
   `world_navmesh.res` bir sonraki bake'te onu içerir (labirent rafları eski duvar iziyle aynı, değişiklik yok).
   `test_navmesh.gd` `world.tscn`'i `preload` ettiği için kulenin script'i (`Events`'e bağlanıyor) derleme anında
   "Identifier not found: Events" yazıyor; kontroller yine geçiyor (58/58). architecture.md kuralı: `_run` içinde `load()`.
+- **Antivirus imzası bayrağı (7.1, y → 9.3, x):** Core arenasındaki `AntivirusTerminal` bayrağı tek yerden okur:
+  `RegionState.has_signature() -> bool` (yoksa false). 7.1'de Geri Dönüşüm Kutusu ödülü bu metodu `RegionState`'e eklerse
+  terminal kendiliğinden çalışır; başka değişiklik gerekmez. O zamana kadar sadece Inspector'daki `debug_has_signature`.
+- **Core arenası (9.4, x):** `core.tscn`'e antivirus terminali (StaticBody3D, batı duvarı) ve girişin dışında
+  `CheckpointEntry` (güney koridoru, z 41) eklendi. Kapı (`ArenaGate`) `door_barrier` grubunda, bake onu yok sayar.
+  Bir sonraki navmesh bake'i terminalin küçük gövdesini içerir; boss arenada kaldığı için sorun değil.
