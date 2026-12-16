@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "glow_amber"
+albedo_color = Color(0.8, 0.62, 0.38, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.8, 0.62, 0.38, 1)
+emission_energy_multiplier = 1.0

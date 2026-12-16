@@ -61,3 +61,7 @@ işlenir ve bu dosyadan satır silinir.
   `freeze_nodes` = StateMachine (+ varsa AnimationPlayer/EnemyNavigation), `visual` = model, `body_size`/`body_color`
   düşmana göre. Düşmanın ölüm mantığı `died` sinyalinde çalışmaya devam eder (takedown `health.kill()` ile öldürür).
   Kod tarafında y'nin dosyalarına başka değişiklik gerekmez.
+- **Storage giydirmesi (1.7, x):** kule (`Dress/ArchiveSpire`, vault'un kuzeybatı köşesi) yeni çarpışma ekledi; kayıtlı
+  `world_navmesh.res` bir sonraki bake'te onu içerir (labirent rafları eski duvar iziyle aynı, değişiklik yok).
+  `test_navmesh.gd` `world.tscn`'i `preload` ettiği için kulenin script'i (`Events`'e bağlanıyor) derleme anında
+  "Identifier not found: Events" yazıyor; kontroller yine geçiyor (58/58). architecture.md kuralı: `_run` içinde `load()`.
