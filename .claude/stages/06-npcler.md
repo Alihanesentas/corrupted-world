@@ -2,6 +2,34 @@
 
 - [ ] **6.1** Diyalog sistemi: veri tabanlı (Resource), görev durumuna göre değişen metin, diyalog paneli. **M** · [P] · Sahip: y
 - [ ] **6.2** Helper process (müttefik): Follow → Guide → Hide (tehlikede kaçar) → Assist. Rubrikteki "tehlikeye tepki veren müttefik". **L** · [P] · R: AI · Sahip: x
+  > **Karar (x, 15 Ara 2026):** tek Helper, **Memory'de** Bug'ların arasında sıkışmış; bölge temizlenip yanına gidince (E)
+  > katılır, oyun sonuna kadar takip eder. **Algılama:** kendi `Perception`'ı (görüş konisi + görüş hattı) + yakındaki
+  > düşmanların alarmı. **Hide:** düşmanlardan uzağa aday noktalar dener, NavMesh'te ulaşılabilir ve düşmanın görmediği
+  > en iyisini seçer; yakında `HideSpot` marker'ı varsa onu tercih eder. **Assist:** güvendeyken oyuncunun dövüştüğü
+  > düşmana kısa dondurma/yavaşlatma atışı (bekleme süreli). **Öncelik mesafeye göre:** düşman yakınsa (~6 m) ya da onu
+  > hedef aldıysa saklanır, güvendeyse yardım eder. **Guide:** oyuncu birkaç saniye duraksayınca sıradaki hedefe
+  > (7.1 görev bayrakları; yoksa en yakın tamir edilmemiş bölge) birkaç metre önden yürür, oyuncu yaklaşınca bekler.
+  > **Karar (x, 16 Ara 2026), Assist:** etki `LagEffect` (AI önce ~1 sn donar, sonra 2,5 sn takılır; takedown'a yer açar).
+  > **Hedef:** oyuncunun en son vurduğu düşman (`Events.hit_landed`). **Atış:** görünür ASCII mermi, duvara çarparsa boşa
+  > gider. **Konum:** yer değiştirmez; bulunduğu güvenli yerden hedefi görüyorsa atar, görmüyorsa bekler. **Cooldown:** 6 sn.
+  > **Yapı:** ayrı `Assist` state'i: Follow/Hide → Assist (~0,4 sn nişan, sonra atış) → geldiği state'e döner.
+  > **16 Ara (Claude, x AFK) — Assist yapıldı:** `AssistTracker` (Helper altında, göz hizası) `Events.hit_landed`'i dinler;
+  > vuran oyuncu, vurulan düşmansa o düşmanı 5 sn hedef tutar, 6 sn cooldown'u tutar, `shootable_target()` menzil + duvar
+  > ışınıyla "şimdi atılabilir mi" der. Follow her karede, Hide yerine varınca ve güvendeyken bunu sorar → `Assist`: durur,
+  > 0,4 sn hedefe döner, ışın hâlâ açıksa `LagBolt` atar (her karede ışınla ilerler, duvara çarparsa söner, düşmana
+  > `LagEffect` koyar), cooldown başlar, geldiği state'e `resume` ile döner (Hide aynı saklanma yerine). Nişanda düşman
+  > yaklaşırsa atmadan Hide. Test: `test_helper_assist.gd` (12 kontrol).
+  > **16 Ara (Claude, x AFK) — Guide yapıldı:** 7.1 yok, o yüzden hedefler `GuideWaypoint` işaretleri (bölge tamir
+  > edilince kapanır). Follow'da oyuncu 4 sn durursa (kavga yokken) → `Guide`: oyuncuya en yakın açık işarete yürür,
+  > oyuncu 6 m geride kalınca durup ona döner, 3,5 m'ye gelince devam eder; üstünde "> MEMORY" yazar. Oyuncu hedefe
+  > varınca, 15 m uzaklaşınca ya da kavga çıkınca Follow; düşman yakınsa Hide. Test: `test_helper_guide.gd` (11 kontrol).
+  > Varsayılan sayılar `docs/pending-decisions.md` B'de.
+  > **16 Ara (Claude, x AFK) — kurtarma yapıldı:** Helper'da `starts_trapped` açıksa ilk state `Trapped`: yerinden
+  > kıpırdamaz, en yakın düşmana bakar, üstünde "[ HELP ]" yazar. 0,3 sn'de bir ThreatSense küresinde (12 m) canlı düşman
+  > sayar; sıfırsa y'nin `Interactable`'ı (`JoinInteract`, "[E] Free", tek kullanımlık) açılır. Kullanılınca `joined`
+  > sinyali + Follow. Ortak "hedefe dön" kodu `HelperState.turn_toward`'a taşındı (4 state'te tekrar ediyordu).
+  > Test: `test_helper_trapped.gd` (9 kontrol). **Kalan:** Helper'ı Memory'ye koymak + `GuideWaypoint`'ler (y'nin
+  > sahneleri, bkz. pending-decisions D). Sunum: `pres/18-helper/`. **Kutu x oyunda deneyince işaretlenir.**
 - [ ] **6.3** Guide NPC: tutorial akışı, kontrollerin oyunda anlatılması, hedef göstergesi. **M** · R: Kontrol, Level · Sahip: x
 - [ ] **6.4** Bölge sakinleri: tamir öncesi/sonrası görünüm ve diyalog. **S** · Sahip: y
 - [x] **6.5** Etkileşim prompt'u ("E: Konuş"), world-space. **S** · R: UI · Sahip: y

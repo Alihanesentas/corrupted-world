@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://npcs/helper/assist/lag_effect.gd" id="s_lag"]
+
+[node name="LagEffect" type="Node3D"]
+script = ExtResource("s_lag")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.55, 0.9, 1, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 48
+outline_size = 10
+text = "[HANG]"
