@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://npcs/helper/helper.gd" id="s_helper"]
+[ext_resource type="PackedScene" path="res://npcs/helper/helper_model.tscn" id="p_model"]
+[ext_resource type="Script" path="res://ai/navigation.gd" id="s_navigation"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="s_machine"]
+[ext_resource type="Script" path="res://npcs/helper/states/follow.gd" id="s_follow"]
+[ext_resource type="Script" path="res://npcs/helper/helper_animator.gd" id="s_animator"]
+[ext_resource type="Script" path="res://npcs/helper/threat_sense.gd" id="s_sense"]
+[ext_resource type="Script" path="res://ai/enemy_alarm.gd" id="s_alarm"]
+[ext_resource type="Script" path="res://npcs/helper/hide_spot_finder.gd" id="s_finder"]
+[ext_resource type="Script" path="res://npcs/helper/states/hide.gd" id="s_hide"]
+[ext_resource type="Script" path="res://npcs/helper/assist/assist_tracker.gd" id="s_assist_tracker"]
+[ext_resource type="Script" path="res://npcs/helper/states/assist.gd" id="s_assist"]
+[ext_resource type="Script" path="res://npcs/helper/states/guide.gd" id="s_guide"]
+[ext_resource type="Script" path="res://npcs/helper/states/trapped.gd" id="s_trapped"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
+
+[sub_resource type="SphereShape3D" id="sight_shape"]
+radius = 12.0
+
+[sub_resource type="SphereShape3D" id="reach_shape"]
+radius = 2.0
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.3
+height = 1.2
+
+[node name="Helper" type="CharacterBody3D" groups=["npc"]]
+collision_layer = 8
+script = ExtResource("s_helper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("body_shape")
+
+[node name="HelperModel" parent="." instance=ExtResource("p_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="EnemyNavigation" type="Node" parent="."]
+script = ExtResource("s_navigation")
+avoidance_radius = 0.4
+agent_height = 1.2
+
+[node name="EnemyAlarm" type="Node3D" parent="."]
+script = ExtResource("s_alarm")
+
+[node name="ThreatSense" type="Area3D" parent="." node_paths=PackedStringArray("alarm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("s_sense")
+alarm = NodePath("../EnemyAlarm")
+
+[node name="SightShape" type="CollisionShape3D" parent="ThreatSense"]
+shape = SubResource("sight_shape")
+
+[node name="HideSpotFinder" type="Node3D" parent="."]
+script = ExtResource("s_finder")
+
+[node name="AssistTracker" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("s_assist_tracker")
+
+[node name="GuideLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+visible = false
+billboard = 1
+no_depth_test = true
+modulate = Color(0.55, 0.9, 1, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 40
+outline_size = 8
+text = "> MEMORY"
+
+[node name="JoinInteract" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("s_interactable")
+enabled = false
+one_shot = true
+action_text = "Free"
+prompt_height = 1.6
+
+[node name="Reach" type="CollisionShape3D" parent="JoinInteract"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("reach_shape")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("s_machine")
+
+[node name="Follow" type="Node" parent="StateMachine"]
+script = ExtResource("s_follow")
+
+[node name="Hide" type="Node" parent="StateMachine"]
+script = ExtResource("s_hide")
+
+[node name="Assist" type="Node" parent="StateMachine"]
+script = ExtResource("s_assist")
+
+[node name="Guide" type="Node" parent="StateMachine"]
+script = ExtResource("s_guide")
+
+[node name="Trapped" type="Node" parent="StateMachine"]
+script = ExtResource("s_trapped")
+
+[node name="HelperAnimator" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
+script = ExtResource("s_animator")
+body = NodePath("..")
+model = NodePath("../HelperModel")

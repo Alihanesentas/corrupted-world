@@ -6,22 +6,6 @@ işlenir ve bu dosyadan satır silinir.
 
 ## A. AI tasarımı (rubrik: "AI mantığı öğrencinin kendi işi", kodu yazmadan önce x seçer)
 
-### 6.2 Helper process (müttefik), Follow → Guide → Hide → Assist
-1. **Tehlikeyi nasıl anlıyor?**
-   a) **Düşmanların alarmını dinler** (`EnemyAlarm`/`Perception.is_alerted`, mevcut altyapı) + yakın düşman sayısı.
-   b) Kendi `Perception`'ı (görüş konisi) ile düşman görür. c) Oyuncunun canı düşünce.
-   Öneri: **a + b**. Kendi algısı olunca rubrikteki "algılama" Helper için de sayılır.
-2. **Hide ne demek?** a) **En yakın "saklanma noktası" marker'ına koşar** (level'a `HideSpot` konur, NavMesh ile gider).
-   b) Düşmandan uzağa doğru kaçış noktası hesaplar (marker yok). c) Oyuncunun arkasına geçer.
-   Öneri: **b, yakında marker varsa a**. Marker'sız da çalışır, y'nin haritasına bağımlı değil.
-3. **Assist ne yapar?** a) Düşmanı kısa süre yavaşlatır/sersemletir (bug'ı "dondurur").
-   b) Oyuncuyu iyileştirir (can paketi bırakır). c) Düşmanın yerini işaretler (ping).
-   Öneri: **a**. Dövüşte görünür; demoda açıklaması kolay.
-4. **Guide:** oyuncu duraksayınca bir sonraki hedefe birkaç metre önden yürür, oyuncu yaklaşınca bekler. Hedef =
-   7.1 görev bayraklarından "sıradaki bölge". Öneri: **evet, 7.1'den hedef okur; yoksa hub'daki marker**.
-5. **Kaç tane?** a) **Tek Helper, hikâyede kurtarılan süreç** (dead_link'teki atılmış süreç, design.md 127).
-   b) Her bölgede bir tane.
-
 ### 9.3 Virus boss: fazlar + "oyuncunun alışkanlığını öğrenip karşı koyar"
 1. **Ne öğreniyor?** a) **Hangi silahla/hangi slotla vurulduğunu sayar** (blade mi kablo mu), çoğunluğa karşı direnç ya da
    karşı hareket. b) Oyuncunun dodge yönünü sayar, o tarafa saldırır. c) Oyuncunun mesafesini (yakın/uzak) ölçer.
@@ -43,6 +27,8 @@ işlenir ve bu dosyadan satır silinir.
 | 8.2 HUD | İngilizce terminal metinleri ("INTEGRITY", "PROCESS TERMINATED") — Türkçe mi? | `ui/hud/hud.tscn` |
 | 8.3 menü | başlık şimdilik proje adı; ses ayarı kaydedilmiyor | `ui/menus/main_menu.tscn` |
 | 4.8 kutu | 20 kg blok 2,5 m/s, 200 kg 0,5 m/s | `Player/PropPusher` |
+| 6.2 Assist (16 Ara, x AFK) | hedef 5 sn hatırlanır, menzil 14 m, nişan 0,4 sn, mermi 16 m/s, 2 sn ömür, hafif yönelme (3 rad/sn) | `Helper/AssistTracker`, `StateMachine/Assist`, `lag_bolt.tscn` |
+| 6.2 Guide (16 Ara, x AFK) | oyuncu 4 sn durursa başlar; oyuncu 6 m geride kalınca bekler, 3,5 m'ye gelince devam; 15 m'de bırakır; hedefe 6 m kala biter; etiket "> MEMORY" | `StateMachine/Follow` `guide_after`, `StateMachine/Guide` |
 
 ## C. Performans (2.7)
 - M1'de 1080p'de ASCII açık Forward+ **48 fps**, Mobile renderer **81 fps** (ayrıntı: `.claude/stages/02-shader.md` 2.7).
@@ -50,6 +36,14 @@ işlenir ve bu dosyadan satır silinir.
   Denemek için: `"$GODOT" --path . --rendering-method mobile` (proje ayarı değişmeden).
 
 ## D. y ile konuşulacak
+- **Vuruş efekti Bug/Worm'da yok (2.5):** `HitEffects` (`combat/vfx/hit_effects.gd`: her vuruşta veri kanı + kıvılcım,
+  öldüren vuruşta daha büyüğü) şu an sadece `training_dummy.tscn`'de. Bug/Worm sahnesine çocuk node olarak eklenir:
+  `hurtbox` = Hurtbox, `health` = HealthComponent, `height_offset` ~0. Sahneler y'nin; y ekler ya da x'e izin verir.
+- **Helper'ın yeri (6.2):** `npcs/helper/helper.tscn` Memory'de Bug'ların arasına instance edilir, Inspector'da
+  `starts_trapped` açılır (yanındaki 12 m içindeki düşmanlar ölünce "[E] Free" açılır). Memory y'nin sahnesi.
+- **Guide hedefleri (6.2):** `GuideWaypoint` (`npcs/helper/guide_waypoint.gd`, `Marker3D`) her bölgenin hedef noktasına
+  konmalı (`region_id` = memory/network/storage/core). Bölge sahneleri y'nin; yerleri y seçsin ya da x'e izin versin.
+  Bölge tamiri `Events.region_repaired(region_id)` ile kapanıyor; 7.1 görev bayrakları gelince oraya bağlanır.
 - y'nin `bug_test`/`worm_test` sahneleri ölümde canı kendileri dolduruyor; artık gerek yok (`PlayerLife` yapıyor). Kalsa da
   bozmuyor (oyuncu olduğu yerde kalkıyor).
 - `test_navigation` bir kontrolde kırık ("path goes to the asked target", 18 m sapma), gece değişikliklerinden önce de kırıktı.
