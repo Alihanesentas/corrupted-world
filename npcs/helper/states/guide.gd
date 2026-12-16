@@ -58,7 +58,7 @@ func physics_update(delta: float) -> void:
 	if _waiting or at_goal:
 		if helper.navigation.is_moving():
 			helper.navigation.stop()
-		_face(helper.player.global_position, delta)
+		turn_toward(helper.player.global_position, turn_speed, delta)
 		return
 	_repath_left -= delta
 	if _repath_left > 0.0 and helper.navigation.is_moving():
@@ -103,14 +103,6 @@ func _on_danger_changed(in_danger: bool) -> void:
 func _on_alert_changed(alert: bool) -> void:
 	if alert:
 		request(&"Follow")
-
-
-func _face(point: Vector3, delta: float) -> void:
-	var to := point - helper.global_position
-	if Vector2(to.x, to.z).length() < 0.1:
-		return
-	var yaw := atan2(-to.x, -to.z)
-	helper.rotation.y = lerp_angle(helper.rotation.y, yaw, clampf(turn_speed * delta, 0.0, 1.0))
 
 
 func _flat(a: Vector3, b: Vector3) -> float:

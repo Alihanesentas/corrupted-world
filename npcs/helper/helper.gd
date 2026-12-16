@@ -3,6 +3,12 @@ extends CharacterBody3D
 ## The ally process (6.2): follows the player, guides, hides from danger and helps in fights.
 ## This node only holds the body, the shared numbers and the sensors; its states decide.
 
+## The player freed it (Trapped -> Follow); it is with the player from now on.
+signal joined
+
+## Starts stuck among enemies (Trapped) instead of following: the one placed in Memory.
+@export var starts_trapped: bool = false
+
 @export_group("Follow")
 ## Stays about this far behind the player.
 @export var follow_distance: float = 2.5
@@ -23,6 +29,8 @@ extends CharacterBody3D
 @onready var assist: AssistTracker = $AssistTracker
 ## Shows where it leads the player (Guide).
 @onready var guide_label: Label3D = $GuideLabel
+## The "[E] Free" spot the player uses to free it while Trapped.
+@onready var join_interact: Interactable = $JoinInteract
 
 ## The player it helps. Found once when the scene starts.
 var player: Node3D
@@ -30,6 +38,9 @@ var player: Node3D
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group(&"player") as Node3D
+	# The machine starts one step later (deferred), so this still picks its first state.
+	if starts_trapped:
+		state_machine.initial_state = $StateMachine/Trapped
 
 
 ## Flat distance to the player (height ignored, so ramps do not count).

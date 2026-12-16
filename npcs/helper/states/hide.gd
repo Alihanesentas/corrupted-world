@@ -26,7 +26,7 @@ func enter(_previous: StringName, data: Dictionary) -> void:
 func physics_update(delta: float) -> void:
 	var enemy := helper.threat_sense.nearest_threat()
 	if enemy and helper.navigation.has_arrived():
-		_watch(helper.threat_sense.last_seen_position(enemy), delta)
+		turn_toward(helper.threat_sense.last_seen_position(enemy), watch_turn_speed, delta)
 	if helper.navigation.has_arrived() and not helper.threat_sense.in_danger \
 			and helper.assist.shootable_target():
 		request(&"Assist")
@@ -59,15 +59,6 @@ func _pick_spot() -> void:
 func _on_alert_changed(alert: bool) -> void:
 	if not alert:
 		request(&"Follow")
-
-
-## Turns the body to face a point (it peeks at the enemy, so its eyes keep it in sight).
-func _watch(point: Vector3, delta: float) -> void:
-	var to := point - helper.global_position
-	if Vector2(to.x, to.z).length() < 0.1:
-		return
-	var yaw := atan2(-to.x, -to.z)
-	helper.rotation.y = lerp_angle(helper.rotation.y, yaw, clampf(watch_turn_speed * delta, 0.0, 1.0))
 
 
 func _flat_distance(a: Vector3, b: Vector3) -> float:

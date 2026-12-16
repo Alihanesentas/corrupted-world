@@ -78,6 +78,15 @@ func nearest_distance() -> float:
 	return _flat_distance(_last_seen[enemy]) if enemy else INF
 
 
+## Living enemies inside the sense sphere, seen or not (Trapped: is the area clear?).
+func living_nearby_count() -> int:
+	var count := 0
+	for enemy in _nearby:
+		if is_instance_valid(enemy) and not _is_dead(enemy):
+			count += 1
+	return count
+
+
 ## Where a known enemy was last seen.
 func last_seen_position(enemy: Node3D) -> Vector3:
 	return _last_seen.get(enemy, enemy.global_position)

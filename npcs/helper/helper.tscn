@@ -13,9 +13,14 @@
 [ext_resource type="Script" path="res://npcs/helper/assist/assist_tracker.gd" id="s_assist_tracker"]
 [ext_resource type="Script" path="res://npcs/helper/states/assist.gd" id="s_assist"]
 [ext_resource type="Script" path="res://npcs/helper/states/guide.gd" id="s_guide"]
+[ext_resource type="Script" path="res://npcs/helper/states/trapped.gd" id="s_trapped"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
 
 [sub_resource type="SphereShape3D" id="sight_shape"]
 radius = 12.0
+
+[sub_resource type="SphereShape3D" id="reach_shape"]
+radius = 2.0
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.3
@@ -69,6 +74,20 @@ font_size = 40
 outline_size = 8
 text = "> MEMORY"
 
+[node name="JoinInteract" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("s_interactable")
+enabled = false
+one_shot = true
+action_text = "Free"
+prompt_height = 1.6
+
+[node name="Reach" type="CollisionShape3D" parent="JoinInteract"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("reach_shape")
+
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("s_machine")
 
@@ -83,6 +102,9 @@ script = ExtResource("s_assist")
 
 [node name="Guide" type="Node" parent="StateMachine"]
 script = ExtResource("s_guide")
+
+[node name="Trapped" type="Node" parent="StateMachine"]
+script = ExtResource("s_trapped")
 
 [node name="HelperAnimator" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
 script = ExtResource("s_animator")

@@ -36,6 +36,8 @@ işlenir ve bu dosyadan satır silinir.
   Denemek için: `"$GODOT" --path . --rendering-method mobile` (proje ayarı değişmeden).
 
 ## D. y ile konuşulacak
+- **Helper'ın yeri (6.2):** `npcs/helper/helper.tscn` Memory'de Bug'ların arasına instance edilir, Inspector'da
+  `starts_trapped` açılır (yanındaki 12 m içindeki düşmanlar ölünce "[E] Free" açılır). Memory y'nin sahnesi.
 - **Guide hedefleri (6.2):** `GuideWaypoint` (`npcs/helper/guide_waypoint.gd`, `Marker3D`) her bölgenin hedef noktasına
   konmalı (`region_id` = memory/network/storage/core). Bölge sahneleri y'nin; yerleri y seçsin ya da x'e izin versin.
   Bölge tamiri `Events.region_repaired(region_id)` ile kapanıyor; 7.1 görev bayrakları gelince oraya bağlanır.

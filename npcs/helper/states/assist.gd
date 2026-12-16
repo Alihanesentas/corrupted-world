@@ -26,7 +26,7 @@ func physics_update(delta: float) -> void:
 	if _target == null or not is_instance_valid(_target):
 		_go_back()
 		return
-	_turn_to(helper.assist.aim_point(), delta)
+	turn_toward(helper.assist.aim_point(), aim_turn_speed, delta)
 	_aim_left -= delta
 	if _aim_left > 0.0:
 		return
@@ -49,11 +49,3 @@ func _go_back() -> void:
 func _on_danger_changed(in_danger: bool) -> void:
 	if in_danger:
 		request(&"Hide")
-
-
-func _turn_to(point: Vector3, delta: float) -> void:
-	var to := point - helper.global_position
-	if Vector2(to.x, to.z).length() < 0.1:
-		return
-	var yaw := atan2(-to.x, -to.z)
-	helper.rotation.y = lerp_angle(helper.rotation.y, yaw, clampf(aim_turn_speed * delta, 0.0, 1.0))

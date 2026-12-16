@@ -23,8 +23,13 @@
   > edilince kapanır). Follow'da oyuncu 4 sn durursa (kavga yokken) → `Guide`: oyuncuya en yakın açık işarete yürür,
   > oyuncu 6 m geride kalınca durup ona döner, 3,5 m'ye gelince devam eder; üstünde "> MEMORY" yazar. Oyuncu hedefe
   > varınca, 15 m uzaklaşınca ya da kavga çıkınca Follow; düşman yakınsa Hide. Test: `test_helper_guide.gd` (11 kontrol).
-  > Varsayılan sayılar `docs/pending-decisions.md` B'de. Kalan: Memory'de kurtarma/katılma, işaretlerin haritaya
-  > konması (y), sunum.
+  > Varsayılan sayılar `docs/pending-decisions.md` B'de.
+  > **16 Ara (Claude, x AFK) — kurtarma yapıldı:** Helper'da `starts_trapped` açıksa ilk state `Trapped`: yerinden
+  > kıpırdamaz, en yakın düşmana bakar, üstünde "[ HELP ]" yazar. 0,3 sn'de bir ThreatSense küresinde (12 m) canlı düşman
+  > sayar; sıfırsa y'nin `Interactable`'ı (`JoinInteract`, "[E] Free", tek kullanımlık) açılır. Kullanılınca `joined`
+  > sinyali + Follow. Ortak "hedefe dön" kodu `HelperState.turn_toward`'a taşındı (4 state'te tekrar ediyordu).
+  > Test: `test_helper_trapped.gd` (9 kontrol). **Kalan:** Helper'ı Memory'ye koymak + `GuideWaypoint`'ler (y'nin
+  > sahneleri, bkz. pending-decisions D), sunum (`pres/`).
 - [ ] **6.3** Guide NPC: tutorial akışı, kontrollerin oyunda anlatılması, hedef göstergesi. **M** · R: Kontrol, Level · Sahip: x
 - [ ] **6.4** Bölge sakinleri: tamir öncesi/sonrası görünüm ve diyalog. **S** · Sahip: y
 - [x] **6.5** Etkileşim prompt'u ("E: Konuş"), world-space. **S** · R: UI · Sahip: y
