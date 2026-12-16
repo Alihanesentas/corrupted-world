@@ -330,6 +330,20 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
   `WeaponData` Look grubundan: `ascii_icon`, `ascii_art`, `ascii_style` (eldeki modelin `AsciiTag`'iyle aynı dosya),
   `preview_model`.
 
+## Vuruş ve öldürme efektleri (x, 16 Ara 2026)
+- `CombatChaos` (`combat/vfx/combat_chaos.gd`, `game.tscn`'de tek node, `camera_rig`): `Events.hit_landed` ve
+  `takedown_impact` dinler, düşman sahnelerine node eklemeye gerek yok. Düşman vuruşu: kan (`HitBurst`), model beyaz
+  parlar ve ezilir (`HitFlash`). Öldürme: model gizlenir, `GlyphShatter` parçaları, `DataExplosion`. Oyuncu vuruşu:
+  model kırmızı parlar, az kan. Model/ölçü/renk düşmanın `TakedownTarget`'ından (`visual`, `body_size`, `body_color`).
+  Kendi `HitEffects`'i olan gövde (manken) sadece parlar.
+- `HitFlash` (`combat/vfx/hit_flash.gd`, statik): `flash(model, renk, sn)` (mesh'lere ortak `material_overlay`),
+  `squash(model, oran, sn)`.
+- `DataExplosion` (`combat/vfx/data_explosion.gd`): flaş, ışık, `Shockwave`, kıvılcım; 0,12 sn açık küre `Hitbox`
+  (layer 5 player_hitbox, `damage` 12) düşmanlara normal Hurtbox yoluyla vurur, ölen düşman da patlar (zincir).
+  physics_prop (9) gövdelerini fırlatır.
+- `ScreenFlash` (HUD): takedown darbeleri + `player_damaged` (kaybedilen cana göre) + can `low_share` (%30) altındayken
+  kalp atışı döngüsü (`player_health_changed`).
+
 ## HUD ve arayüz (8.2)
 - Ortak tema: `ui/theme/terminal_theme.tres` (JetBrains Mono, ligatür kapalı, yeşil terminal renkleri). Envanter, HUD ve
   menüler bunu kullanır; renk/boyut değişikliği tek yerden.
