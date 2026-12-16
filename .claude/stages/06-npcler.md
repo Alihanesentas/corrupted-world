@@ -29,7 +29,7 @@
   > sayar; sıfırsa y'nin `Interactable`'ı (`JoinInteract`, "[E] Free", tek kullanımlık) açılır. Kullanılınca `joined`
   > sinyali + Follow. Ortak "hedefe dön" kodu `HelperState.turn_toward`'a taşındı (4 state'te tekrar ediyordu).
   > Test: `test_helper_trapped.gd` (9 kontrol). **Kalan:** Helper'ı Memory'ye koymak + `GuideWaypoint`'ler (y'nin
-  > sahneleri, bkz. pending-decisions D), sunum (`pres/`).
+  > sahneleri, bkz. pending-decisions D). Sunum: `pres/18-helper/`. **Kutu x oyunda deneyince işaretlenir.**
 - [ ] **6.3** Guide NPC: tutorial akışı, kontrollerin oyunda anlatılması, hedef göstergesi. **M** · R: Kontrol, Level · Sahip: x
 - [ ] **6.4** Bölge sakinleri: tamir öncesi/sonrası görünüm ve diyalog. **S** · Sahip: y
 - [x] **6.5** Etkileşim prompt'u ("E: Konuş"), world-space. **S** · R: UI · Sahip: y
