@@ -21,7 +21,7 @@ world/           world.tscn, regions/ (one scene per region + corridors, greybox
 ui/              hud/, menus/, world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1)
 intro/           intro.tscn
-audio/           music_director.gd, music_mix.gd, music.tscn (Music autoload), music/ (üretilmiş OGG), sfx/; bus düzeni: default_bus_layout.tres
+audio/           music_director.gd, music_mix.gd, music_heat.gd, engaged_enemies.gd, music.tscn (Music autoload), sfx_director.gd (Sfx autoload) + player_sounds.gd, enemy_sounds.gd, ambience.gd, music/ ve sfx/ (üretilmiş OGG); bus düzeni: default_bus_layout.tres
 assets/          models/, textures/, fonts/, CREDITS.md
 pres/            sunum dosyaları (bkz. CLAUDE.md)
 docs/            tasarım dokümanları
@@ -75,6 +75,7 @@ signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife ya
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
 - `Music` (`audio/music.tscn`, `audio/music_director.gd`, x 17 Ara 2026, 10.2): uyarlanır techno. Bkz. "Müzik ve ses bus'ları".
+- `Sfx` (`audio/sfx_director.gd`, x 17 Ara 2026, 4.10/5.9/10.3): ses efektleri ve ortam sesi. Bkz. "Ses efektleri".
 
 ## Physics layer'ları
 | # | İsim | Kim |
@@ -365,22 +366,52 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   klipler `ModelVisuals.looping_animations`'ta.
 
 ## Müzik ve ses bus'ları (10.1, 10.2; x, 17 Ara 2026)
-- Bus'lar (`default_bus_layout.tres`): `Master`, `Music` (-3 dB, efekt 0 = `AudioEffectLowPassFilter`, normalde kapalı),
+- Bus'lar (`default_bus_layout.tres`): `Master`, `Music` (-9 dB, 17 Ara'da 6 dB kısıldı, efekt 0 = `AudioEffectLowPassFilter`, normalde kapalı),
   `SFX`. Ses efektleri `SFX` bus'ına, müzik `Music`'e. Menü ve pause'da `volume` (Master) ve `music` (Music)
   kaydırıcıları (`VolumeSlider.bus_name`).
 - Müzik dosyaları kendi synth'imizle üretilir: `tools/make_music.gd` (+ `tools/music/synth.gd`), 128 BPM, A minör,
   8 ölçü = 15 sn döngü. Katmanlar `audio/music/music_<ad>.ogg`: `pad`, `perc`, `kick`, `bass`, `lead`, `danger` (aynı
   uzunluk, birlikte çalar), `menu` (ayrı döngü), `sting` (tek sefer "drop"). Yeniden üretmek:
   `"$GODOT" --headless --path . --script tools/make_music.gd -- <wav_klasörü> <ffmpeg>` sonra `--import`.
-- `Music` autoload: altı katman tek `AudioStreamSynchronized`'da baştan çalar, kaymaz; sadece ses seviyeleri değişir
-  (gerçek zamanla, slow-mo etkilemez). Kural `MusicMix` (`audio/music_mix.gd`, Resource): faz + `heat` + düşük can +
-  ölüm → katman başına 0-1. `heat`: her `hit_landed` +0,12, öldüren +0,3, takedown en az 0,8, son vuruştan 4 sn sonra
-  saniyede 0,12 düşer. Katman eşikleri (heat): perc 0,02-0,15, kick 0,1-0,3, bass 0,3-0,55, lead 0,6-0,85.
-  Can %30 altı: `danger` + pad yarıya + low-pass 2500 Hz. Pause: ses x0,4 + low-pass 700 Hz. Ölü: x0,15.
+- `Music` autoload: sekiz katman (`pad`, `perc`, `kick`, `bass`, `lead`, `danger`, `swell` = crescendo yükselişi,
+  `puzzle` = sakin çanlar) tek `AudioStreamSynchronized`'da baştan çalar, kaymaz; sadece ses seviyeleri değişir (gerçek
+  zamanla, slow-mo etkilemez). Kural `MusicMix` (`audio/music_mix.gd`, Resource): faz + heat + swell + puzzle + düşük can +
+  ölüm → katman başına 0-1. Katman eşikleri (heat): perc 0,02-0,15, kick 0,1-0,3, bass 0,3-0,55, lead 0,6-0,85.
+  Crescendo: oyun katmanları sakinken x0,7 (`calm_gain`), heat 1'de tam; `Music` bus low-pass'ı sakinken 4500 Hz, heat ile
+  20 kHz'e açılır.
+- Heat (`MusicHeat`, `audio/music_heat.gd`, Resource): `goal` vuruşla +0,12, öldürmeyle +0,3, takedown en az 0,8, son
+  vuruştan 4 sn sonra saniyede 0,12 düşer; duyulan `value` hedefe saniyede 0,3 hızla tırmanır (~3 sn crescendo), 0,6 ile
+  iner. Tırmanırken `swell` katmanı çalar (`(goal - value) * 3`). Düşman sayısı tabanı: `EngagedEnemies`
+  (`audio/engaged_enemies.gd`, Music'in çocuğu) oyuncuyu fark etmiş (`Perception.target_spotted` … `target_lost`) ya da
+  dövüş durumundaki (`Chase`, `Attack`, `Hit`, `Alerted`, `Surround`, `Retreat`) yaşayan düşmanları sayar (her düşman
+  `node_added` ile bir kez bağlanır, kare kare tarama yok); `floor_by_count` 1 → 0,25, 3 → 0,55, 6+ → 0,95.
+- Bulmaca/konuşma: `Events.dialogue_started` … `dialogue_finished` ya da `Music.set_puzzle(true/false)` (iç içe sayılır)
+  açıkken ve oyuncuyla dövüşen düşman yokken `puzzle` katmanı çalar, dövüş katmanları x0,12'ye iner. Dövüş kazanır.
+- Can %30 altı: `danger` + pad yarıya + low-pass 2500 Hz. Pause: ses x0,4 + low-pass 700 Hz. Ölü: x0,15.
   MENU/INTRO: sadece `menu`. GAME_OVER: pad 0,4. VICTORY: pad + lead + perc. Takedown öldürmesi: `sting` + heat 1.
-  Boss (9.3) için `Music.set_boss(true/false)`: açıkken heat tam. MENU fazı heat/boss/ölüm durumunu sıfırlar.
+  Boss (9.3) için `Music.set_boss(true/false)`: açıkken heat tam. MENU fazı heat/boss/ölüm/konuşma durumunu sıfırlar.
+  `Music.duck(db, sn)`: büyük anlarda (Sfx: öldürme, patlama) karışımı kısa süre kısar.
 - Headless'ta (testler, check.sh) çalma başlatılmaz (dummy sürücü playback'leri bırakmıyor, çıkışta leak), mantık çalışır.
   Test: `tools/tests/test_music.gd`.
+
+## Ses efektleri (4.10, 5.9, 10.3; x, 17 Ara 2026)
+- Dosyalar kendi synth'imizle: `tools/make_sfx.gd` (+ `tools/music/sfx_voices.gd`), `audio/sfx/<ad>.ogg` ya da varyantlı
+  `<ad>_1`, `<ad>_2`… (ffmpeg'in yerleşik Vorbis'i sadece stereo yazar). Yeniden üretmek:
+  `"$GODOT" --headless --path . --script tools/make_sfx.gd -- <wav_klasörü> <ffmpeg>` sonra `--import`.
+- `Sfx` autoload (`audio/sfx_director.gd`): `play(ad, konum_ya_da_null, db) -> bool` rastgele varyant, ±%8 pitch, `SFX`
+  bus; 2D havuz (8) oyuncu sesleri, 3D havuz (24) dünyadaki sesler; aynı sesten en çok `max_voices` (3) aynı anda.
+  `played(ad, konum)` sinyali (testler). Events'ten: düşmana `hit_landed` → `hit` (+ öldürürse `kill`), oyuncuya →
+  `hurt`; `takedown_impact` → `slash` (+ son darbede `kill`); `explosion_happened` (varsa, PR #64) → `boom`. Öldürme ve
+  patlamada `Music.duck(5 dB, 0,35 sn)`.
+- Yardımcılar (Sfx'in çocukları, sahnelere dokunmaz, `node_added` ile bağlanır):
+  `PlayerSounds` (`audio/player_sounds.gd`): `PlayerCombat.attack_started` → `swing_light` / `swing_heavy` (knockback ≥ 5
+  ya da combo sonu) / `lash` (kablo); `Dodge` durumu → `dodge`; adımlar 0,05 sn'lik Timer ile (1,6 m'de bir `step`).
+  `EnemySounds` (`audio/enemy_sounds.gd`): her düşmana çalışırken `IdleVoice` (AudioStreamPlayer3D, `bug_chitter` /
+  `worm_hiss`, -16 dB, 16 m); `target_spotted` → `<tür>_alert`, `Attack` → `<tür>_bite`, `Hit` → `<tür>_hurt`, ölüm →
+  `<tür>_death`. Tür sınıf adından (Bug → bug, Worm → worm), bilinmeyen tür `bug` seslerini kullanır.
+  `Ambience` (`audio/ambience.gd`): oyuncu sahneye girince `World/Navigation` altındaki bölgelerin merkezini (Markers
+  ortalaması) bir kez okur; 0,5 sn'lik Timer en yakın bölgenin `amb_<bölge>` döngüsüne 2 sn çapraz geçer (-20 dB).
+- Test: `tools/tests/test_sfx.gd`.
 
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,

@@ -18,4 +18,5 @@ Every third-party or generated asset gets a row. Required by the rubric (README 
 | Greybox level (hub, corridors, Memory, Network, Storage, Core) and greybox_floor material | own/generated | CC0 | `world/world.tscn`, `world/regions/` | CSG block-out of the whole map |
 | JetBrains Mono Regular | The JetBrains Mono Project Authors | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | https://github.com/JetBrains/JetBrainsMono | ASCII glyph atlas, UI text |
 | glyph_atlas.png | own/generated | CC0 | `tools/make_glyph_atlas.gd` | ASCII shader glyphs, one row per set, sorted by measured ink |
-| Music stems (pad, perc, kick, bass, lead, danger, menu, sting) | own/generated | CC0 | `tools/make_music.gd`, `tools/music/synth.gd` | Adaptive techno (`audio/music/`), played by the `Music` autoload |
+| Music stems (pad, perc, kick, bass, lead, danger, swell, puzzle, menu, sting) | own/generated | CC0 | `tools/make_music.gd`, `tools/music/synth.gd` | Adaptive techno (`audio/music/`), played by the `Music` autoload |
+| Sound effects and region ambience (`audio/sfx/`: swings, hits, kills, booms, hurt, steps, Bug/Worm calls, region drones) | own/generated | CC0 | `tools/make_sfx.gd`, `tools/music/sfx_voices.gd` | Played by the `Sfx` autoload |

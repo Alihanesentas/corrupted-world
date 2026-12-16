@@ -82,4 +82,7 @@
   > **Varsayılanlar, x'e sorulacak:** bekleme 2,5 sn; checkpoint dokununca can doldursun mu (`heal_on_touch`, şu an kapalı);
   > düşmanlar oyuncu ölünce sıfırlansın mı (şu an olduğu gibi kalıyor); ceza var mı (XP kaybı yok). **"Kayıt noktası" (save)**
   > ayrı iş: kaydetme sistemi yok, 7.x/8.x ile konuşulmalı; checkpoint şimdilik sadece sahne içi.
-- [ ] **4.10** Oyuncu sesleri: adım, kablo, dodge, hasar. **S** · R: Ses · Sahip: x
+- [x] **4.10** Oyuncu sesleri: adım, kablo, dodge, hasar. **S** · R: Ses · Sahip: x
+  > 17 Ara 2026 (x, branch `x/adaptive-music`): kendi synth'imizle üretilmiş sesler (`tools/make_sfx.gd`), `Sfx` autoload
+  > (`audio/sfx_director.gd`) + `PlayerSounds`: hafif/ağır vuruş savurması, kablo kırbacı, dodge, adımlar, vuruş/öldürme
+  > çarpması, oyuncu hasarı (glitch), takedown kesikleri, patlama. Oyuncu sahnesine dokunulmadı (`node_added`).

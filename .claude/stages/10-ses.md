@@ -10,4 +10,11 @@
   > keşifte pad + hafif hat, vuruşlar "heat" biriktirir ve kick → bass → lead sırayla girer, can %30 altında danger +
   > boğuk ses, pause'da kısık + boğuk, takedown öldürmesinde drop sting. Boss için `Music.set_boss()` (PR #65 bağlar).
   > Ayrıntı: architecture.md "Müzik ve ses bus'ları". Test: `tools/tests/test_music.gd`.
-- [ ] **10.3** Bölge ambiyansları (3D konumsal). **S** · R: Ses · Sahip: y
+  > 17 Ara 2026 (x'in geri bildirimi): müzik 6 dB kısıldı; crescendo (heat yavaş tırmanır, `swell` yükselişi, low-pass
+  > heat ile açılır, sakinken katmanlar %70); oyuncuyu fark eden düşman sayısı heat tabanı verir (`EngagedEnemies`);
+  > konuşma/bulmaca için sakin `puzzle` katmanı (`Events.dialogue_*`, `Music.set_puzzle()`), dövüş kazanır.
+- [x] **10.3** Bölge ambiyansları (3D konumsal). **S** · R: Ses · Sahip: x
+  > 17 Ara 2026 (x, y'den devraldı): bölge başına kendi synth'imizle üretilmiş drone döngüsü (`amb_hub`, `amb_memory`,
+  > `amb_network`, `amb_storage`, `amb_core`, `amb_quarantine`; DeadLink → network, RecycleBin → storage). `Sfx`
+  > autoload'un `Ambience` yardımcısı oyuncunun en yakın bölgesine 2 sn çapraz geçer. 3D konumsal değil, bölgeye bağlı
+  > yatak sesi (ASCII görünümde yeterli). Test: `tools/tests/test_sfx.gd`.
