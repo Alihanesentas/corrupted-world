@@ -57,6 +57,7 @@ func _run() -> void:
 	root.add_child(floor_body)
 	var chaos = load("res://combat/vfx/combat_chaos.gd").new()
 	chaos.explode_delay = 0.0
+	chaos.squash_time = 2.0  # headless frames race the real-time tween; slow it so it is seen
 	root.add_child(chaos)
 
 	var bug = _bug(Vector3(0, 0, 0))
@@ -75,8 +76,14 @@ func _run() -> void:
 	var overlay: StandardMaterial3D = model.get_meta(&"hit_flash_overlay", null)
 	_check("a hit puts a glow on the model", overlay != null and overlay.albedo_color.a > 0.5)
 	_check("a hit sprays blood", _count("res://combat/vfx/hit_burst.gd") == 1)
-	await _frames(3)
-	_check("a hit squashes the model", model.scale.y < model.get_meta(&"hit_flash_scale").y)
+	# Real-time tween and a frame may hitch: watch the lowest height over its whole run.
+	var home_y: float = model.get_meta(&"hit_flash_scale").y
+	var lowest := home_y
+	var squash_end := Time.get_ticks_msec() + 300
+	while Time.get_ticks_msec() < squash_end:
+		lowest = minf(lowest, model.scale.y)
+		await process_frame
+	_check("a hit squashes the model (%.2f -> %.2f)" % [home_y, lowest], lowest < home_y * 0.95)
 	await _frames(20)
 	_check("the glow fades", overlay.albedo_color.a < 0.1)
 
