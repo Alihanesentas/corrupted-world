@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="p_ascii"]
 [ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
 [ext_resource type="Script" path="res://components/noise_emitter.gd" id="s_noise"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="p_hud"]
 
 [node name="BugTest" type="Node3D"]
 script = ExtResource("s_test")
@@ -61,13 +62,19 @@ size = Vector3(0.5, 2.5, 4)
 [node name="Info" type="CanvasLayer" parent="."]
 
 [node name="Status" type="Label" parent="Info"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = 8.0
+offset_top = -58.0
 offset_right = 900.0
-offset_bottom = 58.0
+offset_bottom = -8.0
+grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 
 [node name="StatusTimer" type="Timer" parent="Info"]
 wait_time = 0.5
 autostart = true
+
+[node name="Hud" parent="." instance=ExtResource("p_hud")]

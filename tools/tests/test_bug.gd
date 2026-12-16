@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless test for the Bug (5.4) on the real map with a stand-in player (body, Hurtbox,
 ## HealthComponent): patrol, a sound, sight and chase, the bite, losing the player, no path
 ## and a blocked corridor, a seen but unreachable player and the path opening, being hit and
-## killed, and walking up and down two ramps. Each part stays well under 60 s.
+## killed, a takedown (4.14) and its missed window, and walking up and down two ramps. Each part stays well under 60 s.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_bug.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -10,7 +10,7 @@ extends SceneTree
 const WORLD := preload("res://world/world.tscn")
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 34
+const EXPECTED_CHECKS := 45
 ## Walking parts run four times faster than real time. Bites and hits run at 1: their
 ## hitbox is open for 0.15 s, which would be only one or two physics frames at 4x.
 const FAST := 4.0
@@ -57,6 +57,7 @@ func _run() -> void:
 	await _test_no_path_and_stuck()
 	await _test_unreachable_then_open()
 	await _test_hit_and_death()
+	await _test_takedown()
 	await _test_ramps()
 
 	Engine.time_scale = 1.0
@@ -104,8 +105,12 @@ func _make_player() -> void:
 
 ## A Bug at pos looking along yaw, walking the given points. Returned dictionary: bug,
 ## states (names in order), stuck and no_path counts, markers (freed with the bug).
-func _make_bug(pos: Vector3, points: Array[Vector3], yaw: float = 0.0) -> Dictionary:
+## takedown false: its TakedownTarget never opens (threshold 0), so the other parts keep
+## their own HP steps and game speed; only _test_takedown turns it on.
+func _make_bug(pos: Vector3, points: Array[Vector3], yaw: float = 0.0, takedown: bool = false) -> Dictionary:
 	var bug: CharacterBody3D = bug_scene.instantiate()
+	if not takedown:
+		bug.get_node("TakedownTarget").threshold = 0.0
 	var markers: Array[Node3D] = []
 	for p in points:
 		var m := Marker3D.new()
@@ -348,6 +353,62 @@ func _test_hit_and_death() -> void:
 	events.enemy_killed.disconnect(on_kill)
 	hitbox.free()
 	_free_bug(e)
+
+
+## Takedown (4.14): the TakedownTarget is wired to this Bug, a hit under 25 % freezes it,
+## the finish kills it the usual way (died -> Dead -> enemy_killed) and it leaves the scene.
+## A missed window lets the AI run again and does not come back this life.
+func _test_takedown() -> void:
+	Engine.time_scale = 1.0
+	var e := await _make_bug(Vector3(0, 0, 0), [], 0.0, true)
+	var bug: CharacterBody3D = e.bug
+	var target: Node3D = bug.get_node("TakedownTarget")
+	var frozen := _ai_nodes(bug)
+	_check("TakedownTarget wired: HP, model, 4 AI nodes, 25 %",
+		target.health == bug.health and target.visual == bug.model and target.freeze_nodes == frozen
+		and is_equal_approx(target.threshold, 0.25))
+	var died := [0]
+	bug.health.died.connect(func() -> void: died[0] += 1)
+	var kills: Array = []
+	var on_kill := func(id: StringName, _xp: int, _p: Vector3) -> void: kills.append(id)
+	events.enemy_killed.connect(on_kill)
+
+	bug.health.take_damage(40)  # 50 -> 10 HP (20 %)
+	_check("10/50 HP: takedown window open", target.is_open())
+	_check("AI, walking, animation and senses frozen",
+		frozen.all(func(n: Node) -> bool: return n.process_mode == Node.PROCESS_MODE_DISABLED))
+	var at := bug.global_position
+	await _frames(20)
+	_check("stands still while staggered (%.2f m)" % _flat(bug.global_position, at), _flat(bug.global_position, at) < 0.05)
+	_check("begin() locks it", target.begin())
+	target.finish(1.0, bug.global_position + Vector3(0, 0, -1))
+	await _frames(2)
+	_check("finish: died once, Dead, model hidden", died[0] == 1 and _state(e) == &"Dead" and not bug.model.visible)
+	_check("enemy_killed once: %s" % str(kills), kills == [&"bug"])
+	_check("game speed back to normal (%.2f)" % Engine.time_scale, is_equal_approx(Engine.time_scale, 1.0))
+	await _frames(ceili((bug.remove_delay + 0.2) * Engine.physics_ticks_per_second))
+	_check("the Bug left the scene", not is_instance_valid(bug))
+	events.enemy_killed.disconnect(on_kill)
+	_free_bug(e)
+
+	e = await _make_bug(Vector3(0, 0, 0), [], 0.0, true)
+	bug = e.bug
+	target = bug.get_node("TakedownTarget")
+	frozen = _ai_nodes(bug)
+	bug.health.take_damage(40)
+	var end := Time.get_ticks_msec() + int((target.window + 0.3) * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await physics_frame
+	_check("missed window: closed, AI nodes run again",
+		not target.is_open() and frozen.all(func(n: Node) -> bool: return n.process_mode != Node.PROCESS_MODE_DISABLED))
+	bug.health.take_damage(1)
+	_check("no second window this life", not target.is_open() and bug.health.current_hp == 9)
+	_free_bug(e)
+
+
+## The nodes a takedown must stop, in the order bug.tscn lists them.
+func _ai_nodes(bug: CharacterBody3D) -> Array[Node]:
+	return [bug.state_machine, bug.navigation, bug.get_node("EnemyAnimator"), bug.perception]
 
 
 ## One player swing: the hitbox is on for a few frames, then off again.
