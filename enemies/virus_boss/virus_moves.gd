@@ -1,0 +1,40 @@
+class_name VirusMoves
+extends Resource
+## Timing and strength of the Virus boss's special moves (9.3). Every move has a wind-up
+## (the telegraph: the model swells, the player's cue to react) and a recovery (the
+## player's window to hit back). The melee swing itself lives in virus_data.tres.
+
+@export_group("Summon")
+@export var summon_windup: float = 1.0
+@export var summon_recover: float = 0.6
+
+@export_group("Glitch")
+@export var glitch_windup: float = 0.7
+@export var glitch_recover: float = 0.5
+
+@export_group("Repulse")
+## Pulse around the boss against close-range weapons (blade, hammer).
+@export var repulse_windup: float = 0.8
+@export var repulse_recover: float = 0.6
+@export var repulse_damage: int = 16
+@export var repulse_knockback: float = 14.0
+
+@export_group("Lunge")
+## Dash at the player against long-range weapons (cable, hook).
+@export var lunge_windup: float = 0.6
+@export var lunge_distance: float = 9.0
+@export var lunge_time: float = 0.35
+@export var lunge_recover: float = 0.7
+@export var lunge_damage: int = 22
+@export var lunge_knockback: float = 9.0
+
+@export_group("Phase shift")
+## Seconds the boss is untouchable while it changes phase; ends with a push.
+@export var shift_time: float = 1.6
+@export var shift_damage: int = 8
+@export var shift_knockback: float = 16.0
+
+@export_group("Telegraph")
+## How much the model swells during a wind-up.
+@export var telegraph_scale: float = 1.12
+@export var pulse_time: float = 0.15

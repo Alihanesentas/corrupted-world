@@ -11,7 +11,7 @@ const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const CORE := "Navigation/Core"
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 16
+const EXPECTED_CHECKS := 29
 
 ## Loaded at run time: compiling them with this script would happen before the Events
 ## autoload exists (same as test_bug.gd).
@@ -49,6 +49,9 @@ func _run() -> void:
 	_test_phase_math()
 	await _test_dormant_chase_swing()
 	await _test_phases_reset_and_death()
+	await _test_summon()
+	await _test_glitch_zones()
+	await _test_counter_moves()
 
 	Engine.time_scale = 1.0
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
@@ -103,6 +106,12 @@ func _test_phases_reset_and_death() -> void:
 	var max_hp: int = boss.health.max_hp
 	boss.health.take_damage(int(max_hp * 0.4))
 	_check("phase 2 below 66 %", boss.phases.phase == 2)
+	_check("a phase change plays Shift", boss.state_machine.get_current_name() == &"Shift")
+	var hp_in_shift: int = boss.health.current_hp
+	boss.health.take_damage(50)
+	_check("no damage during Shift", boss.health.current_hp == hp_in_shift)
+	# Real time: the i-frames count real milliseconds (HealthComponent).
+	await _frames_until(func() -> bool: return boss.state_machine.get_current_name() != &"Shift", 400)
 	boss.health.take_damage(int(max_hp * 0.3))
 	_check("phase 3 below 33 %", boss.phases.phase == 3 and changed == [2, 3])
 	boss.global_position = home + Vector3(3, 0, 0)
@@ -123,6 +132,72 @@ func _test_phases_reset_and_death() -> void:
 	boss.reset_fight()
 	_check("a dead boss is not reset", boss.state_machine.get_current_name() == &"Dead")
 	_free(e)
+
+
+func _test_summon() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	player.global_position = _core_pos(Vector3(0, 0, -6))
+	boss.tactics.cooldowns[&"Summon"] = 0.0
+	boss.start_fight()
+	await _frames(3)
+	_check("phase 1 opens with Summon when it is ready", e.states.has(&"Summon"))
+	await _frames_until(func() -> bool: return boss.spawner.alive_minions() > 0, 200)
+	_check("two Bugs called into the arena", boss.spawner.alive_minions() == 2)
+	boss.reset_fight()
+	await _frames(2)
+	_check("a reset removes the Bugs", boss.spawner.alive_minions() == 0)
+	_free(e)
+
+
+func _test_glitch_zones() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	player.global_position = _core_pos(Vector3(0, 0, -6))
+	boss.start_fight()
+	boss.health.take_damage(int(boss.health.max_hp * 0.4))  # phase 2
+	await _frames_until(func() -> bool: return boss.spawner.zones.size() > 0, 400)
+	_check("phase 2: Shift then Glitch", e.states.has(&"Shift") and e.states.has(&"Glitch"))
+	_check("three zones on the floor", boss.spawner.zones.size() == 3)
+	var first: Node3D = boss.spawner.zones[0]
+	_check("the first zone lands on the player", first.global_position.distance_to(player.global_position) < 1.0)
+	boss.state_machine.transition_to(&"Dormant")  # hold the boss still, only the zones act
+	var hp: int = player_health.current_hp
+	await _frames_until(func() -> bool: return player_health.current_hp < hp, 200)
+	_check("standing in an active zone hurts", player_health.current_hp < hp)
+	await _frames_until(func() -> bool: return boss.spawner.zones.is_empty(), 400)
+	_check("zones free themselves after a while", boss.spawner.zones.is_empty())
+	_free(e)
+	player_health.reset()
+
+
+func _test_counter_moves() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	boss.tactics.counter_chance = PackedFloat32Array([1.0, 1.0, 1.0])
+	for i in 6:
+		boss.habits.note_weapon(&"data_cable")
+	player.global_position = boss.global_position + Vector3(0, 0, -8)
+	var start: Vector3 = boss.global_position
+	var hp: int = player_health.current_hp
+	boss.start_fight()
+	await _frames_until(func() -> bool: return e.states.has(&"Lunge"), 30)
+	_check("learned CABLE at 8 m: Lunge", e.states.has(&"Lunge"))
+	await _frames_until(func() -> bool: return player_health.current_hp < hp, 120)
+	_check("the lunge crossed the gap and hit", player_health.current_hp < hp
+		and boss.global_position.distance_to(start) > 4.0)
+	boss.reset_fight()
+	player_health.reset()
+	await _frames(40)  # the player's i-frames
+	for i in 6:
+		boss.habits.note_weapon(&"kill_blade")
+	player.global_position = boss.global_position + Vector3(0, 0, -3)
+	hp = player_health.current_hp
+	boss.start_fight()
+	await _frames_until(func() -> bool: return player_health.current_hp < hp, 120)
+	_check("learned BLADE up close: Repulse hits", e.states.has(&"Repulse") and player_health.current_hp < hp)
+	_free(e)
+	player_health.reset()
 
 
 ## A boss on the Core's BossSpawn. Returned dictionary: boss, states (names in order).

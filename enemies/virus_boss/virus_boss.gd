@@ -1,16 +1,25 @@
 class_name VirusBoss
 extends CharacterBody3D
-## The Virus, the final boss (9.3). This script only wires the parts together and holds the
-## tuning values. Decisions live in the states (enemies/virus_boss/states/), the fight phase
-## in VirusPhases. The arena (9.4) starts and resets the fight and plays the ending.
+## The Virus, the final boss (9.3). This script only wires the parts together; decisions live
+## elsewhere so each can be shown on its own in the demo:
+##   states/          what the boss is doing now (flat StateMachine, x 5a)
+##   VirusPhases      which fight phase (66 % / 33 % HP, x 2a)
+##   VirusHabits      what it learned about the player (weapon, dodge side, x 1a)
+##   VirusTactics     what to do next from phase + habits + distance
+##   VirusSpawner     the Bugs and glitch zones it puts into the arena
+## The arena (9.4) starts and resets the fight and plays the ending.
 
 ## The arena said go (start_fight). Dormant listens for it.
 signal fight_started
 ## HP reached zero. The arena plays the final sequence and sends Events.boss_defeated.
 signal defeated
+## A strike starts (EnemyAnimator plays the Attack clip on it: attack_signal).
+signal strike_started
 
 ## HP, speeds, the melee swing and senses: enemies/virus_boss/virus_data.tres.
 @export var data: EnemyData
+## Special moves' timings and strength: enemies/virus_boss/virus_moves.tres.
+@export var moves: VirusMoves
 ## Starts the fight on its own as soon as the scene runs (test scenes without an arena).
 @export var start_awake: bool = false
 
@@ -25,11 +34,15 @@ signal defeated
 @onready var perception: Perception = $Perception
 @onready var navigation: EnemyNavigation = $EnemyNavigation
 @onready var health: HealthComponent = $HealthComponent
-@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var hurtbox: VirusHurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $AttackHitbox
 @onready var hitbox_shape: CollisionShape3D = $AttackHitbox/CollisionShape3D
+@onready var pulse_hitbox: Hitbox = $PulseHitbox
 @onready var state_machine: StateMachine = $StateMachine
 @onready var phases: VirusPhases = $VirusPhases
+@onready var habits: VirusHabits = $VirusHabits
+@onready var tactics: VirusTactics = $VirusTactics
+@onready var spawner: VirusSpawner = $VirusSpawner
 @onready var model: Node3D = $VirusBossModel
 
 ## Where the boss waits before the fight and goes back to on a reset.
@@ -37,6 +50,7 @@ var home: Transform3D
 var fight_active: bool = false
 ## Seconds until the next melee swing may start (game time).
 var attack_cooldown_left: float = 0.0
+var _telegraph: Tween
 
 
 func _ready() -> void:
@@ -46,7 +60,9 @@ func _ready() -> void:
 		health.current_hp = health.max_hp
 		_fit_hitbox(data.attack)
 	hitbox.set_active(false)
+	pulse_hitbox.set_active(false)
 	health.died.connect(_on_died)
+	phases.phase_changed.connect(_on_phase_changed)
 	if start_awake:
 		start_fight.call_deferred()
 
@@ -60,10 +76,13 @@ func start_fight() -> void:
 	if fight_active or health.is_dead():
 		return
 	fight_active = true
+	var t := target()
+	if t != null:
+		habits.watch_player(t)
 	fight_started.emit()
 
 
-## The player died: back to the start spot with full HP, phase 1, waiting (x: 7a).
+## The player died: back to the start spot with full HP, phase 1, nothing learned (x 7a).
 func reset_fight() -> void:
 	if health.is_dead():
 		return
@@ -72,6 +91,9 @@ func reset_fight() -> void:
 	velocity = Vector3.ZERO
 	health.reset()
 	phases.reset()
+	habits.reset()
+	tactics.reset()
+	spawner.clear()
 	attack_cooldown_left = 0.0
 	state_machine.transition_to(&"Dormant")
 
@@ -102,6 +124,34 @@ func face(point: Vector3, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), clampf(face_speed * delta, 0.0, 1.0))
 
 
+## Wind-up cue: the model swells over `seconds` and snaps back.
+func telegraph(seconds: float) -> void:
+	if _telegraph != null:
+		_telegraph.kill()
+	model.scale = Vector3.ONE
+	_telegraph = create_tween()
+	_telegraph.tween_property(model, "scale", Vector3.ONE * moves.telegraph_scale, maxf(seconds, 0.05))
+	_telegraph.tween_property(model, "scale", Vector3.ONE, 0.12)
+
+
+## A short pulse all around the boss (Repulse, phase shift).
+func pulse(damage: int, knockback: float) -> void:
+	pulse_hitbox.damage = damage
+	pulse_hitbox.knockback = knockback
+	pulse_hitbox.set_active(true)
+	get_tree().create_timer(moves.pulse_time, false, true).timeout.connect(pulse_hitbox.set_active.bind(false))
+
+
+## Lunge borrows the swing hitbox with its own damage; restore_swing puts it back.
+func set_swing(damage: int, knockback: float) -> void:
+	hitbox.damage = damage
+	hitbox.knockback = knockback
+
+
+func restore_swing() -> void:
+	_fit_hitbox(melee_attack())
+
+
 ## The swing box runs from the body's front (-Z) out to the attack's reach.
 func _fit_hitbox(attack: AttackData) -> void:
 	if attack == null:
@@ -110,12 +160,21 @@ func _fit_hitbox(attack: AttackData) -> void:
 	hitbox.knockback = attack.knockback
 	hitbox.hit_stop = attack.hit_stop
 	hitbox.shake = attack.shake
-	var box := hitbox_shape.shape.duplicate() as BoxShape3D
-	hitbox_shape.shape = box
+	var box := hitbox_shape.shape as BoxShape3D
+	if not box.resource_local_to_scene:
+		box = box.duplicate()
+		box.resource_local_to_scene = true
+		hitbox_shape.shape = box
 	box.size = Vector3(attack.width, box.size.y, attack.reach)
 	hitbox_shape.position.z = -attack.reach * 0.5
 
 
+func _on_phase_changed(_phase: int) -> void:
+	if fight_active and not health.is_dead():
+		state_machine.transition_to(&"Shift")
+
+
 func _on_died() -> void:
 	fight_active = false
+	spawner.clear()
 	state_machine.transition_to(&"Dead")

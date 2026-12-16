@@ -1,7 +1,8 @@
 extends VirusState
-## Walks to the player and starts a melee swing once in reach and the cooldown is over.
-## The boss always knows where the player is inside the closed arena (no losing sight);
-## Perception still runs for the debug view and line-of-sight checks.
+## Walks to the player and asks VirusTactics every frame what to do: summon, glitch, a
+## counter move against the learned weapon, a melee swing, or keep walking. The boss always
+## knows where the player is inside the closed arena (no losing sight); Perception still
+## runs for the debug view.
 
 
 func exit() -> void:
@@ -14,12 +15,16 @@ func physics_update(delta: float) -> void:
 	if target == null:
 		boss.navigation.stop()
 		return
+	var distance := boss.flat_distance_to(target.global_position)
 	var attack := boss.melee_attack()
-	var reach := attack.reach if attack != null else 3.0
-	if boss.flat_distance_to(target.global_position) > reach * boss.reach_margin:
-		boss.navigation.go_to(target.global_position, boss.chase_speed())
+	var in_reach := attack != null and distance <= attack.reach * boss.reach_margin
+	var action := boss.tactics.next_action(boss.phases.phase, distance,
+		boss.spawner.alive_minions(), in_reach and boss.attack_cooldown_left <= 0.0)
+	if not action.is_empty():
+		request(action)
 		return
-	boss.navigation.stop()
-	boss.face(target.global_position, delta)
-	if boss.attack_cooldown_left <= 0.0:
-		request(&"Melee")
+	if in_reach:
+		boss.navigation.stop()
+		boss.face(target.global_position, delta)
+	else:
+		boss.navigation.go_to(target.global_position, boss.chase_speed())

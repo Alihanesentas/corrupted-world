@@ -1,7 +1,8 @@
 extends VirusState
 ## One heavy swing from the boss's AttackData: turn to the player during the wind-up, open the
 ## hitbox only between active_start and active_end, then back to Chase. The long wind-up is
-## the player's cue to dodge.
+## the player's cue to dodge. Once a dodge side is learned (VirusHabits), the boss aims where
+## the player usually dodges to, not where the player stands.
 
 var _time: float = 0.0
 var _hitbox_on: bool = false
@@ -12,6 +13,7 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	boss.attack_cooldown_left = boss.attack_cooldown
 	_time = 0.0
 	_set_hitbox(false)
+	boss.strike_started.emit()
 
 
 func exit() -> void:
@@ -28,7 +30,7 @@ func physics_update(delta: float) -> void:
 	var target := boss.target()
 	# Aim only during the wind-up; once it swings, the direction is fixed (dodgeable).
 	if target != null and _time < attack.active_start:
-		boss.face(target.global_position, delta)
+		boss.face(boss.habits.lead_point(target.global_position), delta)
 	_set_hitbox(attack.is_active_at(_time))
 	if _time >= attack.duration:
 		request(&"Chase")
