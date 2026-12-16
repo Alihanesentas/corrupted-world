@@ -2,7 +2,8 @@ extends SceneTree
 ## Headless test for the Worm swarm (5.5) on the real map with a stand-in player (body, Hurtbox,
 ## HealthComponent): wandering around home, noticing and closing in, places in the ring, one
 ## bite at a time, running home on low HP, losing the player and searching, alarms between Worms
-## and Bugs, a player it cannot reach (closed gate), a hit from out of sight, death, a lone Worm.
+## and Bugs, a player it cannot reach (closed gate), a hit from out of sight, death, a takedown
+## kill (4.14) and the ring after it, a lone Worm.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_worm.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -10,7 +11,7 @@ extends SceneTree
 const WORLD := preload("res://world/world.tscn")
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 44
+const EXPECTED_CHECKS := 54
 ## Walking parts run four times faster than real time; bites at 1 (short hitbox windows).
 const FAST := 4.0
 
@@ -61,6 +62,7 @@ func _run() -> void:
 	await _test_unreachable()
 	await _test_hit_from_out_of_sight()
 	await _test_death()
+	await _test_takedown()
 	await _test_lone_worm()
 
 	Engine.time_scale = 1.0
@@ -111,13 +113,17 @@ func _make_player() -> void:
 ## order), raised (alarms per Worm), searches (swarm_searching count), moves (wander_moved count).
 ## hold: the Worms stand still (no walking or turning) until _release(), so a test can put the
 ## player in front of one before they wander off and look elsewhere.
-func _make_swarm(home: Vector3, yaws: Array, hold: bool = false) -> Dictionary:
+## takedown false: the Worms' TakedownTargets never open (threshold 0), so the other parts keep
+## their own HP steps (Retreat at 5/20) and game speed; only _test_takedown turns it on.
+func _make_swarm(home: Vector3, yaws: Array, hold: bool = false, takedown: bool = false) -> Dictionary:
 	var swarm: Node3D = swarm_script.new()
 	root.add_child(swarm)
 	swarm.global_position = home
 	var e := {"swarm": swarm, "worms": [], "states": {}, "raised": {}, "searches": [0], "moves": [0]}
 	for i in yaws.size():
 		var worm: CharacterBody3D = worm_scene.instantiate()
+		if not takedown:
+			worm.get_node("TakedownTarget").threshold = 0.0
 		var angle := TAU * i / yaws.size()
 		worm.position = Vector3(sin(angle), 0.0, cos(angle)) * (0.8 if yaws.size() > 1 else 0.0)
 		worm.rotation.y = yaws[i]
@@ -411,6 +417,49 @@ func _test_death() -> void:
 	var b: Vector3 = e.swarm.ring.slot_for(e.worms[2])
 	_check("the other two share the ring (%.1f m apart)" % _flat(a, b), _flat(a, b) > 3.5)
 	_check("the dead Worm left the scene", not is_instance_valid(w2))
+	events.enemy_killed.disconnect(on_kill)
+	_free_swarm(e)
+	player.global_position = park
+
+
+## Takedown (4.14) on a Worm in a fighting swarm: wired like the Bug but opens under 40 %, the
+## finish kills it the usual way (died -> Dead -> swarm.leave), its place in the ring is shared
+## out again, bites still go one at a time and it leaves the scene.
+func _test_takedown() -> void:
+	Engine.time_scale = FAST
+	var e := await _make_swarm(Vector3(0, 0, -2), [0.0, PI, PI], true, true)
+	player.global_position = e.worms[0].global_position + Vector3(0, 0, -2.5)
+	await _frames_until(func() -> bool: return e.swarm.is_fighting, 30)
+	_release(e)
+	await _frames(_frames_for(1.5))
+	Engine.time_scale = 1.0
+	var w2: CharacterBody3D = e.worms[1]
+	var target: Node3D = w2.get_node("TakedownTarget")
+	var frozen: Array[Node] = [w2.state_machine, w2.navigation, w2.get_node("EnemyAnimator"), w2.perception]
+	_check("Worm TakedownTarget wired: HP, model, 4 AI nodes, 40 %",
+		target.health == w2.health and target.visual == w2.model and target.freeze_nodes == frozen
+		and is_equal_approx(target.threshold, 0.4))
+	_check("Worm2 has a place in the ring", e.swarm.ring.worms().has(w2))
+	var kills: Array = []
+	var on_kill := func(id: StringName, _xp: int, _p: Vector3) -> void: kills.append(id)
+	events.enemy_killed.connect(on_kill)
+
+	w2.health.take_damage(12)  # 20 -> 8 HP (40 %)
+	_check("8/20 HP: window open, AI frozen", target.is_open()
+		and frozen.all(func(n: Node) -> bool: return n.process_mode == Node.PROCESS_MODE_DISABLED))
+	_check("begin() locks it", target.begin())
+	target.finish(1.0, w2.global_position + Vector3(0, 0, -1))
+	await _frames(2)
+	_check("takedown kill: Dead, model hidden", _state(w2) == &"Dead" and not w2.model.visible)
+	_check("left the swarm (%d members) and the ring" % e.swarm.members.size(),
+		e.swarm.members.size() == 2 and not e.swarm.ring.worms().has(w2))
+	_check("enemy_killed once: %s" % str(kills), kills == [&"worm"])
+	await _frames(_frames_for(1.0))
+	var a: Vector3 = e.swarm.ring.slot_for(e.worms[0])
+	var b: Vector3 = e.swarm.ring.slot_for(e.worms[2])
+	_check("the other two share the ring (%.1f m apart)" % _flat(a, b), _flat(a, b) > 3.5)
+	_check("still one bite at a time (%d)" % e.swarm.ring.attackers(), e.swarm.ring.attackers() <= 1)
+	_check("the Worm left the scene", not is_instance_valid(w2))
 	events.enemy_killed.disconnect(on_kill)
 	_free_swarm(e)
 	player.global_position = park

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Etkileşim: Interactable ve prompt</title>
+<meta name="claude:search" content="Sekiz slaytlık Türkçe ders sunumu: oyuncu bir terminal, şalter ya da pickup'a yaklaşınca nesnenin üstünde beliren '[E] Use' yazısı ve E tuşuyla etkileşim. Area3D ile sinyalle algılama, en yakın nesnenin seçilmesi, takedown'ın E tuşunda öncelikli olması, enabled ve one_shot, sahne değişince static durumun sıfırlanması, ASCII filtresinin üstündeki 16. katmanda 2D yazı. Akış şeması, kod parçaları, ayar tablosu, demo adımları ve olası sorular; koyu terminal renklerinde yana kayan slayt destesi. Godot, GDScript, oyun etkileşimi.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA walk near a thing, the closest one says "[E] Use", press E and it answers
+   PICTURE top-down: player between a terminal and a switch, reach circles overlapping, only the closer one lit
+   COLOUR fixed night palette shared with decks 01-16: ground #0A0F14, ink #E6F1FF, gold prompt, green focus, red takedown, cyan signals
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Etkileşim: [E] Use</h1>
+<p class="lede">Oyuncu bir terminale, şaltere ya da pickup'a yaklaşınca nesnenin üstünde <code>[E] Use</code> yazar. E'ye basınca nesne <code>interacted</code> sinyalini yayar. Kapının açılması gibi asıl iş 7.1'de; bu, hepsinin üstüne kurulduğu ortak temel.</p>
+<div class="facts">
+<div class="fact"><b>2</b><span>dosya: Interactable + InteractPrompt</span></div>
+<div class="fact"><b>1</b><span>aynı anda tek yazı: en yakın</span></div>
+<div class="fact"><b>16</b><span>kendi CanvasLayer'ı</span></div>
+<div class="fact"><b>0</b><span>autoload, oyuncu kodu değişikliği</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 520 420" role="img" aria-label="Üstten görünüş: oyuncu terminal ile şalter arasında, iki menzil çemberi çakışıyor, sadece yakın olan terminalin üstünde yazı var">
+  <text x="20" y="30" class="sub">üstten görünüş</text>
+  <circle cx="190" cy="200" r="110" fill="#33FF66" fill-opacity=".07" stroke="#33FF66" stroke-width="2"/>
+  <circle cx="330" cy="200" r="110" fill="none" stroke="#22303d" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="165" y="180" width="50" height="40" fill="#111922" stroke="#33FF66" stroke-width="2"/>
+  <text x="190" y="242" text-anchor="middle" class="sub lab">terminal</text>
+  <rect x="312" y="182" width="36" height="36" fill="#111922" stroke="#22303d" stroke-width="2"/>
+  <text x="330" y="242" text-anchor="middle" class="sub lab">şalter</text>
+  <circle cx="236" cy="300" r="14" fill="#2EC5FF"/>
+  <text x="236" y="334" text-anchor="middle" class="sub lab">oyuncu</text>
+  <line x1="236" y1="300" x2="190" y2="220" stroke="#33FF66" stroke-width="2"/>
+  <line x1="236" y1="300" x2="330" y2="218" stroke="#9FB3C8" stroke-dasharray="4 5"/>
+  <text x="196" y="270" class="lab" style="fill:#33FF66">yakın</text>
+  <text x="300" y="275" class="lab sub">uzak</text>
+  <text x="190" y="150" text-anchor="middle" style="fill:#FFD166;font-size:20px" class="pulse">[E] Use</text>
+  <text x="190" y="128" text-anchor="middle" class="sub lab">odak: yazı burada</text>
+  <text x="330" y="150" text-anchor="middle" class="sub lab">yazı yok</text>
+</svg>
+<figcaption>İki menzil çakışıyor; oyuncuya yatay olarak en yakın olan odak alır. Yazı ve E tuşu sadece onda.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem</h2>
+<div class="half">
+<div>
+<p>Oyunda E ile kullanılacak çok şey olacak: bölge terminalleri, şalterler, kapılar, itilen kutular (4.8), dost NPC'ler. Her biri kendi "oyuncu yakın mı, E'ye basıldı mı" kodunu yazarsa tekrar ve çakışma olur.</p>
+<p>Zorluklar:</p>
+<ul>
+<li><b>Yan yana iki nesne:</b> iki yazı birden çıkmamalı, E tek birine gitmeli.</li>
+<li><b>Takedown da E kullanıyor</b> (4.14, Alihan'ın). Sersemlemiş düşman yanındayken E onu bitirmeli.</li>
+<li><b>ASCII filtresi:</b> 3D bir yazı glyph'e dönüp okunmaz.</li>
+<li><b>Dokunma kuralı:</b> oyuncu kodu ve <code>project.godot</code> değişmeden çözülmeli.</li>
+</ul>
+</div>
+<div>
+<p>Çözüm iki küçük component:</p>
+<ul>
+<li><code>Interactable</code> (<code>components/interactable.gd</code>): nesnenin çocuğu olan Area3D. Kim yakın, kim seçili, E gelince ne olacak.</li>
+<li><code>InteractPrompt</code> (<code>components/interact_prompt.gd</code>): yazının kendisi. ASCII'nin üstünde 2D Label.</li>
+</ul>
+<p class="dim">Bir nesneyi etkileşimli yapmak: altına <code>Interactable</code> + menzil şekli koy, <code>interacted</code>'a bağlan. Script ~200 satır kuralı için görünüm ayrı dosyada.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<svg class="flow" viewBox="0 0 900 300" role="img" aria-label="Akış: body_entered ve diğer olaylar _refresh'i çağırır, en yakın olan odak alır, prompt gösterilir, E interacted yayar">
+  <rect x="10" y="20" width="190" height="56" fill="#111922" stroke="#2EC5FF"/>
+  <text x="105" y="44" text-anchor="middle">body_entered/exited</text>
+  <text x="105" y="64" text-anchor="middle" class="sub">oyuncu menzile girdi/çıktı</text>
+  <rect x="10" y="92" width="190" height="56" fill="#111922" stroke="#2EC5FF"/>
+  <text x="105" y="116" text-anchor="middle">enabled değişti</text>
+  <text x="105" y="136" text-anchor="middle" class="sub">setter</text>
+  <rect x="10" y="164" width="190" height="56" fill="#111922" stroke="#FF2E63"/>
+  <text x="105" y="188" text-anchor="middle">takedown_prompt</text>
+  <text x="105" y="208" text-anchor="middle" class="sub">Events, sadece dinlenir</text>
+  <rect x="10" y="236" width="190" height="56" fill="#111922" stroke="#9FB3C8"/>
+  <text x="105" y="260" text-anchor="middle">_exit_tree</text>
+  <text x="105" y="280" text-anchor="middle" class="sub">nesne silindi</text>
+  <line x1="200" y1="48" x2="320" y2="150" stroke="#9FB3C8"/>
+  <line x1="200" y1="120" x2="320" y2="150" stroke="#9FB3C8"/>
+  <line x1="200" y1="192" x2="320" y2="150" stroke="#9FB3C8"/>
+  <line x1="200" y1="264" x2="320" y2="150" stroke="#9FB3C8"/>
+  <rect x="320" y="110" width="230" height="80" fill="#111922" stroke="#FFD166"/>
+  <text x="435" y="138" text-anchor="middle">static _refresh()</text>
+  <text x="435" y="158" text-anchor="middle" class="sub">takedown açıksa: kimse</text>
+  <text x="435" y="176" text-anchor="middle" class="sub">değilse: en yakın, açık olan</text>
+  <line x1="550" y1="150" x2="640" y2="70" stroke="#33FF66" stroke-width="2"/>
+  <text x="560" y="98" class="lab" style="fill:#33FF66">yeni odak</text>
+  <line x1="550" y1="150" x2="640" y2="230" stroke="#9FB3C8"/>
+  <text x="560" y="214" class="lab dim">eski odak</text>
+  <rect x="640" y="30" width="250" height="80" fill="#111922" stroke="#33FF66"/>
+  <text x="765" y="56" text-anchor="middle">prompt.show_prompt("Use")</text>
+  <text x="765" y="76" text-anchor="middle" class="sub">_process + _unhandled_input açık</text>
+  <text x="765" y="96" text-anchor="middle" class="sub">E → interacted(player)</text>
+  <rect x="640" y="200" width="250" height="60" fill="#111922" stroke="#22303d"/>
+  <text x="765" y="226" text-anchor="middle">hide_prompt()</text>
+  <text x="765" y="246" text-anchor="middle" class="sub">her şey kapalı</text>
+</svg>
+<div class="steps">
+<div class="step"><i>1</i><div>Oyuncu gövdesi Area3D'ye girer (layer 8 <code>interactable</code>, mask 2 <code>player</code>). Nesne kendini sınıfın static <code>_near</code> listesine ekler.</div></div>
+<div class="step"><i>2</i><div>Tek karar noktası <code>_refresh()</code>: takedown açık değilse listedeki açık nesnelerden oyuncuya yatay olarak en yakınını seçer.</div></div>
+<div class="step"><i>3</i><div>Odak değişince eskisi yazısını gizler, yenisi gösterir. Sadece odaklı nesnede <code>_process</code> (yazı konumu) ve <code>_unhandled_input</code> açık.</div></div>
+<div class="step"><i>4</i><div>E gelince <code>interacted(actor)</code> yayılır, tuş <code>set_input_as_handled</code> ile tüketilir. <code>one_shot</code> ise nesne kendini kapatır.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>E tuşunda takedown öncelikli</h2>
+<div class="half">
+<div>
+<p>Sersemlemiş bir düşman ile bir terminal aynı anda yakındaysa E takedown'a gitmeli: takedown kısa süreli bir fırsat, terminal kaçmıyor.</p>
+<p>Alihan'ın <code>PlayerTakedown</code>'ı, bir hedef yakına geldiğinde zaten <code>Events.takedown_prompt(target, sn)</code> yayıyor. Interactable bunu <b>sadece dinliyor</b>:</p>
+<pre>func _on_takedown_prompt(target, seconds):
+    var open := target != null and seconds &gt; 0.0
+    if open == _takedown_open:
+        return  <span class="c"># ilk dinleyen işi yaptı</span>
+    _takedown_open = open
+    _refresh()  <span class="c"># açıksa kimse odak almaz</span></pre>
+<p class="dim">Odak olmayınca <code>_unhandled_input</code> kapalı; E'yi takedown alır. Pencere kapanınca yazı geri gelir. Takedown kodu değişmedi.</p>
+</div>
+<div>
+<h2 style="font-size:22px">Yazı ASCII'nin üstünde</h2>
+<div class="bars">
+<div class="bar"><span>F1 debug</span><div class="track"><span style="width:100%;background:#2EC5FF">katman 100</span></div></div>
+<div class="bar"><span>Pause / zafer</span><div class="track"><span style="width:30%;background:#9FB3C8">30</span></div></div>
+<div class="bar"><span>Envanter</span><div class="track"><span style="width:20%;background:#9FB3C8">20</span></div></div>
+<div class="bar"><span>Prompt</span><div class="track"><span style="width:16%;background:#FFD166">16</span></div></div>
+<div class="bar"><span>Can barı</span><div class="track"><span style="width:15%;background:#33FF66">15</span></div></div>
+<div class="bar"><span>ASCII filtresi</span><div class="track"><span style="width:10%;background:#9FB3C8">10</span></div></div>
+<div class="bar"><span>HUD</span><div class="track"><span style="width:5%;background:#22303d"></span></div></div>
+</div>
+<p class="dim">Can barıyla üst üste gelirse yazı önde; menüler açılınca arkada kalır.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<p><code>components/interactable.gd</code> — seçim</p>
+<pre>static func _refresh() -&gt; void:
+    var best: Interactable = null
+    if not _takedown_open and is_instance_valid(_player):
+        var best_distance := INF
+        for item in _near:
+            if not item.enabled: continue
+            var d := item.global_position - _player.global_position
+            d.y = 0.0
+            if d.length_squared() &lt; best_distance:
+                best = item
+                best_distance = d.length_squared()
+    if best == _focused: return
+    <span class="c"># eskisi gizler, yenisi gösterir</span></pre>
+<p>Sahne değişince eski değer kalmasın:</p>
+<pre>func _exit_tree() -&gt; void:
+    _count -= 1
+    _near.erase(self)
+    if _count &lt;= 0:
+        _reset()  <span class="c"># _near, _focused, _player, _takedown_open</span>
+    elif _focused == self:
+        _refresh()</pre>
+</div>
+<div>
+<p><code>components/interact_prompt.gd</code> — yazı</p>
+<pre>func show_prompt(action_text: String) -&gt; void:
+    if _layer == null:
+        _build()  <span class="c"># CanvasLayer 16 + Label, ilk seferde</span>
+    _label.text = "[%s] %s" % [_key_name(), action_text]
+    _layer.visible = true
+    set_process(true)
+
+func _key_name() -&gt; String:
+    return ControlsList.action_keys(&amp;"interact") \
+        .split("/")[0]  <span class="c"># Input Map'ten, sabit tuş yok</span></pre>
+<p>Kullanan taraf (ör. 4.8 kutusu, 7.1 kapısı):</p>
+<pre>$Interactable.interacted.connect(_on_interacted)
+
+func _on_interacted(actor: Node3D) -&gt; void:
+    pass  <span class="c"># kapıyı aç, kutuyu tut...</span></pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector ayarları</h2>
+<div class="scroll">
+<table>
+<tr><th>Ayar</th><th>Nerede</th><th>Varsayılan</th><th>Etkisi</th></tr>
+<tr><td><code>enabled</code></td><td>Interactable</td><td>açık</td><td>Kapalıyken yazı yok, E çalışmaz; açılınca oyuncu menzildeyse yazı geri gelir.</td></tr>
+<tr><td><code>one_shot</code></td><td>Interactable</td><td>kapalı</td><td>İlk kullanımdan sonra nesne kendini kapatır (pickup).</td></tr>
+<tr><td><code>action_text</code></td><td>Interactable</td><td>Use</td><td>Yazıdaki fiil: Use, Pull, Take, Open, Talk.</td></tr>
+<tr><td><code>prompt</code></td><td>Interactable</td><td>boş</td><td>Özel görünümlü InteractPrompt; boşsa çocuk ya da varsayılan.</td></tr>
+<tr><td><code>prompt_height</code></td><td>Interactable</td><td>1.6 m</td><td>Varsayılan yazının nesne üstündeki yüksekliği.</td></tr>
+<tr><td>menzil</td><td>CollisionShape3D</td><td>silindir r 1.6</td><td>Yazının çıktığı alan; nesneden biraz geniş.</td></tr>
+<tr><td><code>layer</code></td><td>InteractPrompt</td><td>16</td><td>CanvasLayer sırası: can barı üstü, envanter altı.</td></tr>
+<tr><td><code>screen_offset</code></td><td>InteractPrompt</td><td>(0, -8)</td><td>Ekranda ek kaydırma, piksel.</td></tr>
+<tr><td><code>color</code>, <code>font</code>, <code>font_size</code>, <code>outline_*</code></td><td>InteractPrompt</td><td>altın, 16, 6</td><td>Renk, yazı tipi ve koyu kontur (ASCII üstünde okunurluk).</td></tr>
+<tr><td><code>key_fallback</code></td><td>InteractPrompt</td><td>E</td><td>interact'e tuş atanmamışsa yazılan.</td></tr>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<div class="half">
+<div class="steps">
+<div class="step"><i>1</i><div><code>world/interactables/interactable_test.tscn</code>'yi aç (F6). İleri yürü: terminalin üstünde <code>[E] Use</code>.</div></div>
+<div class="step"><i>2</i><div>E: Output'ta "terminal used". Tekrar E: yine çalışır. Geri çekil: yazı kaybolur.</div></div>
+<div class="step"><i>3</i><div>Terminal ile şalter arasında yürü: yazı yakın olana geçer, iki yazı hiç çıkmaz.</div></div>
+<div class="step"><i>4</i><div>Şalterde E: 2 sn kapanır (<code>enabled</code>), sonra <code>[E] Pull</code> geri gelir.</div></div>
+<div class="step"><i>5</i><div>Pickup'ta E: bir kez alınır (<code>one_shot</code>). F2 (ASCII): yazı net kalır.</div></div>
+</div>
+<div>
+<p>Otomatik test: <code>tools/tests/test_interactable.gd</code></p>
+<pre>"$GODOT" --headless --path . \
+  --script tools/tests/test_interactable.gd</pre>
+<p><span class="pass">47 PASS</span>: uzakta odak yok, yaklaşınca yazı (katman 16, <code>[E] Use</code>), uzaklaşınca gizli, E ile sinyal ve tekrar kullanım, en yakın seçimi, <code>enabled</code>, <code>one_shot</code>, takedown önceliği, odaklı nesne silinince odak geçişi, sahne silinince static sıfırlama (odakla ve takedown açıkken) ve yeniden yükleme, motor hatası 0.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Sorulabilecek sorular</h2>
+<div class="qa">
+<div><b>Neden her karede mesafe ölçmüyorsun?</b>Algılama Area3D'nin <code>body_entered/exited</code> sinyalleriyle. Menzilde kimse yokken hiçbir kod çalışmıyor. Her karede iş sadece odaklı nesnede: yazının konumu ve menzilde 2+ nesne varken en yakını yeniden seçmek.</div>
+<div><b>Neden autoload ya da oyuncu kodu yok?</b>Oyuncu dosyaları başkasının, <code>project.godot</code>'a dokunmak istemedik. Menzildeki nesneler sınıfın <code>static</code> değişkenlerinde ortak liste tutuyor; bu, küçük bir yönetici gibi çalışıyor ama ayrı bir node gerektirmiyor.</div>
+<div><b>Static değişkenler sahne değişince eski kalmaz mı?</b>Kalırdı; bu yüzden ağaçtaki Interactable'lar sayılıyor. Son nesne ağaçtan çıkınca liste, odak, oyuncu ve takedown bayrağı sıfırlanıyor. Testte iki durumda da (odak varken, takedown açıkken) kontrol ediliyor.</div>
+<div><b>Takedown ile E nasıl çakışmıyor?</b>Takedown prompt'u <code>Events.takedown_prompt</code> ile duyuruluyor. Açıkken hiçbir Interactable odak almıyor ve E'yi dinlemiyor; tuş takedown'a gidiyor. Takedown kodu hiç değişmedi.</div>
+<div><b>Neden 3D Label3D değil de 2D yazı?</b>ASCII filtresi 3D görüntüyü glyph'e çeviriyor. Yazı 16. CanvasLayer'da, filtrenin üstünde çiziliyor; konumu <code>unproject_position</code> ile 3D noktadan hesaplanıyor (can barıyla aynı yöntem).</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 8</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

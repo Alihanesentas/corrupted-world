@@ -12,10 +12,10 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 0 | Kurulum | bitti | 5/5 | `stages/00-kurulum.md` |
 | 1 | Temel asset'ler ve dünya | aktif | 11/13 | `stages/01-asset-dunya.md` |
 | 2 | Shader ve görsel katman | bekliyor | 0/8 | `stages/02-shader.md` |
-| 3 | Temel component'ler ve altyapı | aktif | 7/8 | `stages/03-componentler.md` |
+| 3 | Temel component'ler ve altyapı | bitti | 8/8 | `stages/03-componentler.md` |
 | 4 | Oyuncu mekanikleri | aktif | 6/14 | `stages/04-oyuncu.md` |
 | 5 | Düşman NPC'ler | aktif | 7/10 | `stages/05-dusmanlar.md` |
-| 6 | Bizim NPC'ler | bekliyor | 0/5 | `stages/06-npcler.md` |
+| 6 | Bizim NPC'ler | aktif | 1/5 | `stages/06-npcler.md` |
 | 7 | İlerleme ve görevler | bekliyor | 0/7 | `stages/07-ilerleme.md` |
 | 8 | Oyun döngüsü ve UI | aktif | 0/4 | `stages/08-oyun-dongusu.md` |
 | 9 | Hikaye, intro ve boss | bekliyor | 0/4 | `stages/09-hikaye-boss.md` |

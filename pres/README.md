@@ -20,3 +20,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 14 | Düşman animasyonu: hıza bağlı blend, saldırı/vurulma/ölüm (5.7) | y | `pres/14-dusman-animasyonu/index.html` | https://claude.ai/artifact/Sy8XKtxDtqJm5KXMMvhXig |
 | 15 | Debug araçları: F1 ile durum etiketi, koni, alarm, sürü, FPS (3.8) | y | `pres/15-debug-araclari/index.html` | https://claude.ai/artifact/Ut8TtRtNknUiMEsEcZxggy |
 | 16 | Düşman can barı: sinyalle güncellenen, ASCII üstünde 2D kafa barı (5.8) | y | `pres/16-dusman-can-bari/index.html` | https://claude.ai/artifact/G7Eu84AvbR5JSWmk6V2CTx |
+| 17 | Etkileşim: en yakın nesnede `[E] Use`, takedown önceliği, ASCII üstünde 2D yazı (3.6 + 6.5) | y | `pres/17-etkilesim/index.html` | https://claude.ai/artifact/VRtCBqKAQffbrbgmLgasWQ |

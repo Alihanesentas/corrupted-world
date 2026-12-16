@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/interactable_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="5_ascii"]
+[ext_resource type="PackedScene" path="res://world/interactables/terminal.tscn" id="6_terminal"]
+[ext_resource type="PackedScene" path="res://world/interactables/switch.tscn" id="7_switch"]
+[ext_resource type="PackedScene" path="res://world/interactables/pickup.tscn" id="8_pickup"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="9_interactable"]
+
+[sub_resource type="CylinderShape3D" id="reach_wide"]
+height = 2.0
+radius = 1.6
+
+[sub_resource type="CylinderShape3D" id="reach_small"]
+height = 2.0
+radius = 1.2
+
+[node name="InteractableTest" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="World" parent="." instance=ExtResource("2_world")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_rig")]
+target = NodePath("../Player")
+
+[node name="AsciiPost" parent="." instance=ExtResource("5_ascii")]
+visible = false
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Terminal" parent="Items" instance=ExtResource("6_terminal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
+
+[node name="Interactable" type="Area3D" parent="Items/Terminal"]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("9_interactable")
+prompt_height = 1.8
+
+[node name="Reach" type="CollisionShape3D" parent="Items/Terminal/Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach_wide")
+
+[node name="Switch" parent="Items" instance=ExtResource("7_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3.5)
+
+[node name="Interactable" type="Area3D" parent="Items/Switch"]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("9_interactable")
+action_text = "Pull"
+prompt_height = 1.6
+
+[node name="Reach" type="CollisionShape3D" parent="Items/Switch/Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach_wide")
+
+[node name="Pickup" parent="Items" instance=ExtResource("8_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -1)
+
+[node name="Interactable" type="Area3D" parent="Items/Pickup"]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("9_interactable")
+one_shot = true
+action_text = "Take"
+prompt_height = 1.2
+
+[node name="Reach" type="CollisionShape3D" parent="Items/Pickup/Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach_small")
