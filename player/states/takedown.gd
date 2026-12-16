@@ -8,6 +8,12 @@ extends PlayerState
 ## Fastest the body slides to its spot, in m/s.
 const SNAP_SPEED := 10.0
 
+## Turned, low close-up from the takedown's camera numbers. Off (x, 16 Dec 2026): the
+## view keeps its normal distance and angle and only centres on the fight.
+@export var close_up: bool = false
+## Height of the camera's focus above the floor (chest), so the fighters sit mid-screen.
+@export var focus_height: float = 0.9
+
 var _target: TakedownTarget
 var _data: TakedownData
 var _beat_index: int = 0
@@ -88,7 +94,10 @@ func _strike_kill(beat: TakedownBeat) -> void:
 	_killed = true
 	if is_instance_valid(_target):
 		_target.finish(beat.impact_strength, player.global_position)
-	GameTime.request(_data.final_slow_scale, _data.final_slow_time)
+		# Slow motion only now and then, in a crowd (KillCam's rule).
+		var enemy := _target.owner as Node3D
+		if enemy:
+			player.kill_cam.try_slow(enemy, _data.final_slow_scale, _data.final_slow_time)
 
 
 ## Slides to the spot in front of the enemy and stays there, facing it. The
@@ -107,15 +116,36 @@ func _hold_spot(delta: float) -> void:
 		player.face(_target.global_position - player.global_position, delta)
 
 
-## Camera close-up from a turned, lower angle for the whole takedown.
+## Centres the camera between the spot the player slides to and the enemy (not where the
+## player stood when E was pressed). With close_up it also comes in and turns to the side
+## that sees the fight line across, so neither fighter hides behind the other.
 func _close_up() -> void:
 	var rig := player.combat.camera_rig
 	if rig == null:
 		return
-	var middle := player.global_position.lerp(_target.global_position, 0.5)
-	var side := 1.0 if randf() < 0.5 else -1.0
+	var middle := _spot.lerp(_target.global_position, 0.5)
+	middle.y = _spot.y + focus_height
 	var real_seconds := _data.total_duration() + _data.final_slow_time
+	if not close_up:
+		rig.punch_in(middle, rig.get_target_distance(), real_seconds)
+		return
+	var side := _side_across(rig, _target.global_position - _spot)
 	rig.punch_in(middle, _data.camera_distance, real_seconds, _data.camera_yaw * side, _data.camera_pitch)
+
+
+## +1 or -1: the turn whose camera looks most across `line` (flat).
+func _side_across(rig: CameraRig, line: Vector3) -> float:
+	line.y = 0.0
+	line = line.normalized()
+	var best_side := 1.0
+	var best := INF
+	for side: float in [1.0, -1.0]:
+		var yaw := deg_to_rad(rig.yaw_degrees + _data.camera_yaw * side)
+		var along := absf(Vector3(sin(yaw), 0.0, cos(yaw)).dot(line))
+		if along < best:
+			best = along
+			best_side = side
+	return best_side
 
 
 func _leave() -> void:

@@ -1,7 +1,7 @@
 extends SceneTree
-## Headless test for the kill cam (4.13): only a killing combo finisher by the
-## player with no other living enemy near triggers it; it slows the game through
-## GameTime and brings the camera in with punch_in, then both go back to normal.
+## Headless test for the kill cam (4.13, x 16 Dec 2026): only a killing hit by the player
+## with a crowd of living enemies near the victim may trigger it, by chance and with a
+## cooldown; it slows the game through GameTime for a moment and never moves the camera.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_kill_cam.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -72,58 +72,54 @@ func _run() -> void:
 	kill_cam = player.get_node("KillCam")
 	kill_cam.triggered.connect(func(_v: Node3D) -> void: triggers[0] += 1)
 
-	var finisher := AttackData.new()  # no next_attack: last hit of a combo
-	var opener := AttackData.new()
-	opener.next_attack = finisher
+	var attack := AttackData.new()
+	kill_cam.chance = 1.0  # the dice are checked on their own at the end
 
-	_hit(opener, true)
-	_check("a killing hit that is not the finisher does nothing", triggers[0] == 0)
-	_hit(finisher, false)
-	_check("a finisher that does not kill does nothing", triggers[0] == 0)
+	_hit(attack, false)
+	_check("a hit that does not kill does nothing", triggers[0] == 0)
 	var enemy_hitbox = load("res://components/hitbox.gd").new()
 	root.add_child(enemy_hitbox)
-	_hit(finisher, true, enemy_hitbox)
+	_hit(attack, true, enemy_hitbox)
 	_check("a hit that is not the player's does nothing", triggers[0] == 0)
+	_hit(attack, true)
+	_check("a kill with nobody near does nothing", triggers[0] == 0)
 
-	# Another living enemy near the victim blocks it; a dead one does not.
-	var other := Node3D.new()
-	other.add_to_group(&"enemy")
-	var other_health = load("res://components/health_component.gd").new()
-	other_health.name = "HealthComponent"
-	other.add_child(other_health)
-	root.add_child(other)
-	other.global_position = Vector3(3, 0, 2)
-	_hit(finisher, true)
-	_check("a living enemy within the radius blocks it", triggers[0] == 0)
-	other_health.kill()
-	_hit(finisher, true)
-	_check("a dead enemy nearby does not block it", triggers[0] == 1)
-	game_time.clear()
-	other.queue_free()
-	await _wait_real(1.2)
+	# A crowd: crowd_min living enemies near the victim.
+	var crowd := []
+	for i in kill_cam.crowd_min:
+		var other := Node3D.new()
+		other.add_to_group(&"enemy")
+		var health = load("res://components/health_component.gd").new()
+		health.name = "HealthComponent"
+		other.add_child(health)
+		root.add_child(other)
+		other.global_position = Vector3(2 + i, 0, 2)
+		crowd.append(health)
+	crowd[0].kill()
+	_hit(attack, true)
+	_check("dead enemies do not count toward the crowd", triggers[0] == 0)
+	crowd[0].reset()
 
-	# The real one: slow motion and the close-up, then back to normal.
 	var normal_distance: float = rig.distance
-	_hit(finisher, true)
-	_check("triggers on a killing finisher with nobody near", triggers[0] == 2)
+	_hit(attack, true)
+	_check("triggers on a kill in a crowd", triggers[0] == 1)
 	_check("game slows to slow_scale", is_equal_approx(Engine.time_scale, kill_cam.slow_scale))
-	_check("camera is in the close-up", rig.is_punching())
-	await _wait_real(0.5)
-	_check("camera came in (%.1f m)" % rig.distance, rig.distance < normal_distance - 3.0)
-	_check("view moved toward the fight", rig.global_position.z > 0.4)
-	await _wait_real(0.6)
+	_check("no camera close-up", not rig.is_punching())
+	await _wait_real(kill_cam.duration + 0.1)
 	_check("speed back to normal after duration", is_equal_approx(Engine.time_scale, 1.0))
-	_check("close-up over", not rig.is_punching())
-	await _wait_real(1.0)
-	_check("camera back near its normal distance (%.1f m)" % rig.distance, absf(rig.distance - normal_distance) < 1.0)
+	_check("camera distance untouched (%.1f m)" % rig.distance, absf(rig.distance - normal_distance) < 0.1)
 
-	# Cooldown: a second kill right after does not trigger again.
-	_hit(finisher, true)
+	# Cooldown: a second crowd kill right after does not trigger again.
 	game_time.clear()
-	var count: int = triggers[0]
-	player.combat.current = finisher
+	player.combat.current = attack
 	events.hit_landed.emit(player.combat.hitbox, dummy_hurt, true)
-	_check("cooldown stops a second kill cam right after", triggers[0] == count)
+	_check("cooldown stops a second slow motion right after", triggers[0] == 1)
+
+	# The dice: with chance 0 a crowd kill never slows.
+	kill_cam.chance = 0.0
+	for i in 20:
+		_hit(attack, true)
+	_check("chance 0 never triggers", triggers[0] == 1)
 
 	game_time.clear()
 	print("DONE, failures: %d" % failures)

@@ -52,6 +52,7 @@ extends CharacterBody3D
 @onready var combat: PlayerCombat = $PlayerCombat
 @onready var root_motion: RootMotion = $RootMotion
 @onready var takedown: PlayerTakedown = $PlayerTakedown
+@onready var kill_cam: KillCam = $KillCam
 
 var _last_on_floor_ms: int = -100000
 var _jump_pressed_ms: int = -100000
