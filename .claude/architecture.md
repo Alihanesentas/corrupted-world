@@ -270,6 +270,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
   (`player/states/takedown.gd`); veri `TakedownData` / `TakedownBeat` (`combat/takedown/`). Animatör `beat_started`'ı
   dinler (`PlayerAnimator.play_clip`). Efekt `GlyphShatter` (`combat/vfx/glyph_shatter.gd`). `CameraRig.punch_in` artık
   isteğe bağlı `yaw_offset`, `pitch` alır.
+  Bağlı düşmanlar (y, 16 Ara): Bug (eşik 0,25) ve Worm (0,4); düşmanda `freeze_nodes` = StateMachine, EnemyNavigation, EnemyAnimator, Perception (yeni düşman, ör. Trojan, aynısını kullanır).
 - `PropPusher` (`player/prop_pusher.gd`, 4.8): oyuncu `RigidBody3D` prop'a yürürken ona kütlesine göre hız verir
   (`strength` kg, `max_push_speed`); StateMachine'den sonra durmalı (o karenin çarpışmaları).
 - `Player.apply_knockback(impulse)` (4.7): yürüme hızından ayrı tutulan itme, `move()` içinde eklenir, sürtünmeyle söner,

@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://bnbcytjaih3wy" path="res://components/noise_emitter.gd" id="s_noise"]
 [ext_resource type="Script" uid="uid://cr31043tbelqk" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
 [ext_resource type="Script" uid="uid://b1pk005p0c4md" path="res://enemies/worm/worm_test.gd" id="s_test"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="p_hud"]
 
 [node name="WormTest" type="Node3D" unique_id=1386135156]
 script = ExtResource("s_test")
@@ -60,9 +61,14 @@ patrol_points = [NodePath("../../PatrolPoints/NorthWest"), NodePath("../../Patro
 [node name="Info" type="CanvasLayer" parent="." unique_id=1511221268]
 
 [node name="Lines" type="VBoxContainer" parent="Info"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = 8.0
+offset_top = -8.0
 offset_right = 900.0
+offset_bottom = -8.0
+grow_vertical = 0
 theme_override_constants/separation = 6
 
 [node name="Status" type="Label" parent="Info/Lines" unique_id=2045867821]
@@ -73,3 +79,5 @@ theme_override_constants/outline_size = 4
 [node name="StatusTimer" type="Timer" parent="Info" unique_id=1971183095]
 wait_time = 0.5
 autostart = true
+
+[node name="Hud" parent="." instance=ExtResource("p_hud")]
