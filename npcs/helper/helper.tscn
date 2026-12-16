@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://npcs/helper/states/hide.gd" id="s_hide"]
 [ext_resource type="Script" path="res://npcs/helper/assist/assist_tracker.gd" id="s_assist_tracker"]
 [ext_resource type="Script" path="res://npcs/helper/states/assist.gd" id="s_assist"]
+[ext_resource type="Script" path="res://npcs/helper/states/guide.gd" id="s_guide"]
 
 [sub_resource type="SphereShape3D" id="sight_shape"]
 radius = 12.0
@@ -57,6 +58,17 @@ script = ExtResource("s_finder")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 script = ExtResource("s_assist_tracker")
 
+[node name="GuideLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+visible = false
+billboard = 1
+no_depth_test = true
+modulate = Color(0.55, 0.9, 1, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 40
+outline_size = 8
+text = "> MEMORY"
+
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("s_machine")
 
@@ -68,6 +80,9 @@ script = ExtResource("s_hide")
 
 [node name="Assist" type="Node" parent="StateMachine"]
 script = ExtResource("s_assist")
+
+[node name="Guide" type="Node" parent="StateMachine"]
+script = ExtResource("s_guide")
 
 [node name="HelperAnimator" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
 script = ExtResource("s_animator")

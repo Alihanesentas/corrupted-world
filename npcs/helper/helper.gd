@@ -21,6 +21,8 @@ extends CharacterBody3D
 @onready var threat_sense: ThreatSense = $ThreatSense
 @onready var hide_finder: HideSpotFinder = $HideSpotFinder
 @onready var assist: AssistTracker = $AssistTracker
+## Shows where it leads the player (Guide).
+@onready var guide_label: Label3D = $GuideLabel
 
 ## The player it helps. Found once when the scene starts.
 var player: Node3D
