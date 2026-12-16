@@ -296,6 +296,32 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   Deneme: `world/regions/memory_test.tscn`, `network_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`,
   `test_network_interactions.gd` (gerçek 3 ve 7 sn basılı tutma dahil).
 
+### Storage ve Geri Dönüşüm Kutusu (7.1, y, 16 Ara 2026, `y/storage-interactions`)
+- `HiddenFloorSwitch` (Node3D): itilen kutunun (`cover`) altındaki basınç plakası. Kutu yatayda `reveal_distance`
+  (1 m) uzaklaşınca plaka, halka ve zemin ışığı görünür, kalıcı. Plakanın `Trigger`'ı (mask sadece player) oyuncu
+  basınca bir kez: plaka çöker, ışık beyazdan ambere, `barrier.open()`. Sinyaller `revealed`, `pressed`. Kutu
+  y'nin `pushable_block.tscn`'i, iten x'in `PropPusher`'ı (4.8); ikisine dokunulmadı.
+- `TrojanTrigger`: sahte dosya (kilitsiz `DataShard`) + `sense` Area3D (2,5 m, mask player; E menzili 1,2 m'den büyük).
+  Oyuncu girince bir kez: dosya kaybolur, prompt kapanır, `triggered(at)` (TrojanSpawn konumu). Trojan (5.6) yokken
+  sadece sinyal; spawner bunu dinleyecek.
+- `SignatureReward`: oda kapısının `Barrier`'ı açılmaya başlayınca (`opening`) bir kez `barrier_group`
+  (`recycle_bin_exit`) açılır ve `signature_acquired` çıkar; bayrak `has_signature()`. Integrity +1 (7.2) ve
+  boss'taki kullanım (9.3) bu sinyali dinler.
+- Yerleşim: `world/regions/storage_interactions.tscn` (y), `world.tscn`'de `Navigation/StorageInteractions`,
+  Storage'la aynı transform (-60, 0, 0); `storage.tscn` (x) değişmedi, konumlar onun `Markers`'ından okundu:
+  kasada terminal (`region_repaired(&"storage")` → `ArchiveSpire` durulur), `VaultDoor` + `VaultDoorBarrier`
+  (yere gömülür, `StorageVaultDoor`), güneybatı çıkmazında `VaultSwitch` (WallSwitch), güney duvar kesiğinde
+  `HiddenWall` + `HiddenWallBarrier` (`StorageHiddenWall`), güneydoğu çıkmazının ortasında `PushableBlock` +
+  `HiddenFloorSwitch` (gizli duvarı açar).
+  `recycle_bin.tscn/Interactions`: `DeletedFile1-3` (biri üst katta, `lock` → kapının `Lock`'u), köşede `FakeFile` +
+  `TrojanSense` + `TrojanSpawn` + `TrojanTrigger`, `CorridorExitDoor` (`door.tscn`, 90° dönük, `Interactable` +
+  `Barrier` panel yukarı + `Lock` = `ShardLock`: "[E] Locked n/3" → "[E] Open", 3/3'te kendiliğinden açılmaz),
+  `SignatureReward`. `corridors.tscn/Interactions`: koridor duvarı gibi görünen `HiddenExitDoor` +
+  `HiddenExitBarrier` (`CorridorsHiddenExitDoor`). İki barrier `recycle_bin_exit` grubunda.
+- Şalter, terminal ve kapılar için yürüme haritası yeniden bake edildi. Kutu (layer 9) bake'e girmez.
+- Test: `test_storage_interactions.gd` (gerçek oyuncu kutuyu `PropPusher` ile iter), `test_recycle_bin_interactions.gd`.
+  Bu iki test `Events` kullanan sınıflara tip vermez (`Node`), derleme sırası yüzünden.
+
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
   yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`. Sarsıntı (4.7): `add_trauma(0-1)`, trauma² kadar

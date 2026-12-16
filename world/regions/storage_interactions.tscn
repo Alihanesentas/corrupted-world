@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/interactables/repair_terminal.tscn" id="p_repair_terminal"]
+[ext_resource type="Material" path="res://world/props/materials/glow_amber.tres" id="m_amber"]
+[ext_resource type="PackedScene" path="res://world/interactables/wall_switch.tscn" id="p_wall_switch"]
+[ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_rust"]
+[ext_resource type="PackedScene" path="res://world/interactables/pushable_block.tscn" id="p_block"]
+[ext_resource type="Script" path="res://world/interactables/hidden_floor_switch.gd" id="s_floor_switch"]
+[ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_interact"]
+
+[sub_resource type="BoxMesh" id="vault_door_mesh"]
+size = Vector3(0.6, 2.6, 2)
+
+[sub_resource type="BoxMesh" id="vault_slot_mesh"]
+size = Vector3(0.02, 0.06, 1.6)
+
+[sub_resource type="BoxShape3D" id="vault_door_shape"]
+size = Vector3(0.6, 2.6, 2)
+
+[sub_resource type="BoxMesh" id="hidden_wall_mesh"]
+size = Vector3(2, 2.6, 0.5)
+
+[sub_resource type="BoxMesh" id="hidden_seam_mesh"]
+size = Vector3(0.06, 2.4, 0.02)
+
+[sub_resource type="BoxShape3D" id="hidden_wall_shape"]
+size = Vector3(2, 2.6, 0.5)
+
+[sub_resource type="BoxMesh" id="plate_mesh"]
+size = Vector3(0.8, 0.04, 0.8)
+
+[sub_resource type="BoxMesh" id="plate_ring_mesh"]
+size = Vector3(0.92, 0.02, 0.92)
+
+[sub_resource type="BoxShape3D" id="plate_trigger_shape"]
+size = Vector3(0.8, 0.4, 0.8)
+
+[node name="StorageInteractions" type="Node3D"]
+editor_description = "Storage's 7.1 interactions (y), laid over storage.tscn (x) with the same transform. Positions come from storage.tscn's Markers; storage.tscn itself is not changed."
+
+[node name="RepairTerminal" parent="." instance=ExtResource("p_repair_terminal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.5, 0, -11.65714)
+
+[node name="Repair" parent="RepairTerminal"]
+region_id = &"storage"
+repaired_material = ExtResource("m_amber")
+
+[node name="VaultDoor" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74286, 0, -11.65714)
+
+[node name="Body" type="MeshInstance3D" parent="VaultDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("vault_door_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="SlotEast" type="MeshInstance3D" parent="VaultDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, 1.3, 0)
+mesh = SubResource("vault_slot_mesh")
+surface_material_override/0 = ExtResource("m_trim")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VaultDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("vault_door_shape")
+
+[node name="VaultDoorBarrier" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("s_barrier")
+body = NodePath("../VaultDoor")
+nav_door = &"StorageVaultDoor"
+
+[node name="VaultSwitch" parent="." instance=ExtResource("p_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -17.48571, 0, 18.48571)
+
+[node name="Pull" parent="VaultSwitch" node_paths=PackedStringArray("barrier")]
+barrier = NodePath("../../VaultDoorBarrier")
+
+[node name="HiddenWall" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48571, 0, 20.25)
+
+[node name="Body" type="MeshInstance3D" parent="HiddenWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("hidden_wall_mesh")
+surface_material_override/0 = ExtResource("m_chip")
+
+[node name="RustSeam" type="MeshInstance3D" parent="HiddenWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.26)
+mesh = SubResource("hidden_seam_mesh")
+surface_material_override/0 = ExtResource("m_rust")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HiddenWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("hidden_wall_shape")
+
+[node name="HiddenWallBarrier" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("s_barrier")
+body = NodePath("../HiddenWall")
+nav_door = &"StorageHiddenWall"
+
+[node name="PushableBlock" parent="." instance=ExtResource("p_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48571, 0, 17.5)
+
+[node name="HiddenFloorSwitch" type="Node3D" parent="." node_paths=PackedStringArray("cover", "barrier", "trigger", "visuals", "plate", "floor_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48571, 0, 17.5)
+script = ExtResource("s_floor_switch")
+cover = NodePath("../PushableBlock")
+barrier = NodePath("../HiddenWallBarrier")
+trigger = NodePath("Trigger")
+visuals = NodePath("Visuals")
+plate = NodePath("Visuals/Plate")
+floor_light = NodePath("Visuals/FloorLight")
+
+[node name="Visuals" type="Node3D" parent="HiddenFloorSwitch"]
+
+[node name="Ring" type="MeshInstance3D" parent="HiddenFloorSwitch/Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("plate_ring_mesh")
+surface_material_override/0 = ExtResource("m_interact")
+
+[node name="Plate" type="MeshInstance3D" parent="HiddenFloorSwitch/Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="FloorLight" type="OmniLight3D" parent="HiddenFloorSwitch/Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+omni_range = 1.6
+omni_attenuation = 1.0
+shadow_enabled = false
+
+[node name="Trigger" type="Area3D" parent="HiddenFloorSwitch"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="HiddenFloorSwitch/Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("plate_trigger_shape")
