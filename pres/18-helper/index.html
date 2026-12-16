@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Helper müttefik AI</title>
+<meta name="claude:search" content="Bir Godot oyunundaki müttefik NPC yapay zekasını anlatan slayt sunumu: takip, yol gösterme, tehlikeden saklanma, oyuncuya yardım atışı ve kurtarılma state'leri, algılama konisi, saklanma yeri puanlaması, demo adımları ve olası sınav soruları. Koyu terminal görünümlü, ok tuşlarıyla geçilen slaytlar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .zone{font-size:12px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.k{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:1px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+.tree text{font-family:ui-monospace,Menlo,monospace}
+.dim{color:var(--dim)}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Helper: tehlikeye tepki veren müttefik</h1>
+<p class="lede">Helper küçük bir süreç (process). Oyuncuyu takip ediyor, yolu gösteriyor, düşman yaklaşınca saklanıyor, güvendeyken de dövüşe yardım ediyor.</p>
+<p><strong>Problem:</strong> Rubrikte "tehlikeye tepki veren müttefik" isteniyor. Ama kendi başına dövüşen bir müttefik oyunu oyuncunun yerine oynar. Biz ondan kendini korumasını ve oyuncunun dövüşünü kolaylaştırmasını istiyoruz. Bunu yapabilmesi için kendi gözü (algılama), kendi kararları (state machine) ve kendi yol bulması (NavMesh) olması gerekiyor.</p>
+<div class="facts">
+<div class="fact"><b>5</b><span>state</span></div>
+<div class="fact"><b>220°</b><span>görüş konisi, 12 m</span></div>
+<div class="fact"><b>6 m</b><span>tehlike yarıçapı</span></div>
+<div class="fact"><b>64</b><span>kontrol, 5 headless test</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 760 430" role="img" aria-label="Helper state diyagramı: Trapped, Follow, Guide, Hide, Assist ve aralarındaki geçişler">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9FB3C8"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FF2E63"/></marker>
+<marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2EC5FF"/></marker>
+</defs>
+<g fill="none" stroke-width="1.6">
+<path d="M150 215 H288" stroke="#9FB3C8" marker-end="url(#a)"/>
+<path d="M350 186 V112" stroke="#9FB3C8" marker-end="url(#a)"/>
+<path d="M392 112 V186" stroke="#9FB3C8" marker-end="url(#a)"/>
+<path d="M470 92 C560 92 600 200 610 300" stroke="#FF2E63" marker-end="url(#r)"/>
+<path d="M440 236 L566 312" stroke="#FF2E63" marker-end="url(#r)"/>
+<path d="M556 338 C470 338 420 300 400 248" stroke="#9FB3C8" marker-end="url(#a)"/>
+<path d="M440 196 L566 156" stroke="#2EC5FF" marker-end="url(#c)"/>
+<path d="M610 168 L560 196 L452 222" stroke="#9FB3C8" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M650 300 V176" stroke="#2EC5FF" marker-end="url(#c)"/>
+<path d="M690 176 V300" stroke="#FF2E63" marker-end="url(#r)"/>
+</g>
+<g stroke-width="1.6">
+<rect x="20" y="186" width="130" height="58" fill="#111922" stroke="#9FB3C8"/>
+<rect x="290" y="186" width="150" height="62" fill="#111922" stroke="#33FF66"/>
+<rect x="290" y="52" width="180" height="60" fill="#111922" stroke="#33FF66"/>
+<rect x="568" y="300" width="170" height="62" fill="#111922" stroke="#FF2E63"/>
+<rect x="568" y="114" width="170" height="62" fill="#111922" stroke="#2EC5FF"/>
+</g>
+<text x="85" y="212" text-anchor="middle">Trapped</text><text class="sub" x="85" y="230" text-anchor="middle">[ HELP ]</text>
+<text x="365" y="214" text-anchor="middle">Follow</text><text class="sub" x="365" y="232" text-anchor="middle">2,5 m arkada</text>
+<text x="380" y="78" text-anchor="middle">Guide</text><text class="sub" x="380" y="96" text-anchor="middle">&gt; MEMORY, önden yürür</text>
+<text x="653" y="326" text-anchor="middle">Hide</text><text class="sub" x="653" y="344" text-anchor="middle">puanlı saklanma yeri</text>
+<text x="653" y="140" text-anchor="middle">Assist</text><text class="sub" x="653" y="158" text-anchor="middle">0,4 sn nişan → mermi</text>
+<text class="lab" x="160" y="204">[E] Free, alan temiz</text>
+<text class="lab" x="200" y="150">4 sn duran oyuncu</text>
+<text class="lab" x="398" y="150">vardı / kavga</text>
+<text class="lab" x="540" y="250" fill="#FF2E63">düşman &lt; 6 m</text>
+<text class="lab" x="420" y="380">alarm bitti</text>
+<text class="lab" x="455" y="176" fill="#2EC5FF">atılabilir hedef</text>
+<text class="lab" x="500" y="222">geri döner</text>
+<text class="lab" x="700" y="246" fill="#FF2E63">yaklaştı</text>
+<text class="zone" x="20" y="420">kırmızı: tehlike geçişleri · mavi: yardım · kesikli: Assist geldiği state'e döner</text>
+</svg>
+<figcaption>Her kutu <code>npcs/helper/states/</code> altında bir script; geçişleri <code>request()</code> ile istiyorlar ve <code>StateMachine</code> (3.5) uyguluyor.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Algılama: kendi gözü ve kulağı</h2>
+<div class="half">
+<div>
+<p><code>ThreatSense</code> (<code>threat_sense.gd</code>) 12 m'lik bir küre (Area3D). Küreye giren düşmanlara 0,15 saniyede bir bakıyor:</p>
+<ol>
+<li><strong>Koni:</strong> düşman önündeki 220°'lik açının içinde mi?</li>
+<li><strong>Görüş hattı:</strong> gözden düşmanın göğsüne atılan ışın bir duvara (layer 1) çarpıyor mu?</li>
+<li><strong>Hafıza:</strong> düşman gözden kaybolunca son görüldüğü yer 3 saniye hatırlanıyor.</li>
+<li><strong>Kulak:</strong> y'nin <code>EnemyAlarm</code>'ı (5.3) Helper'a da alarm gönderiyor. Görmese bile 4 saniye boyunca "kavga var" biliyor.</li>
+</ol>
+<p>Bu kontrollerden iki sinyal çıkıyor: <code>alert_changed</code> (kavga var mı) ve <code>danger_changed</code> (en yakın düşman 6 m'den yakın mı). State'ler her karede soru sormuyor, bu sinyalleri dinliyor.</p>
+</div>
+<div>
+<p><code>HideSpotFinder</code> sadece istendiğinde çalışıyor, her karede değil. Helper'ın etrafında 12 yön × 2 mesafe (6 m ve 10 m) aday nokta deniyor ve her adaya puan veriyor:</p>
+<div class="scroll"><table>
+<tr><th>Ölçüt</th><th>Puan</th></tr>
+<tr><td>en yakın düşmana uzaklık</td><td>+1 / metre</td></tr>
+<tr><td>hiçbir düşman orayı göremiyor</td><td>+8</td></tr>
+<tr><td>yakında <code>HideSpot</code> işareti var</td><td>+4</td></tr>
+<tr><td>oraya giden yolun uzunluğu</td><td>−0,35 / metre</td></tr>
+<tr><td>düşmana 6 m'den yakın</td><td>−10</td></tr>
+<tr><td>yol düşmanın yanından geçiyor</td><td>−10</td></tr>
+</table></div>
+<p>NavMesh'te olmayan ya da ulaşılamayan adaylar baştan eleniyor. Saklandığı yer artık güvenli değilse (düşman yaklaştıysa ya da onu görüyorsa) 0,8 saniyede bir yeniden seçiyor.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Assist: oyuncunun dövüştüğü düşmanı yavaşlatmak</h2>
+<div class="half">
+<div>
+<ol>
+<li><strong>Hedef:</strong> <code>AssistTracker</code> <code>Events.hit_landed</code> sinyalini dinliyor. Vuran oyuncu ve vurulan bir düşmansa, o düşmanı 5 saniye hedef olarak tutuyor. Hedefi oyuncunun vuruşlarından öğrenmiş oluyor.</li>
+<li><strong>Atılabilir mi:</strong> <code>shootable_target()</code> üç şeye bakıyor: cooldown (6 sn) bitmiş mi, hedef 14 m içinde mi, arada duvar var mı (ışın). Helper yer değiştirmiyor, sadece bulunduğu yerden görüyorsa atıyor.</li>
+<li><strong>Kim soruyor:</strong> Follow her karede soruyor. Hide ise saklanma yerine vardıktan sonra ve güvendeyken soruyor. Cevap evetse <code>Assist</code> state'ine geçiliyor.</li>
+<li><strong>Assist:</strong> Helper duruyor ve 0,4 saniye hedefe dönüyor (oyuncu atışın geleceğini görsün diye). Sonra ışını bir kez daha kontrol ediyor ve <code>LagBolt</code> atıyor. Ardından geldiği state'e <code>resume</code> ile dönüyor; Hide'dan geldiyse aynı saklanma yerine.</li>
+<li><strong>Mermi:</strong> her karede kendi adımı kadar bir ışın atarak ilerliyor, bu yüzden ince duvarın içinden geçemiyor. Duvara çarparsa sönüyor, düşmana çarparsa ona <code>LagEffect</code> koyuyor.</li>
+</ol>
+</div>
+<div>
+<p><strong>LagEffect</strong> (düşmanın üstünde):</p>
+<div style="display:flex;height:40px;border:1px solid var(--line);margin-bottom:8px">
+<div style="width:28%;background:#2EC5FF;color:#0A0F14;display:flex;align-items:center;justify-content:center;font:600 14px ui-monospace,Menlo,monospace">[HANG] 1 sn</div>
+<div style="width:72%;background:repeating-linear-gradient(90deg,#2EC5FF33 0 14px,transparent 14px 28px);display:flex;align-items:center;justify-content:center;font:600 14px ui-monospace,Menlo,monospace">[LAG] 2,5 sn: 0,15 sn kapalı / 0,15 sn açık</div>
+</div>
+<p class="dim">Düşmanın AI node'ları (takedown'un dondurduğu node'larla aynı) önce tamamen duruyor, sonra kesik kesik çalışıyor. Bu sırada takedown penceresine yer açılıyor.</p>
+<p>Nişan alırken bir düşman 6 m'ye girerse Helper atmadan Hide'a geçiyor ve cooldown başlamıyor. Kendini korumak yardım etmekten önce geliyor.</p>
+<pre><span class="c"># states/assist.gd</span>
+if helper.assist.shootable_target() == _target:
+    LagBolt.fire(bolt_scene, helper.get_parent(),
+            helper.assist.global_position, _target)
+    helper.assist.start_cooldown()
+_go_back()</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Guide ve kurtarma</h2>
+<div class="half">
+<div>
+<p><strong>Guide:</strong> Oyuncu kavga yokken 4 saniye durursa Helper "kayboldu" diye düşünüyor. Oyuncuya en yakın açık <code>GuideWaypoint</code> işaretine doğru önden yürüyor ve üstünde <code>&gt; MEMORY</code> yazıyor.</p>
+<ul>
+<li>Oyuncu <strong>6 m</strong> geride kalırsa duruyor ve ona dönüyor, oyuncu <strong>3,5 m</strong>'ye gelince devam ediyor. İki ayrı eşik kullanıldığı için sınırda titreyip dur-kalk yapmıyor (histerezis).</li>
+<li>Oyuncu hedefe 6 m kadar yaklaşınca, 15 m uzaklaşınca ya da kavga çıkınca Follow'a dönüyor. Düşman yakınsa Hide'a geçiyor.</li>
+<li>İşaret, bölgesi tamir edilince (<code>Events.region_repaired</code>) kapanıyor. 7.1 görev bayrakları gelince oraya bağlanacak.</li>
+</ul>
+</div>
+<div>
+<p><strong>Kurtarma:</strong> Memory'deki Helper <code>starts_trapped</code> ile <code>Trapped</code> state'inde başlıyor. Kıpırdamıyor, düşmana bakıyor, üstünde <code>[ HELP ]</code> yazıyor.</p>
+<ul>
+<li>0,3 saniyede bir 12 m'lik kürede canlı düşman sayıyor (<code>living_nearby_count</code>).</li>
+<li>Sayı sıfıra inince y'nin <code>Interactable</code>'ı (3.6) açılıyor ve <code>[E] Free</code> görünüyor. Tek kullanımlık.</li>
+<li>Oyuncu E'ye basınca <code>joined</code> sinyali gidiyor ve Follow başlıyor. Helper oyun sonuna kadar oyuncuyla kalıyor.</li>
+</ul>
+<p class="dim">Dört state'te tekrar eden "hedefe dön" kodu <code>HelperState.turn_toward()</code> fonksiyonunda toplandı.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Dosyalar ve Inspector değerleri</h2>
+<div class="half">
+<div class="scroll"><table>
+<tr><th>Dosya</th><th>İş</th></tr>
+<tr><td><code>npcs/helper/helper.gd</code></td><td>gövde, ortak sayılar, sensörlere referans</td></tr>
+<tr><td><code>threat_sense.gd</code></td><td>koni, ışın, hafıza, alarm</td></tr>
+<tr><td><code>hide_spot_finder.gd</code></td><td>saklanma yeri puanlama</td></tr>
+<tr><td><code>assist/assist_tracker.gd</code></td><td>hedef, cooldown, atılabilir mi</td></tr>
+<tr><td><code>assist/lag_bolt.gd</code></td><td>ışınla ilerleyen mermi</td></tr>
+<tr><td><code>assist/lag_effect.gd</code></td><td>hang + lag</td></tr>
+<tr><td><code>guide_waypoint.gd</code></td><td>bölge hedef işareti</td></tr>
+<tr><td><code>states/*.gd</code></td><td>Trapped, Follow, Guide, Hide, Assist</td></tr>
+<tr><td><code>tools/tests/test_helper*.gd</code></td><td>headless testler</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Değer</th><th>Varsayılan</th><th>Etkisi</th></tr>
+<tr><td><code>danger_radius</code></td><td>6 m</td><td>büyürse daha erken saklanır</td></tr>
+<tr><td><code>sight_angle_deg</code></td><td>220°</td><td>arkasını daha az görür</td></tr>
+<tr><td><code>cooldown</code></td><td>6 sn</td><td>bir dövüşte kaç kez yardım ettiği</td></tr>
+<tr><td><code>max_range</code></td><td>14 m</td><td>uzaktan atış</td></tr>
+<tr><td><code>aim_time</code></td><td>0,4 sn</td><td>atışın okunabilirliği</td></tr>
+<tr><td><code>turn_rate</code></td><td>3 rad/sn</td><td>merminin hedefe yönelmesi</td></tr>
+<tr><td><code>guide_after</code></td><td>4 sn</td><td>ne zaman yol göstermeye başlar</td></tr>
+<tr><td><code>wait_distance</code> / <code>resume_distance</code></td><td>6 / 3,5 m</td><td>önden ne kadar gider</td></tr>
+</table></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li><strong>F1</strong> debug görünümünü aç (3.8), Helper'ın state'i üstünde görünsün.</li>
+<li>Memory'de Bug'ların arasındaki <code>[ HELP ]</code>'e git. Bug'lar yaşarken E çalışmaz. Hepsini öldür, <code>[E] Free</code> açılır, bas: <strong>Trapped → Follow</strong>.</li>
+<li>Bir yerde 4 saniye dur (<code>GuideWaypoint</code>'ler haritaya konduktan sonra): Helper <code>&gt; NETWORK</code> yazar ve önden yürür. Geride kal, durup seni bekler. Yaklaş, devam eder: <strong>Guide</strong>.</li>
+<li>Bug'a yaklaş: alarm çalar, Helper Bug'dan uzak ve görünmeyen bir yere koşar: <strong>Hide</strong>.</li>
+<li>Bug'a vur: Helper saklandığı yerden döner, <code>01</code> mermisini atar, Bug <code>[HANG]</code> → <code>[LAG]</code>. 6 saniye boyunca tekrar atmaz: <strong>Assist</strong>.</li>
+<li>Arada duvar olan bir yerden vur: Helper atmaz, çünkü görmüyor.</li>
+</ol>
+<p class="dim">Testler: <code>"$GODOT" --headless --path . --script tools/tests/test_helper_assist.gd</code> (ayrıca <code>test_helper</code>, <code>test_helper_guide</code>, <code>test_helper_trapped</code>, <code>test_lag_effect</code>).</p>
+</section>
+
+<section class="slide">
+<h2>Sorulabilecek sorular</h2>
+<div class="qa">
+<div><b>Neden behavior tree değil de state machine?</b>Helper'ın davranışları birbirini dışlıyor: ya takip ediyor ya saklanıyor. Beş state ve geçişleri tek bir diyagrama sığıyor ve aynı <code>StateMachine</code> düşmanlarda da kullanılıyor.</div>
+<div><b>Helper düşmanın nerede olduğunu nereden biliyor?</b>Hileyle değil, kendi gözüyle: koni + ışın + 3 saniyelik hafıza. Bir de düşmanların kendi alarmını duyuyor.</div>
+<div><b>Saklanma yeri nasıl seçiliyor?</b>24 aday nokta puanlanıyor: düşmana uzaklık, görünmemek ve kısa yol iyi; düşmana yakınlık ve yolun düşmanın yanından geçmesi kötü. En yüksek puanlı seçiliyor.</div>
+<div><b>Neden mermi, anında vuruş değil?</b>Oyuncu yardımın geldiğini görsün diye, ve duvar gerçekten engel olsun diye. Mermi her karede bir ışınla ilerlediği için hızlı olsa bile duvarın içinden geçemiyor.</div>
+<div><b>Assist ile Hide çakışırsa ne oluyor?</b>Tehlike her zaman önce geliyor. Nişan alırken düşman 6 m'ye girerse Helper atmadan saklanıyor ve cooldown harcanmıyor.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 7</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
