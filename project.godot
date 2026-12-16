@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 Events="*res://autoload/events.gd"
 GameState="*res://autoload/game_state.gd"
 GameTime="*res://autoload/game_time.gd"
+RegionState="*res://autoload/region_state.gd"
 DebugAI="*res://ai/debug/debug_ai.tscn"
 
 [input]

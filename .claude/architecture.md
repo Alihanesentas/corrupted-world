@@ -6,7 +6,7 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ## Klasör yapısı (repo kökü = Godot projesi)
 ```
 project.godot
-autoload/        events.gd, game_state.gd
+autoload/        events.gd, game_state.gd, region_state.gd
 components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
@@ -46,6 +46,11 @@ docs/            tasarım dokümanları
   hızı değiştirirse o korunur. `Events.hit_landed`'i dinleyip hitstop verir (süre `Hitbox.hit_stop`, öldüren vuruşta ve
   oyuncu vurulunca çarpanlı). Kill cam (4.13) de bunu kullanır. **Testler:** `Events`'e dokunan script'i (Player, Hurtbox,
   CameraRig zinciri) test script'i `preload` etmez; `_run` içinde `load()` + tipsiz değişken (bkz. `test_game_feel.gd`).
+- `RegionState` (`autoload/region_state.gd`, 7.1, y): bölge tamir bayrakları (`memory`, `network`, `storage`).
+  Sadece `Events.region_repaired`'ı dinler (yayan: `RepairTerminal`). API `is_repaired(id)`, `repaired_regions()`,
+  `all_repaired()`, `reset()`; kendi sinyalleri `region_flag_set(id)`, `all_regions_repaired` (üçü dolunca bir kez;
+  Events'e eklenmedi). Ölüm/respawn bayrağı silmez; sadece yeni oyun (`GameState.scene_change_started(GAME_SCENE)`).
+  **Core kapısı (x) için öneri:** açılışta `RegionState.all_repaired()`'a bak, sonra `all_regions_repaired`'ı dinle.
 
 ### Başlangıç sinyalleri (`Events`)
 ```gdscript
@@ -122,7 +127,8 @@ Yeni bir katman açarken bu tabloya satır eklenir.
   `atlas_columns`/`atlas_rows` rapora göre, `AsciiStyle.glyph_set` enum'u aynı sırayla güncellenir.
 
 ## Group'lar
-`player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler).
+`player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler), `world_navigation`
+(7.1, yürüme haritası kendini ekler), `door_barrier` (7.1, `SlidingBarrier` gövdesini ekler; navmesh bake'i onu yok sayar).
 
 ## Ortak component'ler (Aşama 3)
 - `HealthComponent` (Node): `@export max_hp`, `take_damage(amount, source)`,
@@ -247,6 +253,25 @@ Yeni bir katman açarken bu tabloya satır eklenir.
   Geçici kapatma `_interactable.enabled = false`. Kutu taşınırken odak kutuda kalsın istenirse `enabled` açık bırakılır.
 - Deneme: `world/interactables/interactable_test.tscn`. Test: `tools/tests/test_interactable.gd`. Uyarı sayısı:
   ControlsList'i yükleyen sahnelerde 26 (Alihan'ın `controls_list.gd:47` uyarısı), diğer test sahnelerinde 25.
+
+## Bölge etkileşimleri (7.1, y)
+Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesinin altına Interactable'ın yanına konur.
+Ölüm sahneyi yeniden yüklemediği için açılan duvar/kapı, alınan parça ve sayaç node'larda kalır; hiçbiri respawn dinlemez.
+- `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Repair"): E → `Events.region_repaired(region_id)`
+  bir kez; ekran ve zemin ışığı (`OmniLight3D`, gölgesiz) beyazdan bölge rengine döner. Parlaklık/menzil `@export`.
+- `SlidingBarrier`: `body` (AnimatableBody3D) `open_offset` kadar Tween ile kayar (duvar yere gömülür, kapı paneli kalkar),
+  çarpışma gövdeyle gider. Bitince `call_group("world_navigation", "set_door_open", nav_door, true)`: referans yok,
+  haritasız sahnede hata yok. Sinyaller `opening`, `opened`. Açık kalır.
+- `WallSwitch` (`wall_switch.tscn` = `switch.tscn` + Interactable "[E] Pull"): kol oyuncudan duvara yatar, durum ve zemin
+  ışığı beyazdan maviye döner, barrier açılır.
+- `ShardLock`: kapının parça sayacı; kilitli "[E] Locked n/3" (E bir şey yapmaz), 3/3 "[E] Open". Sinyaller
+  `shards_changed(collected, required)`, `unlocked`. `DataShard` (`data_shard.tscn`, `pickup.tscn` görseli + "[E] Take"):
+  7.6 pickup'larına kadar geçici; alınınca kaybolur, `lock.add_shard()`.
+- Yerleşim: `memory.tscn/Interactions` (terminal, `HiddenWall` + `HiddenWallBarrier`, `HiddenWallSwitch`),
+  `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`).
+- **Not:** `game/game.tscn`'de (x) WorldNavigation yok; oyunda düşman harita kapısı ancak o eklenince açılır.
+- **Testler:** world.tscn artık Interactable taşıdığı için testler ve `bake_navmesh.gd` onu `preload` etmez, `load()` eder.
+  Deneme: `world/regions/memory_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`.
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak

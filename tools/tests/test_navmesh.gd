@@ -5,7 +5,9 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_navmesh.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const WORLD := preload("res://world/world.tscn")
+## Loaded at run time, not preloaded: the world holds Interactables, whose script needs
+## the Events autoload (architecture.md, tests).
+const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const BAKE := preload("res://world/navigation/bake_navmesh.gd")
 
@@ -34,7 +36,7 @@ func _check(name: String, ok: bool) -> void:
 
 
 func _run() -> void:
-	world = WORLD.instantiate() as Node3D
+	world = (load(WORLD_PATH) as PackedScene).instantiate() as Node3D
 	root.add_child(world)
 	nav = NAV.instantiate() as Node3D
 	root.add_child(nav)

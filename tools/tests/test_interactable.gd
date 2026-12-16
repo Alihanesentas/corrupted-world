@@ -168,10 +168,12 @@ func _test_free_focused() -> void:
 	print("-- the focused one is freed")
 	await _put_player(terminal, Vector3(0.6, 0, 0.5))
 	_check("terminal focused with the switch in reach", _focused() == terminal and int(_state().near) == 2)
+	# The world has Interactables of its own (repair terminals, 7.1): count relative to now.
+	var before := int(_state().count)
 	terminal.get_parent().queue_free()
 	await _frames(SETTLE_FRAMES)
 	_check("focus moved to the switch", _focused() == switch and _shown(switch))
-	_check("freed one left the list", int(_state().near) == 1 and int(_state().count) == 2)
+	_check("freed one left the list", int(_state().near) == 1 and int(_state().count) == before - 1)
 
 
 func _test_reset_with_focus() -> void:

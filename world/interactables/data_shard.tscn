@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/data_shard.gd" id="s_shard"]
+[ext_resource type="PackedScene" path="res://world/interactables/pickup.tscn" id="p_pickup"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
+
+[sub_resource type="CylinderShape3D" id="reach"]
+height = 2.0
+radius = 1.2
+
+[node name="DataShard" type="Node3D" node_paths=PackedStringArray("interactable")]
+script = ExtResource("s_shard")
+interactable = NodePath("Interactable")
+
+[node name="Pickup" parent="." instance=ExtResource("p_pickup")]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Interactable" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("s_interactable")
+one_shot = true
+action_text = "Take"
+prompt_height = 1.6
+
+[node name="Reach" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach")
