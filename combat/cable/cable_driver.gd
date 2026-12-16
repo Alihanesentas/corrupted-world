@@ -38,8 +38,9 @@ extends Node
 @export var rehook_delay: float = 0.3
 ## How softly the tip goes back to the hip.
 @export_range(0.05, 1.0) var holster_follow: float = 0.15
-## How many segments at the tip the hitbox covers.
-@export_range(1, 8) var hit_segments: int = 3
+## How many segments at the tip the hitbox covers. 7 (x, 17 Dec 2026): a lash also hits
+## a target close in front (about 1.8 m), not only at full reach.
+@export_range(1, 8) var hit_segments: int = 7
 
 var _attack: AttackData = null
 var _t: float = 0.0
