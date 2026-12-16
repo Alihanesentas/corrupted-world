@@ -14,8 +14,10 @@ extends Node
 
 @export_group("Hit")
 ## Blood burst size for a normal hit and for the killing one (1 = HitBurst default).
-@export var hit_strength: float = 1.6
-@export var kill_strength: float = 3.5
+@export var hit_strength: float = 2.4
+@export var kill_strength: float = 5.0
+## Seconds the floor stains of hits and kills stay.
+@export var stain_time: float = 10.0
 @export var flash_color: Color = Color(1.0, 1.0, 1.0, 0.9)
 @export var flash_time: float = 0.12
 ## How much a hit squashes the model (0.2 = 20 % flatter).
@@ -25,7 +27,9 @@ extends Node
 @export_group("Kill")
 @export var explode_on_kill: bool = true
 ## Chunks the body breaks into.
-@export var chunks: int = 30
+@export var chunks: int = 45
+## Blood rained around a blast (HitBurst strength).
+@export var blast_blood: float = 4.0
 ## Delay before the body blows, in game seconds; staggers chain reactions.
 @export_range(0.0, 0.5) var explode_delay: float = 0.06
 ## Extra camera shake for every blast.
@@ -85,6 +89,7 @@ func _bleed(hurtbox: Hurtbox, hitbox: Hitbox, strength: float) -> void:
 	var point := target.lerp(Vector3(from.x, target.y, from.z), 0.35)
 	var burst := burst_scene.instantiate() as HitBurst
 	burst.setup(point, target - from, strength)
+	burst.stain_time = stain_time
 	_level().add_child(burst)
 
 
@@ -104,6 +109,11 @@ func _explode(centre: Vector3) -> void:
 	var blast := DataExplosion.new()
 	blast.setup(centre, 1.0)
 	_level().add_child(blast)
+	# Blood rains around the blast, thrown a random way.
+	var rain := burst_scene.instantiate() as HitBurst
+	rain.setup(centre, Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU), blast_blood)
+	rain.stain_time = stain_time
+	_level().add_child(rain)
 	if camera_rig:
 		camera_rig.add_trauma(blast_shake)
 

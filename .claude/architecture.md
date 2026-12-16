@@ -70,6 +70,7 @@ signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)  # 4.9:
 signal respawn_requested                          # 4.9: GameState yayar (ölümden RESPAWN_DELAY sonra); PlayerLife
 signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; CameraRig (snap), HUD
 signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
+signal explosion_happened(position: Vector3, size: float)  # x 17 Ara: DataExplosion yayar; ImpactFx, müzik
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
@@ -341,6 +342,10 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 - `DataExplosion` (`combat/vfx/data_explosion.gd`): flaş, ışık, `Shockwave`, kıvılcım; 0,12 sn açık küre `Hitbox`
   (layer 5 player_hitbox, `damage` 12) düşmanlara normal Hurtbox yoluyla vurur, ölen düşman da patlar (zincir).
   physics_prop (9) gövdelerini fırlatır.
+- `ImpactFx` (HUD, `ui/hud/impact_fx.gd` + `.gdshader`, Root'un ilk çocuğu, sadece oyun görüntüsünü büker): ekranı okuyan
+  shader, `chroma` (RGB ayrışma), `blur` (merkeze zoom blur), `glitch` (kayan satırlar), `flash` (beyaz). Anlar: düşmana vuruş,
+  öldürme, oyuncu vurulması (`hit_landed`), patlama (`Events.explosion_happened`, uzaklığa göre zayıflar), takedown darbeleri.
+  Hepsi 0 iken gizli (maliyet yok). Kan izleri 10 sn, patlama yerde 8 sn yanık izi bırakır, kan yağdırır.
 - `ScreenFlash` (HUD): takedown darbeleri + `player_damaged` (kaybedilen cana göre) + can `low_share` (%30) altındayken
   kalp atışı döngüsü (`player_health_changed`).
 

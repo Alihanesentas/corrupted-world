@@ -9,7 +9,7 @@ extends Node3D
 const SHOCKWAVE := preload("res://combat/vfx/shockwave.tscn")
 
 ## Blast radius in metres (damage and props).
-@export var radius: float = 3.5
+@export var radius: float = 4.0
 ## Damage to every enemy in the blast. Low, so a chain needs worn-down enemies.
 @export var damage: int = 12
 @export var knockback: float = 9.0
@@ -20,8 +20,9 @@ const SHOCKWAVE := preload("res://combat/vfx/shockwave.tscn")
 @export_flags_3d_physics var prop_mask: int = 256
 @export var core_color: Color = Color(1.0, 0.9, 0.7)
 @export var edge_color: Color = Color(1.0, 0.1, 0.35)
-## Seconds the whole effect lasts before it frees itself.
-@export var lifetime: float = 1.2
+## Seconds the burn mark stays on the floor (it fades over the last third).
+@export var scorch_time: float = 8.0
+@export var scorch_color: Color = Color(0.05, 0.0, 0.03, 0.85)
 
 var _scale: float = 1.0
 
@@ -37,8 +38,10 @@ func _ready() -> void:
 	_add_light()
 	_add_ring()
 	_add_sparks()
+	_add_scorch()
 	_blast.call_deferred()  # the hitbox and the prop query need the physics space
-	get_tree().create_timer(lifetime).timeout.connect(queue_free)
+	Events.explosion_happened.emit(global_position, _scale)
+	get_tree().create_timer(scorch_time + 0.2).timeout.connect(queue_free)
 
 
 func _add_flash() -> void:
@@ -105,6 +108,37 @@ func _add_sparks() -> void:
 	sparks.color_ramp = ramp
 	add_child(sparks)
 	sparks.emitting = true
+
+
+## A dark burn disc on the floor under the blast that stays, then fades.
+func _add_scorch() -> void:
+	var disc := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius * _scale * 0.55
+	mesh.bottom_radius = mesh.top_radius
+	mesh.height = 0.01
+	mesh.radial_segments = 12
+	disc.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = scorch_color
+	disc.material_override = material
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(disc)
+	disc.global_position = global_position + _floor_offset()
+	var tween := disc.create_tween()
+	tween.tween_interval(scorch_time * 0.66)
+	tween.tween_property(material, "albedo_color:a", 0.0, scorch_time * 0.34)
+
+
+## From the blast centre down to just above the floor below it (or 1 m down if none).
+func _floor_offset() -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 3.0, 1)
+	var hit := space.intersect_ray(query)
+	var floor_y: float = hit.position.y if not hit.is_empty() else global_position.y - 1.0
+	return Vector3(0.0, floor_y - global_position.y + 0.02, 0.0)
 
 
 ## The damaging part: a sphere Hitbox switched on for a moment, then props thrown.

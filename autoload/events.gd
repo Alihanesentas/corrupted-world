@@ -60,3 +60,6 @@ signal takedown_started(takedown_name: String)
 ## Emitter: TakedownTarget on each blow; final = the killing one.
 ## Listeners: HUD screen flash, audio.
 signal takedown_impact(position: Vector3, strength: float, final: bool)
+## Emitter: DataExplosion when an enemy's body blows up (x, 17 Dec 2026); size 1 = a normal
+## kill. Listeners: HUD ImpactFx (screen kick), music.
+signal explosion_happened(position: Vector3, size: float)

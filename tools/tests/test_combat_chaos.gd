@@ -3,7 +3,7 @@ extends SceneTree
 ## a hit on a Bug bleeds and flashes its model; the killing hit hides the model, breaks
 ## it into chunks and blows up; the blast hurts a Bug nearby through its Hurtbox and
 ## a worn-down one dies and blows up in turn (chain). The screen flashes on a player
-## hit and beats below the low-health share.
+## hit and beats below the low-health share; an explosion kicks the impact screen.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_combat_chaos.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -118,6 +118,16 @@ func _run() -> void:
 	_check("heartbeat below the low share", flash._low_peak > 0.0)
 	events.player_health_changed.emit(100, 100)
 	_check("heartbeat stops when healed", flash._low_peak == 0.0)
+
+	# Impact screen: an explosion bends the picture for a moment, then it is off again.
+	var impact = hud.get_node("Root/ImpactFx")
+	_check("impact screen is off in calm play", not impact.visible)
+	events.explosion_happened.emit(Vector3.ZERO, 1.0)
+	_check("an explosion kicks the impact screen", impact.visible and impact._values.y > 0.3)
+	var end := Time.get_ticks_msec() + int((impact.fade_seconds + 0.2) * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
+	_check("and it fades back off", not impact.visible)
 
 	print("DONE, failures: %d" % failures)
 	quit(1 if failures > 0 else 0)
