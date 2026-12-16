@@ -14,8 +14,11 @@
   > gibi görünür) ve "antivirüs imzası alındı" bilgisi (boss'ta kullanımı 9.3 ile konuşulacak) bu görevde yapılır.
   > 16 Ara 2026 (y): **Memory kısmı bitti** (`y/memory-interactions`): `RegionState` autoload (bayraklar, `all_regions_repaired`),
   > Memory tamir terminali, gizli duvar + şalter, karantina kapısı (`ShardLock`, 3 geçici `DataShard`). Açılanlar ölünce
-  > yerinde kalır. Ayrıntı: architecture.md "Bölge etkileşimleri (7.1)". **Açık kalanlar:** Network terminali, router sırası
-  > ve ölü bağlantı odası; Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
+  > yerinde kalır. Ayrıntı: architecture.md "Bölge etkileşimleri (7.1)".
+  > 16 Ara 2026 (y): **Network kısmı bitti** (`y/network-interactions`): Network tamir terminali, gizli duvar + şalter,
+  > ölü bağlantı odası (3 router, `RouterSequence`, kuzey duvarda ipucu plakaları, iki çıkış kapısı). Router'lar 3 sn,
+  > tamir terminalleri (Memory dahil) 7 sn basılı tutulur (`HoldInteract`). Ödül sadece `link_restored` sinyali (7.2/7.6).
+  > **Açık kalanlar:** Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
 - [ ] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
   > 11 Ara 2026 (y): ölü bağlantı odasının ödülü (`RewardClock`) kalıcı Clock +1 ("bant genişliği yükseltmesi"), yanında XP.
   > 11 Ara 2026 (y): Geri Dönüşüm Kutusunun ödülü (`RewardSignature`) kalıcı Integrity +1 ("antivirüs imzası").

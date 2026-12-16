@@ -158,8 +158,11 @@ func _test_repair_terminal() -> void:
 	var terminal: Node3D = world.get_node(MEMORY + "RepairTerminal")
 	var repair: Node = terminal.get_node(^"Repair")
 	var area: Area3D = terminal.get_node(^"Interactable")
-	_check("Memory has a repair terminal for memory, prompt [E] Repair",
-		repair.region_id == &"memory" and area.action_text == "Repair" and area.enabled)
+	# The repair, not the key: hold_time 0 acts on the press (the 7 s hold: test_network_interactions).
+	var holds_seven: bool = is_equal_approx(repair.hold.hold_time, 7.0)
+	repair.hold.hold_time = 0.0
+	_check("Memory has a repair terminal for memory, prompt [E] Hold to repair, 7 s hold",
+		repair.region_id == &"memory" and area.action_text == "Hold to repair" and area.enabled and holds_seven)
 	var glow: StandardMaterial3D = repair.screen.material_override
 	_check("broken screen glows at screen_energy on its own copy (shared material untouched)",
 		glow != null and is_equal_approx(glow.emission_energy_multiplier, repair.screen_energy)

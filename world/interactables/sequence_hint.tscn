@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/sequence_hint.gd" id="s_hint"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_mono"]
+[ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_glow"]
+
+[sub_resource type="BoxMesh" id="backing_mesh"]
+size = Vector3(4.9, 1.7, 0.1)
+
+[sub_resource type="TextMesh" id="symbol_text"]
+font = ExtResource("f_mono")
+font_size = 96
+pixel_size = 0.012
+depth = 0.03
+
+[sub_resource type="BoxMesh" id="plate_mesh"]
+size = Vector3(1.35, 1.35, 0.06)
+
+[node name="SequenceHint" type="Node3D" node_paths=PackedStringArray("plates")]
+script = ExtResource("s_hint")
+plates = [NodePath("Board/Plate1/Symbol"), NodePath("Board/Plate2/Symbol"), NodePath("Board/Plate3/Symbol")]
+
+[node name="Board" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.766, 0.643, 0, -0.643, 0.766, 0, 0, 0.55)
+
+[node name="Backing" type="MeshInstance3D" parent="Board"]
+mesh = SubResource("backing_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Plate1" type="MeshInstance3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, 0.08)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = ExtResource("m_chip")
+
+[node name="Symbol" type="MeshInstance3D" parent="Board/Plate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+mesh = SubResource("symbol_text")
+surface_material_override/0 = ExtResource("m_glow")
+
+[node name="Plate2" type="MeshInstance3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = ExtResource("m_chip")
+
+[node name="Symbol" type="MeshInstance3D" parent="Board/Plate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+mesh = SubResource("symbol_text")
+surface_material_override/0 = ExtResource("m_glow")
+
+[node name="Plate3" type="MeshInstance3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 0.08)
+mesh = SubResource("plate_mesh")
+surface_material_override/0 = ExtResource("m_chip")
+
+[node name="Symbol" type="MeshInstance3D" parent="Board/Plate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+mesh = SubResource("symbol_text")
+surface_material_override/0 = ExtResource("m_glow")

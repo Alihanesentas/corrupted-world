@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="p_world"]
+[ext_resource type="PackedScene" path="res://world/navigation/world_navigation.tscn" id="p_nav"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="p_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="p_rig"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="p_ascii"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="p_hud"]
+
+[node name="NetworkTest" type="Node3D"]
+
+[node name="World" parent="." instance=ExtResource("p_world")]
+
+[node name="WorldNavigation" parent="." instance=ExtResource("p_nav")]
+
+[node name="Player" parent="." instance=ExtResource("p_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0.05, 0)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("p_rig")]
+target = NodePath("../Player")
+
+[node name="AsciiPost" parent="." instance=ExtResource("p_ascii")]
+visible = false
+
+[node name="Hud" parent="." instance=ExtResource("p_hud")]
