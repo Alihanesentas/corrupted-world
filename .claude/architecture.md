@@ -7,7 +7,8 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ```
 project.godot
 autoload/        events.gd, game_state.gd, region_state.gd
-components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd
+components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd,
+                 hold_interact.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
@@ -128,7 +129,8 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler), `world_navigation`
-(7.1, yürüme haritası kendini ekler), `door_barrier` (7.1, `SlidingBarrier` gövdesini ekler; navmesh bake'i onu yok sayar).
+(7.1, yürüme haritası kendini ekler), `door_barrier` (7.1, `SlidingBarrier` gövdesini ekler; navmesh bake'i onu yok sayar), `dead_link_exit` (7.1, ölü bağlantı
+odasının iki çıkış barrier'ı; `RouterSequence` açar).
 
 ## Ortak component'ler (Aşama 3)
 - `HealthComponent` (Node): `@export max_hp`, `take_damage(amount, source)`,
@@ -257,21 +259,41 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 ## Bölge etkileşimleri (7.1, y)
 Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesinin altına Interactable'ın yanına konur.
 Ölüm sahneyi yeniden yüklemediği için açılan duvar/kapı, alınan parça ve sayaç node'larda kalır; hiçbiri respawn dinlemez.
-- `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Repair"): E → `Events.region_repaired(region_id)`
-  bir kez; ekran ve zemin ışığı (`OmniLight3D`, gölgesiz) beyazdan bölge rengine döner. Parlaklık/menzil `@export`.
+- `HoldInteract` (`components/hold_interact.gd`): Interactable'ın yanına konur; E `hold_time` kadar basılı tutulunca
+  `completed`, erken bırakma / odak kaybı / Interactable kapanması `cancelled`. Doluş `progress_changed(ratio)` ile
+  sahibine gider, bırakınca `release_time`'da boşalır. `hold_time = 0` anında çalışır. HUD'da gösterge yok, doluşu
+  sahibi kendi ışığında gösterir.
+- `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Hold to repair" + `Hold` 7 sn):
+  doluş bitince `Events.region_repaired(region_id)` bir kez; basılı tutarken ekran ve zemin ışığı (`OmniLight3D`,
+  gölgesiz) beyazdan bölge rengine dolar. Parlaklık/menzil `@export`. Memory ve Network aynı sahneyi kullanır.
 - `SlidingBarrier`: `body` (AnimatableBody3D) `open_offset` kadar Tween ile kayar (duvar yere gömülür, kapı paneli kalkar),
   çarpışma gövdeyle gider. Bitince `call_group("world_navigation", "set_door_open", nav_door, true)`: referans yok,
   haritasız sahnede hata yok. Sinyaller `opening`, `opened`. Açık kalır.
 - `WallSwitch` (`wall_switch.tscn` = `switch.tscn` + Interactable "[E] Pull"): kol oyuncudan duvara yatar, durum ve zemin
   ışığı beyazdan maviye döner, barrier açılır.
+- `LinkRouter` (`link_router.tscn`, "[E] Hold to link", `Hold` 3 sn): sembol (`<`, `=`, `>`, TextMesh), bant ve zemin
+  ışığı; sönük beyaz, yanık amber (`glow_amber.tres`). Karar vermez, sadece `pressed(router)` yollar. Yanınca prompt'u
+  kapanır, sönünce geri açılır.
+- `RouterSequence`: `routers`, `order` (varsayılan `> < =`). Doğru basış yakar; yanlış basışta hepsi söner, sıra baştan
+  (ceza yok). Bitince router'lar yanık ve sessiz kalır, `barriers` ve `barrier_group` (`dead_link_exit`) grubundaki
+  barrier'lar açılır, `link_restored` çıkar (7.2 ödül, 7.7 görev bunu dinler). Sinyaller `progress_changed`, `failed`.
+  Grup, farklı bölge sahnelerindeki kapılar birbirine NodePath ile bağlanamadığı için var.
+- `SequenceHint` (`sequence_hint.tscn`): duvarda eğik 3 plaka, semboller `order`'dan dizilir, ilerledikçe ambere döner.
+- **ASCII notu:** `Label3D` filtre altında görünmez (AsciiTwins sadece mesh'lere maske ikizi verir); yazı için
+  `TextMesh`'li `MeshInstance3D` kullan.
 - `ShardLock`: kapının parça sayacı; kilitli "[E] Locked n/3" (E bir şey yapmaz), 3/3 "[E] Open". Sinyaller
   `shards_changed(collected, required)`, `unlocked`. `DataShard` (`data_shard.tscn`, `pickup.tscn` görseli + "[E] Take"):
   7.6 pickup'larına kadar geçici; alınınca kaybolur, `lock.add_shard()`.
 - Yerleşim: `memory.tscn/Interactions` (terminal, `HiddenWall` + `HiddenWallBarrier`, `HiddenWallSwitch`),
-  `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`).
+  `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`),
+  `network.tscn/Interactions` (kule tepesinde terminal, `HiddenWall` + `HiddenWallBarrier`, mavi `HiddenWallSwitch`,
+  Network duvarı gibi görünen `HiddenExitDoor` + `HiddenExitBarrier`), `dead_link.tscn/Interactions` (`LinkRouter1-3`,
+  `RouterSequence`, `SequenceHint`, `CorridorExitDoor` + `Barrier`, panel yukarı).
+- Router ve kapı gövdeleri yeni engel olduğu için yürüme haritası yeniden bake edildi (`bake_navmesh.gd`).
 - **Not:** `game/game.tscn`'de (x) WorldNavigation yok; oyunda düşman harita kapısı ancak o eklenince açılır.
 - **Testler:** world.tscn artık Interactable taşıdığı için testler ve `bake_navmesh.gd` onu `preload` etmez, `load()` eder.
-  Deneme: `world/regions/memory_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`.
+  Deneme: `world/regions/memory_test.tscn`, `network_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`,
+  `test_network_interactions.gd` (gerçek 3 ve 7 sn basılı tutma dahil).
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak

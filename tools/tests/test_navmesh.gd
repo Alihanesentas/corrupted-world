@@ -75,7 +75,7 @@ func _test_doors_open() -> void:
 		"Quarantine/Geometry/Platforms/ExitLedge", "DeadLink/Geometry/Platforms/PlatformNW",
 		"DeadLink/Geometry/Platforms/PlatformNE", "RecycleBin/Geometry/Platforms/PlatformNW",
 		"RecycleBin/Geometry/Platforms/PlatformNE"]:
-		var p := _box_top(world.get_node("Navigation/" + top))
+		var p := _upper_floor_point(_box_top(world.get_node("Navigation/" + top)))
 		var on_map := NavigationServer3D.map_get_closest_point(map, p).distance_to(p) < ARRIVE
 		_check("upper floor %s on the map and reachable" % top.get_file(), on_map and _reachable(p))
 
@@ -150,6 +150,16 @@ func _test_set_door_open() -> void:
 
 
 # --- helpers -------------------------------------------------------------------------
+
+## The middle of a platform top, or, if a prop stands there (7.1: the dead link room's upstairs
+## router), the first point 1.2 m around it that is on the map.
+func _upper_floor_point(middle: Vector3) -> Vector3:
+	for offset: Vector3 in [Vector3.ZERO, Vector3(1.2, 0, 0), Vector3(-1.2, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2)]:
+		var p := middle + offset
+		if NavigationServer3D.map_get_closest_point(map, p).distance_to(p) < ARRIVE:
+			return p
+	return middle
+
 
 func _pos(path: String) -> Vector3:
 	return (world.get_node(path) as Node3D).global_position

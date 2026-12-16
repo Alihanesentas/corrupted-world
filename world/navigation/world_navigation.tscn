@@ -12,55 +12,55 @@
 [ext_resource type="NavigationMesh" path="res://world/navigation/doors/RecycleBinCorridorExitDoor.res" id="10_lgjlj"]
 [ext_resource type="NavigationMesh" path="res://world/navigation/doors/DeadLinkReturnPassage.res" id="11_e0pyt"]
 
-[node name="WorldNavigation" type="Node3D" unique_id=2116133665]
+[node name="WorldNavigation" type="Node3D" unique_id=903856290]
 script = ExtResource("1_hk68w")
 
-[node name="Main" type="NavigationRegion3D" parent="." unique_id=635984122]
+[node name="Main" type="NavigationRegion3D" parent="." unique_id=1521418434]
 navigation_mesh = ExtResource("2_jlapw")
 
-[node name="Doors" type="Node3D" parent="." unique_id=934813070]
+[node name="Doors" type="Node3D" parent="." unique_id=66279336]
 
-[node name="HubCoreGate" type="NavigationRegion3D" parent="Doors" unique_id=1346288601]
+[node name="HubCoreGate" type="NavigationRegion3D" parent="Doors" unique_id=1545164181]
 navigation_mesh = ExtResource("3_ohy8x")
 enabled = false
 metadata/doors = [&"HubCoreGate"]
 
-[node name="MemoryHiddenWall" type="NavigationRegion3D" parent="Doors" unique_id=1622975644]
+[node name="MemoryHiddenWall" type="NavigationRegion3D" parent="Doors" unique_id=1489805318]
 navigation_mesh = ExtResource("4_bs2ql")
 enabled = false
 metadata/doors = [&"MemoryHiddenWall"]
 
-[node name="NetworkHiddenWall" type="NavigationRegion3D" parent="Doors" unique_id=2115347251]
+[node name="NetworkHiddenWall" type="NavigationRegion3D" parent="Doors" unique_id=887007204]
 navigation_mesh = ExtResource("5_3hkct")
 enabled = false
 metadata/doors = [&"NetworkHiddenWall"]
 
-[node name="StorageHiddenWall" type="NavigationRegion3D" parent="Doors" unique_id=1545749847]
+[node name="StorageHiddenWall" type="NavigationRegion3D" parent="Doors" unique_id=1965673680]
 navigation_mesh = ExtResource("6_5y3ay")
 enabled = false
 metadata/doors = [&"StorageHiddenWall"]
 
-[node name="StorageVaultDoor" type="NavigationRegion3D" parent="Doors" unique_id=1963695140]
+[node name="StorageVaultDoor" type="NavigationRegion3D" parent="Doors" unique_id=285058182]
 navigation_mesh = ExtResource("7_0iv43")
 enabled = false
 metadata/doors = [&"StorageVaultDoor"]
 
-[node name="CorridorsHiddenExitDoor" type="NavigationRegion3D" parent="Doors" unique_id=260889296]
+[node name="CorridorsHiddenExitDoor" type="NavigationRegion3D" parent="Doors" unique_id=1574318680]
 navigation_mesh = ExtResource("8_u64w1")
 enabled = false
 metadata/doors = [&"CorridorsHiddenExitDoor"]
 
-[node name="QuarantineShortcutDoor" type="NavigationRegion3D" parent="Doors" unique_id=934120018]
+[node name="QuarantineShortcutDoor" type="NavigationRegion3D" parent="Doors" unique_id=1112677049]
 navigation_mesh = ExtResource("9_rvo6p")
 enabled = false
 metadata/doors = [&"QuarantineShortcutDoor"]
 
-[node name="RecycleBinCorridorExitDoor" type="NavigationRegion3D" parent="Doors" unique_id=1851224731]
+[node name="RecycleBinCorridorExitDoor" type="NavigationRegion3D" parent="Doors" unique_id=1422426418]
 navigation_mesh = ExtResource("10_lgjlj")
 enabled = false
 metadata/doors = [&"RecycleBinCorridorExitDoor"]
 
-[node name="DeadLinkReturnPassage" type="NavigationRegion3D" parent="Doors" unique_id=1960431184]
+[node name="DeadLinkReturnPassage" type="NavigationRegion3D" parent="Doors" unique_id=539891754]
 navigation_mesh = ExtResource("11_e0pyt")
 enabled = false
 metadata/doors = [&"NetworkHiddenExitDoor", &"DeadLinkCorridorExitDoor"]
