@@ -19,6 +19,15 @@
   > ölü bağlantı odası (3 router, `RouterSequence`, kuzey duvarda ipucu plakaları, iki çıkış kapısı). Router'lar 3 sn,
   > tamir terminalleri (Memory dahil) 7 sn basılı tutulur (`HoldInteract`). Ödül sadece `link_restored` sinyali (7.2/7.6).
   > **Açık kalanlar:** Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
+  > 16 Ara 2026 (y): **y'nin kısmı (Memory, Network, Storage, Geri Dönüşüm Kutusu) bitti, Core kapısı x'te.**
+  > Storage ve Geri Dönüşüm Kutusu: `y/storage-interactions`.
+  > Storage (`storage_interactions.tscn`, `storage.tscn`'ye dokunmadan aynı transform'la): kasa kapısı + güneybatıdaki
+  > şalter, kasada tamir terminali (7 sn), güney duvarda gizli duvar, güneydoğu çıkmazında fizikle itilen kutu ve altında
+  > gizli zemin şalteri (üstüne basınca duvarı açar). Geri Dönüşüm Kutusu: 3 dosya `ShardLock`'lu oda kapısında sayılır
+  > ("[E] Locked n/3" → "[E] Open", E ile açılır), açılınca koridor tarafındaki `HiddenExitDoor` da açılır
+  > (`recycle_bin_exit`) ve `signature_acquired` bir kez çıkar (Integrity +1: 7.2). Köşedeki 4. dosya sahte (tuzak):
+  > yaklaşınca açılır, `TrojanTrigger.triggered` (Trojan 5.6'da). Ayrıntı: architecture.md "Storage ve Geri Dönüşüm Kutusu".
+  > Core kapısı x'te kaldı (`RegionState.all_repaired()` + `all_regions_repaired` hazır).
 - [ ] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
   > 11 Ara 2026 (y): ölü bağlantı odasının ödülü (`RewardClock`) kalıcı Clock +1 ("bant genişliği yükseltmesi"), yanında XP.
   > 11 Ara 2026 (y): Geri Dönüşüm Kutusunun ödülü (`RewardSignature`) kalıcı Integrity +1 ("antivirüs imzası").

@@ -3,6 +3,21 @@
 [ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="PackedScene" path="res://world/interactables/data_shard.tscn" id="p_file"]
+[ext_resource type="Script" path="res://world/interactables/trojan_trigger.gd" id="s_trojan"]
+[ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
+[ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
+[ext_resource type="Script" path="res://world/interactables/signature_reward.gd" id="s_reward"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
+[ext_resource type="Script" path="res://world/interactables/shard_lock.gd" id="s_lock"]
+
+[sub_resource type="CylinderShape3D" id="door_reach"]
+height = 2.6
+radius = 1.6
+
+[sub_resource type="CylinderShape3D" id="trojan_sense_shape"]
+height = 2.0
+radius = 2.5
 
 [node name="RecycleBin" type="Node3D"]
 
@@ -350,3 +365,68 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 4)
 
 [node name="CorridorExitDoor" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 0, 4)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="DeletedFile1" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_file")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.5)
+lock = NodePath("../CorridorExitDoor/Lock")
+
+[node name="DeletedFile2" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_file")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -1)
+lock = NodePath("../CorridorExitDoor/Lock")
+
+[node name="DeletedFile3" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_file")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3, -8.3)
+lock = NodePath("../CorridorExitDoor/Lock")
+
+[node name="FakeFile" parent="Interactions" instance=ExtResource("p_file")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 8.5)
+
+[node name="TrojanSpawn" type="Marker3D" parent="Interactions"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 8.5)
+
+[node name="TrojanSense" type="Area3D" parent="Interactions"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 8.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Interactions/TrojanSense"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("trojan_sense_shape")
+
+[node name="TrojanTrigger" type="Node" parent="Interactions" node_paths=PackedStringArray("fake_file", "sense", "spawn_point")]
+script = ExtResource("s_trojan")
+fake_file = NodePath("../FakeFile")
+sense = NodePath("../TrojanSense")
+spawn_point = NodePath("../TrojanSpawn")
+
+[node name="CorridorExitDoor" parent="Interactions" instance=ExtResource("p_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.25, 0, 4)
+
+[node name="Interactable" type="Area3D" parent="Interactions/CorridorExitDoor"]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("s_interactable")
+prompt_height = 2.0
+
+[node name="Reach" type="CollisionShape3D" parent="Interactions/CorridorExitDoor/Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("door_reach")
+
+[node name="Barrier" type="Node" parent="Interactions/CorridorExitDoor" node_paths=PackedStringArray("body") groups=["recycle_bin_exit"]]
+script = ExtResource("s_barrier")
+body = NodePath("../Panel")
+open_offset = Vector3(0, 2.6, 0)
+nav_door = &"RecycleBinCorridorExitDoor"
+
+[node name="Lock" type="Node" parent="Interactions/CorridorExitDoor" node_paths=PackedStringArray("interactable", "barrier")]
+script = ExtResource("s_lock")
+interactable = NodePath("../Interactable")
+barrier = NodePath("../Barrier")
+
+[node name="SignatureReward" type="Node" parent="Interactions" node_paths=PackedStringArray("door")]
+script = ExtResource("s_reward")
+door = NodePath("../CorridorExitDoor/Barrier")
