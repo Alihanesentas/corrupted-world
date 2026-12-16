@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="s_enemy"]
+[ext_resource type="Script" path="res://progression/stat_block.gd" id="s_stats"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="s_attack"]
+
+[sub_resource type="Resource" id="stats"]
+script = ExtResource("s_stats")
+base_hp = 600
+
+[sub_resource type="Resource" id="swing"]
+script = ExtResource("s_attack")
+id = &"virus_swing"
+animation = &"Attack"
+damage = 20
+knockback = 7.0
+reach = 3.5
+width = 4.0
+duration = 1.3
+active_start = 0.7
+active_end = 0.9
+combo_window = 0.0
+hit_stop = 0.08
+shake = 0.45
+
+[resource]
+script = ExtResource("s_enemy")
+id = &"virus"
+display_name = "Virus"
+stats = SubResource("stats")
+attack = SubResource("swing")
+xp_reward = 0
+patrol_speed = 2.0
+chase_speed = 3.2
+sight_range = 40.0
+sight_angle_deg = 360.0
+hearing_radius = 30.0
