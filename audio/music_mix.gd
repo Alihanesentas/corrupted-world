@@ -4,8 +4,11 @@ extends Resource
 ## (0-1). No nodes, no time: MusicDirector feeds it the situation and fades toward the
 ## answer. Heat is the fight's intensity (0 calm, 1 all-out), built by hits.
 
-## Layer names, in the order of the stems in the synchronized stream.
-const LAYERS: Array[StringName] = [&"pad", &"perc", &"kick", &"bass", &"lead", &"danger"]
+## Layer names, in the order of the stems in the synchronized stream. swell = the
+## crescendo riser, puzzle = calm bells for puzzles and talks (x, 17 Dec 2026).
+const LAYERS: Array[StringName] = [&"pad", &"perc", &"kick", &"bass", &"lead", &"danger", &"swell", &"puzzle"]
+## The fight layers a puzzle or a talk pushes down.
+const FIGHT_LAYERS: Array[StringName] = [&"pad", &"perc", &"kick", &"bass", &"lead", &"swell"]
 
 ## Hats keep ticking quietly while exploring.
 @export_range(0.0, 1.0) var explore_perc: float = 0.3
@@ -18,14 +21,21 @@ const LAYERS: Array[StringName] = [&"pad", &"perc", &"kick", &"bass", &"lead", &
 @export_range(0.0, 1.0) var pad_duck: float = 0.4
 ## Pad share left while the danger layer plays.
 @export_range(0.0, 1.0) var danger_pad: float = 0.5
+## Crescendo: the game layers play this loud when calm and swell to full at heat 1.
+@export_range(0.0, 1.0) var calm_gain: float = 0.7
+## Share of the fight layers left under the puzzle / talk music.
+@export_range(0.0, 1.0) var puzzle_duck: float = 0.12
 ## Everything is scaled by this while the player lies dead.
 @export_range(0.0, 1.0) var dead_volume: float = 0.15
 ## Everything is scaled by this while paused (the low-pass muffles it too).
 @export_range(0.0, 1.0) var pause_volume: float = 0.4
 
 
-## Layer -> volume (0-1) for the game loop, plus &"menu" for the menu loop.
-func targets(phase: int, heat: float, low_health: bool, dead: bool) -> Dictionary:
+## Layer -> volume (0-1) for the game loop, plus &"menu" for the menu loop. `swell` (0-1)
+## is how hard the riser builds (heat climbing fast); `puzzle` = a puzzle or a talk with
+## nobody fighting the player.
+func targets(phase: int, heat: float, low_health: bool, dead: bool, swell: float = 0.0,
+		puzzle: bool = false) -> Dictionary:
 	var v := {&"menu": 0.0}
 	for layer in LAYERS:
 		v[layer] = 0.0
@@ -46,6 +56,14 @@ func targets(phase: int, heat: float, low_health: bool, dead: bool) -> Dictionar
 	v[&"kick"] = _ramp(heat, kick_heat)
 	v[&"bass"] = _ramp(heat, bass_heat)
 	v[&"lead"] = _ramp(heat, lead_heat)
+	v[&"swell"] = clampf(swell, 0.0, 1.0)
+	var gain := lerpf(calm_gain, 1.0, heat)
+	for layer in FIGHT_LAYERS:
+		v[layer] *= gain
+	if puzzle:
+		v[&"puzzle"] = 1.0
+		for layer in FIGHT_LAYERS:
+			v[layer] *= puzzle_duck
 	if low_health and not dead:
 		v[&"danger"] = 1.0
 		v[&"pad"] *= danger_pad

@@ -185,3 +185,33 @@ func sweep(length: float, from_hz: float, to_hz: float, fade_in: bool) -> Packed
 		var env := k if fade_in else exp(-t * 3.0)
 		out[i] = band * env * 0.6
 	return out
+
+
+## Glass bell for the puzzle loop: a sine with two inharmonic partials, long soft decay.
+func bell(freq: float, length: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(length * rate))
+	for i in out.size():
+		var t := float(i) / rate
+		var s := sin(TAU * freq * t) + 0.4 * sin(TAU * freq * 2.76 * t) * exp(-t * 4.0) \
+				+ 0.2 * sin(TAU * freq * 5.4 * t) * exp(-t * 9.0)
+		out[i] = s * minf(t * 200.0, 1.0) * exp(-t * 2.2) * 0.5
+	return out
+
+
+## Writes mono 16-bit WAV, then ffmpeg's built-in Vorbis encoder makes the OGG.
+## Returns ffmpeg's exit code.
+static func write_ogg(buf: PackedFloat32Array, sample_rate: int, wav_path: String, ogg_path: String,
+		ffmpeg: String, quality: float, channels: int = 2) -> int:
+	var bytes := PackedByteArray()
+	bytes.resize(buf.size() * 2)
+	for i in buf.size():
+		bytes.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sample_rate
+	wav.stereo = false
+	wav.data = bytes
+	wav.save_to_wav(wav_path)
+	return OS.execute(ffmpeg, ["-y", "-loglevel", "error", "-i", wav_path, "-c:a", "vorbis", "-strict", "-2",
+			"-ac", str(channels), "-q:a", str(quality), ogg_path])

@@ -1,7 +1,8 @@
 extends SceneTree
-## Writes the game's techno music (10.2) with our own synth (tools/music/synth.gd): six
+## Writes the game's techno music (10.2) with our own synth (tools/music/synth.gd): eight
 ## stems of the same 8-bar loop at 128 BPM in A minor (pad, perc, kick, bass, lead,
-## danger), a menu loop and a one-shot "drop" sting. Stems are WAV first, then ffmpeg's
+## danger, swell = the crescendo riser, puzzle = calm bells for puzzles and talks),
+## a menu loop and a one-shot "drop" sting. Stems are WAV first, then ffmpeg's
 ## built-in Vorbis encoder (no libvorbis needed) turns them into OGG in audio/music/. The Music autoload plays the stems together
 ## and fades them by what happens in the game. Run from the repo root (takes ~1 min):
 ##   "$GODOT" --headless --path . --script tools/make_music.gd -- [wav_dir] [ffmpeg]
@@ -18,7 +19,7 @@ const ROOTS := [33, 29, 26, 34]
 ## Loudest sample of each stem; the mix balance is baked in here.
 const PEAKS := {
 	"pad": 0.65, "perc": 0.8, "kick": 0.95, "bass": 0.5, "lead": 0.45,
-	"danger": 0.5, "menu": 0.7, "sting": 0.95,
+	"danger": 0.5, "menu": 0.7, "sting": 0.95, "swell": 0.55, "puzzle": 0.6,
 }
 
 var synth := Synth.new(RATE)
@@ -34,14 +35,18 @@ func _init() -> void:
 	var stems := {
 		"pad": _pad(), "perc": _perc(), "kick": _kick(), "bass": _bass(),
 		"lead": _lead(), "danger": _danger(), "menu": _menu(), "sting": _sting(),
+		"swell": _swell(), "puzzle": _puzzle(),
 	}
+	var only: Array = args.slice(2)  # optional: stem names to render, default all
+	for stem: String in stems.keys():
+		if not only.is_empty() and not only.has(stem):
+			stems.erase(stem)
 	for stem: String in stems:
 		var buf: PackedFloat32Array = stems[stem]
 		Synth.normalize(buf, PEAKS[stem])
 		var wav := wav_dir.path_join("music_%s.wav" % stem)
-		_save_wav(buf, wav)
 		var ogg := ProjectSettings.globalize_path(OUT_DIR + "music_%s.ogg" % stem)
-		var code := OS.execute(ffmpeg, ["-y", "-loglevel", "error", "-i", wav, "-c:a", "vorbis", "-strict", "-2", "-ac", "2", "-q:a", "5", ogg])
+		var code := Synth.write_ogg(buf, RATE, wav, ogg, ffmpeg, 5)
 		print("%s: %.1f s -> %s (ffmpeg %d)" % [stem, buf.size() / float(RATE), ogg, code])
 	quit()
 
@@ -165,6 +170,50 @@ func _menu() -> PackedFloat32Array:
 	return buf
 
 
+## Crescendo riser: a noise sweep and a rising saw tone climb over every two bars, so
+## whenever the Music director fades it in (heat climbing fast) it sounds like a build.
+func _swell() -> PackedFloat32Array:
+	var buf := _empty()
+	var two_bars := 32 * step_len
+	for i in BARS / 2:
+		Synth.add(buf, _at(i * 32), synth.sweep(two_bars, 250.0, 7000.0, true), 1.0)
+		var tone := PackedFloat32Array()
+		tone.resize(int(two_bars * RATE))
+		var phase := 0.0
+		for j in tone.size():
+			var k := float(j) / tone.size()
+			phase = fmod(phase + Synth.hz(45.0 + 24.0 * k) / RATE, 1.0)
+			tone[j] = (phase * 2.0 - 1.0) * k * k * 0.5
+		Synth.add(buf, _at(i * 32), tone, 1.0)
+		# Snare roll that speeds up toward the end of the two bars.
+		var clap := synth.clap()
+		var t := 0.0
+		var gap := 4.0
+		while t < 32.0:
+			Synth.add(buf, _at(i * 32 + t), clap, 0.15 + 0.5 * t / 32.0)
+			t += gap
+			gap = maxf(gap * 0.82, 0.5)
+	return buf
+
+
+## Puzzles and talks: a low drone, sparse glass bells on the A minor pentatonic with a
+## long echo, and a soft pluck now and then. No drums.
+func _puzzle() -> PackedFloat32Array:
+	var buf := _empty()
+	var seconds := loop_samples / float(RATE)
+	Synth.add(buf, 0, synth.pad([Synth.hz(33), Synth.hz(40)], seconds, 300.0), 0.6)
+	var scale := [57, 60, 62, 64, 67, 69, 72, 76]
+	var steps := [0, 6, 10, 16, 22, 28, 35, 40, 48, 54, 58, 66, 72, 80, 86, 90, 98, 104, 112, 118, 122]
+	for n in steps.size():
+		var midi: int = scale[(n * 5 + n / 3) % scale.size()] + 12
+		var start: int = _at(steps[n])
+		for echo in 3:
+			Synth.add(buf, start + _at(echo * 6), synth.bell(Synth.hz(midi), 2.0), 0.5 * pow(0.45, echo))
+	for beat in [8, 40, 72, 104]:
+		Synth.add(buf, _at(beat), synth.pluck(Synth.hz(45), step_len * 8.0, 0.2), 0.3)
+	return buf
+
+
 ## One-shot "drop" for takedown kills: a huge falling kick, a noise crash sliding down
 ## and a stuttered pluck (the same slice repeated faster and faster).
 func _sting() -> PackedFloat32Array:
@@ -181,16 +230,3 @@ func _sting() -> PackedFloat32Array:
 		t += gap
 		gap *= 0.8
 	return buf
-
-
-func _save_wav(buf: PackedFloat32Array, path: String) -> void:
-	var bytes := PackedByteArray()
-	bytes.resize(buf.size() * 2)
-	for i in buf.size():
-		bytes.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32767.0))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = RATE
-	wav.stereo = false
-	wav.data = bytes
-	wav.save_to_wav(path)
