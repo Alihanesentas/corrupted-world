@@ -285,11 +285,12 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - `Checkpoint` (Area3D, `world/interactables/checkpoint/checkpoint.tscn`, sahibi x): `@export id`, `Spawn` Marker3D (oyuncu
   +Z'sine bakar), `heal_on_touch`. İlk dokunuşta yanar, `checkpoint_reached` yayar; başka biri yanınca söner. Sahne
   değişince `GameState.clear_respawn_point()`.
-- `KillCam` (`player/kill_cam.gd`, oyuncunun altında, `Player.kill_cam`, 4.13; x 16 Ara 2026 kuralı): oyuncunun öldüren
+- `KillCam` (`player/kill_cam.gd`, oyuncunun altında, 4.13; x 16 Ara 2026 kuralı): oyuncunun öldüren
   vuruşunda kurbanın `radius`'unda (8 m) en az `crowd_min` (3) yaşayan başka "enemy" varsa `chance` (%35) ile ve `cooldown`
-  (6 sn) arayla `GameTime.request(slow_scale, duration)`. Kamera zoom'u yok. Takedown'ın son vuruşu da
-  `try_slow(enemy, scale, sn)` ile aynı kurala uyar. Takedown kamerası (`player/states/takedown.gd`): varsayılan
-  `close_up = false`, mesafe/açı değişmez, sadece oyuncunun kayacağı nokta ile düşmanın ortasına (göğüs hizası) odaklanır.
+  (6 sn) arayla `GameTime.request(slow_scale, duration)`. Kamera zoom'u yok. Takedown kamerası (`player/states/takedown.gd`,
+  x 17 Ara): `close_up` açık, hafif yakın (`TakedownData.camera_distance` ~9 m, pitch ~40), dövüş çizgisini yandan gören ve
+  arada duvar (`wall_mask`) olmayan tarafa döner, iki taraf da kapalıysa normal açı; odak oyuncunun kayacağı nokta ile
+  düşmanın ortası (göğüs hizası). Her takedown'ın son darbesi kısa ağır çekim (`final_slow_*`, ~0,5 sn).
   Sinyal `triggered(victim)`. Kamera artık gerçek zamanla
   takip eder (hitstop/ağır çekimde ağırlaşmaz).
 - Takedown (4.14): `TakedownTarget` (Node3D, `combat/takedown/takedown_target.gd`) düşmanın altında göğüs hizasında;

@@ -8,11 +8,13 @@ extends PlayerState
 ## Fastest the body slides to its spot, in m/s.
 const SNAP_SPEED := 10.0
 
-## Turned, low close-up from the takedown's camera numbers. Off (x, 16 Dec 2026): the
-## view keeps its normal distance and angle and only centres on the fight.
-@export var close_up: bool = false
+## Light close-up from the takedown's camera numbers (x, 17 Dec 2026). Off: the view keeps
+## its normal distance and angle and only centres on the fight.
+@export var close_up: bool = true
 ## Height of the camera's focus above the floor (chest), so the fighters sit mid-screen.
 @export var focus_height: float = 0.9
+## What blocks the camera's view of the fight (world = 1).
+@export_flags_3d_physics var wall_mask: int = 1
 
 var _target: TakedownTarget
 var _data: TakedownData
@@ -94,10 +96,8 @@ func _strike_kill(beat: TakedownBeat) -> void:
 	_killed = true
 	if is_instance_valid(_target):
 		_target.finish(beat.impact_strength, player.global_position)
-		# Slow motion only now and then, in a crowd (KillCam's rule).
-		var enemy := _target.owner as Node3D
-		if enemy:
-			player.kill_cam.try_slow(enemy, _data.final_slow_scale, _data.final_slow_time)
+	# Every takedown ends in a short slow motion (x, 17 Dec 2026).
+	GameTime.request(_data.final_slow_scale, _data.final_slow_time)
 
 
 ## Slides to the spot in front of the enemy and stays there, facing it. The
@@ -117,8 +117,9 @@ func _hold_spot(delta: float) -> void:
 
 
 ## Centres the camera between the spot the player slides to and the enemy (not where the
-## player stood when E was pressed). With close_up it also comes in and turns to the side
-## that sees the fight line across, so neither fighter hides behind the other.
+## player stood when E was pressed). With close_up it comes in a little and turns to a
+## side that sees the fight line across with no wall in between; if both sides are
+## walled it keeps the normal angle.
 func _close_up() -> void:
 	var rig := player.combat.camera_rig
 	if rig == null:
@@ -129,23 +130,33 @@ func _close_up() -> void:
 	if not close_up:
 		rig.punch_in(middle, rig.get_target_distance(), real_seconds)
 		return
-	var side := _side_across(rig, _target.global_position - _spot)
-	rig.punch_in(middle, _data.camera_distance, real_seconds, _data.camera_yaw * side, _data.camera_pitch)
+	var line := _target.global_position - _spot
+	for side in _sides_across(rig, line):
+		if _view_clear(rig, middle, _data.camera_yaw * side, _data.camera_pitch, _data.camera_distance):
+			rig.punch_in(middle, _data.camera_distance, real_seconds, _data.camera_yaw * side, _data.camera_pitch)
+			return
+	rig.punch_in(middle, rig.get_target_distance(), real_seconds)
 
 
-## +1 or -1: the turn whose camera looks most across `line` (flat).
-func _side_across(rig: CameraRig, line: Vector3) -> float:
+## [+1, -1] or [-1, +1]: the turn whose camera looks more across `line` (flat) first.
+func _sides_across(rig: CameraRig, line: Vector3) -> Array[float]:
 	line.y = 0.0
 	line = line.normalized()
-	var best_side := 1.0
-	var best := INF
+	var across: Array[float] = []
 	for side: float in [1.0, -1.0]:
 		var yaw := deg_to_rad(rig.yaw_degrees + _data.camera_yaw * side)
-		var along := absf(Vector3(sin(yaw), 0.0, cos(yaw)).dot(line))
-		if along < best:
-			best = along
-			best_side = side
-	return best_side
+		across.append(absf(Vector3(sin(yaw), 0.0, cos(yaw)).dot(line)))
+	return [1.0, -1.0] if across[0] <= across[1] else [-1.0, 1.0]
+
+
+## True when nothing of wall_mask lies between the focus and where the camera would be
+## (same placement maths as CameraRig._place_camera). Once per takedown, not per frame.
+func _view_clear(rig: CameraRig, focus: Vector3, yaw_offset: float, pitch_deg: float, distance: float) -> bool:
+	var pitch := deg_to_rad(pitch_deg)
+	var yaw := deg_to_rad(rig.yaw_degrees + yaw_offset)
+	var eye := focus + Vector3(0.0, sin(pitch), cos(pitch)).rotated(Vector3.UP, yaw) * distance
+	var query := PhysicsRayQueryParameters3D.create(focus, eye, wall_mask)
+	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _leave() -> void:

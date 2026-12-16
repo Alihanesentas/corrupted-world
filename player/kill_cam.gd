@@ -41,7 +41,7 @@ func _on_hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool) -> void:
 
 
 ## Slows the game for `real_seconds` if this kill is in a crowd, the dice say yes and
-## the cooldown is over. Takedown kills call it too, with their own speed and length.
+## the cooldown is over.
 func try_slow(victim: Node3D, scale: float, real_seconds: float) -> bool:
 	if not enabled or Time.get_ticks_msec() < _ready_at_ms:
 		return false
