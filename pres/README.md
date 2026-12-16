@@ -22,3 +22,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 16 | Düşman can barı: sinyalle güncellenen, ASCII üstünde 2D kafa barı (5.8) | y | `pres/16-dusman-can-bari/index.html` | https://claude.ai/artifact/G7Eu84AvbR5JSWmk6V2CTx |
 | 17 | Etkileşim: en yakın nesnede `[E] Use`, takedown önceliği, ASCII üstünde 2D yazı (3.6 + 6.5) | y | `pres/17-etkilesim/index.html` | https://claude.ai/artifact/VRtCBqKAQffbrbgmLgasWQ |
 | 18 | Helper müttefik AI: takip, yol gösterme, saklanma, yardım atışı, kurtarma (6.2) | x | `pres/18-helper/index.html` | https://claude.ai/artifact/VAn7dGhknAwwqDLDWiyNqD |
+| 19 | Virus boss: silah ve dodge alışkanlığını öğrenen 3 fazlı boss, Core arenası ve final (9.3 + 9.4) | x | `pres/19-virus-boss/index.html` | https://claude.ai/artifact/TsUFiXbHvd9TVnzdDv8ZD3 |

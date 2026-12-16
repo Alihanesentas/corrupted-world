@@ -14,7 +14,7 @@
   > 4. **Model:** mevcut quadshell (`virus_boss_model.tscn`) 4-5 m'ye büyütülür, "bozuk" ASCII seti.
   > 5. **Fazlar kodda:** tek düz `StateMachine`; faz üst katmanda bir değişken (`VirusPhases`), state'ler saldırı
   >    seçerken faza bakar.
-  > **Sonuç** (16 Ara 2026, x, branch `x/virus-boss`, sunum `pres/18-virus-boss/`): `enemies/virus_boss/`. State'ler Dormant,
+  > **Sonuç** (16 Ara 2026, x, branch `x/virus-boss`, sunum `pres/19-virus-boss/`): `enemies/virus_boss/`. State'ler Dormant,
   > Chase, Melee, Summon, Glitch, Repulse, Lunge, Shift, Dead. `VirusHabits` son 12 vuruşun silahını ve son 6 dodge'un yanını
   > sayar; en az 6 vuruşta %60 çoğunluk = öğrenilen silah (o silahın hasarı ×0,5, `VirusHurtbox`), en az 3 dodge'da %50 = öğrenilen
   > yan (Melee ve ilk glitch alanı oraya, `lead_point`). `VirusTactics` faza göre seçer: faz 1 Melee + Bug çağırma, faz 2 + glitch
