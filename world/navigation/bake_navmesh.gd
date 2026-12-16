@@ -6,7 +6,9 @@ extends SceneTree
 ## 2. Door pieces: a second bake with no blockers, cut to each door's box. The piece fills that gap.
 ## 3. Scene: Main region + one region per piece under Doors, all disabled (closed) at start.
 
-const WORLD := preload("res://world/world.tscn")
+## Loaded at run time, not preloaded: the world holds Interactables, whose script needs
+## the Events autoload.
+const WORLD_PATH := "res://world/world.tscn"
 const SETTINGS := preload("res://world/navigation/nav_settings.tres")
 const NAV_SCRIPT := preload("res://world/navigation/world_navigation.gd")
 const OUT_DIR := "res://world/navigation/"
@@ -64,11 +66,14 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var world := WORLD.instantiate() as Node3D
+	var world := (load(WORLD_PATH) as PackedScene).instantiate() as Node3D
 	root.add_child(world)
 	# CSG builds its shapes a frame later.
 	await process_frame
 	await physics_frame
+	# Sliding walls and door panels (7.1) are left out: the door pieces stand for their gaps.
+	for body: Node in get_nodes_in_group(&"door_barrier"):
+		(body as CollisionObject3D).collision_layer = 0
 	var t0 := Time.get_ticks_msec()
 
 	# 1. Main map with every door blocked.

@@ -12,6 +12,10 @@
   > Ayrıca sahte dosya / Trojan tetiklemesi (`FakeFile`, `TrojanSpawn`: yaklaşınca açılır), 3 gerçek dosyanın toplanması
   > (`DeletedFile1-3`), çıkış kapısı (oda tarafı `CorridorExitDoor`, güney koridoru tarafı `HiddenExitDoor`; dışarıdan duvar
   > gibi görünür) ve "antivirüs imzası alındı" bilgisi (boss'ta kullanımı 9.3 ile konuşulacak) bu görevde yapılır.
+  > 16 Ara 2026 (y): **Memory kısmı bitti** (`y/memory-interactions`): `RegionState` autoload (bayraklar, `all_regions_repaired`),
+  > Memory tamir terminali, gizli duvar + şalter, karantina kapısı (`ShardLock`, 3 geçici `DataShard`). Açılanlar ölünce
+  > yerinde kalır. Ayrıntı: architecture.md "Bölge etkileşimleri (7.1)". **Açık kalanlar:** Network terminali, router sırası
+  > ve ölü bağlantı odası; Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
 - [ ] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
   > 11 Ara 2026 (y): ölü bağlantı odasının ödülü (`RewardClock`) kalıcı Clock +1 ("bant genişliği yükseltmesi"), yanında XP.
   > 11 Ara 2026 (y): Geri Dönüşüm Kutusunun ödülü (`RewardSignature`) kalıcı Integrity +1 ("antivirüs imzası").

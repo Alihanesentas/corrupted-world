@@ -7,7 +7,9 @@ extends SceneTree
 ##   "$GODOT" --headless --path . --script tools/tests/test_bug.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const WORLD := preload("res://world/world.tscn")
+## Loaded at run time, not preloaded: the world holds Interactables, whose script needs
+## the Events autoload (architecture.md, tests).
+const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 ## Every _check below; fewer means a script error skipped some.
 const EXPECTED_CHECKS := 45
@@ -44,7 +46,7 @@ func _run() -> void:
 	hurtbox_script = load("res://components/hurtbox.gd")
 	health_script = load("res://components/health_component.gd")
 	hitbox_script = load("res://components/hitbox.gd")
-	world = WORLD.instantiate() as Node3D
+	world = (load(WORLD_PATH) as PackedScene).instantiate() as Node3D
 	root.add_child(world)
 	nav = NAV.instantiate() as Node3D
 	root.add_child(nav)
