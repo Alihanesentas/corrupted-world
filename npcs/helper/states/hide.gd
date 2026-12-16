@@ -2,6 +2,8 @@ extends HelperState
 ## Hide: runs to the best hiding place (HideSpotFinder) when an enemy is close (x, 15 Dec).
 ## Picks a new place if an enemy gets close to the chosen one. Once there it turns to watch
 ## the nearest known enemy. When the fight is over (not alert) it goes back to following.
+## Safe in its place with a clear shot at the player's target, it helps (Assist) and comes
+## back to the same place ("resume").
 
 ## Seconds between checks whether the chosen place is still safe.
 @export var recheck_interval: float = 0.8
@@ -12,15 +14,23 @@ var _spot: Vector3
 var _recheck_left: float = 0.0
 
 
-func enter(_previous: StringName, _data: Dictionary) -> void:
+func enter(_previous: StringName, data: Dictionary) -> void:
 	listen(helper.threat_sense.alert_changed, _on_alert_changed)
-	_pick_spot()
+	if data.get("resume", false):
+		_recheck_left = 0.0
+		helper.navigation.go_to(_spot, helper.run_speed)
+	else:
+		_pick_spot()
 
 
 func physics_update(delta: float) -> void:
 	var enemy := helper.threat_sense.nearest_threat()
 	if enemy and helper.navigation.has_arrived():
 		_watch(helper.threat_sense.last_seen_position(enemy), delta)
+	if helper.navigation.has_arrived() and not helper.threat_sense.in_danger \
+			and helper.assist.shootable_target():
+		request(&"Assist")
+		return
 	_recheck_left -= delta
 	if _recheck_left > 0.0:
 		return

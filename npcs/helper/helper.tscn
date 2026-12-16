@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://ai/enemy_alarm.gd" id="s_alarm"]
 [ext_resource type="Script" path="res://npcs/helper/hide_spot_finder.gd" id="s_finder"]
 [ext_resource type="Script" path="res://npcs/helper/states/hide.gd" id="s_hide"]
+[ext_resource type="Script" path="res://npcs/helper/assist/assist_tracker.gd" id="s_assist_tracker"]
+[ext_resource type="Script" path="res://npcs/helper/states/assist.gd" id="s_assist"]
 
 [sub_resource type="SphereShape3D" id="sight_shape"]
 radius = 12.0
@@ -51,6 +53,10 @@ shape = SubResource("sight_shape")
 [node name="HideSpotFinder" type="Node3D" parent="."]
 script = ExtResource("s_finder")
 
+[node name="AssistTracker" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("s_assist_tracker")
+
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("s_machine")
 
@@ -59,6 +65,9 @@ script = ExtResource("s_follow")
 
 [node name="Hide" type="Node" parent="StateMachine"]
 script = ExtResource("s_hide")
+
+[node name="Assist" type="Node" parent="StateMachine"]
+script = ExtResource("s_assist")
 
 [node name="HelperAnimator" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
 script = ExtResource("s_animator")

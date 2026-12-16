@@ -9,6 +9,10 @@
   > düşmana kısa dondurma/yavaşlatma atışı (bekleme süreli). **Öncelik mesafeye göre:** düşman yakınsa (~6 m) ya da onu
   > hedef aldıysa saklanır, güvendeyse yardım eder. **Guide:** oyuncu birkaç saniye duraksayınca sıradaki hedefe
   > (7.1 görev bayrakları; yoksa en yakın tamir edilmemiş bölge) birkaç metre önden yürür, oyuncu yaklaşınca bekler.
+  > **Karar (x, 16 Ara 2026), Assist:** etki `LagEffect` (AI önce ~1 sn donar, sonra 2,5 sn takılır; takedown'a yer açar).
+  > **Hedef:** oyuncunun en son vurduğu düşman (`Events.hit_landed`). **Atış:** görünür ASCII mermi, duvara çarparsa boşa
+  > gider. **Konum:** yer değiştirmez; bulunduğu güvenli yerden hedefi görüyorsa atar, görmüyorsa bekler. **Cooldown:** 6 sn.
+  > **Yapı:** ayrı `Assist` state'i: Follow/Hide → Assist (~0,4 sn nişan, sonra atış) → geldiği state'e döner.
 - [ ] **6.3** Guide NPC: tutorial akışı, kontrollerin oyunda anlatılması, hedef göstergesi. **M** · R: Kontrol, Level · Sahip: x
 - [ ] **6.4** Bölge sakinleri: tamir öncesi/sonrası görünüm ve diyalog. **S** · Sahip: y
 - [x] **6.5** Etkileşim prompt'u ("E: Konuş"), world-space. **S** · R: UI · Sahip: y

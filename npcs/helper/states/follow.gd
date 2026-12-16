@@ -1,7 +1,8 @@
 extends HelperState
 ## Follow: stays a few metres behind the player. Waits while close, walks when the player gets
 ## away, runs when far behind, and jumps to the player when hopelessly far (respawn, doors).
-## An enemy close by (ThreatSense danger) sends it to Hide.
+## An enemy close by (ThreatSense danger) sends it to Hide; a shot at the player's target
+## (AssistTracker) sends it to Assist.
 
 ## Seconds between two new paths while following; the player keeps moving, so refresh often.
 @export var repath_interval: float = 0.25
@@ -18,6 +19,8 @@ func update(_delta: float) -> void:
 	# Entered while an enemy was already close (e.g. back from Hide in a running fight).
 	if helper.threat_sense.in_danger:
 		request(&"Hide")
+	elif helper.assist.shootable_target():
+		request(&"Assist")
 
 
 func physics_update(delta: float) -> void:
