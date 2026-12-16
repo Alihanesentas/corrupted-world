@@ -272,7 +272,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - `WallSwitch` (`wall_switch.tscn` = `switch.tscn` + Interactable "[E] Pull"): kol oyuncudan duvara yatar, durum ve zemin
   ışığı beyazdan maviye döner, barrier açılır.
 - `LinkRouter` (`link_router.tscn`, "[E] Hold to link", `Hold` 3 sn): sembol (`<`, `=`, `>`, TextMesh), bant ve zemin
-  ışığı; sönük beyaz, yanık amber (`glow_amber.tres`). Karar vermez, sadece `pressed(router)` yollar. Yanınca prompt'u
+  ışığı; sönük beyaz, yanık amber (`glow_link_amber.tres`). Karar vermez, sadece `pressed(router)` yollar. Yanınca prompt'u
   kapanır, sönünce geri açılır.
 - `RouterSequence`: `routers`, `order` (varsayılan `> < =`). Doğru basış yakar; yanlış basışta hepsi söner, sıra baştan
   (ceza yok). Bitince router'lar yanık ve sessiz kalır, `barriers` ve `barrier_group` (`dead_link_exit`) grubundaki
