@@ -22,16 +22,6 @@ işlenir ve bu dosyadan satır silinir.
 5. **Kaç tane?** a) **Tek Helper, hikâyede kurtarılan süreç** (dead_link'teki atılmış süreç, design.md 127).
    b) Her bölgede bir tane.
 
-### 9.3 Virus boss: fazlar + "oyuncunun alışkanlığını öğrenip karşı koyar"
-1. **Ne öğreniyor?** a) **Hangi silahla/hangi slotla vurulduğunu sayar** (blade mi kablo mu), çoğunluğa karşı direnç ya da
-   karşı hareket. b) Oyuncunun dodge yönünü sayar, o tarafa saldırır. c) Oyuncunun mesafesini (yakın/uzak) ölçer.
-   Öneri: **a + b**, ikisi de sayaçla basit, HUD'da/sunumda gösterilebilir ("virus learned: CABLE").
-2. **Fazlar:** a) **3 faz, can %66 ve %33'te**: 1) yakın dövüş + Bug çağırma, 2) arenada glitch alanları (bozulma
-   shader'ı 2.4 ile), 3) öğrendiği karşı hareketler sıklaşır. b) 2 faz.
-3. **Antivirus imzası (design.md 158) ne yapar?** a) **Boss'un öğrendiği direnci bir kez sıfırlar** (interact ile).
-   b) Faz 3'te ekstra hasar. c) Boss'un çağırdığı Bug'ları anında siler.
-4. **Model:** primitive/prosedürel ASCII yığını mı, asset mi? (karakter asset kararı 2.x sonrası, combat-feel notu)
-
 ## B. Gece yapılan işlerdeki varsayılanlar (oyunda deneyip söyle)
 | İş | Değer | Nerede değişir |
 |---|---|---|
