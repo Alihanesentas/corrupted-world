@@ -362,12 +362,6 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - Model `player/player_model.tscn` içinde `AnimationTree` (root_node `../Mannequin`). Döngülü
   klipler `ModelVisuals.looping_animations`'ta.
 
-## Vuruş yayı (x, 17 Ara 2026)
-- `AttackData.hit_arc` (derece, toplam): vuruş sadece saldıranın baktığı yönün etrafındaki bu açıda iner (180 = ön yarı,
-  360 = her yön, spin'ler). `PlayerCombat.start_attack` aktif `Hitbox`'a `arc_degrees` + `arc_origin` (oyuncu) yazar;
-  `Hurtbox` `hitbox.reaches(global_position)` false ise hasarı almaz. `arc_origin` boş (düşmanlar, patlama) = sınırsız.
-  Kablo: `CableDriver.hit_segments` 7 (yakın öndeki hedefi de vurur).
-
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
@@ -375,6 +369,12 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 `toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
+
+## Vuruş yayı (x, 17 Ara 2026)
+- `AttackData.hit_arc` (derece, toplam): vuruş sadece saldıranın baktığı yönün etrafındaki bu açıda iner (180 = ön yarı,
+  360 = her yön, spin'ler). `PlayerCombat.start_attack` aktif `Hitbox`'a `arc_degrees` + `arc_origin` (oyuncu) yazar;
+  `Hurtbox` `hitbox.reaches(global_position)` false ise hasarı almaz. `arc_origin` boş (düşmanlar, patlama) = sınırsız.
+  Kablo: `CableDriver.hit_segments` 7 (yakın öndeki hedefi de vurur).
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
