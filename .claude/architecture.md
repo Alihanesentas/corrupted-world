@@ -21,7 +21,7 @@ world/           world.tscn, regions/ (one scene per region + corridors, greybox
 ui/              hud/, menus/, world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1)
 intro/           intro.tscn
-audio/           music/, sfx/, buses
+audio/           music_director.gd, music_mix.gd, music.tscn (Music autoload), music/ (üretilmiş OGG), sfx/; bus düzeni: default_bus_layout.tres
 assets/          models/, textures/, fonts/, CREDITS.md
 pres/            sunum dosyaları (bkz. CLAUDE.md)
 docs/            tasarım dokümanları
@@ -73,6 +73,8 @@ signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; Camer
 signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
+
+- `Music` (`audio/music.tscn`, `audio/music_director.gd`, x 17 Ara 2026, 10.2): uyarlanır techno. Bkz. "Müzik ve ses bus'ları".
 
 ## Physics layer'ları
 | # | İsim | Kim |
@@ -361,6 +363,24 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   tetikler. Yeni state = `STATE_TO_ANIM`'a bir satır + gerekirse ağaçta yeni giriş.
 - Model `player/player_model.tscn` içinde `AnimationTree` (root_node `../Mannequin`). Döngülü
   klipler `ModelVisuals.looping_animations`'ta.
+
+## Müzik ve ses bus'ları (10.1, 10.2; x, 17 Ara 2026)
+- Bus'lar (`default_bus_layout.tres`): `Master`, `Music` (-3 dB, efekt 0 = `AudioEffectLowPassFilter`, normalde kapalı),
+  `SFX`. Ses efektleri `SFX` bus'ına, müzik `Music`'e. Menü ve pause'da `volume` (Master) ve `music` (Music)
+  kaydırıcıları (`VolumeSlider.bus_name`).
+- Müzik dosyaları kendi synth'imizle üretilir: `tools/make_music.gd` (+ `tools/music/synth.gd`), 128 BPM, A minör,
+  8 ölçü = 15 sn döngü. Katmanlar `audio/music/music_<ad>.ogg`: `pad`, `perc`, `kick`, `bass`, `lead`, `danger` (aynı
+  uzunluk, birlikte çalar), `menu` (ayrı döngü), `sting` (tek sefer "drop"). Yeniden üretmek:
+  `"$GODOT" --headless --path . --script tools/make_music.gd -- <wav_klasörü> <ffmpeg>` sonra `--import`.
+- `Music` autoload: altı katman tek `AudioStreamSynchronized`'da baştan çalar, kaymaz; sadece ses seviyeleri değişir
+  (gerçek zamanla, slow-mo etkilemez). Kural `MusicMix` (`audio/music_mix.gd`, Resource): faz + `heat` + düşük can +
+  ölüm → katman başına 0-1. `heat`: her `hit_landed` +0,12, öldüren +0,3, takedown en az 0,8, son vuruştan 4 sn sonra
+  saniyede 0,12 düşer. Katman eşikleri (heat): perc 0,02-0,15, kick 0,1-0,3, bass 0,3-0,55, lead 0,6-0,85.
+  Can %30 altı: `danger` + pad yarıya + low-pass 2500 Hz. Pause: ses x0,4 + low-pass 700 Hz. Ölü: x0,15.
+  MENU/INTRO: sadece `menu`. GAME_OVER: pad 0,4. VICTORY: pad + lead + perc. Takedown öldürmesi: `sting` + heat 1.
+  Boss (9.3) için `Music.set_boss(true/false)`: açıkken heat tam. MENU fazı heat/boss/ölüm durumunu sıfırlar.
+- Headless'ta (testler, check.sh) çalma başlatılmaz (dummy sürücü playback'leri bırakmıyor, çıkışta leak), mantık çalışır.
+  Test: `tools/tests/test_music.gd`.
 
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,

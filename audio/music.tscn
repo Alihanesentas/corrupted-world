@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/music_director.gd" id="1_director"]
+[ext_resource type="Script" path="res://audio/music_mix.gd" id="2_mix"]
+[ext_resource type="AudioStream" path="res://audio/music/music_pad.ogg" id="3_pad"]
+[ext_resource type="AudioStream" path="res://audio/music/music_perc.ogg" id="4_perc"]
+[ext_resource type="AudioStream" path="res://audio/music/music_kick.ogg" id="5_kick"]
+[ext_resource type="AudioStream" path="res://audio/music/music_bass.ogg" id="6_bass"]
+[ext_resource type="AudioStream" path="res://audio/music/music_lead.ogg" id="7_lead"]
+[ext_resource type="AudioStream" path="res://audio/music/music_danger.ogg" id="8_danger"]
+[ext_resource type="AudioStream" path="res://audio/music/music_menu.ogg" id="9_menu"]
+[ext_resource type="AudioStream" path="res://audio/music/music_sting.ogg" id="10_sting"]
+
+[sub_resource type="Resource" id="mix"]
+script = ExtResource("2_mix")
+
+[node name="Music" type="Node"]
+script = ExtResource("1_director")
+mix = SubResource("mix")
+stems = Array[AudioStream]([ExtResource("3_pad"), ExtResource("4_perc"), ExtResource("5_kick"), ExtResource("6_bass"), ExtResource("7_lead"), ExtResource("8_danger")])
+menu_stem = ExtResource("9_menu")
+sting = ExtResource("10_sting")

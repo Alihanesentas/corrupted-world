@@ -19,7 +19,7 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 7 | İlerleme ve görevler | bekliyor | 0/7 | `stages/07-ilerleme.md` |
 | 8 | Oyun döngüsü ve UI | aktif | 0/4 | `stages/08-oyun-dongusu.md` |
 | 9 | Hikaye, intro ve boss | bekliyor | 0/4 | `stages/09-hikaye-boss.md` |
-| 10 | Ses | bekliyor | 0/3 | `stages/10-ses.md` |
+| 10 | Ses | aktif | 2/3 | `stages/10-ses.md` |
 | 11 | Cila, test ve teslim | bekliyor | 0/7 | `stages/11-teslim.md` |
 
 1.7 açık: Memory + Network (y) bitti, Storage + Core (x) kaldı. Aşama 1 sayacı bu yüzden 11/13.

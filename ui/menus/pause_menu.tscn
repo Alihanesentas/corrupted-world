@@ -98,6 +98,20 @@ layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("vol")
 
+[node name="MusicVolume" type="HBoxContainer" parent="Root/Center/Box/Buttons"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Box/Buttons/MusicVolume"]
+layout_mode = 2
+text = "music   "
+
+[node name="Slider" type="HSlider" parent="Root/Center/Box/Buttons/MusicVolume"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("vol")
+bus_name = &"Music"
+
 [node name="ControlsPanel" type="VBoxContainer" parent="Root/Center/Box"]
 unique_name_in_owner = true
 layout_mode = 2
