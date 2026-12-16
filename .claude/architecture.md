@@ -321,6 +321,9 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 `toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
+Play-test (`game/playtest.tscn`, `DebugSpawner`): `debug_spawn_bug` (F5), `debug_spawn_swarm` (F6), `debug_spawn_helper` (F7),
+`debug_spawn_trapped` (F8: kapana kısılmış Helper + 2 Bug), `debug_guide_point` (F9: Guide hedefi), `debug_clear` (F10).
+Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
