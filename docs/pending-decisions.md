@@ -36,6 +36,9 @@ işlenir ve bu dosyadan satır silinir.
   Denemek için: `"$GODOT" --path . --rendering-method mobile` (proje ayarı değişmeden).
 
 ## D. y ile konuşulacak
+- **Vuruş efekti Bug/Worm'da yok (2.5):** `HitEffects` (`combat/vfx/hit_effects.gd`: her vuruşta veri kanı + kıvılcım,
+  öldüren vuruşta daha büyüğü) şu an sadece `training_dummy.tscn`'de. Bug/Worm sahnesine çocuk node olarak eklenir:
+  `hurtbox` = Hurtbox, `health` = HealthComponent, `height_offset` ~0. Sahneler y'nin; y ekler ya da x'e izin verir.
 - **Helper'ın yeri (6.2):** `npcs/helper/helper.tscn` Memory'de Bug'ların arasına instance edilir, Inspector'da
   `starts_trapped` açılır (yanındaki 12 m içindeki düşmanlar ölünce "[E] Free" açılır). Memory y'nin sahnesi.
 - **Guide hedefleri (6.2):** `GuideWaypoint` (`npcs/helper/guide_waypoint.gd`, `Marker3D`) her bölgenin hedef noktasına
