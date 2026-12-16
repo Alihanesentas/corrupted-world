@@ -24,6 +24,16 @@
 [ext_resource type="Material" path="res://world/props/materials/pickup_data.tres" id="22_sgqrj"]
 [ext_resource type="Material" path="res://world/props/materials/pickup_heal.tres" id="23_j3hqt"]
 
+[ext_resource type="Material" path="res://world/props/materials/storage_shelf.tres" id="st_storage_shelf"]
+[ext_resource type="Material" path="res://world/props/materials/storage_wall.tres" id="st_storage_wall"]
+[ext_resource type="Material" path="res://world/props/materials/storage_box.tres" id="st_storage_box"]
+[ext_resource type="Material" path="res://world/props/materials/storage_floor.tres" id="st_storage_floor"]
+[ext_resource type="Material" path="res://world/props/materials/trim_brown.tres" id="st_trim_brown"]
+[ext_resource type="Material" path="res://world/props/materials/glow_amber.tres" id="st_glow_amber"]
+[ext_resource type="Material" path="res://world/props/materials/sector_off.tres" id="st_sector_off"]
+[ext_resource type="Material" path="res://world/props/materials/sector_on.tres" id="st_sector_on"]
+[ext_resource type="Material" path="res://world/props/materials/storage_platter.tres" id="st_storage_platter"]
+
 [sub_resource type="Resource" id="Resource_14xgn"]
 script = ExtResource("2_mytt8")
 glyph_set = 1
@@ -138,6 +148,54 @@ glyph_set = 14
 brightness = 1.2
 depth_fade = 0.2
 
+[sub_resource type="Resource" id="Style_storage_shelf"]
+script = ExtResource("2_mytt8")
+glyph_set = 7
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Style_storage_wall"]
+script = ExtResource("2_mytt8")
+glyph_set = 7
+brightness = 0.8
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Style_storage_box"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Style_storage_floor"]
+script = ExtResource("2_mytt8")
+glyph_set = 1
+
+[sub_resource type="Resource" id="Style_trim_brown"]
+script = ExtResource("2_mytt8")
+glyph_set = 10
+brightness = 1.2
+depth_fade = 0.5
+
+[sub_resource type="Resource" id="Style_glow_amber"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+depth_fade = 0.2
+
+[sub_resource type="Resource" id="Style_sector_off"]
+script = ExtResource("2_mytt8")
+glyph_set = 7
+brightness = 0.5
+
+[sub_resource type="Resource" id="Style_sector_on"]
+script = ExtResource("2_mytt8")
+glyph_set = 7
+brightness = 1.2
+depth_fade = 0.4
+
+[sub_resource type="Resource" id="Style_storage_platter"]
+script = ExtResource("2_mytt8")
+glyph_set = 9
+brightness = 1.3
+depth_fade = 0.3
+
 [resource]
 script = ExtResource("1_g5msc")
 styles = Dictionary[Material, ExtResource("2_mytt8")]({
@@ -161,5 +219,14 @@ ExtResource("7_ffyeg"): SubResource("Resource_ec52m"),
 ExtResource("6_yyp7l"): SubResource("Resource_8ywmf"),
 ExtResource("5_y8yfs"): SubResource("Resource_pburh"),
 ExtResource("4_o8g5m"): SubResource("Resource_qs5wa"),
-ExtResource("3_5yfuj"): SubResource("Resource_14xgn")
+ExtResource("3_5yfuj"): SubResource("Resource_14xgn"),
+ExtResource("st_storage_shelf"): SubResource("Style_storage_shelf"),
+ExtResource("st_storage_wall"): SubResource("Style_storage_wall"),
+ExtResource("st_storage_box"): SubResource("Style_storage_box"),
+ExtResource("st_storage_floor"): SubResource("Style_storage_floor"),
+ExtResource("st_trim_brown"): SubResource("Style_trim_brown"),
+ExtResource("st_glow_amber"): SubResource("Style_glow_amber"),
+ExtResource("st_sector_off"): SubResource("Style_sector_off"),
+ExtResource("st_sector_on"): SubResource("Style_sector_on"),
+ExtResource("st_storage_platter"): SubResource("Style_storage_platter")
 })
