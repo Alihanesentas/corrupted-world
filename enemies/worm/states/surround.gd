@@ -3,6 +3,9 @@ extends WormState
 ## facing it and asks for a turn to bite once its own cooldown is over. Low HP: Retreat.
 ## Nobody in the ring sees the target any more, or it cannot be reached: the swarm searches
 ## (Wander). A blocked place with a reachable target: walks straight at the target for a while.
+## Crowds (x, 17 Dec 2026): the place comes from the target's CombatDirector (one ring shared
+## by every swarm and Bug, turning and feinting), and a bite needs a turn from the director
+## as well as the swarm's own turn (still one biter per swarm, y 14 Dec).
 
 var _direct_left: float = 0.0
 
@@ -30,14 +33,16 @@ func physics_update(delta: float) -> void:
 		request(&"Wander")
 		return
 	_direct_left -= delta
-	var goal := target.global_position if _direct_left > 0.0 else swarm.ring.slot_for(worm)
+	var goal := target.global_position if _direct_left > 0.0 else worm.combat.slot()
 	if _direct_left > 0.0 or worm.flat_distance_to(goal) > worm.place_tolerance:
 		worm.navigation.go_to(goal, worm.run_speed())
 	else:
 		worm.navigation.stop()
 		worm.face(target.global_position, delta)
-	var near := worm.flat_distance_to(target.global_position) <= swarm.surround_radius + 1.0
-	if near and worm.attack_cooldown_left <= 0.0 and swarm.ring.try_take_attack(worm):
+	var near := worm.flat_distance_to(target.global_position) <= worm.combat.engage_distance()
+	if near and worm.attack_cooldown_left <= 0.0 and worm.combat.can_attack() \
+			and swarm.ring.try_take_attack(worm):
+		worm.combat.try_attack()
 		request(&"Attack")
 
 
