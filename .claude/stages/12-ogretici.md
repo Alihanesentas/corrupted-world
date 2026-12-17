@@ -57,7 +57,7 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.15** Bölüm 14 · Sıralama ve parçalanma — Storage'da bir çıkmazda "defrag": dağınık dosya bloklarını (itilebilir kutu, 4.8 `PropPusher`) sıraya diz. Geri Dönüşüm Kutusu girişindeki kutu değil, başka bir çıkmaz. **M** · R: Fizik · Sahip: x · yer y'nin onayıyla
 - [ ] **12.16** Sistem olayları ve bilgi anahtarlı kilitler: her yeni tamirden sonra en eski tamir edilen bölgede olay (memory leak, paket kaybı, disk dolu), 1-2 düşman geri gelir, ödül XP; bir bölgedeki kilit başka bölümde öğrenilen bilgiyle açılır. **M** · R: Core loop, Level · Sahip: x (düşman doğuşu y ile)
 - [ ] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
-- [ ] **12.18** Bölüm sesleri: §6'daki CC0 arayüz/bilgisayar seslerini `audio/sfx/ui/` altına ekle, CREDITS satırı yaz, terminal ve devre paneline bağla. **S** · R: Ses/UI · Sahip: x
+- [ ] **12.18** Bölüm sesleri: iki takım, aynı 8 rol (`audio/ui_sfx.gd`). Kendi takımımız `audio/sfx/ui/gen/` hazır; Kenney CC0 takımı `audio/sfx/ui/kenney/`'e x ekleyince gelir (CREDITS satırıyla). Oyunda karşılaştırılıp biri seçilir, sonra terminal ve devre paneline bağlanır. **S** · R: Ses/UI · Sahip: x
 
 **Kesme sırası (zaman yetmezse, önce kesilen):** 12.16'da bilgi anahtarlı kilitler ve ilk olaydan sonraki olaylar → 12.15 → 12.14 → 12.13 →
 12.12 → 12.11 → 12.10 → 12.9. 12.1-12.8 ve 12.17 kesilmez.

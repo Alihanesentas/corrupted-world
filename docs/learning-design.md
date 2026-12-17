@@ -79,32 +79,35 @@ Geri Dönüşüm Kutusu) ve Core arenası. Hedef oynanış 5-10 dk şimdiden zor
 ## 6. Asset
 **Karar 7 değişti (x, 17 Ara 2026):** bölümlere uyan dış asset serbest (seçenek b). Şartlar: CC0 ya da
 OFL gibi projeye uygun açık lisans, sadece kullanılan dosyalar repoya girer, her dosya `assets/CREDITS.md`'de
-satır alır. Disk dar olduğu için paketin tamamı değil, aşağıdaki ~20 kısa `.ogg` girer (toplam hedef < 500 KB).
+satır alır. Disk dar olduğu için paketin tamamı değil, sadece aşağıdaki rollerin dosyaları girer (toplam hedef < 500 KB).
 
 **Neden sadece ses:** kamera yüksek ve ASCII filtresi her zaman açık; ince model ve doku detayı okunmuyor.
 Devre paneli ve terminal ekran üstü ASCII arayüz, yazı JetBrains Mono (OFL, projede var). Bölümlerin
 dünyadaki nesneleri (bit plakaları, sunucu rafları) mevcut kendi primitive prop'larımızla yapılır. Yani
 14 bölümün asıl eksiği arayüz ve bilgisayar sesi.
 
-**İhtiyaç listesi (bölüm → ses):**
-| Olay | Bölümler | Önerilen kaynak dosya |
-|---|---|---|
-| Tuş tıkı (yazarken) | hepsi | Kenney Interface Sounds `click_001-003` |
-| Komut kabul / doğru | hepsi | Interface Sounds `confirmation_001-002` |
-| Hata bip / yanlış | hepsi | Interface Sounds `error_001-003` |
-| Panel aç / kapa | hepsi | Interface Sounds `open_001`, `close_001` |
-| Kapı slotu değiştir, bit plakası | 01, 02, 03, 04 | Interface Sounds `toggle_001-002`, `switch_001` |
-| Doğruluk tablosu satır satır test | 01-03 | Interface Sounds `tick_001-002` |
-| Bozuk veri, deadlock, hash uyuşmazlığı | 08, 13, olaylar | Interface Sounds `glitch_001-002` |
-| Paket / ping | 06, 13 | Kenney Digital Audio `pepSound1`, `twoTone1` |
-| Disk, defrag, process çalışıyor | 05, 07, 14 | Kenney Sci-Fi Sounds `computerNoise_000-001` |
-| Sistem olayı alarmı | 12.16 | kendi `bug_alert` sesimiz ya da Digital Audio `threeTone1` |
+**İki ses takımı (x, 17 Ara 2026: "ikisini de deneyelim"):** aynı 8 rol iki klasörde durur, oyunda
+karşılaştırılıp biri seçilir.
+- `audio/sfx/ui/gen/`: kendi aracımızla üretilen takım (`tools/make_ui_sfx.gd`, `tools/music/ui_voices.gd`),
+  11 dosya, toplam ~100 KB. Hazır.
+- `audio/sfx/ui/kenney/`: Kenney'nin CC0 karşılıkları, aynı dosya adlarıyla. Bu ortamdan kenney.nl açılmadığı
+  için x paketleri kendi bilgisayarından ekleyince gelir. Eşleme listesi o klasörün `README.md`'sinde.
+- Seçim: `audio/ui_sfx.gd` (`UiSfx.play(&"ok")`). `DEFAULT_SET` ya da oyun içinde `UiSfx.use_set(&"kenney")`.
+  Kenney klasöründe olmayan rol kendi sesimizle çalar, yarım takım da denenebilir.
 
-Paketlerin üçü de Kenney'nin, lisans CC0 1.0 (kredi zorunlu değil, yine de CREDITS'e yazılır). Dosya adları
-paket açılınca kontrol edilir; adı değişen dosya için en yakın eşi seçilir. Repoda yol: `audio/sfx/ui/`.
+| Rol | Olay | Bölümler | Kenney karşılığı (planlanan) |
+|---|---|---|---|
+| `key` (3 varyant) | tuş tıkı, yazarken | hepsi | Interface Sounds `click_001-003` |
+| `ok` | komut kabul, test geçti | hepsi | Interface Sounds `confirmation_001` |
+| `error` | yanlış komut, test kaldı | hepsi | Interface Sounds `error_001` |
+| `open` / `close` | terminal ve panel aç/kapa | hepsi | Interface Sounds `open_001` / `close_001` |
+| `toggle` (2 varyant) | kapı slotu, bit plakası | 01-04 | Interface Sounds `toggle_001`, `switch_001` |
+| `ping` | paket, ping | 06, 13 | Digital Audio `pepSound1` |
+| `glitch` | bozuk veri, hash uyuşmazlığı, deadlock | 08, 13, olaylar | Interface Sounds `glitch_001` |
 
-**Yedek:** paket gelemezse aynı olaylar `tools/make_sfx.gd`'ye 6-8 yeni sesle eklenir (dış asset yok, CC0
-kendi üretimimiz). Bu yüzden 12.18 kesilebilir; terminal motoru (12.1) seslere bağlı değil.
+Sonra gerekirse: disk/process sesi (05, 07, 14; Sci-Fi Sounds `computerNoise_000`) ve sistem olayı alarmı
+(12.16; şimdilik kendi `bug_alert` sesimiz). Kenney paketlerinin lisansı CC0 1.0; kredi zorunlu değil, yine de
+CREDITS'e yazılır. Dosya adları paket açılınca kontrol edilir. Terminal motoru (12.1) seslere bağlı değil.
 
 ## 7. Kapsam ve teslim riski
 Teslim tahmini 22-23 Ara 2026; bugün 17 Ara. x'in açık işleri: 8.1-8.4 (oyun döngüsü, HUD, menüler),
