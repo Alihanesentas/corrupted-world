@@ -77,14 +77,34 @@ Geri Dönüşüm Kutusu) ve Core arenası. Hedef oynanış 5-10 dk şimdiden zor
   plakaları ve oyun sonu "öğrenilenler". S-M, Hub sahnesi y'nin.
 
 ## 6. Asset
-Araştırma sonucu: yeni dış asset gerekmiyor.
-- Sesler ve müzik projede kendi araçlarımızla üretiliyor (`tools/make_sfx.gd`, `tools/make_music.gd`,
-  CC0, CREDITS'te satırı var). Müzikte bulmaca/konuşma için sakin bir "puzzle" stem'i ve MusicDirector'da
-  bulmaca modu zaten var.
-- Terminal için gereken 4 ses (tuş tıkı, hata bip, başarı, panel açılış) `make_sfx.gd`'ye eklenebilir.
-- Terminal yazısı için JetBrains Mono zaten projede (SIL OFL). Panel ASCII olduğu için görsel asset yok.
-- Dış paket istenirse: CC0 lisanslı bir arayüz ses paketi; repo kuralı gereği sadece kullanılan dosyalar
-  eklenir ve `assets/CREDITS.md`'ye satır girer.
+**Karar 7 değişti (x, 17 Ara 2026):** bölümlere uyan dış asset serbest (seçenek b). Şartlar: CC0 ya da
+OFL gibi projeye uygun açık lisans, sadece kullanılan dosyalar repoya girer, her dosya `assets/CREDITS.md`'de
+satır alır. Disk dar olduğu için paketin tamamı değil, aşağıdaki ~20 kısa `.ogg` girer (toplam hedef < 500 KB).
+
+**Neden sadece ses:** kamera yüksek ve ASCII filtresi her zaman açık; ince model ve doku detayı okunmuyor.
+Devre paneli ve terminal ekran üstü ASCII arayüz, yazı JetBrains Mono (OFL, projede var). Bölümlerin
+dünyadaki nesneleri (bit plakaları, sunucu rafları) mevcut kendi primitive prop'larımızla yapılır. Yani
+14 bölümün asıl eksiği arayüz ve bilgisayar sesi.
+
+**İhtiyaç listesi (bölüm → ses):**
+| Olay | Bölümler | Önerilen kaynak dosya |
+|---|---|---|
+| Tuş tıkı (yazarken) | hepsi | Kenney Interface Sounds `click_001-003` |
+| Komut kabul / doğru | hepsi | Interface Sounds `confirmation_001-002` |
+| Hata bip / yanlış | hepsi | Interface Sounds `error_001-003` |
+| Panel aç / kapa | hepsi | Interface Sounds `open_001`, `close_001` |
+| Kapı slotu değiştir, bit plakası | 01, 02, 03, 04 | Interface Sounds `toggle_001-002`, `switch_001` |
+| Doğruluk tablosu satır satır test | 01-03 | Interface Sounds `tick_001-002` |
+| Bozuk veri, deadlock, hash uyuşmazlığı | 08, 13, olaylar | Interface Sounds `glitch_001-002` |
+| Paket / ping | 06, 13 | Kenney Digital Audio `pepSound1`, `twoTone1` |
+| Disk, defrag, process çalışıyor | 05, 07, 14 | Kenney Sci-Fi Sounds `computerNoise_000-001` |
+| Sistem olayı alarmı | 12.16 | kendi `bug_alert` sesimiz ya da Digital Audio `threeTone1` |
+
+Paketlerin üçü de Kenney'nin, lisans CC0 1.0 (kredi zorunlu değil, yine de CREDITS'e yazılır). Dosya adları
+paket açılınca kontrol edilir; adı değişen dosya için en yakın eşi seçilir. Repoda yol: `audio/sfx/ui/`.
+
+**Yedek:** paket gelemezse aynı olaylar `tools/make_sfx.gd`'ye 6-8 yeni sesle eklenir (dış asset yok, CC0
+kendi üretimimiz). Bu yüzden 12.18 kesilebilir; terminal motoru (12.1) seslere bağlı değil.
 
 ## 7. Kapsam ve teslim riski
 Teslim tahmini 22-23 Ara 2026; bugün 17 Ara. x'in açık işleri: 8.1-8.4 (oyun döngüsü, HUD, menüler),
@@ -116,3 +136,4 @@ gerekir; kod küçük adımlarla, her adımda açıklamayla yazılır.
 - **9 ile 3 birlikte:** "ekler kesilebilir" artık geçerli değil, bütün bölümler planda. Yerine öncelik sırası
   ve kesme sırası kondu (aşama 12'nin sonunda). Toplam ~28 boyut puanı, tek kişiyle ~6-7 iş günü; teslim
   22-23 Ara olduğu için x'in diğer işleriyle hepsi yetişmeyebilir.
+- **7 sonradan değişti:** x "yeni CS bulmacalarında asset çekebilirsin" dedi; dış CC0 asset serbest (§6, görev 12.18).
