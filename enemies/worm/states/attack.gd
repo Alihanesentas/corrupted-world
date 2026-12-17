@@ -3,6 +3,7 @@ extends WormState
 ## one bite from the Worm's AttackData (hitbox open only between active_start and active_end).
 ## Back to Surround afterwards. A dash that takes longer than lunge_time is given up. The turn
 ## is always handed back on exit, whatever ends the state (a hit, death, a search).
+## The dash and wind-up show the AttackTell (x, 17 Dec 2026) until the hitbox opens.
 
 var _time: float = 0.0
 var _biting: bool = false
@@ -13,11 +14,15 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	_time = 0.0
 	_biting = false
 	_set_hitbox(false)
+	var attack := worm.attack()
+	if attack != null:
+		worm.tell.start(worm.lunge_time * 0.5 + attack.active_start)
 
 
 func exit() -> void:
 	super()
 	_set_hitbox(false)
+	worm.tell.stop()
 	worm.navigation.stop()
 	swarm.ring.release_attack(worm)
 
@@ -59,3 +64,5 @@ func _set_hitbox(on: bool) -> void:
 	if on != _hitbox_on:
 		_hitbox_on = on
 		worm.hitbox.set_active(on)
+		if on:
+			worm.tell.stop()

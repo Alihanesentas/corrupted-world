@@ -12,6 +12,12 @@
 [ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_strip"]
 [ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
 [ext_resource type="Material" path="res://world/props/materials/net_cable.tres" id="m_net_cable"]
+[ext_resource type="PackedScene" path="res://world/interactables/repair_terminal.tscn" id="p_repair_terminal"]
+[ext_resource type="Material" path="res://world/props/materials/glow_link_amber.tres" id="m_amber"]
+[ext_resource type="PackedScene" path="res://world/interactables/wall_switch.tscn" id="p_wall_switch"]
+[ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_rust"]
 
 [sub_resource type="BoxMesh" id="unit_box_mesh"]
 size = Vector3(1, 1, 1)
@@ -521,6 +527,15 @@ _data = {
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 7
+
+[sub_resource type="BoxMesh" id="hidden_wall_mesh"]
+size = Vector3(2, 2.6, 0.5)
+
+[sub_resource type="BoxMesh" id="hidden_seam_mesh"]
+size = Vector3(0.06, 2.4, 0.02)
+
+[sub_resource type="BoxShape3D" id="hidden_wall_shape"]
+size = Vector3(2, 2.6, 0.5)
 
 [node name="Network" type="Node3D"]
 
@@ -1637,6 +1652,60 @@ sides = 6
 step = 0.06
 body_material = ExtResource("m_net_cable")
 line_material = ExtResource("m_trim")
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="RepairTerminal" parent="Interactions" instance=ExtResource("p_repair_terminal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 3, -1)
+
+[node name="Repair" parent="Interactions/RepairTerminal"]
+region_id = &"network"
+repaired_material = ExtResource("m_amber")
+
+[node name="HiddenWall" type="AnimatableBody3D" parent="Interactions"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 20.25)
+
+[node name="Body" type="MeshInstance3D" parent="Interactions/HiddenWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("hidden_wall_mesh")
+surface_material_override/0 = ExtResource("m_chip")
+
+[node name="RustSeam" type="MeshInstance3D" parent="Interactions/HiddenWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.26)
+mesh = SubResource("hidden_seam_mesh")
+surface_material_override/0 = ExtResource("m_rust")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactions/HiddenWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("hidden_wall_shape")
+
+[node name="HiddenWallBarrier" type="Node" parent="Interactions" node_paths=PackedStringArray("body")]
+script = ExtResource("s_barrier")
+body = NodePath("../HiddenWall")
+nav_door = &"NetworkHiddenWall"
+
+[node name="HiddenWallSwitch" parent="Interactions" instance=ExtResource("p_wall_switch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 0, 6.6)
+
+[node name="Pull" parent="Interactions/HiddenWallSwitch" node_paths=PackedStringArray("barrier")]
+barrier = NodePath("../../HiddenWallBarrier")
+
+[node name="HiddenExitDoor" type="AnimatableBody3D" parent="Interactions"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 20.25)
+
+[node name="Body" type="MeshInstance3D" parent="Interactions/HiddenExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("hidden_wall_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactions/HiddenExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("hidden_wall_shape")
+
+[node name="HiddenExitBarrier" type="Node" parent="Interactions" node_paths=PackedStringArray("body") groups=["dead_link_exit"]]
+script = ExtResource("s_barrier")
+body = NodePath("../HiddenExitDoor")
+nav_door = &"NetworkHiddenExitDoor"
 
 [editable path="Dress/DataPaths/StripNorth"]
 

@@ -14,6 +14,12 @@
 [ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_strip"]
 [ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
 [ext_resource type="Material" path="res://world/props/materials/net_cable_dead.tres" id="m_net_cable_dead"]
+[ext_resource type="PackedScene" path="res://world/interactables/link_router.tscn" id="p_router"]
+[ext_resource type="PackedScene" path="res://world/interactables/sequence_hint.tscn" id="p_hint"]
+[ext_resource type="Script" path="res://world/interactables/router_sequence.gd" id="s_sequence"]
+[ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
+[ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
+[ext_resource type="Script" path="res://progression/stat_reward.gd" id="s_stat_reward"]
 
 [sub_resource type="BoxMesh" id="unit_box_mesh"]
 size = Vector3(1, 1, 1)
@@ -893,6 +899,46 @@ sides = 6
 step = 0.06
 body_material = ExtResource("m_net_cable_dead")
 line_material = ExtResource("m_line_dead")
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="LinkRouter1" parent="Interactions" instance=ExtResource("p_router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 8)
+symbol = &"<"
+
+[node name="LinkRouter2" parent="Interactions" instance=ExtResource("p_router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 8)
+symbol = &">"
+
+[node name="LinkRouter3" parent="Interactions" instance=ExtResource("p_router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, -7.5)
+symbol = &"="
+
+[node name="RouterSequence" type="Node" parent="Interactions" node_paths=PackedStringArray("routers")]
+script = ExtResource("s_sequence")
+routers = [NodePath("../LinkRouter1"), NodePath("../LinkRouter2"), NodePath("../LinkRouter3")]
+order = Array[StringName]([&">", &"<", &"="])
+
+[node name="StatReward" type="Node" parent="Interactions" node_paths=PackedStringArray("source")]
+script = ExtResource("s_stat_reward")
+source = NodePath("../RouterSequence")
+signal_name = &"link_restored"
+xp = 60
+stat = 2
+
+[node name="SequenceHint" parent="Interactions" node_paths=PackedStringArray("sequence") instance=ExtResource("p_hint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.5, -9.9)
+sequence = NodePath("../RouterSequence")
+
+[node name="CorridorExitDoor" parent="Interactions" instance=ExtResource("p_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -10.25)
+
+[node name="Barrier" type="Node" parent="Interactions/CorridorExitDoor" node_paths=PackedStringArray("body") groups=["dead_link_exit"]]
+script = ExtResource("s_barrier")
+body = NodePath("../Panel")
+open_offset = Vector3(0, 2.6, 0)
+nav_door = &"DeadLinkCorridorExitDoor"
+
 
 [editable path="Dress/DataPath/CorridorWest"]
 

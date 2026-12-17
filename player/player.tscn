@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://player/weapon_inventory.gd" id="26_inventory"]
 [ext_resource type="Script" path="res://combat/weapon_data.gd" id="2_weapon_data_script"]
 [ext_resource type="Resource" path="res://combat/weapons/fetch_hook.tres" id="27_hook"]
+[ext_resource type="Script" path="res://player/perfect_dodge.gd" id="40_perfect"]
 [ext_resource type="Resource" path="res://combat/weapons/format_hammer.tres" id="28_hammer"]
 [ext_resource type="Script" path="res://player/states/dead.gd" id="29_dead"]
 [ext_resource type="Script" path="res://player/player_life.gd" id="30_life"]
@@ -39,6 +40,7 @@
 [ext_resource type="Resource" path="res://combat/takedown/impale.tres" id="36_impale"]
 [ext_resource type="Resource" path="res://combat/takedown/execute.tres" id="37_execute"]
 [ext_resource type="Resource" path="res://combat/takedown/cleave.tres" id="38_cleave"]
+[ext_resource type="Script" path="res://player/attack_assist.gd" id="39_assist"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -141,6 +143,13 @@ script = ExtResource("12_lean")
 body = NodePath("..")
 model = NodePath("../PlayerModel")
 
+[node name="PerfectDodge" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine", "combat", "model")]
+script = ExtResource("40_perfect")
+player = NodePath("..")
+state_machine = NodePath("../StateMachine")
+combat = NodePath("../PlayerCombat")
+model = NodePath("../PlayerModel")
+
 [node name="AttackHitbox" type="Area3D" parent="."]
 collision_layer = 16
 collision_mask = 0
@@ -151,14 +160,23 @@ script = ExtResource("15_hitbox")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.9)
 shape = SubResource("attack_shape")
 
-[node name="PlayerCombat" type="Node" parent="." node_paths=PackedStringArray("body", "hitbox", "hitbox_shape", "cable_hitbox")]
+[node name="PlayerCombat" type="Node" parent="." node_paths=PackedStringArray("body", "hitbox", "hitbox_shape", "cable_hitbox", "assist")]
 script = ExtResource("14_combat")
 body = NodePath("..")
 hitbox = NodePath("../AttackHitbox")
 hitbox_shape = NodePath("../AttackHitbox/CollisionShape3D")
 cable_hitbox = NodePath("../CableHitbox")
+assist = NodePath("../AttackAssist")
 left_weapon = ExtResource("16_blade")
 right_weapon = ExtResource("17_cable")
+
+[node name="AttackAssist" type="Area3D" parent="." node_paths=PackedStringArray("player", "combat")]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("39_assist")
+player = NodePath("..")
+combat = NodePath("../PlayerCombat")
 
 [node name="Cable" parent="." node_paths=PackedStringArray("anchor") instance=ExtResource("18_cable_scene")]
 anchor = NodePath("../PlayerModel/LeftHand")

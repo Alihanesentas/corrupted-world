@@ -3,6 +3,13 @@
 [ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
+
+[sub_resource type="BoxMesh" id="hidden_exit_mesh"]
+size = Vector3(0.5, 2.6, 2)
+
+[sub_resource type="BoxShape3D" id="hidden_exit_shape"]
+size = Vector3(0.5, 2.6, 2)
 
 [node name="Corridors" type="Node3D"]
 
@@ -128,3 +135,22 @@ material = ExtResource("m_trim")
 
 [node name="HiddenExitDoor" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, 38)
+
+[node name="Interactions" type="Node3D" parent="."]
+
+[node name="HiddenExitDoor" type="AnimatableBody3D" parent="Interactions"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, 38)
+
+[node name="Body" type="MeshInstance3D" parent="Interactions/HiddenExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("hidden_exit_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactions/HiddenExitDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("hidden_exit_shape")
+
+[node name="HiddenExitBarrier" type="Node" parent="Interactions" node_paths=PackedStringArray("body") groups=["recycle_bin_exit"]]
+script = ExtResource("s_barrier")
+body = NodePath("../HiddenExitDoor")
+nav_door = &"CorridorsHiddenExitDoor"

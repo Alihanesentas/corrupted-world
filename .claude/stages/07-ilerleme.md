@@ -14,11 +14,32 @@
   > gibi görünür) ve "antivirüs imzası alındı" bilgisi (boss'ta kullanımı 9.3 ile konuşulacak) bu görevde yapılır.
   > 16 Ara 2026 (y): **Memory kısmı bitti** (`y/memory-interactions`): `RegionState` autoload (bayraklar, `all_regions_repaired`),
   > Memory tamir terminali, gizli duvar + şalter, karantina kapısı (`ShardLock`, 3 geçici `DataShard`). Açılanlar ölünce
-  > yerinde kalır. Ayrıntı: architecture.md "Bölge etkileşimleri (7.1)". **Açık kalanlar:** Network terminali, router sırası
-  > ve ölü bağlantı odası; Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
-- [ ] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
+  > yerinde kalır. Ayrıntı: architecture.md "Bölge etkileşimleri (7.1)".
+  > 16 Ara 2026 (y): **Network kısmı bitti** (`y/network-interactions`): Network tamir terminali, gizli duvar + şalter,
+  > ölü bağlantı odası (3 router, `RouterSequence`, kuzey duvarda ipucu plakaları, iki çıkış kapısı). Router'lar 3 sn,
+  > tamir terminalleri (Memory dahil) 7 sn basılı tutulur (`HoldInteract`). Ödül sadece `link_restored` sinyali (7.2/7.6).
+  > **Açık kalanlar:** Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
+  > 16 Ara 2026 (y): **y'nin kısmı (Memory, Network, Storage, Geri Dönüşüm Kutusu) bitti, Core kapısı x'te.**
+  > Storage ve Geri Dönüşüm Kutusu: `y/storage-interactions`.
+  > Storage (`storage_interactions.tscn`, `storage.tscn`'ye dokunmadan aynı transform'la): kasa kapısı + güneybatıdaki
+  > şalter, kasada tamir terminali (7 sn), güney duvarda gizli duvar, güneydoğu çıkmazında fizikle itilen kutu ve altında
+  > gizli zemin şalteri (üstüne basınca duvarı açar). Geri Dönüşüm Kutusu: 3 dosya `ShardLock`'lu oda kapısında sayılır
+  > ("[E] Locked n/3" → "[E] Open", E ile açılır), açılınca koridor tarafındaki `HiddenExitDoor` da açılır
+  > (`recycle_bin_exit`) ve `signature_acquired` bir kez çıkar (Integrity +1: 7.2). Köşedeki 4. dosya sahte (tuzak):
+  > yaklaşınca açılır, `TrojanTrigger.triggered` (Trojan 5.6'da). Ayrıntı: architecture.md "Storage ve Geri Dönüşüm Kutusu".
+  > Core kapısı x'te kaldı (`RegionState.all_repaired()` + `all_regions_repaired` hazır).
+- [x] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
   > 11 Ara 2026 (y): ölü bağlantı odasının ödülü (`RewardClock`) kalıcı Clock +1 ("bant genişliği yükseltmesi"), yanında XP.
   > 11 Ara 2026 (y): Geri Dönüşüm Kutusunun ödülü (`RewardSignature`) kalıcı Integrity +1 ("antivirüs imzası").
+  > 17 Ara 2026 (y): **bitti** (`y/xp-level`). `Progression` autoload: XP düşmandan (`xp_reward`), bölge tamirinden (+100, her
+  > bölge bir kez) ve gizli odalardan; eşik 50, 75, 100... (her level +25), artan XP taşınır, her level 1 puan. HUD'a dokunmadan
+  > `xp_changed`/`level_up`. Statlar `PlayerStatLink` ile oyuncuya (player/ değişmedi): Integrity +10 can, Power +%8 vuruş,
+  > Clock +%5 yürüme. Gizli odalar `StatReward` ile: ölü bağlantı Clock +1 + 60 XP, Geri Dönüşüm Kutusu Integrity +1.
+  > Ölünce kalır, yeni oyunda sıfırlanır. Deneme `progression/progression_test.tscn` (K, 7/8/9, F4), test `test_progression.gd`.
+  > Sunum `pres/19-xp-level`. Ayrıntı: architecture.md "İlerleme: XP, level, stat (7.2)".
+  > **Bilinen eksikler:** takedown hasarı Power ile artmıyor. Clock saldırı hızını etkilemiyor: x `player/player_combat.gd`'ye
+  > `attack_speed` çarpanı ekleyene kadar bekliyor (`time_scale = (...) * attack_speed`, 2 satır); sonra `PlayerStatLink` yazar.
+  > Sonra: puan dağıtma ekranı 7.5, XP/can eşyaları 7.6, skill'ler 7.3.
 - [ ] **7.3** Skill'ler: Cache Dash, Ping, Defrag Slash (bölge tamiriyle açılır). **L** · Sahip: y
 - [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
 - [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y

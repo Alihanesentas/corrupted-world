@@ -31,6 +31,12 @@ extends CharacterBody3D
 @export_group("Attack")
 ## Seconds between the start of two bites (y, 14 Dec).
 @export var attack_cooldown: float = 1.2
+## Speed while circling on the ring near its place (x, 17 Dec 2026); far away it runs.
+@export var circle_speed: float = 2.2
+## Closer than this to its ring place it circles instead of running.
+@export var circle_distance: float = 1.5
+## Height of the attack "!" above the feet, in metres.
+@export var tell_height: float = 2.5
 ## How fast it turns toward the target while not walking.
 @export var face_speed: float = 8.0
 
@@ -63,6 +69,10 @@ var _home_known: bool = false
 var patrol_index: int = 0
 ## Seconds until the next bite may start (game time, so it follows Engine.time_scale).
 var attack_cooldown_left: float = 0.0
+## Place on the shared ring and bite turns around the target (x, 17 Dec 2026).
+var combat: CombatMember
+## Red glow and "!" during the bite's wind-up (x, 17 Dec 2026).
+var tell: AttackTell
 
 
 func _ready() -> void:
@@ -81,8 +91,22 @@ func _ready() -> void:
 			box.size = Vector3(data.attack.width, box.size.y, data.attack.reach)
 			hitbox_shape.position.z = -data.attack.reach * 0.5
 	hitbox.set_active(false)
+	_add_combat_parts()
 	hurtbox.hit.connect(_on_hurt)
 	health.died.connect(_on_died)
+
+
+## Made in code so bug.tscn (y's scene) stays as it is.
+func _add_combat_parts() -> void:
+	combat = CombatMember.new()
+	combat.name = "CombatMember"
+	add_child(combat)
+	combat.setup(self, state_machine)
+	tell = AttackTell.new()
+	tell.name = "AttackTell"
+	tell.model = model
+	tell.head_offset = tell_height
+	add_child(tell)
 
 
 func _remember_home() -> void:

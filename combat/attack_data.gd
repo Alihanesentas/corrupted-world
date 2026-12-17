@@ -25,6 +25,10 @@ enum CableMove { NONE, LASH_TO_RIGHT, LASH_TO_LEFT, STAB, SWEEP }
 @export var reach: float = 2.0
 ## Side-to-side size of the box hit area in metres (not used by cable hits).
 @export var width: float = 1.5
+## Total angle around the attacker's facing the hit may land in, in degrees: 180 = the
+## front half, 360 = all round (spins). A cable that swings wide past it still does not
+## hit what stands beside or behind (x, 17 Dec 2026).
+@export_range(20.0, 360.0) var hit_arc: float = 180.0
 
 @export_group("Timing")
 ## Total length of the attack; the attacker is busy until this ends.

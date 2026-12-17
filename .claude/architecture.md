@@ -6,12 +6,13 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ## Klasör yapısı (repo kökü = Godot projesi)
 ```
 project.godot
-autoload/        events.gd, game_state.gd, region_state.gd
-components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd
+autoload/        events.gd, game_state.gd, region_state.gd, progression.gd
+components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd,
+                 hold_interact.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
-progression/     stat_block.gd, skill_data.gd, skills/*.tres
+progression/     stat_block.gd, skill_data.gd, skills/*.tres, player_stats.tres, player_stat_link.gd, stat_reward.gd
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
@@ -21,7 +22,7 @@ world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_
 ui/              hud/, menus/, world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1)
 intro/           intro.tscn
-audio/           music/, sfx/, buses
+audio/           music_director.gd, music_mix.gd, music_heat.gd, engaged_enemies.gd, music.tscn (Music autoload), sfx_director.gd (Sfx autoload) + player_sounds.gd, enemy_sounds.gd, ambience.gd, music/ ve sfx/ (üretilmiş OGG); bus düzeni: default_bus_layout.tres
 assets/          models/, textures/, fonts/, CREDITS.md
 pres/            sunum dosyaları (bkz. CLAUDE.md)
 docs/            tasarım dokümanları
@@ -52,6 +53,8 @@ docs/            tasarım dokümanları
   `all_repaired()`, `reset()`; kendi sinyalleri `region_flag_set(id)`, `all_regions_repaired` (üçü dolunca bir kez;
   Events'e eklenmedi). Ölüm/respawn bayrağı silmez; sadece yeni oyun (`GameState.scene_change_started(GAME_SCENE)`).
   **Core kapısı (x) için öneri:** açılışta `RegionState.all_repaired()`'a bak, sonra `all_regions_repaired`'ı dinle.
+- `Progression` (`autoload/progression.gd`, 7.2, y): XP, level, harcanmamış puan, oyuncunun canlı `StatBlock`'u
+  (`stats`). Ayrıntı: "İlerleme: XP, level, stat (7.2)".
 
 ### Başlangıç sinyalleri (`Events`)
 ```gdscript
@@ -71,8 +74,12 @@ signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)  # 4.9:
 signal respawn_requested                          # 4.9: GameState yayar (ölümden RESPAWN_DELAY sonra); PlayerLife
 signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; CameraRig (snap), HUD
 signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
+signal explosion_happened(position: Vector3, size: float)  # x 17 Ara: DataExplosion yayar; ImpactFx, müzik
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
+
+- `Music` (`audio/music.tscn`, `audio/music_director.gd`, x 17 Ara 2026, 10.2): uyarlanır techno. Bkz. "Müzik ve ses bus'ları".
+- `Sfx` (`audio/sfx_director.gd`, x 17 Ara 2026, 4.10/5.9/10.3): ses efektleri ve ortam sesi. Bkz. "Ses efektleri".
 
 ## Physics layer'ları
 | # | İsim | Kim |
@@ -131,6 +138,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler), `world_navigation`
 (7.1, yürüme haritası kendini ekler), `door_barrier` (7.1, `SlidingBarrier` gövdesini ekler; navmesh bake'i onu yok sayar).
+`dead_link_exit` (7.1, ölü bağlantı odasının iki çıkış barrier'ı; `RouterSequence` açar).
 `hide_spot` (6.2): level'a konan saklanma noktası `Marker3D`'leri; Helper'ın `HideSpotFinder`'ı bonus verir (zorunlu değil).
 
 ## Ortak component'ler (Aşama 3)
@@ -288,21 +296,84 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 ## Bölge etkileşimleri (7.1, y)
 Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesinin altına Interactable'ın yanına konur.
 Ölüm sahneyi yeniden yüklemediği için açılan duvar/kapı, alınan parça ve sayaç node'larda kalır; hiçbiri respawn dinlemez.
-- `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Repair"): E → `Events.region_repaired(region_id)`
-  bir kez; ekran ve zemin ışığı (`OmniLight3D`, gölgesiz) beyazdan bölge rengine döner. Parlaklık/menzil `@export`.
+- `HoldInteract` (`components/hold_interact.gd`): Interactable'ın yanına konur; E `hold_time` kadar basılı tutulunca
+  `completed`, erken bırakma / odak kaybı / Interactable kapanması `cancelled`. Doluş `progress_changed(ratio)` ile
+  sahibine gider, bırakınca `release_time`'da boşalır. `hold_time = 0` anında çalışır. HUD'da gösterge yok, doluşu
+  sahibi kendi ışığında gösterir.
+- `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Hold to repair" + `Hold` 7 sn):
+  doluş bitince `Events.region_repaired(region_id)` bir kez; basılı tutarken ekran ve zemin ışığı (`OmniLight3D`,
+  gölgesiz) beyazdan bölge rengine dolar. Parlaklık/menzil `@export`. Memory ve Network aynı sahneyi kullanır.
 - `SlidingBarrier`: `body` (AnimatableBody3D) `open_offset` kadar Tween ile kayar (duvar yere gömülür, kapı paneli kalkar),
   çarpışma gövdeyle gider. Bitince `call_group("world_navigation", "set_door_open", nav_door, true)`: referans yok,
   haritasız sahnede hata yok. Sinyaller `opening`, `opened`. Açık kalır.
 - `WallSwitch` (`wall_switch.tscn` = `switch.tscn` + Interactable "[E] Pull"): kol oyuncudan duvara yatar, durum ve zemin
   ışığı beyazdan maviye döner, barrier açılır.
+- `LinkRouter` (`link_router.tscn`, "[E] Hold to link", `Hold` 3 sn): sembol (`<`, `=`, `>`, TextMesh), bant ve zemin
+  ışığı; sönük beyaz, yanık amber (`glow_link_amber.tres`). Karar vermez, sadece `pressed(router)` yollar. Yanınca prompt'u
+  kapanır, sönünce geri açılır.
+- `RouterSequence`: `routers`, `order` (varsayılan `> < =`). Doğru basış yakar; yanlış basışta hepsi söner, sıra baştan
+  (ceza yok). Bitince router'lar yanık ve sessiz kalır, `barriers` ve `barrier_group` (`dead_link_exit`) grubundaki
+  barrier'lar açılır, `link_restored` çıkar (7.2 ödül, 7.7 görev bunu dinler). Sinyaller `progress_changed`, `failed`.
+  Grup, farklı bölge sahnelerindeki kapılar birbirine NodePath ile bağlanamadığı için var.
+- `SequenceHint` (`sequence_hint.tscn`): duvarda eğik 3 plaka, semboller `order`'dan dizilir, ilerledikçe ambere döner.
+- **ASCII notu:** `Label3D` filtre altında görünmez (AsciiTwins sadece mesh'lere maske ikizi verir); yazı için
+  `TextMesh`'li `MeshInstance3D` kullan.
 - `ShardLock`: kapının parça sayacı; kilitli "[E] Locked n/3" (E bir şey yapmaz), 3/3 "[E] Open". Sinyaller
   `shards_changed(collected, required)`, `unlocked`. `DataShard` (`data_shard.tscn`, `pickup.tscn` görseli + "[E] Take"):
   7.6 pickup'larına kadar geçici; alınınca kaybolur, `lock.add_shard()`.
 - Yerleşim: `memory.tscn/Interactions` (terminal, `HiddenWall` + `HiddenWallBarrier`, `HiddenWallSwitch`),
-  `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`).
+  `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`),
+  `network.tscn/Interactions` (kule tepesinde terminal, `HiddenWall` + `HiddenWallBarrier`, mavi `HiddenWallSwitch`,
+  Network duvarı gibi görünen `HiddenExitDoor` + `HiddenExitBarrier`), `dead_link.tscn/Interactions` (`LinkRouter1-3`,
+  `RouterSequence`, `SequenceHint`, `CorridorExitDoor` + `Barrier`, panel yukarı).
+- Router ve kapı gövdeleri yeni engel olduğu için yürüme haritası yeniden bake edildi (`bake_navmesh.gd`).
 - **Not:** `game/game.tscn`'de (x) WorldNavigation yok; oyunda düşman harita kapısı ancak o eklenince açılır.
 - **Testler:** world.tscn artık Interactable taşıdığı için testler ve `bake_navmesh.gd` onu `preload` etmez, `load()` eder.
-  Deneme: `world/regions/memory_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`.
+  Deneme: `world/regions/memory_test.tscn`, `network_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`,
+  `test_network_interactions.gd` (gerçek 3 ve 7 sn basılı tutma dahil).
+
+### Storage ve Geri Dönüşüm Kutusu (7.1, y, 16 Ara 2026, `y/storage-interactions`)
+- `HiddenFloorSwitch` (Node3D): itilen kutunun (`cover`) altındaki basınç plakası. Kutu yatayda `reveal_distance`
+  (1 m) uzaklaşınca plaka, halka ve zemin ışığı görünür, kalıcı. Plakanın `Trigger`'ı (mask sadece player) oyuncu
+  basınca bir kez: plaka çöker, ışık beyazdan ambere, `barrier.open()`. Sinyaller `revealed`, `pressed`. Kutu
+  y'nin `pushable_block.tscn`'i, iten x'in `PropPusher`'ı (4.8); ikisine dokunulmadı.
+- `TrojanTrigger`: sahte dosya (kilitsiz `DataShard`) + `sense` Area3D (2,5 m, mask player; E menzili 1,2 m'den büyük).
+  Oyuncu girince bir kez: dosya kaybolur, prompt kapanır, `triggered(at)` (TrojanSpawn konumu). Trojan (5.6) yokken
+  sadece sinyal; spawner bunu dinleyecek.
+- `SignatureReward`: oda kapısının `Barrier`'ı açılmaya başlayınca (`opening`) bir kez `barrier_group`
+  (`recycle_bin_exit`) açılır ve `signature_acquired` çıkar; bayrak `has_signature()`. Integrity +1 (7.2) ve
+  boss'taki kullanım (9.3) bu sinyali dinler.
+- Yerleşim: `world/regions/storage_interactions.tscn` (y), `world.tscn`'de `Navigation/StorageInteractions`,
+  Storage'la aynı transform (-60, 0, 0); `storage.tscn` (x) değişmedi, konumlar onun `Markers`'ından okundu:
+  kasada terminal (`region_repaired(&"storage")` → `ArchiveSpire` durulur), `VaultDoor` + `VaultDoorBarrier`
+  (yere gömülür, `StorageVaultDoor`), güneybatı çıkmazında `VaultSwitch` (WallSwitch), güney duvar kesiğinde
+  `HiddenWall` + `HiddenWallBarrier` (`StorageHiddenWall`), güneydoğu çıkmazının ortasında `PushableBlock` +
+  `HiddenFloorSwitch` (gizli duvarı açar).
+  `recycle_bin.tscn/Interactions`: `DeletedFile1-3` (biri üst katta, `lock` → kapının `Lock`'u), köşede `FakeFile` +
+  `TrojanSense` + `TrojanSpawn` + `TrojanTrigger`, `CorridorExitDoor` (`door.tscn`, 90° dönük, `Interactable` +
+  `Barrier` panel yukarı + `Lock` = `ShardLock`: "[E] Locked n/3" → "[E] Open", 3/3'te kendiliğinden açılmaz),
+  `SignatureReward`. `corridors.tscn/Interactions`: koridor duvarı gibi görünen `HiddenExitDoor` +
+  `HiddenExitBarrier` (`CorridorsHiddenExitDoor`). İki barrier `recycle_bin_exit` grubunda.
+- Şalter, terminal ve kapılar için yürüme haritası yeniden bake edildi. Kutu (layer 9) bake'e girmez.
+- Test: `test_storage_interactions.gd` (gerçek oyuncu kutuyu `PropPusher` ile iter), `test_recycle_bin_interactions.gd`.
+  Bu iki test `Events` kullanan sınıflara tip vermez (`Node`), derleme sırası yüzünden.
+
+## Savaş düzeni (x, 17 Ara 2026)
+- `CombatDirector` (Node, `ai/combat_director.gd`): hedefin (oyuncunun) çocuğu, `CombatDirector.of(hedef)` ilk
+  kullanımda yaratır. Hedefle savaşan her düşman (Bug + Worm) üye: aynı anda en fazla `max_attackers` saldırı
+  sırası (x: 3, oyun testinden sonra 4), iki sıra arasında `attack_gap`; sırası olmayanlar `ring_radius` (3 m) halkasında eşit açılı yerde,
+  halka yavaşça döner (`orbit_speed_deg`), arada bir üye içeri adım atıp çıkar (`feint_*`, aynı anda 1).
+  API: `join/leave`, `slot_for`, `can_attack`, `try_take_attack`, `release_attack`, `has_turn`, `is_feinting`.
+- `CombatMember` (Node, `ai/combat_member.gd`): düşmanın kodla eklenen çocuğu (`_add_combat_parts`, sahneler
+  değişmedi). `StateMachine.state_changed`'i izler: `fight_states` (Bug: Chase/Attack/Hit, Worm: Surround/Attack/Hit)
+  dışına çıkınca ayrılır; sıra sadece saldırı state'ine taşınır, saldırı bitince geri verilir; `turn_time` içinde
+  kullanılmayan sıra geri verilir. State'ler sadece `combat.slot()`, `try_attack()`, `has_turn()` sorar.
+  Bug Chase: sırası yoksa halkada bekler (uzaksa koşar, yakınsa `circle_speed` ile döner), sırası varsa koşup ısırır.
+  Worm Surround: yer `combat.slot()`; ısırmak için hem director sırası hem sürünün kendi sırası (sürü başına 1) gerekir.
+- `AttackTell` (Node3D, `enemies/attack_tell.gd`): hazırlıkta kırmızı parlama (mesh `material_overlay`, bitince
+  `hit_flash_overlay` meta'sındaki malzemeyi geri koyar) + başın üstünde 2D "!" (CanvasLayer 15, can barıyla aynı). Attack state'i
+  `start(saniye)` / hitbox açılınca ya da çıkışta `stop()`.
+- Test: `tools/tests/test_combat_director.gd` (15/15).
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
@@ -315,9 +386,13 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - `Checkpoint` (Area3D, `world/interactables/checkpoint/checkpoint.tscn`, sahibi x): `@export id`, `Spawn` Marker3D (oyuncu
   +Z'sine bakar), `heal_on_touch`. İlk dokunuşta yanar, `checkpoint_reached` yayar; başka biri yanınca söner. Sahne
   değişince `GameState.clear_respawn_point()`.
-- `KillCam` (`player/kill_cam.gd`, oyuncunun altında, 4.13): `hit_landed` öldüren + oyuncunun vuruşu + combo'nun son vuruşu
-  (`next_attack` yok) + kurbanın `radius`'unda yaşayan başka "enemy" yoksa `GameTime.request(slow_scale, duration)` ve
-  `CameraRig.punch_in(orta_nokta, close_distance, duration)`. Sinyal `triggered(victim)`. Kamera artık gerçek zamanla
+- `KillCam` (`player/kill_cam.gd`, oyuncunun altında, 4.13; x 16 Ara 2026 kuralı): oyuncunun öldüren
+  vuruşunda kurbanın `radius`'unda (8 m) en az `crowd_min` (3) yaşayan başka "enemy" varsa `chance` (%35) ile ve `cooldown`
+  (6 sn) arayla `GameTime.request(slow_scale, duration)`. Kamera zoom'u yok. Takedown kamerası (`player/states/takedown.gd`,
+  x 17 Ara): `close_up` açık, hafif yakın (`TakedownData.camera_distance` ~9 m, pitch ~40), dövüş çizgisini yandan gören ve
+  arada duvar (`wall_mask`) olmayan tarafa döner, iki taraf da kapalıysa normal açı; odak oyuncunun kayacağı nokta ile
+  düşmanın ortası (göğüs hizası). Her takedown'ın son darbesi kısa ağır çekim (`final_slow_*`, ~0,5 sn).
+  Sinyal `triggered(victim)`. Kamera artık gerçek zamanla
   takip eder (hitstop/ağır çekimde ağırlaşmaz).
 - Takedown (4.14): `TakedownTarget` (Node3D, `combat/takedown/takedown_target.gd`) düşmanın altında göğüs hizasında;
   `health`, `freeze_nodes` (AI düğümleri, kök değil), `visual` (model). Fazlar READY → OPEN (sendeleme penceresi) → LOCKED
@@ -336,6 +411,14 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   materyali de bunu kullanmalı, yoksa oyuncunun önünde delik açılmaz. Global shader
   parametreleri (`project.godot`): `cutout_center`, `cutout_radius`.
 
+## Yumuşak hedef kilidi (x, 17 Ara 2026)
+- `AttackAssist` (Area3D, `player/attack_assist.gd`, `player.tscn`'de oyuncunun çocuğu, mask 4 = enemy): yakındaki
+  düşmanları `body_entered/exited` ile tutar. `PlayerCombat.attack_started`'ta fare yönüne `assist_angle` (40°) ve
+  `assist_range` (5 m) içinde en uygun düşmanı seçer (açı + `distance_weight` × mesafe), vuruş boyunca
+  `PlayerCombat.aim_direction()` ona bakar (fare yönü artık `aim_direction_free()`). Uzaksa oyuncuyu `apply_knockback`
+  ile `stop_distance`'a kadar iter (hız √(2·sürtünme·mesafe)). `enabled` kapatır. Jolt alanları StaticBody görmez:
+  eğitim kuklası seçilmez, gerçek düşmanlar CharacterBody3D. Test: `tools/tests/test_attack_assist.gd` (7/7).
+
 ## Oyuncu animasyonu (4.3)
 - `PlayerAnimator` (`player/player_animator.gd`): state'ler animasyona dokunmaz; bu node
   `state_changed`'i dinleyip `player/player_anim_tree.tres`'deki `Body` (Transition) girişini
@@ -344,6 +427,54 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - Model `player/player_model.tscn` içinde `AnimationTree` (root_node `../Mannequin`). Döngülü
   klipler `ModelVisuals.looping_animations`'ta.
 
+## Müzik ve ses bus'ları (10.1, 10.2; x, 17 Ara 2026)
+- Bus'lar (`default_bus_layout.tres`): `Master`, `Music` (-9 dB, 17 Ara'da 6 dB kısıldı, efekt 0 = `AudioEffectLowPassFilter`, normalde kapalı),
+  `SFX`. Ses efektleri `SFX` bus'ına, müzik `Music`'e. Menü ve pause'da `volume` (Master) ve `music` (Music)
+  kaydırıcıları (`VolumeSlider.bus_name`).
+- Müzik dosyaları kendi synth'imizle üretilir: `tools/make_music.gd` (+ `tools/music/synth.gd`), 128 BPM, A minör,
+  8 ölçü = 15 sn döngü. Katmanlar `audio/music/music_<ad>.ogg`: `pad`, `perc`, `kick`, `bass`, `lead`, `danger` (aynı
+  uzunluk, birlikte çalar), `menu` (ayrı döngü), `sting` (tek sefer "drop"). Yeniden üretmek:
+  `"$GODOT" --headless --path . --script tools/make_music.gd -- <wav_klasörü> <ffmpeg>` sonra `--import`.
+- `Music` autoload: sekiz katman (`pad`, `perc`, `kick`, `bass`, `lead`, `danger`, `swell` = crescendo yükselişi,
+  `puzzle` = sakin çanlar) tek `AudioStreamSynchronized`'da baştan çalar, kaymaz; sadece ses seviyeleri değişir (gerçek
+  zamanla, slow-mo etkilemez). Kural `MusicMix` (`audio/music_mix.gd`, Resource): faz + heat + swell + puzzle + düşük can +
+  ölüm → katman başına 0-1. Katman eşikleri (heat): perc 0,02-0,15, kick 0,1-0,3, bass 0,3-0,55, lead 0,6-0,85.
+  Crescendo: oyun katmanları sakinken x0,7 (`calm_gain`), heat 1'de tam; `Music` bus low-pass'ı sakinken 4500 Hz, heat ile
+  20 kHz'e açılır.
+- Heat (`MusicHeat`, `audio/music_heat.gd`, Resource): `goal` vuruşla +0,12, öldürmeyle +0,3, takedown en az 0,8, son
+  vuruştan 4 sn sonra saniyede 0,12 düşer; duyulan `value` hedefe saniyede 0,3 hızla tırmanır (~3 sn crescendo), 0,6 ile
+  iner. Tırmanırken `swell` katmanı çalar (`(goal - value) * 3`). Düşman sayısı tabanı: `EngagedEnemies`
+  (`audio/engaged_enemies.gd`, Music'in çocuğu) oyuncuyu fark etmiş (`Perception.target_spotted` … `target_lost`) ya da
+  dövüş durumundaki (`Chase`, `Attack`, `Hit`, `Alerted`, `Surround`, `Retreat`) yaşayan düşmanları sayar (her düşman
+  `node_added` ile bir kez bağlanır, kare kare tarama yok); `floor_by_count` 1 → 0,25, 3 → 0,55, 6+ → 0,95.
+- Bulmaca/konuşma: `Events.dialogue_started` … `dialogue_finished` ya da `Music.set_puzzle(true/false)` (iç içe sayılır)
+  açıkken ve oyuncuyla dövüşen düşman yokken `puzzle` katmanı çalar, dövüş katmanları x0,12'ye iner. Dövüş kazanır.
+- Can %30 altı: `danger` + pad yarıya + low-pass 2500 Hz. Pause: ses x0,4 + low-pass 700 Hz. Ölü: x0,15.
+  MENU/INTRO: sadece `menu`. GAME_OVER: pad 0,4. VICTORY: pad + lead + perc. Takedown öldürmesi: `sting` + heat 1.
+  Boss (9.3) için `Music.set_boss(true/false)`: açıkken heat tam. MENU fazı heat/boss/ölüm/konuşma durumunu sıfırlar.
+  `Music.duck(db, sn)`: büyük anlarda (Sfx: öldürme, patlama) karışımı kısa süre kısar.
+- Headless'ta (testler, check.sh) çalma başlatılmaz (dummy sürücü playback'leri bırakmıyor, çıkışta leak), mantık çalışır.
+  Test: `tools/tests/test_music.gd`.
+
+## Ses efektleri (4.10, 5.9, 10.3; x, 17 Ara 2026)
+- Dosyalar kendi synth'imizle: `tools/make_sfx.gd` (+ `tools/music/sfx_voices.gd`), `audio/sfx/<ad>.ogg` ya da varyantlı
+  `<ad>_1`, `<ad>_2`… (ffmpeg'in yerleşik Vorbis'i sadece stereo yazar). Yeniden üretmek:
+  `"$GODOT" --headless --path . --script tools/make_sfx.gd -- <wav_klasörü> <ffmpeg>` sonra `--import`.
+- `Sfx` autoload (`audio/sfx_director.gd`): `play(ad, konum_ya_da_null, db) -> bool` rastgele varyant, ±%8 pitch, `SFX`
+  bus; 2D havuz (8) oyuncu sesleri, 3D havuz (24) dünyadaki sesler; aynı sesten en çok `max_voices` (3) aynı anda.
+  `played(ad, konum)` sinyali (testler). Events'ten: düşmana `hit_landed` → `hit` (+ öldürürse `kill`), oyuncuya →
+  `hurt`; `takedown_impact` → `slash` (+ son darbede `kill`); `explosion_happened` (varsa, PR #64) → `boom`. Öldürme ve
+  patlamada `Music.duck(5 dB, 0,35 sn)`.
+- Yardımcılar (Sfx'in çocukları, sahnelere dokunmaz, `node_added` ile bağlanır):
+  `PlayerSounds` (`audio/player_sounds.gd`): `PlayerCombat.attack_started` → `swing_light` / `swing_heavy` (knockback ≥ 5
+  ya da combo sonu) / `lash` (kablo); `Dodge` durumu → `dodge`; adımlar 0,05 sn'lik Timer ile (1,6 m'de bir `step`).
+  `EnemySounds` (`audio/enemy_sounds.gd`): her düşmana çalışırken `IdleVoice` (AudioStreamPlayer3D, `bug_chitter` /
+  `worm_hiss`, -16 dB, 16 m); `target_spotted` → `<tür>_alert`, `Attack` → `<tür>_bite`, `Hit` → `<tür>_hurt`, ölüm →
+  `<tür>_death`. Tür sınıf adından (Bug → bug, Worm → worm), bilinmeyen tür `bug` seslerini kullanır.
+  `Ambience` (`audio/ambience.gd`): oyuncu sahneye girince `World/Navigation` altındaki bölgelerin merkezini (Markers
+  ortalaması) bir kez okur; 0,5 sn'lik Timer en yakın bölgenin `amb_<bölge>` döngüsüne 2 sn çapraz geçer (-20 dB).
+- Test: `tools/tests/test_sfx.gd`.
+
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
@@ -351,6 +482,17 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 `toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
+Play-test (`game/playtest.tscn`, `DebugSpawner`): `debug_spawn_bug` (F5), `debug_spawn_swarm` (F6), `debug_spawn_helper` (F7),
+`debug_spawn_trapped` (F8: kapana kısılmış Helper + 2 Bug), `debug_guide_point` (F9: Guide hedefi), `debug_clear` (F10).
+Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
+7.2 (sadece `progression/progression_test.tscn` dinler): `debug_add_xp` (K: +50 XP), `debug_spend_integrity` (7),
+`debug_spend_power` (8), `debug_spend_clock` (9). 1/2/3 skill tuşları olduğu için 7/8/9.
+
+## Vuruş yayı (x, 17 Ara 2026)
+- `AttackData.hit_arc` (derece, toplam): vuruş sadece saldıranın baktığı yönün etrafındaki bu açıda iner (180 = ön yarı,
+  360 = her yön, spin'ler). `PlayerCombat.start_attack` aktif `Hitbox`'a `arc_degrees` + `arc_origin` (oyuncu) yazar;
+  `Hurtbox` `hitbox.reaches(global_position)` false ise hasarı almaz. `arc_origin` boş (düşmanlar, patlama) = sınırsız.
+  Kablo: `CableDriver.hit_segments` 7 (yakın öndeki hedefi de vurur).
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
@@ -359,6 +501,24 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 - `InventoryScreen` (`ui/menus/inventory_screen.tscn`, `@export inventory`): `I` açar, oyunu durdurur. Silahın görünümü
   `WeaponData` Look grubundan: `ascii_icon`, `ascii_art`, `ascii_style` (eldeki modelin `AsciiTag`'iyle aynı dosya),
   `preview_model`.
+
+## Vuruş ve öldürme efektleri (x, 16 Ara 2026)
+- `CombatChaos` (`combat/vfx/combat_chaos.gd`, `game.tscn`'de tek node, `camera_rig`): `Events.hit_landed` ve
+  `takedown_impact` dinler, düşman sahnelerine node eklemeye gerek yok. Düşman vuruşu: kan (`HitBurst`), model beyaz
+  parlar ve ezilir (`HitFlash`). Öldürme: model gizlenir, `GlyphShatter` parçaları, `DataExplosion`. Oyuncu vuruşu:
+  model kırmızı parlar, az kan. Model/ölçü/renk düşmanın `TakedownTarget`'ından (`visual`, `body_size`, `body_color`).
+  Kendi `HitEffects`'i olan gövde (manken) sadece parlar.
+- `HitFlash` (`combat/vfx/hit_flash.gd`, statik): `flash(model, renk, sn)` (mesh'lere ortak `material_overlay`),
+  `squash(model, oran, sn)`.
+- `DataExplosion` (`combat/vfx/data_explosion.gd`): flaş, ışık, `Shockwave`, kıvılcım; 0,12 sn açık küre `Hitbox`
+  (layer 5 player_hitbox, `damage` 12) düşmanlara normal Hurtbox yoluyla vurur, ölen düşman da patlar (zincir).
+  physics_prop (9) gövdelerini fırlatır.
+- `ImpactFx` (HUD, `ui/hud/impact_fx.gd` + `.gdshader`, Root'un ilk çocuğu, sadece oyun görüntüsünü büker): ekranı okuyan
+  shader, `chroma` (RGB ayrışma), `blur` (merkeze zoom blur), `glitch` (kayan satırlar), `flash` (beyaz). Anlar: düşmana vuruş,
+  öldürme, oyuncu vurulması (`hit_landed`), patlama (`Events.explosion_happened`, uzaklığa göre zayıflar), takedown darbeleri.
+  Hepsi 0 iken gizli (maliyet yok). Kan izleri 10 sn, patlama yerde 8 sn yanık izi bırakır, kan yağdırır.
+- `ScreenFlash` (HUD): takedown darbeleri + `player_damaged` (kaybedilen cana göre) + can `low_share` (%30) altındayken
+  kalp atışı döngüsü (`player_health_changed`).
 
 ## HUD ve arayüz (8.2)
 - Ortak tema: `ui/theme/terminal_theme.tres` (JetBrains Mono, ligatür kapalı, yeşil terminal renkleri). Envanter, HUD ve
@@ -369,6 +529,41 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
   Her level sahnesine bir instance konur.
 - `AsciiBar` (Label, `ui/hud/ascii_bar.gd`): `title [####....] 56/100`, `set_value`, `flash`, `low_ratio` altı kırmızı;
   `bar_text()` statik.
+
+## Tam zamanında kaçış (x, 17 Ara 2026)
+- `PerfectDodge` (Node, `player/perfect_dodge.gd`, `player.tscn`): Dodge state'ine girilince oyuncunun durduğu yere
+  hurtbox biçiminde bir "hayalet" Area3D (`top_level`, mask enemy_hitbox) bırakır, `perfect_window` (0,3 sn) açık
+  kalır. O sürede bir düşman hitbox'ı oraya çıkarsa (kaçmasaydın vurulacaktın) kaçış kusursuzdur: oyuncu mavi parlar,
+  `perfect_dodged(hitbox)` sinyali, `counter_window` (0,9 sn) içinde başlayan sonraki vuruş karşı saldırı
+  (`PlayerCombat.attack_started`'a ertelenmiş bağlı, `PlayerStatLink`'in yazdığı son hasar × `counter_damage` 2, itme × 2, hit stop × 2, tek sefer;
+  `counter_started`). Ağır çekim yok (x kararı). Test: `tools/tests/test_perfect_dodge.gd` (9/9).
+## İlerleme: XP, level, stat (7.2, y, 17 Ara 2026, `y/xp-level`)
+- `Progression` (autoload): XP kaynakları `Events.enemy_killed` (düşmanın `xp_reward`), `Events.region_repaired`
+  (`region_xp` = 100, her bölge bir kez, `region_xp_delay` 1,5 sn sonra: HUD tek satır, önce "repaired" sonra
+  "level up" görünsün) ve `add_xp(n)` (gizli odalar, 7.6 pickup'ları). Eşik `xp_to_next()` = `xp_base` (50) +
+  (level-1) × `xp_step` (25): 50, 75, 100... Artan XP taşınır (bir ödülle birden çok level). Her level 1 puan.
+  Yayar: `Events.level_up(level)` (her level), `Events.xp_changed(xp, to_next, level)` (ödül başına bir kez).
+  HUD bu ikisini zaten dinliyor; HUD'a dokunulmadı.
+- Statlar: `stats` = `progression/player_stats.tres`'in kopyası (disk değişmez), oyun boyu aynı nesne (reset sıfırlar,
+  yenisini yaratmaz). `spend_point(stat) -> bool` (level puanı; puan yoksa false; ekranı 7.5), `add_bonus(stat)`
+  (bedava kalıcı puan, gizli odalar). Değişiklik `stats.changed` ile yayılır.
+- Ömür: ölüm/respawn ilerlemeyi silmez; yeni oyun (`GameState.scene_change_started(GAME_SCENE)`) `reset()` eder.
+- `PlayerStatLink` (`progression/player_stat_link.gd`): `Progression` her `Player`'a çalışma anında çocuk olarak
+  ekler (`node_added` + açılışta zaten ağaçta olan "player" grubu: F6'da autoload ve ana sahne aynı geçişte ağaca
+  girer, `node_added` autoload'ın `_ready`'sinden önce geçer). `player.tscn` değişmedi. Etkiler:
+  Integrity → `health.max_hp` (+10/puan, fark can olarak da verilir; HUD `PlayerLife` üzerinden duyar),
+  Clock → `Player.max_speed` (+%5/puan), Power → `PlayerCombat.attack_started`'ta aktif hitbox'ın hasarı
+  `stats.scale_damage(attack.damage)` (+%8/puan; x'in kodu taban hasarı yazmış olur, vuruş sonra gelir).
+- **Bilinen eksikler:** takedown hasarı Power ile artmıyor. Clock saldırı hızını etkilemiyor: `PlayerCombat`
+  her vuruşta `time_scale`'i 1.0'dan kuruyor ve animatör onu bizden önce okuyor; x `player_combat.gd`'ye
+  `attack_speed` (çarpan) ekleyene kadar bekliyor, sonra `PlayerStatLink` onu yazar.
+- `StatReward` (`progression/stat_reward.gd`): `source` node'unun `signal_name` sinyali gelince bir kez
+  `add_xp(xp)` + `bonus` kez `add_bonus(stat)`, `granted` yayar. Bulmaca kodu ilerlemeyi bilmez.
+  `dead_link.tscn/Interactions/StatReward`: `RouterSequence.link_restored` → Clock +1, 60 XP.
+  `recycle_bin.tscn/Interactions/StatReward`: `SignatureReward.signature_acquired` → Integrity +1.
+- Deneme: `progression/progression_test.tscn` (hub, kukla, HUD, ASCII yok, sol altta stat satırı).
+  Test: `tools/tests/test_progression.gd`; F6 durumunu `tools/tests/fixtures/progression_scene_check.tscn`'yi ayrı
+  Godot sürecinde ana sahne olarak açarak dener.
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.
