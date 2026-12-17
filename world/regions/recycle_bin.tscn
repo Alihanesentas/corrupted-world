@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://world/interactables/signature_reward.gd" id="s_reward"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
 [ext_resource type="Script" path="res://world/interactables/shard_lock.gd" id="s_lock"]
+[ext_resource type="Script" path="res://progression/stat_reward.gd" id="s_stat_reward"]
 
 [sub_resource type="CylinderShape3D" id="door_reach"]
 height = 2.6
@@ -430,3 +431,9 @@ barrier = NodePath("../Barrier")
 [node name="SignatureReward" type="Node" parent="Interactions" node_paths=PackedStringArray("door")]
 script = ExtResource("s_reward")
 door = NodePath("../CorridorExitDoor/Barrier")
+
+[node name="StatReward" type="Node" parent="Interactions" node_paths=PackedStringArray("source")]
+script = ExtResource("s_stat_reward")
+source = NodePath("../SignatureReward")
+signal_name = &"signature_acquired"
+stat = 0

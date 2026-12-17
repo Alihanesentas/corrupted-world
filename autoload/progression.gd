@@ -1,0 +1,131 @@
+extends Node
+## Player progression (7.2): XP, level, stat points and the player's StatBlock.
+## XP comes from Events.enemy_killed (the enemy's xp_reward), Events.region_repaired
+## (region_xp, once per region) and add_xp() (hidden room rewards, pickups in 7.6).
+## Each level needs 25 more XP than the one before (50, 75, 100 ...); XP above the
+## threshold carries over, so one big reward can give several levels. Every level
+## gives one stat point. Sends Events.xp_changed and Events.level_up; the HUD
+## listens to those, nothing here knows the HUD.
+## Stats: spend_point() spends a levelling point (Tab screen in 7.5), add_bonus() gives a
+## free permanent point (hidden room rewards). Each player that enters the tree gets a
+## PlayerStatLink child that applies the stats to it (HP, speed, hit damage).
+## Progress lives for one run: dying keeps it, a new game (GameState loads
+## GAME_SCENE) clears it, like RegionState.
+
+## XP for repairing a region (each region pays once per run).
+@export var region_xp: int = 100
+## Real seconds between the repair and its XP, so the HUD shows "repaired" before "level up"
+## (the HUD has one message line and would replace it at once).
+@export var region_xp_delay: float = 1.5
+## XP to go from level 1 to 2; every next level needs xp_step more.
+@export var xp_base: int = 50
+@export var xp_step: int = 25
+## Starting stats of the player. Copied at start, the file on disk never changes.
+@export var base_stats: StatBlock = preload("res://progression/player_stats.tres")
+
+var level: int = 1
+## XP collected inside the current level (0 .. xp_to_next() - 1).
+var xp: int = 0
+## Stat points earned by levelling and not spent yet.
+var unspent_points: int = 0
+## The player's live stats; the same object for the whole game (reset zeroes it), so links
+## stay connected to its changed signal.
+var stats: StatBlock
+
+var _paid_regions: Array[StringName] = []
+## Bumped by reset(), so XP still waiting from the last run is dropped.
+var _run: int = 0
+
+
+func _ready() -> void:
+	stats = base_stats.duplicate()
+	get_tree().node_added.connect(_on_node_added)
+	# At game start the autoloads and the main scene enter the tree in one pass and only
+	# then get _ready, so node_added has already gone by for a player in the main scene (F6).
+	for node in get_tree().get_nodes_in_group(&"player"):
+		_on_node_added(node)
+	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.region_repaired.connect(_on_region_repaired)
+	GameState.scene_change_started.connect(_on_scene_change_started)
+
+
+## XP needed to leave `at_level` (default: the current level).
+func xp_to_next(at_level: int = -1) -> int:
+	if at_level < 1:
+		at_level = level
+	return xp_base + (at_level - 1) * xp_step
+
+
+## Adds XP, levels up as many times as it covers, then tells the HUD.
+func add_xp(amount: int) -> void:
+	if amount <= 0:
+		return
+	xp += amount
+	while xp >= xp_to_next():
+		xp -= xp_to_next()
+		level += 1
+		unspent_points += 1
+		Events.level_up.emit(level)
+	Events.xp_changed.emit(xp, xp_to_next(), level)
+
+
+## Spends one levelling point on `stat`. False when there is no point left.
+func spend_point(stat: StatBlock.Stat) -> bool:
+	if unspent_points <= 0:
+		return false
+	unspent_points -= 1
+	stats.add_point(stat)
+	return true
+
+
+## A permanent point that costs nothing (hidden room rewards).
+func add_bonus(stat: StatBlock.Stat) -> void:
+	stats.add_point(stat)
+
+
+## Back to level 1 with nothing (new game; tests).
+func reset() -> void:
+	level = 1
+	xp = 0
+	unspent_points = 0
+	stats.integrity = base_stats.integrity
+	stats.power = base_stats.power
+	stats.clock = base_stats.clock
+	stats.emit_changed()
+	_paid_regions.clear()
+	_run += 1
+	Events.xp_changed.emit(xp, xp_to_next(), level)
+
+
+## Gives a player its PlayerStatLink, once (the link is added a frame later, so the meta
+## marks a player that already has one on the way).
+func _on_node_added(node: Node) -> void:
+	if node is Player and not node.has_meta(&"stat_link"):
+		node.set_meta(&"stat_link", true)
+		var link := PlayerStatLink.new()
+		link.name = &"PlayerStatLink"
+		link.player = node
+		link.stats = stats
+		node.add_child.call_deferred(link)  # the player is still entering the tree
+
+
+func _on_enemy_killed(_enemy_id: StringName, enemy_xp: int, _position: Vector3) -> void:
+	add_xp(enemy_xp)
+
+
+func _on_region_repaired(region_id: StringName) -> void:
+	if _paid_regions.has(region_id):
+		return
+	_paid_regions.append(region_id)
+	if region_xp_delay <= 0.0:
+		add_xp(region_xp)
+		return
+	var run := _run
+	await get_tree().create_timer(region_xp_delay, false, false, true).timeout
+	if run == _run:
+		add_xp(region_xp)
+
+
+func _on_scene_change_started(path: String) -> void:
+	if path == GameState.GAME_SCENE:
+		reset()
