@@ -51,6 +51,15 @@ func _ready() -> void:
 	talk.interacted.connect(func(_actor: Node3D) -> void: talked.emit())
 
 
+## Moves the Guide to a spot, facing look_at_point; that facing becomes its home (Idle).
+func place_at(spot: Vector3, look_at_point: Vector3) -> void:
+	global_position = spot
+	var to := look_at_point - spot
+	if Vector2(to.x, to.z).length() > 0.01:
+		rotation.y = atan2(to.x, to.z)
+	home_yaw = rotation.y
+
+
 func is_player_near() -> bool:
 	return player != null and is_instance_valid(player)
 
