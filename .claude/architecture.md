@@ -19,7 +19,7 @@ rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
-world/           world.tscn, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
+world/           world.tscn + world.gd, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
 world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
 ui/              hud/, menus/, world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1), objective_tracker.gd (6.3)
@@ -270,6 +270,23 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 - Kafa noktasının altına asılır (F1 `EnemyDebug` etiketi üstüne): ikisi aynı `head_offset`'i kullanır, çakışmaz.
   DebugAI'ye bağlı değildir. Yeni düşman tipine aynı node konur. Metin `AsciiBar.bar_text()` (static) ile.
 
+## Düşman yerleşimi (5.10, y)
+- `World` (`world/world.gd`, `world.tscn` kökü): açılıştan bir kare sonra (`call_deferred`) sahnede `world_navigation`
+  grubu yoksa `world_navigation.tscn`'i kendi çocuğu olarak ekler; `current_scene` yoksa (headless testler, `bake_navmesh.gd`)
+  hiçbir şey eklemez. Böylece `game.tscn`'de harita olur, kendi haritasını taşıyan sahnelerde (bug_test, worm_test,
+  playtest, skills_test) ikinci kopya olmaz. `@export add_walk_map` (açık) kapatır.
+- Bölge sahnelerinde kökte `Enemies`: `PatrolPoints` (Marker3D, her Bug'a A/B), Bug'lar ve `WormSwarm` altında Worm'lar.
+  İsimler bölge önekli ve dünyada tek (`MemoryBug1`, `NetworkWorm5`, `DeadLinkBug2A`...): F1 etiketleri düşman adıyla
+  adlandığı için test sahnelerinin `Bug` / `Worm1`'iyle çakışmasın.
+- Sayılar (zorluk eğrisi): Memory 6 Bug · Network 4 Bug (2 üst kat, 2 zemin) + iki 4'lü sürü (`WormSwarm1` güneydoğu,
+  `WormSwarm2` kuzeydoğu) · karantina 4 Worm sürüsü (baştan dolaşır, parça alarmı yok) · ölü bağlantı 2 Bug + 3 Worm
+  (üst kat) · geri dönüşüm kutusu 2 Bug + 4 Worm (üst kat). Hub, koridorlar, Storage ve Core'a düşman konmaz.
+  Can/hasar değişmedi (Bug 50/10, Worm 20/6, takedown eşiği %25/%40).
+- Checkpoint'ler (`checkpoint.tscn` instance, kökte `CheckpointEntry`): `memory_entry` (güney girişi), `network_entry`
+  (batı girişi, zemin), `dead_link_entry` ve `recycle_bin_entry` (giriş koridorlarında). Karantinada yok.
+- Test: `tools/tests/test_enemy_placement.gd` (sayılar, isimler, her düşman ve devriye noktası haritada ve hub'dan
+  ulaşılabilir, checkpoint id'leri tek).
+
 ## Etkileşim (3.6, 6.5)
 - `Interactable` (`components/interactable.gd`, Area3D): nesnenin **çocuğu**, kendi `CollisionShape3D`'si menzil.
   Layer 8 `interactable`, mask 2 `player` (script `_init`'te koyar), `monitorable = false`. Oyuncuyu `body_entered/exited`
@@ -333,7 +350,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   Network duvarı gibi görünen `HiddenExitDoor` + `HiddenExitBarrier`), `dead_link.tscn/Interactions` (`LinkRouter1-3`,
   `RouterSequence`, `SequenceHint`, `CorridorExitDoor` + `Barrier`, panel yukarı).
 - Router ve kapı gövdeleri yeni engel olduğu için yürüme haritası yeniden bake edildi (`bake_navmesh.gd`).
-- **Not:** `game/game.tscn`'de (x) WorldNavigation yok; oyunda düşman harita kapısı ancak o eklenince açılır.
+- **Not:** `game/game.tscn`'de WorldNavigation yok; oyunda yürüme haritasını `world/world.gd` ekler (bkz. "Düşman yerleşimi (5.10)").
 - **Testler:** world.tscn artık Interactable taşıdığı için testler ve `bake_navmesh.gd` onu `preload` etmez, `load()` eder.
   Deneme: `world/regions/memory_test.tscn`, `network_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`,
   `test_network_interactions.gd` (gerçek 3 ve 7 sn basılı tutma dahil).

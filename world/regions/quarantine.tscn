@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://world/interactables/shard_lock.gd" id="s_lock"]
 [ext_resource type="PackedScene" path="res://world/interactables/heal_pickup.tscn" id="p_heal_pickup"]
 [ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
+[ext_resource type="Script" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
 
 [sub_resource type="BoxMesh" id="dash_mesh"]
 size = Vector3(0.6, 0.012, 0.15)
@@ -350,3 +352,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 6.5)
 
 [node name="HealPickup" parent="Pickups" instance=ExtResource("p_heal_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 6.5)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="WormSwarm" type="Node3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("s_swarm")
+
+[node name="QuarantineWorm1" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+
+[node name="QuarantineWorm2" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+
+[node name="QuarantineWorm3" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+
+[node name="QuarantineWorm4" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
