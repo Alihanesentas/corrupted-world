@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://world/props/archive_spire.tscn" id="p_spire"]
 [ext_resource type="Material" path="res://world/props/materials/sector_off.tres" id="m_sector_off"]
 [ext_resource type="Material" path="res://world/props/materials/sector_on.tres" id="m_sector_on"]
+[ext_resource type="Material" path="res://world/props/materials/storage_platter.tres" id="m_platter"]
+[ext_resource type="Material" path="res://world/props/materials/storage_hint.tres" id="m_hint"]
 
 [sub_resource type="BoxShape3D" id="shelf_12p4571_2_0p8"]
 size = Vector3(12.4571, 2, 0.8)
@@ -43,6 +45,44 @@ size = Vector3(0.8, 2, 24.1143)
 
 [sub_resource type="BoxShape3D" id="shelf_0p8_2_11p6571"]
 size = Vector3(0.8, 2, 11.6571)
+
+[sub_resource type="BoxMesh" id="vault_jamb"]
+size = Vector3(1, 2.9, 0.35)
+
+[sub_resource type="BoxMesh" id="vault_lintel"]
+size = Vector3(1, 0.4, 2.7)
+
+[sub_resource type="BoxMesh" id="vault_strip_side"]
+size = Vector3(0.04, 2.5, 0.06)
+
+[sub_resource type="BoxMesh" id="vault_strip_top"]
+size = Vector3(0.04, 0.06, 2.2)
+
+[sub_resource type="CylinderMesh" id="vault_bolt"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.06
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="hint_dash"]
+size = Vector3(0.12, 0.012, 1)
+
+[sub_resource type="BoxMesh" id="fallen_shelf"]
+size = Vector3(2, 0.35, 1.9)
+
+[sub_resource type="BoxMesh" id="fallen_rail"]
+size = Vector3(2, 0.06, 0.08)
+
+[sub_resource type="CylinderMesh" id="loose_platter"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="loose_box"]
+size = Vector3(0.6, 0.45, 0.5)
 
 [node name="Storage" type="Node3D"]
 
@@ -287,3 +327,287 @@ on_material = ExtResource("m_sector_on")
 [node name="ArchiveSpire" parent="Dress" instance=ExtResource("p_spire")]
 editor_description = "Landmark (Markers/LandmarkTower). Calms down on Events.region_repaired(&\"storage\")."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, -17.5)
+
+[node name="VaultFrame" type="Node3D" parent="Dress"]
+position = Vector3(-8.74286, 0, -11.65714)
+editor_description = "Disk-cover frame around the vault door (1.7, x). Visual only: no collision, the NavMesh stays valid."
+
+[node name="JambNorth" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0, 1.45, -1.175)
+cast_shadow = 0
+mesh = SubResource("vault_jamb")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="JambSouth" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0, 1.45, 1.175)
+cast_shadow = 0
+mesh = SubResource("vault_jamb")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Lintel" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("vault_lintel")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="StripNorth" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0.52, 1.3, -1.06)
+cast_shadow = 0
+mesh = SubResource("vault_strip_side")
+surface_material_override/0 = ExtResource("m_amber")
+
+[node name="StripSouth" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0.52, 1.3, 1.06)
+cast_shadow = 0
+mesh = SubResource("vault_strip_side")
+surface_material_override/0 = ExtResource("m_amber")
+
+[node name="StripTop" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0.52, 2.56, 0)
+cast_shadow = 0
+mesh = SubResource("vault_strip_top")
+surface_material_override/0 = ExtResource("m_amber")
+
+[node name="Bolt1" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0.52, 0.35, -1.175)
+rotation = Vector3(0.0000, 0.0000, 1.5708)
+cast_shadow = 0
+mesh = SubResource("vault_bolt")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="Bolt2" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0.52, 2.45, -1.175)
+rotation = Vector3(0.0000, 0.0000, 1.5708)
+cast_shadow = 0
+mesh = SubResource("vault_bolt")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="Bolt3" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0.52, 0.35, 1.175)
+rotation = Vector3(0.0000, 0.0000, 1.5708)
+cast_shadow = 0
+mesh = SubResource("vault_bolt")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="Bolt4" type="MeshInstance3D" parent="Dress/VaultFrame"]
+position = Vector3(0.52, 2.45, 1.175)
+rotation = Vector3(0.0000, 0.0000, 1.5708)
+cast_shadow = 0
+mesh = SubResource("vault_bolt")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="HiddenWallHint" type="Node3D" parent="Dress"]
+position = Vector3(18.2, 0.02, 0)
+editor_description = "Faint broken amber file run that ends in the hidden wall (Markers/HiddenWall). Visual only."
+
+[node name="Dash1" type="MeshInstance3D" parent="Dress/HiddenWallHint"]
+position = Vector3(0, 0, 19.75)
+scale = Vector3(1, 1, 0.5)
+cast_shadow = 0
+mesh = SubResource("hint_dash")
+surface_material_override/0 = ExtResource("m_hint")
+
+[node name="Dash2" type="MeshInstance3D" parent="Dress/HiddenWallHint"]
+position = Vector3(0, 0, 19.05)
+scale = Vector3(1, 1, 0.45)
+cast_shadow = 0
+mesh = SubResource("hint_dash")
+surface_material_override/0 = ExtResource("m_hint")
+
+[node name="Dash3" type="MeshInstance3D" parent="Dress/HiddenWallHint"]
+position = Vector3(0, 0, 18.25)
+scale = Vector3(1, 1, 0.38)
+cast_shadow = 0
+mesh = SubResource("hint_dash")
+surface_material_override/0 = ExtResource("m_hint")
+
+[node name="Dash4" type="MeshInstance3D" parent="Dress/HiddenWallHint"]
+position = Vector3(0, 0, 17.3)
+scale = Vector3(1, 1, 0.3)
+cast_shadow = 0
+mesh = SubResource("hint_dash")
+surface_material_override/0 = ExtResource("m_hint")
+
+[node name="Dash5" type="MeshInstance3D" parent="Dress/HiddenWallHint"]
+position = Vector3(0, 0, 16.25)
+scale = Vector3(1, 1, 0.24)
+cast_shadow = 0
+mesh = SubResource("hint_dash")
+surface_material_override/0 = ExtResource("m_hint")
+
+[node name="Dash6" type="MeshInstance3D" parent="Dress/HiddenWallHint"]
+position = Vector3(0, 0, 15.1)
+scale = Vector3(1, 1, 0.18)
+cast_shadow = 0
+mesh = SubResource("hint_dash")
+surface_material_override/0 = ExtResource("m_hint")
+
+[node name="Clutter" type="Node3D" parent="Dress"]
+editor_description = "Fallen shelves, loose disk platters and boxes in the maze corners. Visual only: no collision, kept 1.3 m or more from shelf rows and spawn markers."
+
+[node name="FallenShelfA" type="Node3D" parent="Dress/Clutter"]
+position = Vector3(17.6, 0, -18.4)
+rotation = Vector3(0, 0.2, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfA"]
+position = Vector3(0, 0.175, 0)
+cast_shadow = 0
+mesh = SubResource("fallen_shelf")
+surface_material_override/0 = ExtResource("m_shelf")
+
+[node name="RailA" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfA"]
+position = Vector3(0, 0.38, -0.9)
+cast_shadow = 0
+mesh = SubResource("fallen_rail")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="RailB" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfA"]
+position = Vector3(0, 0.38, 0.9)
+cast_shadow = 0
+mesh = SubResource("fallen_rail")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="SpilledBox" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfA"]
+position = Vector3(1.5, 0.225, 0.4)
+rotation = Vector3(0.0000, 0.6000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
+
+[node name="FallenShelfB" type="Node3D" parent="Dress/Clutter"]
+position = Vector3(-18.2, 0, 4.0)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfB"]
+position = Vector3(0, 0.175, 0)
+cast_shadow = 0
+mesh = SubResource("fallen_shelf")
+surface_material_override/0 = ExtResource("m_shelf")
+
+[node name="RailA" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfB"]
+position = Vector3(0, 0.38, -0.9)
+cast_shadow = 0
+mesh = SubResource("fallen_rail")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="RailB" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfB"]
+position = Vector3(0, 0.38, 0.9)
+cast_shadow = 0
+mesh = SubResource("fallen_rail")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="SpilledBox" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfB"]
+position = Vector3(1.5, 0.225, 0.4)
+rotation = Vector3(0.0000, 0.6000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
+
+[node name="FallenShelfC" type="Node3D" parent="Dress/Clutter"]
+position = Vector3(6.0, 0, -18.4)
+rotation = Vector3(0, -0.15, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfC"]
+position = Vector3(0, 0.175, 0)
+cast_shadow = 0
+mesh = SubResource("fallen_shelf")
+surface_material_override/0 = ExtResource("m_shelf")
+
+[node name="RailA" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfC"]
+position = Vector3(0, 0.38, -0.9)
+cast_shadow = 0
+mesh = SubResource("fallen_rail")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="RailB" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfC"]
+position = Vector3(0, 0.38, 0.9)
+cast_shadow = 0
+mesh = SubResource("fallen_rail")
+surface_material_override/0 = ExtResource("m_trim_brown")
+
+[node name="SpilledBox" type="MeshInstance3D" parent="Dress/Clutter/FallenShelfC"]
+position = Vector3(1.5, 0.225, 0.4)
+rotation = Vector3(0.0000, 0.6000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
+
+[node name="Platter1" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(11.0, 0.04, -5.5)
+cast_shadow = 0
+mesh = SubResource("loose_platter")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Platter2" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(5.8, 0.14, 17.8)
+rotation = Vector3(0.2500, 0.0000, 0.4000)
+cast_shadow = 0
+mesh = SubResource("loose_platter")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Platter3" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(-5.0, 0.04, -12.5)
+cast_shadow = 0
+mesh = SubResource("loose_platter")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Platter4" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(18.4, 0.14, 2.5)
+rotation = Vector3(0.3000, 0.0000, -0.2000)
+cast_shadow = 0
+mesh = SubResource("loose_platter")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Platter5" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(-11.5, 0.04, -4.8)
+cast_shadow = 0
+mesh = SubResource("loose_platter")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Platter6" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(0.3, 0.14, -12.0)
+rotation = Vector3(0.2000, 0.0000, 0.3000)
+cast_shadow = 0
+mesh = SubResource("loose_platter")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Platter7" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(-12.0, 0.04, 17.6)
+cast_shadow = 0
+mesh = SubResource("loose_platter")
+surface_material_override/0 = ExtResource("m_platter")
+
+[node name="Box1" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(18.6, 0.225, -16.3)
+rotation = Vector3(0.0000, 0.3000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
+
+[node name="Box2" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(-18.5, 0.225, 6.5)
+rotation = Vector3(0.0000, 1.1000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
+
+[node name="Box3" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(10.6, 0.225, 6.0)
+rotation = Vector3(0.0000, -0.4000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
+
+[node name="Box4" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(-6.2, 0.225, 12.0)
+rotation = Vector3(0.0000, 0.7000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
+
+[node name="Box5" type="MeshInstance3D" parent="Dress/Clutter"]
+position = Vector3(5.2, 0.225, -6.4)
+rotation = Vector3(0.0000, 0.1000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("loose_box")
+surface_material_override/0 = ExtResource("m_box")
