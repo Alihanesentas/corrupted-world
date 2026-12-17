@@ -16,11 +16,12 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 4 | Oyuncu mekanikleri | aktif | 7/14 | `stages/04-oyuncu.md` |
 | 5 | Düşman NPC'ler | aktif | 8/10 | `stages/05-dusmanlar.md` |
 | 6 | Bizim NPC'ler | aktif | 1/5 | `stages/06-npcler.md` |
-| 7 | İlerleme ve görevler | aktif | 2/12 | `stages/07-ilerleme.md` |
+| 7 | İlerleme ve görevler | aktif | 2/7 | `stages/07-ilerleme.md` |
 | 8 | Oyun döngüsü ve UI | aktif | 0/4 | `stages/08-oyun-dongusu.md` |
 | 9 | Hikaye, intro ve boss | aktif | 2/4 | `stages/09-hikaye-boss.md` |
 | 10 | Ses | bitti | 3/3 | `stages/10-ses.md` |
 | 11 | Cila, test ve teslim | bekliyor | 0/7 | `stages/11-teslim.md` |
+| 12 | Öğretici CS bölümleri | aktif | 0/17 | `stages/12-ogretici.md` |
 
 1.7 açık: Memory + Network (y) bitti, Storage + Core (x) kaldı. Aşama 1 sayacı bu yüzden 11/13.
 Core giydirmesi 9.4 ile geldi (16 Ara, x, `x/virus-boss`); 1.7 Storage'ın açık küçük işleri kapanınca biter.
@@ -33,7 +34,7 @@ Alana göre bölüm. Boyut puanı S=1, M=2, L=4; kalan iş ~125, kişi başı ~6
 AI 25, oyuncu+kamera 15, level 10, core loop 10. Shader cilası sonraya.
 
 - **x: görsel + oyuncu + müttefikler + boss + UI:** 1.7 (Storage, Core), 1.8 · 2.1-2.8 ·
-  3.1, 3.2, 3.3, 3.4, 3.5 · 4.1-4.13 · 6.2 Helper, 6.3 Guide · 7.8-7.11 öğretici bulmacalar · 8.1-8.4 · 9.3, 9.4 · 11.4
+  3.1, 3.2, 3.3, 3.4, 3.5 · 4.1-4.13 · 6.2 Helper, 6.3 Guide · 12.x öğretici CS bölümleri (bölüm sahipleri aşama dosyasında) · 8.1-8.4 · 9.3, 9.4 · 11.4
 - **y: dünya + düşmanlar + ilerleme + ses:** 1.3, 1.6, 1.7 (Memory, Network), 1.9-1.11, 1.13 (tasarım x ile) ·
   3.6, 3.7, 3.8 · 5.1-5.10 · 6.1, 6.4, 6.5 · 7.1-7.6 · 9.1, 9.2 · 10.1-10.3 · 11.3, 11.5
 - **Birlikte:** 11.1, 11.2, 11.6, 11.7
@@ -47,7 +48,7 @@ AI 25, oyuncu+kamera 15, level 10, core loop 10. Shader cilası sonraya.
 | 19-21 Ara | 9.3 boss, 9.4, 8.1-8.4, 2.3-2.5, 2.7 | 7.2-7.6, 5.10, 9.1, 9.2, 10.x |
 | 22-23 Ara | 11.1, 11.2, 11.6, 11.7 birlikte | aynı |
 
-7.12 Memory bit plakalarının sahibi y ile konuşulacak (17 Ara). Öğretici bulmacalar: `docs/learning-design.md`.
+Aşama 12 (17 Ara, x): her CS konusu ayrı bölüm; y'nin bölgelerine düşenler y'nin onayıyla. Ayrıntı: `docs/learning-design.md`.
 
 Darboğaz: 1.6 → 1.13 → 1.9 → 1.10 gelmeden 5.x başlayamaz (1.13 harita genişletmesi
 10 Ara'da eklendi). 7.7 yan görevler henüz atanmadı. 3.5 `StateMachine` ve 3.3 Health erken
@@ -59,6 +60,7 @@ biter ki y'nin düşmanları hazır altyapıya otursun.
 3. 7.4 combo açılımları
 4. 7.3'te üçüncü skill
 5. 9.2 intro'yu tek ekran metne indir
+6. Aşama 12'nin kendi kesme sırası (`stages/12-ogretici.md`): sondan başa doğru
 
 **Kesilmez:** 5.4 Bug + 6.2 Helper (2 NPC tipi = AI kriteri), 8.1 menü/game over/restart,
 11.4 build, 11.5 README, 11.6 video.

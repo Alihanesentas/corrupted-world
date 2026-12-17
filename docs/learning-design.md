@@ -2,8 +2,8 @@
 
 17 Ara 2026, x'in isteği: "bilgisayar repair kısmında terminal üzerinden bir şeyler yapalım, genel CS
 derslerinde öğretilen birçok şeyi oyuna gömelim ve öğretici olsun". Bu belge araştırma ve öneridir.
-Kararı verilmiş kısım: 4 öğretici bulmaca (aşama 7, 7.8-7.12; `docs/design.md` "Teaching puzzles").
-Geri kalan her şey **öneri**; x seçince ilgili aşama dosyasına "Karar (x, tarih)" olarak işlenir.
+**Kararlar verildi (x, 17 Ara 2026):** görevler ve kararlar `.claude/stages/12-ogretici.md`'de. Özet §9.
+Bu belgenin geri kalanı araştırma ve gerekçedir.
 
 ## 1. Tasarım ilkeleri
 1. **Kavram mekaniğin kendisi.** Kapı, oyuncu gerçekten bir full adder kurduğu için açılır; ayrı bir
@@ -22,7 +22,7 @@ fikir için incelendi; kopya yok, kendi kurallarımız ve kendi içeriğimiz yaz
 
 ## 2. CS ders konuları → oyun eşlemesi
 Konu listesi ACM/IEEE CS2023 bilgi alanlarından alındı (https://csed.acm.org/knowledge-areas/).
-"Çekirdek" = önerilen teslim kapsamı, "Ek" = zaman kalırsa, `[K]` = kesilebilir.
+"Öneri" sütunu ilk öneriydi; x'in kararıyla **her satır ayrı bir bölüm oldu** (aşama 12, 12.2-12.15).
 
 | Bilgi alanı (CS2023) | Ders konusu | Oyundaki görev | Yer | Biçim | Boyut | Öneri |
 |---|---|---|---|---|---|---|
@@ -106,3 +106,13 @@ gerekir; kod küçük adımlarla, her adımda açıklamayla yazılır.
 7. **Asset:** a) dış asset yok, terminal sesleri `make_sfx.gd` ile · b) CC0 dış ses paketinden seçilen dosyalar
 8. **Terminal metin dili:** a) İngilizce (komutlar gerçek ve İngilizce, HUD da İngilizce) · b) `man` ve ipuçları Türkçe
 9. **Kapsam:** a) çekirdek teslime, 1 sistem olayı, ekler `[K]` · b) hepsi teslime
+
+## 9. Verilen kararlar (x, 17 Ara 2026)
+- **3:** x her CS konusunu ayrı bölüm olarak istedi: tablodaki her satır bir bölüm (14 bölüm, 12.2-12.15).
+- **1, 2, 4, 5, 6, 7, 8:** x "diğerleri senin kararın" dedi; önerilen a seçildi.
+- **5 ile 3 birlikte:** harita genişletmesi yine yok. 14 bölümün hepsi mevcut alanlara sığıyor: Hub 1,
+  Memory 3, Network 2, Storage 5, Geri Dönüşüm Kutusu 1, Hub → Core koridoru 1, Core 1. Storage en kalabalık
+  bölge ama en büyük labirent de orası. Bir bölüm sığmazsa yedek: Hub'a küçük "man odası" (seçenek 5b).
+- **9 ile 3 birlikte:** "ekler kesilebilir" artık geçerli değil, bütün bölümler planda. Yerine öncelik sırası
+  ve kesme sırası kondu (aşama 12'nin sonunda). Toplam ~28 boyut puanı, tek kişiyle ~6-7 iş günü; teslim
+  22-23 Ara olduğu için x'in diğer işleriyle hepsi yetişmeyebilir.
