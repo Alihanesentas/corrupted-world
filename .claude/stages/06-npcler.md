@@ -39,6 +39,14 @@
   > panelinde, satırlar Resource'ta (6.1 diyalog sistemi gelince ona bağlanır).
   > Varsayılanlar (Claude): metinler İngilizce (HUD gibi); oyuncu uzaklaşırsa tutorial biter, tekrar konuşunca baştan
   > başlar; hedef göstergesi tutorial'dan bağımsız çalışır; Guide x'in `game.tscn`'ine hub'daki `GuideSpot` noktasına konur.
+  > **17 Ara (Claude, branch `x/guide-npc`):** Yapıldı. `Guide` (Idle → Greet → Teach), `Tutorial`/`TutorialStep`
+  > Resource'ları (6 adım: yürü, zıpla, dodge, sol tık, sağ tık, E; tuş adları Input Map'ten), `TutorialRunner`,
+  > `GuidePanel` (CanvasLayer 6). `ObjectiveTracker` (`game.tscn/Objectives`) + yeni sinyal `Events.objective_changed`;
+  > HUD'da `ObjectiveIndicator` (hedef satırı + ASCII ok). Ayrıntı: architecture.md "Guide NPC ve hedef göstergesi".
+  > Testler: `test_guide.gd` (19), `test_objectives.gd` (14), `test_objective_indicator.gd` (13), `test_game_goal.gd` (4).
+  > **x oyunda deneyecek:** tutorial metinleri, el sallama klibi (`Interact`; istenirse `Spell_Simple_Enter`), panel
+  > yeri/boyu, okun rengi ve boyu (ASCII filtresinin üstünde, CanvasLayer 5). **Açık:** `GuideWaypoint`'ler bölgelere
+  > konmadı (y'nin sahneleri); hedef şimdilik tamir terminali. Kutu x oyunda deneyince işaretlenir.
 - [ ] **6.4** Bölge sakinleri: tamir öncesi/sonrası görünüm ve diyalog. **S** · Sahip: y
 - [x] **6.5** Etkileşim prompt'u ("E: Konuş"), world-space. **S** · R: UI · Sahip: y
   > Kararlar (y, 15 Ara): `components/interact_prompt.gd` (`InteractPrompt`, Node3D, prompt noktası). Metin İngilizce

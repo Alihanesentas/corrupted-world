@@ -20,7 +20,7 @@ npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
 world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
 ui/              hud/, menus/, world_ui/, theme/
-game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1)
+game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1), objective_tracker.gd (6.3)
 intro/           intro.tscn
 audio/           music_director.gd, music_mix.gd, music_heat.gd, engaged_enemies.gd, music.tscn (Music autoload), sfx_director.gd (Sfx autoload) + player_sounds.gd, enemy_sounds.gd, ambience.gd, music/ ve sfx/ (üretilmiş OGG); bus düzeni: default_bus_layout.tres
 assets/          models/, textures/, fonts/, CREDITS.md
@@ -75,6 +75,7 @@ signal respawn_requested                          # 4.9: GameState yayar (ölüm
 signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; CameraRig (snap), HUD
 signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
 signal explosion_happened(position: Vector3, size: float)  # x 17 Ara: DataExplosion yayar; ImpactFx, müzik
+signal objective_changed(objective_id: StringName, text: String, target: Node3D)  # 6.3: ObjectiveTracker yayar; HUD ObjectiveIndicator
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
@@ -110,6 +111,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | Katman | Kim |
 |---|---|
 | 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
+| 6 | Guide paneli (`GuidePanel`, 6.3) |
 | 10 | ASCII filtresi (`AsciiPost`, 2.x) |
 | 14 | Virus boss barı (`VirusBar`, 9.3) |
 | 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
@@ -519,6 +521,27 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   Hepsi 0 iken gizli (maliyet yok). Kan izleri 10 sn, patlama yerde 8 sn yanık izi bırakır, kan yağdırır.
 - `ScreenFlash` (HUD): takedown darbeleri + `player_damaged` (kaybedilen cana göre) + can `low_share` (%30) altındayken
   kalp atışı döngüsü (`player_health_changed`).
+
+## Guide NPC ve hedef göstergesi (6.3, x, 17 Ara 2026)
+- `Guide` (`npcs/guide/guide.tscn`, StaticBody3D, layer npc): `game.tscn`'de, `game.gd` onu hub'ın `GuideSpot`'una
+  `PlayerStart`'a bakacak şekilde koyar (`place_at`). Yürümez. State'ler (`npcs/guide/states/`, `GuideState` tabanı):
+  `Idle` (başlangıç yönüne döner) → `Greet` (oyuncu `Sense` küresinde, `greet_radius` 6 m: döner, bir kez el sallar)
+  → `Teach` (`Talk` Interactable "[E] Talk"; `Events.dialogue_started/finished(&"guide")`) → `Greet`. Oyuncu
+  `leave_radius` (15 m) ötesine gidince tutorial durur.
+- Tutorial verisi: `Tutorial` (`greeting`, `steps`, `outro`) + `TutorialStep` (`text`, `done_actions`), varsayılan
+  `npcs/guide/default_tutorial.tres`. Metinde `{action}` Input Map'ten tuşa çevrilir (`TutorialStep.fill_keys`,
+  `ControlsList.action_keys`). `TutorialRunner` adımları oynatır, girdiyi sadece izler (yemez); sinyaller `started`,
+  `step_shown`, `step_done`, `outro_shown`, `finished(completed)`. `GuidePanel` (CanvasLayer 6) bunları gösterir;
+  6.1 diyalog sistemi gelince panel değişebilir, runner ve veri kalır.
+- `ObjectiveTracker` (`game/objective_tracker.gd`, `game.tscn/Objectives`): hedef sırası sabit (`region_order`:
+  memory → network → storage), sonra `core` (hedef `BossArena`), dövüşte `virus` (hedef boss), boss ölünce boş.
+  Bölge hedefi: o bölgenin `GuideWaypoint`'i, yoksa `RepairTerminal`'in gövdesi. Sadece sinyalle değişir
+  (`Events.region_repaired`, `BossArena.fight_started/fight_reset`, `Events.boss_defeated`) ve
+  `Events.objective_changed` yayar.
+- `ObjectiveIndicator` (`ui/hud/objective_indicator.tscn`, HUD'un içinde): sağ üstte `OBJECTIVE / > Repair MEMORY  42 m`;
+  hedef ekrandaysa üstünde `v`, değilse (ya da kameranın arkasındaysa) kenarda hedefe dönen `>`. Ok her karede kamerayı
+  izler, sadece hedef varken çalışır.
+- Testler: `test_objectives.gd`, `test_objective_indicator.gd`, `test_guide.gd`, `test_game_goal.gd`.
 
 ## HUD ve arayüz (8.2)
 - Ortak tema: `ui/theme/terminal_theme.tres` (JetBrains Mono, ligatür kapalı, yeşil terminal renkleri). Envanter, HUD ve
