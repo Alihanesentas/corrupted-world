@@ -324,8 +324,8 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 
 ## Savaş düzeni (x, 17 Ara 2026)
 - `CombatDirector` (Node, `ai/combat_director.gd`): hedefin (oyuncunun) çocuğu, `CombatDirector.of(hedef)` ilk
-  kullanımda yaratır. Hedefle savaşan her düşman (Bug + Worm) üye: aynı anda en fazla `max_attackers` (3) saldırı
-  sırası, iki sıra arasında `attack_gap`; sırası olmayanlar `ring_radius` (3,8 m) halkasında eşit açılı yerde,
+  kullanımda yaratır. Hedefle savaşan her düşman (Bug + Worm) üye: aynı anda en fazla `max_attackers` saldırı
+  sırası (x: 3, oyun testinden sonra 4), iki sıra arasında `attack_gap`; sırası olmayanlar `ring_radius` (3 m) halkasında eşit açılı yerde,
   halka yavaşça döner (`orbit_speed_deg`), arada bir üye içeri adım atıp çıkar (`feint_*`, aynı anda 1).
   API: `join/leave`, `slot_for`, `can_attack`, `try_take_attack`, `release_attack`, `has_turn`, `is_feinting`.
 - `CombatMember` (Node, `ai/combat_member.gd`): düşmanın kodla eklenen çocuğu (`_add_combat_parts`, sahneler

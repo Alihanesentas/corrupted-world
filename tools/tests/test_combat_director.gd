@@ -65,11 +65,12 @@ func _test_turns() -> void:
 			"a second turn waits for the gap")
 	await create_timer(0.15).timeout
 	director.try_take_attack(members[1])
+	director.max_attackers = 3
 	await create_timer(0.15).timeout
 	director.try_take_attack(members[2])
 	await create_timer(0.15).timeout
 	_check(director.attackers() == 3 and not director.try_take_attack(members[3]),
-			"at most max_attackers (3) turns at once")
+			"at most max_attackers turns at once")
 	director.leave(members[0])
 	await create_timer(0.15).timeout
 	_check(not director.has_member(members[0]) and director.try_take_attack(members[3]),
@@ -123,7 +124,7 @@ func _test_ring() -> void:
 			if director.is_feinting(m):
 				feinting += 1
 		most = maxi(most, feinting)
-	_check(closest < director.ring_radius - 1.0, "a feint steps toward the target (%.2f m)" % closest)
+	_check(closest < director.ring_radius - 0.8 and closest > 1.0, "a feint steps toward the target (%.2f m)" % closest)
 	_check(most == 1, "only max_feinting (1) members feint at once")
 	target.free()
 	for m in members:
@@ -184,11 +185,14 @@ func _test_crowd() -> void:
 		most_turns = maxi(most_turns, turns)
 	_check(director != null and director.members() == enemies.size(),
 			"every fighting Bug and Worm joins one director (%d)" % (director.members() if director else 0))
-	_check(most_turns <= 3, "never more than 3 turns at once (most %d)" % most_turns)
+	var limit: int = director.max_attackers if director else 0
+	_check(most_turns <= limit, "never more than %d turns at once (most %d)" % [limit, most_turns])
 	var close_avg := close_sum / frames
-	_check(close_avg < 3.5, "few enemies at the player at once (avg %.1f within 2 m)" % close_avg)
+	_check(close_avg < limit + 0.5, "few enemies at the player at once (avg %.1f within 2 m)" % close_avg)
 	var wait_avg := wait_sum / maxi(wait_n, 1)
-	_check(wait_avg > 2.6 and wait_avg < 5.0, "waiting enemies stand on the ring (avg %.2f m)" % wait_avg)
+	var ring: float = director.ring_radius if director else 0.0
+	_check(wait_avg > ring - 1.2 and wait_avg < ring + 1.2,
+			"waiting enemies stand on the ring (avg %.2f m, ring %.1f)" % [wait_avg, ring])
 	_check(bites >= 4, "the crowd still bites (%d bites)" % bites)
 	_check(warned == bites, "every bite was warned by the tell first (%d of %d)" % [warned, bites])
 	player.free()

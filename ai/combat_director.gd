@@ -12,14 +12,14 @@ extends Node
 const NODE_NAME := &"CombatDirector"
 
 @export_group("Turns")
-## Members that may attack the target at the same time (x: 3).
-@export_range(1, 8) var max_attackers: int = 3
+## Members that may attack the target at the same time (x: 3, then 4 after the play test).
+@export_range(1, 8) var max_attackers: int = 4
 ## Seconds between two turns starting.
 @export_range(0.0, 2.0, 0.05) var attack_gap: float = 0.35
 
 @export_group("Ring")
 ## Distance from the target where waiting members stand, in metres.
-@export var ring_radius: float = 3.8
+@export var ring_radius: float = 3.0
 ## How fast the ring turns around the target, degrees per second.
 @export var orbit_speed_deg: float = 14.0
 ## Seconds between changes of the turning direction.
@@ -35,7 +35,7 @@ const NODE_NAME := &"CombatDirector"
 ## Seconds one feint takes (in and back out).
 @export var feint_time: float = 0.7
 ## How far a feint steps toward the target, in metres.
-@export var feint_depth: float = 1.6
+@export var feint_depth: float = 1.2
 ## Members feinting at the same time.
 @export_range(0, 4) var max_feinting: int = 1
 
@@ -120,7 +120,7 @@ func slot_for(member: Node3D) -> Vector3:
 		radius -= feint_depth * sin(PI * clampf(done, 0.0, 1.0))
 	var point := target.global_position + Vector3(sin(angle), 0.0, cos(angle)) * radius
 	var map := target.get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(map) == 0:
+	if NavigationServer3D.map_get_iteration_id(map) == 0 or NavigationServer3D.map_get_regions(map).is_empty():
 		return point
 	var on_map := NavigationServer3D.map_get_closest_point(map, point)
 	# No walk map here (or nothing near): the plain ring point.
