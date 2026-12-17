@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BloodPaletteSet" format=3]
+
+[ext_resource type="Script" path="res://combat/vfx/blood/blood_palette_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://combat/vfx/blood/blood_palette.gd" id="2_palette"]
+
+[sub_resource type="Resource" id="default"]
+script = ExtResource("2_palette")
+
+[sub_resource type="Resource" id="bug"]
+script = ExtResource("2_palette")
+
+[sub_resource type="Resource" id="worm"]
+script = ExtResource("2_palette")
+spray_start = Color(1, 0.5, 0.34, 1)
+spray_mid = Color(0.98, 0.27, 0.15, 1)
+spray_end = Color(0.8, 0.13, 0.06, 1)
+stain_color = Color(0.94, 0.27, 0.13, 0.9)
+chunk_color = Color(0.98, 0.36, 0.2, 1)
+amount = 1.25
+
+[sub_resource type="Resource" id="virus"]
+script = ExtResource("2_palette")
+spray_start = Color(1, 0.38, 0.52, 1)
+spray_mid = Color(0.97, 0.14, 0.3, 1)
+spray_end = Color(0.74, 0.05, 0.18, 1)
+stain_color = Color(0.93, 0.13, 0.27, 0.9)
+chunk_color = Color(0.98, 0.22, 0.36, 1)
+amount = 1.5
+
+[resource]
+script = ExtResource("1_set")
+default_palette = SubResource("default")
+by_enemy = {
+&"bug": SubResource("bug"),
+&"virus": SubResource("virus"),
+&"worm": SubResource("worm")
+}

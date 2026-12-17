@@ -34,7 +34,7 @@ size = Vector3(0.08, 0.08, 0.08)
 
 [sub_resource type="Gradient" id="blood_ramp"]
 offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(1, 0.15, 0.3, 1, 0.85, 0.05, 0.35, 1, 0.4, 0.02, 0.15, 1)
+colors = PackedColorArray(1, 0.36, 0.33, 1, 0.96, 0.16, 0.16, 1, 0.78, 0.07, 0.09, 1)
 
 [sub_resource type="Curve" id="shrink"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
@@ -72,8 +72,8 @@ color_ramp = SubResource("spark_ramp")
 [node name="Blood" type="CPUParticles3D" parent="."]
 cast_shadow = 0
 emitting = false
-amount = 40
-lifetime = 0.8
+amount = 56
+lifetime = 0.9
 one_shot = true
 explosiveness = 0.9
 mesh = SubResource("blood_mesh")

@@ -14,8 +14,8 @@ extends Node
 
 @export_group("Hit")
 ## Blood burst size for a normal hit and for the killing one (1 = HitBurst default).
-@export var hit_strength: float = 2.4
-@export var kill_strength: float = 5.0
+@export var hit_strength: float = 3.2
+@export var kill_strength: float = 7.0
 ## Seconds the floor stains of hits and kills stay.
 @export var stain_time: float = 10.0
 @export var flash_color: Color = Color(1.0, 1.0, 1.0, 0.9)
@@ -29,7 +29,7 @@ extends Node
 ## Chunks the body breaks into.
 @export var chunks: int = 45
 ## Blood rained around a blast (HitBurst strength).
-@export var blast_blood: float = 4.0
+@export var blast_blood: float = 6.0
 ## Delay before the body blows, in game seconds; staggers chain reactions.
 @export_range(0.0, 0.5) var explode_delay: float = 0.06
 ## Extra camera shake for every blast.
@@ -74,7 +74,7 @@ func _on_enemy_hit(enemy: Node3D, hitbox: Hitbox, hurtbox: Hurtbox, killed: bool
 		_break_apart(target, hitbox)
 	if explode_on_kill:
 		var centre := target.global_position if target else hurtbox.global_position
-		get_tree().create_timer(explode_delay).timeout.connect(_explode.bind(centre))
+		get_tree().create_timer(explode_delay).timeout.connect(_explode.bind(centre, BloodPalette.for_body(enemy)))
 
 
 func _on_player_hurt(player: Node3D, hitbox: Hitbox, hurtbox: Hurtbox) -> void:
@@ -90,6 +90,7 @@ func _bleed(hurtbox: Hurtbox, hitbox: Hitbox, strength: float) -> void:
 	var burst := burst_scene.instantiate() as HitBurst
 	burst.setup(point, target - from, strength)
 	burst.stain_time = stain_time
+	burst.palette = BloodPalette.for_body(hurtbox)
 	_level().add_child(burst)
 
 
@@ -101,11 +102,12 @@ func _break_apart(target: TakedownTarget, hitbox: Hitbox) -> void:
 	var shatter := GlyphShatter.new()
 	shatter.setup(model.global_position, target.body_size, target.global_position - hitbox.global_position,
 			chunks, target.body_color)
+	shatter.blood_color = BloodPalette.for_body(target).chunk_color
 	_level().add_child(shatter)
 	model.visible = false
 
 
-func _explode(centre: Vector3) -> void:
+func _explode(centre: Vector3, palette: BloodPalette = null) -> void:
 	var blast := DataExplosion.new()
 	blast.setup(centre, 1.0)
 	_level().add_child(blast)
@@ -113,6 +115,7 @@ func _explode(centre: Vector3) -> void:
 	var rain := burst_scene.instantiate() as HitBurst
 	rain.setup(centre, Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU), blast_blood)
 	rain.stain_time = stain_time
+	rain.palette = palette
 	_level().add_child(rain)
 	if camera_rig:
 		camera_rig.add_trauma(blast_shake)
