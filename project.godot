@@ -23,6 +23,8 @@ GameTime="*res://autoload/game_time.gd"
 RegionState="*res://autoload/region_state.gd"
 Progression="*res://autoload/progression.gd"
 DebugAI="*res://ai/debug/debug_ai.tscn"
+Music="*res://audio/music.tscn"
+Sfx="*res://audio/sfx_director.gd"
 
 [input]
 
