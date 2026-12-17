@@ -7,7 +7,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 20
+const EXPECTED_CHECKS := 21
 ## Walking runs four times faster than real time.
 const FAST := 4.0
 
@@ -152,6 +152,17 @@ func _test_sense() -> void:
 	await _wait(0.5)
 	_check("ignores a dead enemy", sense.nearest_threat() == null)
 	enemy.queue_free()
+
+	# A remembered enemy that is removed from the scene is dropped from every list at once
+	# (a freed key in the memory used to error on every check).
+	var removed := _make_enemy(eye + forward * 6.0)
+	await _wait(0.5)
+	var was_seen: bool = sense.nearest_threat() == removed
+	removed.queue_free()
+	await _wait(0.5)
+	_check("a seen enemy removed from the scene is forgotten cleanly",
+			was_seen and sense.known_threats.is_empty() and sense._last_seen.is_empty()
+			and sense._forget_left.is_empty())
 
 	# Another enemy out of sight (behind the helper, beyond the cone) raises an alarm.
 	var caller := _make_enemy(eye - forward * 8.0 + Vector3(0, 0, 0))

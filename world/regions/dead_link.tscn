@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://world/interactables/router_sequence.gd" id="s_sequence"]
 [ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
+[ext_resource type="Script" path="res://progression/stat_reward.gd" id="s_stat_reward"]
 
 [sub_resource type="BoxMesh" id="unit_box_mesh"]
 size = Vector3(1, 1, 1)
@@ -917,6 +918,13 @@ symbol = &"="
 script = ExtResource("s_sequence")
 routers = [NodePath("../LinkRouter1"), NodePath("../LinkRouter2"), NodePath("../LinkRouter3")]
 order = Array[StringName]([&">", &"<", &"="])
+
+[node name="StatReward" type="Node" parent="Interactions" node_paths=PackedStringArray("source")]
+script = ExtResource("s_stat_reward")
+source = NodePath("../RouterSequence")
+signal_name = &"link_restored"
+xp = 60
+stat = 2
 
 [node name="SequenceHint" parent="Interactions" node_paths=PackedStringArray("sequence") instance=ExtResource("p_hint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 4.5, -9.9)

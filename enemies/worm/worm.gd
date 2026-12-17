@@ -30,6 +30,8 @@ signal bite_started
 @export var lunge_time: float = 1.5
 ## How fast it turns toward the target while not walking.
 @export var face_speed: float = 10.0
+## Height of the attack "!" above the feet, in metres (x, 17 Dec 2026).
+@export var tell_height: float = 1.9
 
 @export_group("Retreat")
 ## Below this share of its HP it runs home, once (y, 14 Dec: 0.3).
@@ -65,6 +67,10 @@ var swarm: WormSwarm
 var attack_cooldown_left: float = 0.0
 ## Each Worm runs away only once.
 var has_retreated: bool = false
+## Place on the shared ring and bite turns around the target (x, 17 Dec 2026).
+var combat: CombatMember
+## Red glow and "!" from the dash until the bite (x, 17 Dec 2026).
+var tell: AttackTell
 
 
 func _ready() -> void:
@@ -83,6 +89,21 @@ func _ready() -> void:
 	hurtbox.hit.connect(_on_hurt)
 	health.died.connect(_on_died)
 	_join_swarm()
+	_add_combat_parts()
+
+
+## Made in code so worm.tscn (y's scene) stays as it is.
+func _add_combat_parts() -> void:
+	combat = CombatMember.new()
+	combat.name = "CombatMember"
+	combat.fight_states = [&"Surround", &"Attack", &"Hit"]
+	add_child(combat)
+	combat.setup(self, state_machine)
+	tell = AttackTell.new()
+	tell.name = "AttackTell"
+	tell.model = model
+	tell.head_offset = tell_height
+	add_child(tell)
 
 
 ## A lone Worm (no WormSwarm parent) gets a swarm of one, so the states need no special case.

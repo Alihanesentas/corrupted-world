@@ -28,9 +28,18 @@
   > (`recycle_bin_exit`) ve `signature_acquired` bir kez çıkar (Integrity +1: 7.2). Köşedeki 4. dosya sahte (tuzak):
   > yaklaşınca açılır, `TrojanTrigger.triggered` (Trojan 5.6'da). Ayrıntı: architecture.md "Storage ve Geri Dönüşüm Kutusu".
   > Core kapısı x'te kaldı (`RegionState.all_repaired()` + `all_regions_repaired` hazır).
-- [ ] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
+- [x] **7.2** XP, level, stat puanı (`StatBlock`: Integrity, Power, Clock). **M** · [P] · Sahip: y
   > 11 Ara 2026 (y): ölü bağlantı odasının ödülü (`RewardClock`) kalıcı Clock +1 ("bant genişliği yükseltmesi"), yanında XP.
   > 11 Ara 2026 (y): Geri Dönüşüm Kutusunun ödülü (`RewardSignature`) kalıcı Integrity +1 ("antivirüs imzası").
+  > 17 Ara 2026 (y): **bitti** (`y/xp-level`). `Progression` autoload: XP düşmandan (`xp_reward`), bölge tamirinden (+100, her
+  > bölge bir kez) ve gizli odalardan; eşik 50, 75, 100... (her level +25), artan XP taşınır, her level 1 puan. HUD'a dokunmadan
+  > `xp_changed`/`level_up`. Statlar `PlayerStatLink` ile oyuncuya (player/ değişmedi): Integrity +10 can, Power +%8 vuruş,
+  > Clock +%5 yürüme. Gizli odalar `StatReward` ile: ölü bağlantı Clock +1 + 60 XP, Geri Dönüşüm Kutusu Integrity +1.
+  > Ölünce kalır, yeni oyunda sıfırlanır. Deneme `progression/progression_test.tscn` (K, 7/8/9, F4), test `test_progression.gd`.
+  > Sunum `pres/19-xp-level`. Ayrıntı: architecture.md "İlerleme: XP, level, stat (7.2)".
+  > **Bilinen eksikler:** takedown hasarı Power ile artmıyor. Clock saldırı hızını etkilemiyor: x `player/player_combat.gd`'ye
+  > `attack_speed` çarpanı ekleyene kadar bekliyor (`time_scale = (...) * attack_speed`, 2 satır); sonra `PlayerStatLink` yazar.
+  > Sonra: puan dağıtma ekranı 7.5, XP/can eşyaları 7.6, skill'ler 7.3.
 - [ ] **7.3** Skill'ler: Cache Dash, Ping, Defrag Slash (bölge tamiriyle açılır). **L** · Sahip: y
 - [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
 - [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y

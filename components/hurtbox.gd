@@ -21,6 +21,8 @@ func _on_area_entered(area: Area3D) -> void:
 	var hitbox := area as Hitbox
 	if hitbox == null or health == null:
 		return
+	if not hitbox.reaches(global_position):
+		return  # beside or behind a one-sided attack
 	if health.take_damage(hitbox.damage, hitbox):
 		hit.emit(hitbox)
 		Events.hit_landed.emit(hitbox, self, health.is_dead())

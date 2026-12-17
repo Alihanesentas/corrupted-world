@@ -51,7 +51,9 @@ var _glow_tween: Tween
 func _ready() -> void:
 	_make_ghost()
 	state_machine.state_changed.connect(_on_state_changed)
-	combat.attack_started.connect(_on_attack_started)
+	# Deferred: PlayerStatLink (7.2) rewrites the hitbox damage on the same signal; the
+	# counter must multiply the final value. The hit lands well after this frame.
+	combat.attack_started.connect(_on_attack_started, CONNECT_DEFERRED)
 
 
 func _physics_process(delta: float) -> void:

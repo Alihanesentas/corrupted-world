@@ -8,6 +8,14 @@ extends PlayerState
 ## Fastest the body slides to its spot, in m/s.
 const SNAP_SPEED := 10.0
 
+## Light close-up from the takedown's camera numbers (x, 17 Dec 2026). Off: the view keeps
+## its normal distance and angle and only centres on the fight.
+@export var close_up: bool = true
+## Height of the camera's focus above the floor (chest), so the fighters sit mid-screen.
+@export var focus_height: float = 0.9
+## What blocks the camera's view of the fight (world = 1).
+@export_flags_3d_physics var wall_mask: int = 1
+
 var _target: TakedownTarget
 var _data: TakedownData
 var _beat_index: int = 0
@@ -88,6 +96,7 @@ func _strike_kill(beat: TakedownBeat) -> void:
 	_killed = true
 	if is_instance_valid(_target):
 		_target.finish(beat.impact_strength, player.global_position)
+	# Every takedown ends in a short slow motion (x, 17 Dec 2026).
 	GameTime.request(_data.final_slow_scale, _data.final_slow_time)
 
 
@@ -107,15 +116,47 @@ func _hold_spot(delta: float) -> void:
 		player.face(_target.global_position - player.global_position, delta)
 
 
-## Camera close-up from a turned, lower angle for the whole takedown.
+## Centres the camera between the spot the player slides to and the enemy (not where the
+## player stood when E was pressed). With close_up it comes in a little and turns to a
+## side that sees the fight line across with no wall in between; if both sides are
+## walled it keeps the normal angle.
 func _close_up() -> void:
 	var rig := player.combat.camera_rig
 	if rig == null:
 		return
-	var middle := player.global_position.lerp(_target.global_position, 0.5)
-	var side := 1.0 if randf() < 0.5 else -1.0
+	var middle := _spot.lerp(_target.global_position, 0.5)
+	middle.y = _spot.y + focus_height
 	var real_seconds := _data.total_duration() + _data.final_slow_time
-	rig.punch_in(middle, _data.camera_distance, real_seconds, _data.camera_yaw * side, _data.camera_pitch)
+	if not close_up:
+		rig.punch_in(middle, rig.get_target_distance(), real_seconds)
+		return
+	var line := _target.global_position - _spot
+	for side in _sides_across(rig, line):
+		if _view_clear(rig, middle, _data.camera_yaw * side, _data.camera_pitch, _data.camera_distance):
+			rig.punch_in(middle, _data.camera_distance, real_seconds, _data.camera_yaw * side, _data.camera_pitch)
+			return
+	rig.punch_in(middle, rig.get_target_distance(), real_seconds)
+
+
+## [+1, -1] or [-1, +1]: the turn whose camera looks more across `line` (flat) first.
+func _sides_across(rig: CameraRig, line: Vector3) -> Array[float]:
+	line.y = 0.0
+	line = line.normalized()
+	var across: Array[float] = []
+	for side: float in [1.0, -1.0]:
+		var yaw := deg_to_rad(rig.yaw_degrees + _data.camera_yaw * side)
+		across.append(absf(Vector3(sin(yaw), 0.0, cos(yaw)).dot(line)))
+	return [1.0, -1.0] if across[0] <= across[1] else [-1.0, 1.0]
+
+
+## True when nothing of wall_mask lies between the focus and where the camera would be
+## (same placement maths as CameraRig._place_camera). Once per takedown, not per frame.
+func _view_clear(rig: CameraRig, focus: Vector3, yaw_offset: float, pitch_deg: float, distance: float) -> bool:
+	var pitch := deg_to_rad(pitch_deg)
+	var yaw := deg_to_rad(rig.yaw_degrees + yaw_offset)
+	var eye := focus + Vector3(0.0, sin(pitch), cos(pitch)).rotated(Vector3.UP, yaw) * distance
+	var query := PhysicsRayQueryParameters3D.create(focus, eye, wall_mask)
+	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _leave() -> void:

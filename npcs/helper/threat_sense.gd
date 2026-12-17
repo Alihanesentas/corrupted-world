@@ -162,6 +162,20 @@ func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group(&"enemy") and not _nearby.has(body):
 		_nearby.append(body)
 		_health[body] = body.get_node_or_null(^"HealthComponent") as HealthComponent
+		if not body.tree_exiting.is_connected(_forget):
+			body.tree_exiting.connect(_forget.bind(body))
+
+
+## An enemy leaves the scene (removed after death, cleared): drop it from every list now,
+## while it is still a valid object. A freed object left as a key in the typed memory
+## dictionaries made each check fail (x, 17 Dec 2026).
+func _forget(enemy: Node3D) -> void:
+	_nearby.erase(enemy)
+	_health.erase(enemy)
+	_last_seen.erase(enemy)
+	_forget_left.erase(enemy)
+	visible_threats.erase(enemy)
+	known_threats.erase(enemy)
 
 
 func _on_body_exited(body: Node3D) -> void:
