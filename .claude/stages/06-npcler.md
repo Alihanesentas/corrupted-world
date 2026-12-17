@@ -31,6 +31,22 @@
   > Test: `test_helper_trapped.gd` (9 kontrol). **Kalan:** Helper'ı Memory'ye koymak + `GuideWaypoint`'ler (y'nin
   > sahneleri, bkz. pending-decisions D). Sunum: `pres/18-helper/`. **Kutu x oyunda deneyince işaretlenir.**
 - [ ] **6.3** Guide NPC: tutorial akışı, kontrollerin oyunda anlatılması, hedef göstergesi. **M** · R: Kontrol, Level · Sahip: x
+  > **Karar (x, 17 Ara 2026):** 1) Tutorial: hub'daki Guide ile konuşunca (E) adım adım kısa tutorial; her adım
+  > (yürü, zıpla, dodge, hafif/ağır vuruş, etkileşim) o hareket yapılınca geçer. 2) Guide hub'da yerinde durur, oyuncu
+  > yaklaşınca ona döner ve el sallar (takip/yol gösterme Helper'da). 3) Hedef göstergesi: HUD'da sağ üstte hedef satırı
+  > ("> Repair MEMORY") + ekran kenarında hedefi gösteren ASCII ok; bölge tamir edilince güncellenir, üç bölge bitince
+  > "> Enter the CORE". 4) Hedef sırası sabit: Memory → Network → Storage → Core. 5) Metinler Guide'ın kendi terminal
+  > panelinde, satırlar Resource'ta (6.1 diyalog sistemi gelince ona bağlanır).
+  > Varsayılanlar (Claude): metinler İngilizce (HUD gibi); oyuncu uzaklaşırsa tutorial biter, tekrar konuşunca baştan
+  > başlar; hedef göstergesi tutorial'dan bağımsız çalışır; Guide x'in `game.tscn`'ine hub'daki `GuideSpot` noktasına konur.
+  > **17 Ara (Claude, branch `x/guide-npc`):** Yapıldı. `Guide` (Idle → Greet → Teach), `Tutorial`/`TutorialStep`
+  > Resource'ları (6 adım: yürü, zıpla, dodge, sol tık, sağ tık, E; tuş adları Input Map'ten), `TutorialRunner`,
+  > `GuidePanel` (CanvasLayer 6). `ObjectiveTracker` (`game.tscn/Objectives`) + yeni sinyal `Events.objective_changed`;
+  > HUD'da `ObjectiveIndicator` (hedef satırı + ASCII ok). Ayrıntı: architecture.md "Guide NPC ve hedef göstergesi".
+  > Testler: `test_guide.gd` (19), `test_objectives.gd` (14), `test_objective_indicator.gd` (13), `test_game_goal.gd` (4).
+  > **x oyunda deneyecek:** tutorial metinleri, el sallama klibi (`Interact`; istenirse `Spell_Simple_Enter`), panel
+  > yeri/boyu, okun rengi ve boyu (ASCII filtresinin üstünde, CanvasLayer 5). **Açık:** `GuideWaypoint`'ler bölgelere
+  > konmadı (y'nin sahneleri); hedef şimdilik tamir terminali. Kutu x oyunda deneyince işaretlenir.
 - [ ] **6.4** Bölge sakinleri: tamir öncesi/sonrası görünüm ve diyalog. **S** · Sahip: y
 - [x] **6.5** Etkileşim prompt'u ("E: Konuş"), world-space. **S** · R: UI · Sahip: y
   > Kararlar (y, 15 Ara): `components/interact_prompt.gd` (`InteractPrompt`, Node3D, prompt noktası). Metin İngilizce

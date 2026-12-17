@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://npcs/guide/guide.gd" id="1_guide"]
+[ext_resource type="PackedScene" path="res://npcs/guide/guide_model.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://npcs/guide/default_tutorial.tres" id="3_tutorial"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="4_interact"]
+[ext_resource type="Script" path="res://npcs/guide/tutorial_runner.gd" id="5_runner"]
+[ext_resource type="PackedScene" path="res://npcs/guide/guide_panel.tscn" id="6_panel"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="7_machine"]
+[ext_resource type="Script" path="res://npcs/guide/states/idle.gd" id="8_idle"]
+[ext_resource type="Script" path="res://npcs/guide/states/greet.gd" id="9_greet"]
+[ext_resource type="Script" path="res://npcs/guide/states/teach.gd" id="10_teach"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="sense"]
+resource_local_to_scene = true
+radius = 6.0
+
+[sub_resource type="CylinderShape3D" id="reach"]
+height = 2.0
+radius = 2.2
+
+[node name="Guide" type="StaticBody3D" groups=["npc"]]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_guide")
+tutorial = ExtResource("3_tutorial")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body")
+
+[node name="GuideModel" parent="." instance=ExtResource("2_model")]
+
+[node name="Talk" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_interact")
+action_text = "Talk"
+prompt_height = 2.1
+
+[node name="Reach" type="CollisionShape3D" parent="Talk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Sense" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Sense"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("sense")
+
+[node name="TutorialRunner" type="Node" parent="."]
+script = ExtResource("5_runner")
+
+[node name="GuidePanel" parent="." node_paths=PackedStringArray("runner") instance=ExtResource("6_panel")]
+runner = NodePath("../TutorialRunner")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("7_machine")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("8_idle")
+
+[node name="Greet" type="Node" parent="StateMachine"]
+script = ExtResource("9_greet")
+
+[node name="Teach" type="Node" parent="StateMachine"]
+script = ExtResource("10_teach")

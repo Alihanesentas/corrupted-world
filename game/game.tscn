@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://ui/menus/pause_menu.tscn" id="8_pause"]
 [ext_resource type="PackedScene" path="res://ui/menus/victory_screen.tscn" id="9_victory"]
 [ext_resource type="Script" path="res://combat/vfx/combat_chaos.gd" id="10_chaos"]
+[ext_resource type="PackedScene" path="res://npcs/guide/guide.tscn" id="11_guide"]
+[ext_resource type="Script" path="res://game/objective_tracker.gd" id="12_objectives"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -17,6 +19,12 @@ script = ExtResource("1_game")
 [node name="World" parent="." instance=ExtResource("2_world")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Guide" parent="." instance=ExtResource("11_guide")]
+
+[node name="Objectives" type="Node" parent="." node_paths=PackedStringArray("world")]
+script = ExtResource("12_objectives")
+world = NodePath("../World")
 
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_rig")]
 target = NodePath("../Player")

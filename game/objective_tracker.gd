@@ -1,0 +1,126 @@
+class_name ObjectiveTracker
+extends Node
+## The player's current goal (6.3, x 17 Dec 2026): the regions in a fixed order, Memory →
+## Network → Storage, then the Core, then the Virus. Listens to region repairs and the Core
+## fight and sends Events.objective_changed with the goal's text and the node to point at.
+## Never polls: the goal only moves on a signal. Lives in game.tscn next to the world.
+##
+## Where a goal is: a GuideWaypoint with the region's id (the Helper leads there too), else
+## the body of that region's RepairTerminal; the Core goal points at the BossArena, the fight at the boss.
+
+## Regions in the order the player is sent to them (x's decision: fixed order).
+@export var region_order: Array[StringName] = [&"memory", &"network", &"storage"]
+## The world to look for goal nodes in. Empty: the whole running scene.
+@export var world: Node
+## Goal text per region; %s is the region's name in capitals.
+@export var repair_text: String = "Repair %s"
+@export var core_text: String = "Enter the CORE"
+@export var boss_text: String = "Defeat the VIRUS"
+
+## Current goal id: a region id, &"core", &"virus", or &"" when the game is won.
+var current_id: StringName = &""
+var current_text: String = ""
+var current_target: Node3D = null
+
+var _arena: BossArena = null
+var _fighting: bool = false
+var _won: bool = false
+
+
+func _ready() -> void:
+	Events.region_repaired.connect(_on_region_repaired)
+	Events.boss_defeated.connect(_on_boss_defeated)
+	# Deferred: the world's nodes (terminals, arena) must be in the tree first.
+	_start.call_deferred()
+
+
+func _start() -> void:
+	_arena = _find_first(func(n: Node) -> bool: return n is BossArena) as BossArena
+	if _arena:
+		_arena.fight_started.connect(_on_fight_started)
+		_arena.fight_reset.connect(_on_fight_reset)
+	refresh()
+
+
+## Works out the goal again and sends it if it changed (tests call it after a reset).
+func refresh() -> void:
+	var id := _next_goal()
+	var text := ""
+	var target: Node3D = null
+	match id:
+		&"":
+			pass
+		&"core":
+			text = core_text
+			target = _arena
+		&"virus":
+			text = boss_text
+			target = _arena.boss if _arena else null
+		_:
+			text = repair_text % String(id).to_upper()
+			target = _region_target(id)
+	if id == current_id and text == current_text and target == current_target:
+		return
+	current_id = id
+	current_text = text
+	current_target = target
+	Events.objective_changed.emit(id, text, target)
+
+
+func _next_goal() -> StringName:
+	if _won:
+		return &""
+	for region in region_order:
+		if not RegionState.is_repaired(region):
+			return region
+	return &"virus" if _fighting else &"core"
+
+
+func _region_target(region: StringName) -> Node3D:
+	var waypoint := _find_first(func(n: Node) -> bool:
+		return n is GuideWaypoint and (n as GuideWaypoint).region_id == region)
+	if waypoint:
+		return waypoint as Node3D
+	var terminal := _find_first(func(n: Node) -> bool:
+		return n is RepairTerminal and (n as RepairTerminal).region_id == region)
+	# RepairTerminal is a plain Node on the terminal's body: point at the nearest 3D parent.
+	while terminal and not terminal is Node3D:
+		terminal = terminal.get_parent()
+	return terminal as Node3D
+
+
+## First node under the world (depth first) that passes test, or null.
+func _find_first(test: Callable) -> Node:
+	var start: Node = world if world else get_tree().current_scene
+	if start == null:
+		start = get_tree().root
+	var stack: Array[Node] = [start]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if test.call(node):
+			return node
+		var children := node.get_children()
+		for i in range(children.size() - 1, -1, -1):
+			stack.append(children[i])
+	return null
+
+
+func _on_region_repaired(_region_id: StringName) -> void:
+	# RegionState hears the same signal; wait a frame so its flag is set first.
+	refresh.call_deferred()
+
+
+func _on_fight_started() -> void:
+	_fighting = true
+	refresh()
+
+
+func _on_fight_reset() -> void:
+	_fighting = false
+	refresh()
+
+
+func _on_boss_defeated() -> void:
+	_won = true
+	_fighting = false
+	refresh()
