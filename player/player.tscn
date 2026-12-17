@@ -39,6 +39,7 @@
 [ext_resource type="Resource" path="res://combat/takedown/impale.tres" id="36_impale"]
 [ext_resource type="Resource" path="res://combat/takedown/execute.tres" id="37_execute"]
 [ext_resource type="Resource" path="res://combat/takedown/cleave.tres" id="38_cleave"]
+[ext_resource type="Script" path="res://player/attack_assist.gd" id="39_assist"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -151,14 +152,23 @@ script = ExtResource("15_hitbox")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.9)
 shape = SubResource("attack_shape")
 
-[node name="PlayerCombat" type="Node" parent="." node_paths=PackedStringArray("body", "hitbox", "hitbox_shape", "cable_hitbox")]
+[node name="PlayerCombat" type="Node" parent="." node_paths=PackedStringArray("body", "hitbox", "hitbox_shape", "cable_hitbox", "assist")]
 script = ExtResource("14_combat")
 body = NodePath("..")
 hitbox = NodePath("../AttackHitbox")
 hitbox_shape = NodePath("../AttackHitbox/CollisionShape3D")
 cable_hitbox = NodePath("../CableHitbox")
+assist = NodePath("../AttackAssist")
 left_weapon = ExtResource("16_blade")
 right_weapon = ExtResource("17_cable")
+
+[node name="AttackAssist" type="Area3D" parent="." node_paths=PackedStringArray("player", "combat")]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("39_assist")
+player = NodePath("..")
+combat = NodePath("../PlayerCombat")
 
 [node name="Cable" parent="." node_paths=PackedStringArray("anchor") instance=ExtResource("18_cable_scene")]
 anchor = NodePath("../PlayerModel/LeftHand")

@@ -354,6 +354,14 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   materyali de bunu kullanmalı, yoksa oyuncunun önünde delik açılmaz. Global shader
   parametreleri (`project.godot`): `cutout_center`, `cutout_radius`.
 
+## Yumuşak hedef kilidi (x, 17 Ara 2026)
+- `AttackAssist` (Area3D, `player/attack_assist.gd`, `player.tscn`'de oyuncunun çocuğu, mask 4 = enemy): yakındaki
+  düşmanları `body_entered/exited` ile tutar. `PlayerCombat.attack_started`'ta fare yönüne `assist_angle` (40°) ve
+  `assist_range` (5 m) içinde en uygun düşmanı seçer (açı + `distance_weight` × mesafe), vuruş boyunca
+  `PlayerCombat.aim_direction()` ona bakar (fare yönü artık `aim_direction_free()`). Uzaksa oyuncuyu `apply_knockback`
+  ile `stop_distance`'a kadar iter (hız √(2·sürtünme·mesafe)). `enabled` kapatır. Jolt alanları StaticBody görmez:
+  eğitim kuklası seçilmez, gerçek düşmanlar CharacterBody3D. Test: `tools/tests/test_attack_assist.gd` (7/7).
+
 ## Oyuncu animasyonu (4.3)
 - `PlayerAnimator` (`player/player_animator.gd`): state'ler animasyona dokunmaz; bu node
   `state_changed`'i dinleyip `player/player_anim_tree.tres`'deki `Body` (Transition) girişini

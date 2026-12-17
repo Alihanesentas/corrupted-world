@@ -17,6 +17,8 @@ signal attack_started(attack: AttackData)
 @export var cable_hitbox: Hitbox
 ## Gives the mouse aim point. Found from the active camera if left empty.
 @export var camera_rig: CameraRig
+## Soft target lock: turns each hit toward the enemy picked when it started (x, 17 Dec 2026).
+@export var assist: AttackAssist
 @export var left_weapon: WeaponData
 @export var right_weapon: WeaponData
 
@@ -166,8 +168,17 @@ func _hitbox_for(attack: AttackData) -> Hitbox:
 	return cable_hitbox if attack.cable_move != AttackData.CableMove.NONE else hitbox
 
 
-## Flat direction from the body to the mouse aim; the facing if there is no aim.
+## Where a hit aims: at the hit's locked target if the assist picked one, else the mouse.
 func aim_direction() -> Vector3:
+	if assist != null:
+		var locked := assist.locked_direction()
+		if not locked.is_zero_approx():
+			return locked
+	return aim_direction_free()
+
+
+## Flat direction from the body to the mouse aim; the facing if there is no aim.
+func aim_direction_free() -> Vector3:
 	if camera_rig:
 		var to_aim := camera_rig.aim_point - body.global_position
 		to_aim.y = 0.0
