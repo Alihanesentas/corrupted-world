@@ -5,16 +5,7 @@ Her maddede önerim **kalın**. Karar verilince ilgili aşama dosyasına "Karar 
 işlenir ve bu dosyadan satır silinir.
 
 ## A. AI tasarımı (rubrik: "AI mantığı öğrencinin kendi işi", kodu yazmadan önce x seçer)
-
-### 9.3 Virus boss: fazlar + "oyuncunun alışkanlığını öğrenip karşı koyar"
-1. **Ne öğreniyor?** a) **Hangi silahla/hangi slotla vurulduğunu sayar** (blade mi kablo mu), çoğunluğa karşı direnç ya da
-   karşı hareket. b) Oyuncunun dodge yönünü sayar, o tarafa saldırır. c) Oyuncunun mesafesini (yakın/uzak) ölçer.
-   Öneri: **a + b**, ikisi de sayaçla basit, HUD'da/sunumda gösterilebilir ("virus learned: CABLE").
-2. **Fazlar:** a) **3 faz, can %66 ve %33'te**: 1) yakın dövüş + Bug çağırma, 2) arenada glitch alanları (bozulma
-   shader'ı 2.4 ile), 3) öğrendiği karşı hareketler sıklaşır. b) 2 faz.
-3. **Antivirus imzası (design.md 158) ne yapar?** a) **Boss'un öğrendiği direnci bir kez sıfırlar** (interact ile).
-   b) Faz 3'te ekstra hasar. c) Boss'un çağırdığı Bug'ları anında siler.
-4. **Model:** primitive/prosedürel ASCII yığını mı, asset mi? (karakter asset kararı 2.x sonrası, combat-feel notu)
+Şu an açık AI kararı yok (6.2 Helper ve 9.3 Virus boss kararları aşama dosyalarında).
 
 ## B. Gece yapılan işlerdeki varsayılanlar (oyunda deneyip söyle)
 | İş | Değer | Nerede değişir |
@@ -59,3 +50,9 @@ işlenir ve bu dosyadan satır silinir.
   `world_navmesh.res` bir sonraki bake'te onu içerir (labirent rafları eski duvar iziyle aynı, değişiklik yok).
   `test_navmesh.gd` `world.tscn`'i `preload` ettiği için kulenin script'i (`Events`'e bağlanıyor) derleme anında
   "Identifier not found: Events" yazıyor; kontroller yine geçiyor (58/58). architecture.md kuralı: `_run` içinde `load()`.
+- **Antivirus imzası bayrağı (7.1, y → 9.3, x):** Core arenasındaki `AntivirusTerminal` bayrağı tek yerden okur:
+  `RegionState.has_signature() -> bool` (yoksa false). 7.1'de Geri Dönüşüm Kutusu ödülü bu metodu `RegionState`'e eklerse
+  terminal kendiliğinden çalışır; başka değişiklik gerekmez. O zamana kadar sadece Inspector'daki `debug_has_signature`.
+- **Core arenası (9.4, x):** `core.tscn`'e antivirus terminali (StaticBody3D, batı duvarı) ve girişin dışında
+  `CheckpointEntry` (güney koridoru, z 41) eklendi. Kapı (`ArenaGate`) `door_barrier` grubunda, bake onu yok sayar.
+  Bir sonraki navmesh bake'i terminalin küçük gövdesini içerir; boss arenada kaldığı için sorun değil.

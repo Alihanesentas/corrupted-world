@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "core_trace"
+albedo_color = Color(0.63, 0.32, 0.29, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.63, 0.32, 0.29, 1)
+emission_energy_multiplier = 2.5

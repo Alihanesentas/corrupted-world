@@ -18,6 +18,7 @@ ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
+world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
 ui/              hud/, menus/, world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1)
 intro/           intro.tscn
@@ -110,6 +111,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 |---|---|
 | 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
 | 10 | ASCII filtresi (`AsciiPost`, 2.x) |
+| 14 | Virus boss barı (`VirusBar`, 9.3) |
 | 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
 | 20 | envanter (4.11) |
@@ -215,6 +217,34 @@ Yeni bir katman açarken bu tabloya satır eklenir.
   tam görünme hızları (`walk_full_speed`/`run_full_speed`) `@export`. `attack_signal` doluysa saldırı o sinyalle başlar
   (Worm: `bite_started`). Model sahnesine dokunmaz; ortak `Animation` kaynağı değişmez.
 - `ModelReaction` (`enemies/model_reaction.gd`): klibi olmayan düşmanda Hit → ezilme, Dead → devrilme (Worm).
+
+## Virus boss (9.3, x)
+- `VirusBoss` (CharacterBody3D, `enemies/virus_boss/virus_boss.gd`, sahne `virus_boss.tscn`, ~4,5 m quadshell): "enemy" grubu,
+  layer 3. Tek düz `StateMachine`: Dormant (başlangıç), Chase, Melee, Summon, Glitch, Repulse, Lunge, Shift, Dead
+  (`enemies/virus_boss/states/`). Faz state değil, üst katmanda değişken: `VirusPhases` (`phase_changed`, eşikler %66/%33,
+  sadece yükselir). Öğrenme `VirusHabits`: son vuruşların silahı (`weapon_of(hitbox)`, PlayerCombat'ın `current`'ı) ve oyuncu
+  Dodge'unun yanı (sol/sağ/geri/içeri); çoğunluk öğrenilir (`weapon_learned`, `dodge_learned`, `counts_changed`, `forgotten`).
+  `VirusHurtbox` (Hurtbox alt sınıfı) öğrenilen silahın hasarını `resistance` ile çarpar (`resisted`). `VirusTactics` faza göre
+  sıradaki hareketi seçer (Summon → Glitch → karşı hareket → Melee; cooldown/şans dizileri faz başına); `VirusSpawner` Bug
+  çağırır ve `GlitchZone` bırakır. Hareket sayıları `virus_moves.tres` (`VirusMoves`), temel değerler `virus_data.tres`.
+- API: `start_fight()`, `reset_fight()` (eve döner, can/faz/öğrenme sıfır, Dormant), sinyaller `fight_started`, `defeated`,
+  `strike_started`. Dead sahneden kalkmaz: `Events.enemy_killed(&"virus", 0, konum)` + `defeated`; finali arena yapar.
+- `VirusBar` (CanvasLayer 14, boss'un çocuğu): HP, "PHASE n/3", "virus learned: CABLE + dodge LEFT"; F1 etiketleri açıkken sayaçlar.
+- Testler: `tools/tests/test_virus_boss.gd`, `test_virus_habits.gd`.
+
+## Core arenası ve final (9.4, x)
+- `core.tscn`: `VirusBoss` BossSpawn'da; `Arena` (`BossArena`, `world/arena/boss_arena.gd`) dövüşü yönetir: `Trigger` (Area3D, r 12,5,
+  mask player) oyuncuyu görünce `ArenaGate` kalkar, `AntivirusTerminal` kurulur, `boss.start_fight()`. `Events.player_died` →
+  boss `reset_fight()`, kapı iner (sahne yeniden yüklenmez; oyuncu girişin dışındaki `CheckpointEntry`'de doğar). Boss ölünce
+  `GameTime.request(0.25, 3)` yavaş çekim, `GlyphShatter` ile parçalanma, `CoreHeart.restore()`, 3 gerçek sn sonra kapı açılır ve
+  `Events.boss_defeated` (GameState → VICTORY). Sinyaller `fight_started`, `fight_reset`, `finale_started`, `finale_finished`.
+- `ArenaGate` (AnimatableBody3D): `close()` / `open()` iki yönlü, çok kez; `door_barrier` grubunda (navmesh bake onu yok sayar).
+- `AntivirusTerminal` (`antivirus_terminal.tscn` = `terminal.tscn` + Interactable "[E] Run antivirus"): dövüş sürerken, imza
+  varsa ve boss bir şey öğrenmişse deneme başına bir kez `habits.forget()`. İmza bayrağı tek yerden: `has_signature()` →
+  `RegionState.has_signature()` (7.1, y; henüz yok) ya da debug `debug_has_signature`.
+- `CoreHeart` (`world/props/core_heart.gd`, Core'un yer işareti, 1.7): zeminde segmentli halkalar + iz çizgileri (MultiMesh);
+  boss yaşarken döner ve titrer (pas kırmızısı), `restore()` ile durur ve soluk griye döner.
+- Test: `tools/tests/test_boss_arena.gd`.
 
 ## Debug görünümü (3.8)
 - `DebugAI` autoload: F1 her basışta OFF → LABELS → FULL → OFF; `level_changed(level)`. Kendi `CanvasLayer`'ı

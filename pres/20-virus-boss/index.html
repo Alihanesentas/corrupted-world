@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Virus boss: öğrenen son düşman ve Core arenası</title>
+<meta name="claude:search" content="On slaytlık Türkçe ders sunumu: oyunun son düşmanı Virus boss. Oyuncunun hangi silahla vurduğunu ve hangi yana kaçtığını sayıp çoğunluğu öğreniyor, o silaha direnç kazanıyor ve ona özel karşı hareket yapıyor; üç faz (can yüzde 66 ve 33), tek düz state machine, faz üst katmanda değişken, taktik seçimi, antivirus terminaliyle öğrenileni silme, Core arenası, kapı, ölümde sıfırlama, yavaş çekimde parçalanma ve Victory. Akış şeması, kod parçaları, ayar tablosu, demo adımları ve olası sorular; koyu terminal renklerinde yana kayan slayt destesi. Godot, GDScript, oyun yapay zekası.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA the last enemy watches how you fight, learns your favourite weapon and dodge side, and answers them
+   PICTURE top-down arena: boss in the middle, player hitting with the cable, tally bars filling, boss lunging at range
+   COLOUR fixed night palette shared with decks 01-17, plus magenta for the Virus
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166;--virus:#FF40BF}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Virus boss: seni izleyip öğrenen son düşman</h1>
+<p class="lede">Core arenasında oyunun sonu. Virus, oyuncunun hangi silahla vurduğunu ve hangi yana kaçtığını sayar. Çoğunluk olan silaha direnç kazanır, ona özel karşı hareket yapar, kaçtığın yana saldırır. Aynı taktikle kazanmak zorlaşır; oyuncu silah ve hareket değiştirmeye zorlanır.</p>
+<div class="facts">
+<div class="fact"><b>3</b><span>faz: can %66 ve %33</span></div>
+<div class="fact"><b>9</b><span>state, tek düz makine</span></div>
+<div class="fact"><b>×0,5</b><span>öğrenilen silahın hasarı</span></div>
+<div class="fact"><b>84</b><span>headless test kontrolü</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 520 440" role="img" aria-label="Üstten görünüş: arenanın ortasında Virus, oyuncu kabloyla vuruyor, sağda sayaç çubukları, kablo çoğunlukta olduğu için öğrenildi, uzaktaki oyuncuya atılma oku">
+  <text x="20" y="28" class="sub">üstten görünüş: Core arenası</text>
+  <circle cx="200" cy="230" r="180" fill="none" stroke="#22303d" stroke-width="3"/>
+  <rect x="170" y="44" width="60" height="10" fill="#9FB3C8"/>
+  <text x="200" y="40" text-anchor="middle" class="sub lab">kapı (dövüşte kapalı)</text>
+  <circle cx="200" cy="230" r="70" fill="none" stroke="#A0524A" stroke-dasharray="10 8"/>
+  <circle cx="200" cy="230" r="120" fill="none" stroke="#A0524A" stroke-dasharray="14 10"/>
+  <circle cx="200" cy="250" r="26" fill="#FF40BF" fill-opacity=".25" stroke="#FF40BF" stroke-width="3"/>
+  <text x="200" y="255" text-anchor="middle" style="fill:#FF40BF">VIRUS</text>
+  <circle cx="200" cy="110" r="12" fill="#2EC5FF"/>
+  <text x="200" y="92" text-anchor="middle" class="sub lab">oyuncu</text>
+  <line x1="200" y1="222" x2="200" y2="130" stroke="#FF40BF" stroke-width="3" marker-end="url(#ah)"/>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF40BF"/></marker></defs>
+  <text x="212" y="180" class="lab" style="fill:#FF40BF">Lunge</text>
+  <rect x="44" y="210" width="34" height="34" fill="#111922" stroke="#33FF66" stroke-width="2"/>
+  <text x="61" y="262" text-anchor="middle" class="sub lab">antivirus</text>
+  <text x="400" y="90" class="sub">son 12 vuruş</text>
+  <text x="400" y="118" class="sub">cable</text><rect x="448" y="106" width="56" height="14" fill="#FF40BF"/>
+  <text x="400" y="142" class="sub">blade</text><rect x="448" y="130" width="19" height="14" fill="#9FB3C8"/>
+  <text x="400" y="166" class="sub">hook</text><rect x="448" y="154" width="5" height="14" fill="#9FB3C8"/>
+  <text x="400" y="200" style="fill:#FF40BF" class="pulse">learned: CABLE</text>
+  <text x="400" y="222" class="sub">kablo hasarı ×0,5</text>
+</svg>
+<figcaption>Kablo son vuruşların çoğunluğu: Virus onu öğrendi. Kablo uzaktan vurulan silah, o yüzden karşı hareketi uzaktaki oyuncuya atılmak.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem</h2>
+<div class="half">
+<div>
+<p>Sıradan düşmanlar oyuncunun ne yaptığına bakmaz. Bir boss'ta bu, tek bir taktiğin (hep aynı silah, hep sola dodge) dövüşü baştan sona çözmesi demek. Rubrik de "NPC/AI mantığını kendin yaz" diyor; bu boss'un asıl işi adaptasyon.</p>
+<p>İstenenler (x'in kararları, 16 Ara 2026):</p>
+<ul>
+<li><b>Öğrenme:</b> silah sayacı (blade, cable, hook, hammer) ve dodge yönü (sol, sağ, geri).</li>
+<li><b>Görünür olsun:</b> HUD'da "virus learned: CABLE", F1'de sayaçlar.</li>
+<li><b>3 faz:</b> yakın dövüş + Bug, sonra glitch alanları, sonra sık karşı hareket.</li>
+<li><b>Antivirus imzası:</b> terminalde E ile öğrenileni bir kez sil.</li>
+<li><b>Arena ve final:</b> kapı kapanır, ölünce baştan, boss ölünce yavaş çekim → Victory.</li>
+</ul>
+</div>
+<div>
+<p>Dosyalar:</p>
+<ul>
+<li><code>enemies/virus_boss/virus_boss.gd</code>: gövde, parçaları bağlar</li>
+<li><code>virus_habits.gd</code>: sayaçlar ve öğrenme</li>
+<li><code>virus_hurtbox.gd</code>: direnç (Hurtbox alt sınıfı)</li>
+<li><code>virus_phases.gd</code>: faz değişkeni</li>
+<li><code>virus_tactics.gd</code>: sıradaki hareketi seçer</li>
+<li><code>virus_spawner.gd</code>, <code>glitch_zone.gd</code>: Bug ve alanlar</li>
+<li><code>states/*.gd</code>: 9 state</li>
+<li><code>world/arena/</code>: arena, kapı, antivirus terminali</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor: tek makine, üstünde faz</h2>
+<svg class="flow" viewBox="0 0 900 330" role="img" aria-label="State akışı: Dormant'tan Chase'e; Chase taktiğe sorar ve Melee, Summon, Glitch, Repulse ya da Lunge'a gider, hepsi Chase'e döner; faz değişince Shift; can bitince Dead">
+  <rect x="10" y="135" width="120" height="50" fill="#111922" stroke="#9FB3C8"/><text x="70" y="165" text-anchor="middle">Dormant</text>
+  <line x1="130" y1="160" x2="200" y2="160" stroke="#9FB3C8" marker-end="url(#a2)"/>
+  <text x="165" y="150" text-anchor="middle" class="sub lab">fight_started</text>
+  <rect x="205" y="130" width="130" height="60" fill="#111922" stroke="#FF40BF" stroke-width="2"/><text x="270" y="158" text-anchor="middle">Chase</text><text x="270" y="177" text-anchor="middle" class="sub">tactics'e sor</text>
+  <g>
+  <rect x="440" y="10" width="140" height="40" fill="#111922" stroke="#22303d"/><text x="510" y="35" text-anchor="middle">Melee</text>
+  <rect x="440" y="62" width="140" height="40" fill="#111922" stroke="#22303d"/><text x="510" y="87" text-anchor="middle">Summon</text>
+  <rect x="440" y="114" width="140" height="40" fill="#111922" stroke="#22303d"/><text x="510" y="139" text-anchor="middle">Glitch</text>
+  <rect x="440" y="166" width="140" height="40" fill="#111922" stroke="#FF40BF"/><text x="510" y="191" text-anchor="middle">Repulse</text>
+  <rect x="440" y="218" width="140" height="40" fill="#111922" stroke="#FF40BF"/><text x="510" y="243" text-anchor="middle">Lunge</text>
+  </g>
+  <line x1="335" y1="160" x2="435" y2="30" stroke="#9FB3C8"/><line x1="335" y1="160" x2="435" y2="82" stroke="#9FB3C8"/><line x1="335" y1="160" x2="435" y2="134" stroke="#9FB3C8"/><line x1="335" y1="160" x2="435" y2="186" stroke="#FF40BF"/><line x1="335" y1="160" x2="435" y2="238" stroke="#FF40BF"/>
+  <text x="595" y="215" class="sub lab" style="fill:#FF40BF">karşı hareketler</text>
+  <text x="595" y="60" class="sub lab">bitince Chase'e döner</text>
+  <rect x="690" y="40" width="190" height="60" fill="#111922" stroke="#FFD166"/><text x="785" y="66" text-anchor="middle">Shift</text><text x="785" y="85" text-anchor="middle" class="sub">faz değişti: dokunulmaz</text>
+  <rect x="690" y="200" width="190" height="60" fill="#111922" stroke="#FF2E63"/><text x="785" y="226" text-anchor="middle">Dead</text><text x="785" y="245" text-anchor="middle" class="sub">defeated → arena finali</text>
+  <rect x="10" y="270" width="320" height="50" fill="none" stroke="#FFD166" stroke-dasharray="6 5"/>
+  <text x="170" y="292" text-anchor="middle" style="fill:#FFD166">VirusPhases: phase = 1, 2, 3</text>
+  <text x="170" y="310" text-anchor="middle" class="sub">state değil; state'ler seçerken buna bakar</text>
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9FB3C8"/></marker></defs>
+</svg>
+<p class="dim">Faz ayrı state'ler olsaydı her faz için Chase/Melee kopyalanırdı. Faz bir sayı olunca aynı 9 state üç fazda da çalışır; değişen sadece taktiğin cooldown ve şans tabloları.</p>
+</section>
+
+<section class="slide">
+<h2>Öğrenme: say, çoğunluğu bul</h2>
+<div class="half">
+<div>
+<div class="steps">
+<div class="step"><i>1</i><span>Boss'un Hurtbox'ına vuruş gelir. <code>weapon_of(hitbox)</code> vuranın <code>PlayerCombat.current</code> saldırısının hangi silahın zincirinde olduğuna bakar.</span></div>
+<div class="step"><i>2</i><span>Silah adı son 12 vuruşluk kayda eklenir (en eskisi düşer).</span></div>
+<div class="step"><i>3</i><span>En az 6 vuruş varsa ve bir silah %60'ı geçiyorsa: öğrenildi. <code>weapon_learned</code> sinyali, bar güncellenir.</span></div>
+<div class="step"><i>4</i><span>Oyuncu Dodge state'ine girince yönü boss'a göre sol, sağ, geri ya da içeri diye sayılır (son 6, en az 3, %50).</span></div>
+<div class="step"><i>5</i><span>Öğrenilen silahla vurulunca hasar ×0,5, bar bir an parlar.</span></div>
+</div>
+</div>
+<div>
+<pre><span class="c"># virus_habits.gd</span>
+func _majority(log, min_count, share) -> StringName:
+	if log.size() &lt; min_count:
+		return &amp;""
+	var best := &amp;""
+	var best_count := 0
+	for value in log:
+		var n := log.count(value)
+		if n > best_count:
+			best = value
+			best_count = n
+	return best if float(best_count) / log.size() >= share else &amp;""</pre>
+<pre><span class="c"># virus_hurtbox.gd: Hurtbox'ın tek farkı</span>
+var weapon := VirusHabits.weapon_of(hitbox)
+var scale := habits.damage_scale(weapon)
+var amount := maxi(roundi(hitbox.damage * scale), 1)</pre>
+<p class="dim">Kayan pencere sayesinde oyuncu silah değiştirirse öğrenilen de birkaç vuruşta değişir.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Karar: hangi hareket, ne zaman</h2>
+<div class="half">
+<div>
+<pre><span class="c"># virus_tactics.gd, Chase her karede sorar</span>
+func next_action(phase, distance, minions, melee_ready):
+	if ready("Summon") and minions &lt; max_minions:
+		return "Summon"
+	if ready("Glitch"):
+		return "Glitch"
+	var counter := counter_for(distance)
+	if counter and ready("Counter"):
+		used("Counter", phase)   <span class="c"># zar tutmasa da bekler</span>
+		if randf() &lt; counter_chance[phase - 1]:
+			return counter
+	if melee_ready:
+		return "Melee"
+	return ""</pre>
+</div>
+<div>
+<div class="scroll"><table>
+<tr><th>Faz</th><th>Bug</th><th>Glitch</th><th>Karşı hareket</th></tr>
+<tr><td>1</td><td>12 sn'de bir</td><td>yok</td><td>6 sn, %35</td></tr>
+<tr><td>2</td><td>20 sn'de bir</td><td>9 sn</td><td>5 sn, %50</td></tr>
+<tr><td>3</td><td>yok</td><td>7 sn</td><td>2,5 sn, %85</td></tr>
+</table></div>
+<p style="margin-top:14px">Karşı hareket öğrenilen silaha göre:</p>
+<ul>
+<li><b>blade, hammer</b> (yakın) → <b>Repulse</b>: 5 m itme dalgası.</li>
+<li><b>cable, hook</b> (uzak) → <b>Lunge</b>: 4-12 m'deki oyuncuya 9 m atılma.</li>
+</ul>
+<p class="dim">Öğrenilen dodge yanı: Melee ve ilk glitch alanı oyuncunun kaçacağı yere (<code>lead_point</code>) nişan alır.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Arena ve final</h2>
+<div class="half">
+<div>
+<div class="steps">
+<div class="step"><i>1</i><span>Oyuncu girişten 2,5 m içeri girer (<code>Trigger</code>): kapı yerden kalkar, antivirus terminali kurulur, <code>start_fight()</code>.</span></div>
+<div class="step"><i>2</i><span>Oyuncu ölürse (<code>Events.player_died</code>): boss eve döner, can, faz ve öğrenme sıfır, kapı iner. Oyuncu dışarıdaki checkpoint'te doğar, tekrar girer.</span></div>
+<div class="step"><i>3</i><span>Boss ölür: 3 gerçek saniye ×0,25 yavaş çekim, boss 70 magenta parçaya ayrılır, yerdeki Core halkaları durur ve griye döner.</span></div>
+<div class="step"><i>4</i><span>Sonra kapı açılır, <code>Events.boss_defeated</code> → GameState VICTORY → zafer ekranı.</span></div>
+</div>
+</div>
+<div>
+<p><b>Antivirus terminali</b> (batı duvarı, <code>[E] Run antivirus</code>):</p>
+<ul>
+<li>Sadece dövüşte, imza varsa ve boss bir şey öğrendiyse görünür.</li>
+<li>E: <code>habits.forget()</code>; bar "the virus forgot everything" der.</li>
+<li>Deneme başına bir kez; ölüp tekrar girince yeniden kurulur.</li>
+<li>İmza bayrağı tek yerden okunur: <code>RegionState.has_signature()</code> (7.1, y). O gelene kadar Inspector'da <code>debug_has_signature</code>.</li>
+</ul>
+<p class="dim">Sahne yeniden yüklenmiyor; her şey sinyalle geri alınıyor. Arena boss'u tutar ama karede okumaz.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll"><table>
+<tr><th>Nerede</th><th>Değer</th><th>Etkisi</th></tr>
+<tr><td><code>VirusHabits</code></td><td><code>weapon_window</code> 12, <code>min_weapon_hits</code> 6, <code>weapon_share</code> 0,6</td><td>Ne kadar çabuk öğrenir; pencere küçüldükçe silah değişimine hızlı uyar.</td></tr>
+<tr><td><code>VirusHabits</code></td><td><code>resistance</code> 0,5</td><td>Öğrenilen silahın hasar çarpanı.</td></tr>
+<tr><td><code>VirusHabits</code></td><td><code>dodge_window</code> 6, <code>lead_distance</code> 2,5</td><td>Dodge yanı ve nişanın ne kadar o yana kaydığı.</td></tr>
+<tr><td><code>VirusPhases</code></td><td><code>thresholds</code> [0,66, 0,33]</td><td>Faz geçişleri.</td></tr>
+<tr><td><code>VirusTactics</code></td><td>cooldown ve şans dizileri</td><td>Faz başına ne sıklıkla ne yapar (önceki slayt).</td></tr>
+<tr><td><code>virus_moves.tres</code></td><td>wind-up süreleri, hasar, itme</td><td>Telegraph uzunluğu: oyuncunun okuyup kaçma süresi.</td></tr>
+<tr><td><code>virus_data.tres</code></td><td>600 HP, hız 3,2, saldırı 20</td><td>Temel değerler.</td></tr>
+<tr><td><code>BossArena</code></td><td><code>finale_time_scale</code> 0,25, <code>finale_seconds</code> 3</td><td>Final yavaş çekimi.</td></tr>
+<tr><td><code>AntivirusTerminal</code></td><td><code>debug_has_signature</code></td><td>İmza bayrağı gelmeden terminali denemek.</td></tr>
+</table></div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<div class="steps">
+<div class="step"><i>1</i><span>Core'a gir. Kapı arkadan kalkar, üstte VIRUS barı ve "virus is learning..." çıkar.</span></div>
+<div class="step"><i>2</i><span>F1'e bas: barın altında silah ve dodge sayaçları görünür.</span></div>
+<div class="step"><i>3</i><span>Sadece kabloyla 6-7 kez vur: "virus learned: CABLE", vuruşlar bar parlayarak yarım hasar verir.</span></div>
+<div class="step"><i>4</i><span>Uzaklaş: boss sana atılır (Lunge). Kılıca geç: birkaç vuruşta öğrenilen değişir, yakındayken itme dalgası (Repulse) gelir.</span></div>
+<div class="step"><i>5</i><span>Hep sola dodge at: "dodge LEFT"; saldırılar sol tarafa nişan alır.</span></div>
+<div class="step"><i>6</i><span>Terminalde E (Inspector'da <code>debug_has_signature</code> açık): öğrenilen silinir.</span></div>
+<div class="step"><i>7</i><span>Canı %66 ve %33'ün altına indir: Shift, sonra glitch alanları. Bitir: yavaş çekim, parçalanma, Victory.</span></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Testler</h2>
+<div class="half">
+<div>
+<ul>
+<li><code>tools/tests/test_virus_habits.gd</code> (29): öğrenme, kayan pencere, unutma, dodge yanı, gerçek silah verisiyle <code>weapon_of</code>, %50 direnç, taktik seçimi, bar yazısı.</li>
+<li><code>tools/tests/test_virus_boss.gd</code> (29): gerçek Core arenasında uyanma, kovalama ve vuruş, faz geçişleri, Shift'te hasar almama, sıfırlama, ölüm, Bug çağırma, glitch alanları, Lunge ve Repulse'un vurması.</li>
+<li><code>tools/tests/test_boss_arena.gd</code> (26): kapı, terminal kuralları, oyuncu ölünce sıfırlama, final ve VICTORY.</li>
+</ul>
+</div>
+<div>
+<pre>$ godot --headless --path . \
+    --script tools/tests/test_boss_arena.gd
+<span class="pass">PASS walking in starts the fight</span>
+<span class="pass">PASS antivirus wipes what was learned</span>
+<span class="pass">PASS player death resets the arena</span>
+<span class="pass">PASS slow motion during the finale</span>
+<span class="pass">PASS GameState went to VICTORY</span>
+RESULT: OK</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Hocanın sorabileceği sorular</h2>
+<div class="qa">
+<div><b>Bu gerçekten "öğrenme" mi?</b>Makine öğrenmesi değil, sayıma dayalı adaptasyon: son vuruşların kayan penceresinde çoğunluğu buluyor. Kural basit ve açıklanabilir, ekranda da görünüyor; oyuncu neye tepki verdiğini anlayabiliyor.</div>
+<div><b>Fazlar neden ayrı state değil?</b>Her faz için aynı saldırı state'lerini kopyalamak gerekirdi. Faz bir sayı (<code>VirusPhases</code>), taktik tablosu faza göre okunuyor; 9 state üç fazda da aynı.</div>
+<div><b>Hangi silahla vurulduğunu nasıl biliyor?</b>Hitbox'ın sahibi oyuncu; <code>PlayerCombat.current</code> o an oynayan saldırı. O saldırının hangi silahın zincirinde olduğuna bakılıyor. Oyuncu koduna dokunulmadı.</div>
+<div><b>Oyuncu ölünce neden sahne yeniden yüklenmiyor?</b>Oyunda ölüm yeniden yükleme değil (4.9). Arena <code>player_died</code>'ı dinleyip boss'u ve kapıyı kendisi geri alıyor; açılan kapılar ve alınan eşyalar kalıyor.</div>
+<div><b>Yavaş çekimde bekleme neden uzamıyor?</b>Final zamanlayıcısı ve Core halkalarının tween'i gerçek zamanla sayıyor (<code>ignore_time_scale</code>); oyun ×0,25 akarken final yine 3 sn.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 10</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

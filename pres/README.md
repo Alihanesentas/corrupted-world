@@ -23,3 +23,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 17 | Etkileşim: en yakın nesnede `[E] Use`, takedown önceliği, ASCII üstünde 2D yazı (3.6 + 6.5) | y | `pres/17-etkilesim/index.html` | https://claude.ai/artifact/VRtCBqKAQffbrbgmLgasWQ |
 | 18 | Helper müttefik AI: takip, yol gösterme, saklanma, yardım atışı, kurtarma (6.2) | x | `pres/18-helper/index.html` | https://claude.ai/artifact/VAn7dGhknAwwqDLDWiyNqD |
 | 19 | XP, level, stat puanı: üç XP kaynağı, artan eşik, Integrity/Power/Clock, gizli oda ödülleri (7.2) | y | `pres/19-xp-level/index.html` | https://claude.ai/artifact/H7WiNkroTB5UodWnK7FkPZ |
+| 20 | Virus boss: silah ve dodge alışkanlığını öğrenen 3 fazlı boss, Core arenası ve final (9.3 + 9.4) | x | `pres/20-virus-boss/index.html` | https://claude.ai/artifact/TsUFiXbHvd9TVnzdDv8ZD3 |

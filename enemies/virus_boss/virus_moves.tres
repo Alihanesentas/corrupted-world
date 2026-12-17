@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="VirusMoves" format=3]
+
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_moves.gd" id="s_moves"]
+
+[resource]
+script = ExtResource("s_moves")

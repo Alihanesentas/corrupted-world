@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_boss.gd" id="s_boss"]
+[ext_resource type="Resource" path="res://enemies/virus_boss/virus_data.tres" id="r_data"]
+[ext_resource type="PackedScene" path="res://enemies/virus_boss/virus_boss_model.tscn" id="p_model"]
+[ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="s_tag"]
+[ext_resource type="Resource" path="res://enemies/virus_boss/virus_style.tres" id="r_style"]
+[ext_resource type="Script" path="res://ai/perception.gd" id="s_perception"]
+[ext_resource type="Script" path="res://ai/navigation.gd" id="s_navigation"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="s_health"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_hurtbox.gd" id="s_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox.gd" id="s_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="s_fsm"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/dormant.gd" id="s_dormant"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/melee.gd" id="s_melee"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/dead.gd" id="s_dead"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_phases.gd" id="s_phases"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_habits.gd" id="s_habits"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_tactics.gd" id="s_tactics"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_spawner.gd" id="s_spawner"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_bar.gd" id="s_bar"]
+[ext_resource type="Resource" path="res://enemies/virus_boss/virus_moves.tres" id="r_moves"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
+[ext_resource type="PackedScene" path="res://enemies/virus_boss/glitch_zone.tscn" id="p_zone"]
+[ext_resource type="Theme" path="res://ui/theme/terminal_theme.tres" id="t_theme"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/summon.gd" id="s_summon"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/glitch.gd" id="s_glitch"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/repulse.gd" id="s_repulse"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/lunge.gd" id="s_lunge"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/shift.gd" id="s_shift"]
+[ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="s_animator"]
+[ext_resource type="Script" path="res://ai/debug/enemy_debug.gd" id="s_debug"]
+[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_debug"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 1.4
+height = 4.4
+
+[sub_resource type="CapsuleShape3D" id="hurt_shape"]
+radius = 1.7
+height = 4.6
+
+[sub_resource type="SphereShape3D" id="pulse_shape"]
+radius = 5.0
+
+[sub_resource type="BoxShape3D" id="swing_shape"]
+size = Vector3(4, 2, 3.5)
+
+[node name="VirusBoss" type="CharacterBody3D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 263
+script = ExtResource("s_boss")
+data = ExtResource("r_data")
+moves = ExtResource("r_moves")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+shape = SubResource("body_shape")
+
+[node name="VirusBossModel" parent="." instance=ExtResource("p_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AsciiTag" type="Node" parent="VirusBossModel"]
+script = ExtResource("s_tag")
+style = ExtResource("r_style")
+
+[node name="Perception" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+script = ExtResource("s_perception")
+data = ExtResource("r_data")
+instant_range = 40.0
+
+[node name="EnemyNavigation" type="Node" parent="."]
+script = ExtResource("s_navigation")
+turn_speed = 4.0
+arrive_distance = 1.5
+avoidance_enabled = false
+avoidance_radius = 1.5
+agent_height = 4.4
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("s_health")
+max_hp = 600
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health", "habits")]
+collision_layer = 64
+collision_mask = 16
+script = ExtResource("s_hurtbox")
+health = NodePath("../HealthComponent")
+habits = NodePath("../VirusHabits")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+shape = SubResource("hurt_shape")
+
+[node name="AttackHitbox" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("s_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.75)
+shape = SubResource("swing_shape")
+
+[node name="PulseHitbox" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("s_hitbox")
+hit_stop = 0.06
+shake = 0.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PulseHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("pulse_shape")
+
+[node name="VirusPhases" type="Node" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("s_phases")
+health = NodePath("../HealthComponent")
+
+[node name="VirusHabits" type="Node" parent="." node_paths=PackedStringArray("boss", "hurtbox")]
+script = ExtResource("s_habits")
+boss = NodePath("..")
+hurtbox = NodePath("../Hurtbox")
+
+[node name="VirusTactics" type="Node" parent="." node_paths=PackedStringArray("habits")]
+script = ExtResource("s_tactics")
+habits = NodePath("../VirusHabits")
+
+[node name="VirusSpawner" type="Node" parent="." node_paths=PackedStringArray("boss")]
+script = ExtResource("s_spawner")
+boss = NodePath("..")
+minion_scene = ExtResource("p_bug")
+zone_scene = ExtResource("p_zone")
+
+[node name="VirusBar" type="CanvasLayer" parent="." node_paths=PackedStringArray("boss")]
+layer = 14
+script = ExtResource("s_bar")
+boss = NodePath("..")
+theme = ExtResource("t_theme")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("s_fsm")
+initial_state = NodePath("Dormant")
+
+[node name="Dormant" type="Node" parent="StateMachine"]
+script = ExtResource("s_dormant")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("s_chase")
+
+[node name="Melee" type="Node" parent="StateMachine"]
+script = ExtResource("s_melee")
+
+[node name="Summon" type="Node" parent="StateMachine"]
+script = ExtResource("s_summon")
+
+[node name="Glitch" type="Node" parent="StateMachine"]
+script = ExtResource("s_glitch")
+
+[node name="Repulse" type="Node" parent="StateMachine"]
+script = ExtResource("s_repulse")
+
+[node name="Lunge" type="Node" parent="StateMachine"]
+script = ExtResource("s_lunge")
+
+[node name="Shift" type="Node" parent="StateMachine"]
+script = ExtResource("s_shift")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("s_dead")
+
+[node name="EnemyAnimator" type="Node" parent="." node_paths=PackedStringArray("navigation", "state_machine", "model")]
+script = ExtResource("s_animator")
+navigation = NodePath("../EnemyNavigation")
+state_machine = NodePath("../StateMachine")
+model = NodePath("../VirusBossModel")
+enemy_data = ExtResource("r_data")
+idle_clip = &"Idle"
+walk_clip = &"Walk"
+run_clip = &"Run"
+attack_clip = &"Attack"
+hit_clip = &"Hit"
+death_clip = &"TurnOff"
+walk_speed = 0.35
+run_speed = 0.89
+walk_full_speed = 2.0
+run_full_speed = 3.2
+attack_state = &"Melee"
+attack_signal = &"strike_started"
+
+[node name="EnemyDebug" type="Node3D" parent="."]
+script = ExtResource("s_debug")
+head_offset = 5.2
+font = ExtResource("f_debug")
