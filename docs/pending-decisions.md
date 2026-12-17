@@ -15,6 +15,7 @@ işlenir ve bu dosyadan satır silinir.
 | 4.7 oyuncu itilmesi | ~0,5 m | `Player` Knockback |
 | 4.9 respawn | 2,5 sn bekleme, 1,5 sn dokunulmazlık; checkpoint can doldurmuyor; düşmanlar sıfırlanmıyor; ceza yok | `GameState.RESPAWN_DELAY`, `PlayerLife`, `Checkpoint.heal_on_touch` |
 | 4.13 kill cam | 16 Ara x: sadece kalabalıkta (8 m'de 3+ düşman) %35 şansla, 0,5 sn %30 hız, 6 sn bekleme, zoom yok | `Player/KillCam` |
+| 2.5 kan | Bug açık kırmızı, Worm mercan ×1,25, Virus pembe-kırmızı ×1,5; vuruş 3,2 / öldürme 7 / patlama 6. Fazla mı, ASCII altında açık kırmızı okunuyor mu? | `combat/vfx/blood/palettes.tres`, `Game/CombatChaos` |
 | 8.2 HUD | İngilizce terminal metinleri ("INTEGRITY", "PROCESS TERMINATED") — Türkçe mi? | `ui/hud/hud.tscn` |
 | 8.3 menü | başlık şimdilik proje adı; ses ayarı kaydedilmiyor | `ui/menus/main_menu.tscn` |
 | 4.8 kutu | 20 kg blok 2,5 m/s, 200 kg 0,5 m/s | `Player/PropPusher` |
@@ -22,7 +23,6 @@ işlenir ve bu dosyadan satır silinir.
 | 6.2 Guide (16 Ara, x AFK) | oyuncu 4 sn durursa başlar; oyuncu 6 m geride kalınca bekler, 3,5 m'ye gelince devam; 15 m'de bırakır; hedefe 6 m kala biter; etiket "> MEMORY" | `StateMachine/Follow` `guide_after`, `StateMachine/Guide` |
 | 6.3 Guide (17 Ara) | selam yarıçapı 6 m, uzaklaşınca 15 m'de biter; selam 2,5 sn, adım sonrası "[ OK ]" 0,8 sn, kapanış 4 sn; el sallama klibi `Interact` | `Guide`, `TutorialRunner`, `default_tutorial.tres` |
 | 6.3 hedef oku | amber renk, kenar payı 48 px, hedefin 2,6 m üstünde `v`, mesafe metre olarak | `Hud/Root/ObjectiveIndicator` |
-| 2.5 kan | Bug açık kırmızı, Worm mercan ×1,25, Virus pembe-kırmızı ×1,5; vuruş 3,2 / öldürme 7 / patlama 6. Fazla mı, ASCII altında açık kırmızı okunuyor mu? | `combat/vfx/blood/palettes.tres`, `Game/CombatChaos` |
 
 ## C. Performans (2.7)
 - M1'de 1080p'de ASCII açık Forward+ **48 fps**, Mobile renderer **81 fps** (ayrıntı: `.claude/stages/02-shader.md` 2.7).
