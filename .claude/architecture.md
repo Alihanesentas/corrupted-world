@@ -73,6 +73,7 @@ signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)  # 4.9:
 signal respawn_requested                          # 4.9: GameState yayar (ölümden RESPAWN_DELAY sonra); PlayerLife
 signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; CameraRig (snap), HUD
 signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
+signal explosion_happened(position: Vector3, size: float)  # x 17 Ara: DataExplosion yayar; ImpactFx, müzik
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
@@ -394,6 +395,24 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 - `InventoryScreen` (`ui/menus/inventory_screen.tscn`, `@export inventory`): `I` açar, oyunu durdurur. Silahın görünümü
   `WeaponData` Look grubundan: `ascii_icon`, `ascii_art`, `ascii_style` (eldeki modelin `AsciiTag`'iyle aynı dosya),
   `preview_model`.
+
+## Vuruş ve öldürme efektleri (x, 16 Ara 2026)
+- `CombatChaos` (`combat/vfx/combat_chaos.gd`, `game.tscn`'de tek node, `camera_rig`): `Events.hit_landed` ve
+  `takedown_impact` dinler, düşman sahnelerine node eklemeye gerek yok. Düşman vuruşu: kan (`HitBurst`), model beyaz
+  parlar ve ezilir (`HitFlash`). Öldürme: model gizlenir, `GlyphShatter` parçaları, `DataExplosion`. Oyuncu vuruşu:
+  model kırmızı parlar, az kan. Model/ölçü/renk düşmanın `TakedownTarget`'ından (`visual`, `body_size`, `body_color`).
+  Kendi `HitEffects`'i olan gövde (manken) sadece parlar.
+- `HitFlash` (`combat/vfx/hit_flash.gd`, statik): `flash(model, renk, sn)` (mesh'lere ortak `material_overlay`),
+  `squash(model, oran, sn)`.
+- `DataExplosion` (`combat/vfx/data_explosion.gd`): flaş, ışık, `Shockwave`, kıvılcım; 0,12 sn açık küre `Hitbox`
+  (layer 5 player_hitbox, `damage` 12) düşmanlara normal Hurtbox yoluyla vurur, ölen düşman da patlar (zincir).
+  physics_prop (9) gövdelerini fırlatır.
+- `ImpactFx` (HUD, `ui/hud/impact_fx.gd` + `.gdshader`, Root'un ilk çocuğu, sadece oyun görüntüsünü büker): ekranı okuyan
+  shader, `chroma` (RGB ayrışma), `blur` (merkeze zoom blur), `glitch` (kayan satırlar), `flash` (beyaz). Anlar: düşmana vuruş,
+  öldürme, oyuncu vurulması (`hit_landed`), patlama (`Events.explosion_happened`, uzaklığa göre zayıflar), takedown darbeleri.
+  Hepsi 0 iken gizli (maliyet yok). Kan izleri 10 sn, patlama yerde 8 sn yanık izi bırakır, kan yağdırır.
+- `ScreenFlash` (HUD): takedown darbeleri + `player_damaged` (kaybedilen cana göre) + can `low_share` (%30) altındayken
+  kalp atışı döngüsü (`player_health_changed`).
 
 ## HUD ve arayüz (8.2)
 - Ortak tema: `ui/theme/terminal_theme.tres` (JetBrains Mono, ligatür kapalı, yeşil terminal renkleri). Envanter, HUD ve

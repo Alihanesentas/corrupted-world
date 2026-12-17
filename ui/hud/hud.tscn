@@ -6,6 +6,11 @@
 [ext_resource type="Script" path="res://ui/hud/takedown_prompt.gd" id="4_prompt"]
 [ext_resource type="Script" path="res://ui/hud/screen_flash.gd" id="5_flash"]
 [ext_resource type="Shader" path="res://ui/hud/screen_flash.gdshader" id="6_flash_shader"]
+[ext_resource type="Script" path="res://ui/hud/impact_fx.gd" id="7_impact"]
+[ext_resource type="Shader" path="res://ui/hud/impact_fx.gdshader" id="8_impact_shader"]
+
+[sub_resource type="ShaderMaterial" id="impact_material"]
+shader = ExtResource("8_impact_shader")
 
 [sub_resource type="ShaderMaterial" id="flash_material"]
 shader = ExtResource("6_flash_shader")
@@ -23,6 +28,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("2_theme")
+
+[node name="ImpactFx" type="ColorRect" parent="Root"]
+material = SubResource("impact_material")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_impact")
 
 [node name="ScreenFlash" type="ColorRect" parent="Root"]
 material = SubResource("flash_material")
