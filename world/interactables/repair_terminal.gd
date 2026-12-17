@@ -1,8 +1,10 @@
 class_name RepairTerminal
 extends Node
-## A region's repair terminal (7.1). Interact on it sends Events.region_repaired (RegionState
-## keeps the flag, the HUD shows it). It works once: then its Interactable is off and the
-## screen takes the region's calm colour. A floor light around it (white, then the region's
+## A region's repair terminal (7.1). Holding the key on it for its HoldInteract's hold_time
+## sends Events.region_repaired (RegionState keeps the flag, the HUD shows it); while held, the
+## screen and the floor light fill from white toward the region's colour, letting go early
+## drains them back and nothing happens. It works once: then its Interactable is off and the
+## screen keeps the region's calm colour. A floor light around it (white, then the region's
 ## colour) makes it readable from afar under the ASCII filter, where the small screen alone
 ## is only a few glyph cells. Put it under the terminal prop, beside its Interactable.
 
@@ -12,8 +14,10 @@ signal repaired
 ## The region this terminal repairs: &"memory", &"network" or &"storage".
 @export var region_id: StringName = &"memory"
 @export var interactable: Interactable
-## Prompt verb while the region is still broken: "[E] Repair".
-@export var action_text: String = "Repair"
+## Hold-to-use for the key (7 s). Empty: repairs on the press.
+@export var hold: HoldInteract
+## Prompt verb while the region is still broken: "[E] Hold to repair".
+@export var action_text: String = "Hold to repair"
 ## The screen that glows and changes colour once repaired. Empty: no change.
 @export var screen: MeshInstance3D
 ## Screen material after the repair (the region's colour). Empty: the screen keeps its look.
@@ -36,14 +40,23 @@ signal repaired
 @export var start_repaired: bool = false
 
 var _repaired: bool = false
+## The screen's own glowing copy, filled toward repaired_material while the key is held.
+var _screen_glow: StandardMaterial3D
+var _broken_color: Color = Color.WHITE
 
 
 func _ready() -> void:
 	interactable.action_text = action_text
-	interactable.interacted.connect(_on_interacted)
+	if hold:
+		hold.completed.connect(repair)
+		hold.progress_changed.connect(_on_hold_progress)
+	else:
+		interactable.interacted.connect(_on_interacted)
 	var broken := screen.get_active_material(0) if screen else null
 	_light_screen(broken, screen_energy)
 	_light_floor(broken)
+	if floor_light:
+		_broken_color = floor_light.light_color
 	if start_repaired:
 		repair.call_deferred()
 
@@ -58,6 +71,8 @@ func repair() -> void:
 		return
 	_repaired = true
 	interactable.enabled = false
+	if hold:
+		hold.enabled = false
 	if repaired_material:
 		_light_screen(repaired_material, repaired_energy)
 		_light_floor(repaired_material)
@@ -69,6 +84,20 @@ func _on_interacted(_actor: Node3D) -> void:
 	repair()
 
 
+## The fill while the key is held: screen and floor light from the broken white toward the
+## region's colour (and from screen_energy toward repaired_energy); drains back on a cancel.
+func _on_hold_progress(ratio: float) -> void:
+	if _repaired or repaired_material == null:
+		return
+	var color := _broken_color.lerp(repaired_material.emission, ratio)
+	if _screen_glow:
+		_screen_glow.albedo_color = color
+		_screen_glow.emission = color
+		_screen_glow.emission_energy_multiplier = lerpf(screen_energy, repaired_energy, ratio)
+	if floor_light:
+		floor_light.light_color = color
+
+
 ## Puts a copy of `material` on the screen with the given glow: the shared .tres stays as it is.
 func _light_screen(material: Material, energy: float) -> void:
 	var base := material as StandardMaterial3D
@@ -78,6 +107,7 @@ func _light_screen(material: Material, energy: float) -> void:
 	lit.emission_enabled = true
 	lit.emission_energy_multiplier = energy
 	screen.material_override = lit
+	_screen_glow = lit
 
 
 ## Sets the floor light's size and strength, coloured like `material` (its glow colour).

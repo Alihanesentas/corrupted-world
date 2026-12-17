@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tools/tests/fixtures/progression_scene_check.gd" id="s_check"]
+[ext_resource type="PackedScene" path="res://progression/progression_test.tscn" id="p_scene"]
+
+[node name="ProgressionSceneCheck" type="Node"]
+script = ExtResource("s_check")
+
+[node name="ProgressionTest" parent="." instance=ExtResource("p_scene")]

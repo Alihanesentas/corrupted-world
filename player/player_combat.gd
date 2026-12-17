@@ -113,6 +113,8 @@ func start_attack(slot: int) -> AttackData:
 	active.knockback = attack.knockback
 	active.hit_stop = attack.hit_stop
 	active.shake = attack.shake
+	active.arc_degrees = attack.hit_arc
+	active.arc_origin = body
 	if active == hitbox:
 		var box := hitbox_shape.shape as BoxShape3D
 		box.size = Vector3(attack.width, box.size.y, attack.reach)

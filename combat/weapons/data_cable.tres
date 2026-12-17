@@ -9,6 +9,7 @@
 [sub_resource type="Resource" id="cable_a"]
 script = ExtResource("1_attack")
 id = &"cable_lash"
+hit_arc = 160.0
 cable_move = 1
 animation = &"mirror/Sword_Regular_A"
 damage = 7
@@ -23,6 +24,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="cable_b"]
 script = ExtResource("1_attack")
 id = &"cable_return"
+hit_arc = 160.0
 cable_move = 2
 animation = &"mirror/Sword_Regular_B"
 damage = 7
@@ -37,6 +39,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="cable_dash"]
 script = ExtResource("1_attack")
 id = &"cable_spear_dash"
+hit_arc = 70.0
 cable_move = 3
 animation = &"mirror/Sword_Dash_RM"
 clip_end = 0.8
@@ -54,6 +57,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="cable_spin"]
 script = ExtResource("1_attack")
 id = &"cable_storm_finisher"
+hit_arc = 360.0
 cable_move = 4
 animation = &"mirror/Sword_Regular_C"
 clip_end = 0.9

@@ -9,6 +9,7 @@
 [sub_resource type="Resource" id="blade_a"]
 script = ExtResource("1_attack")
 id = &"blade_slash"
+hit_arc = 180.0
 animation = &"ual2/Sword_Regular_A"
 damage = 12
 knockback = 3.0
@@ -22,6 +23,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="blade_b"]
 script = ExtResource("1_attack")
 id = &"blade_return"
+hit_arc = 180.0
 animation = &"ual2/Sword_Regular_B"
 damage = 12
 knockback = 3.0
@@ -35,6 +37,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="blade_dash"]
 script = ExtResource("1_attack")
 id = &"blade_dash"
+hit_arc = 100.0
 animation = &"ual2/Sword_Dash_RM"
 clip_end = 0.8
 damage = 18
@@ -51,6 +54,7 @@ combo_window = 0.3
 [sub_resource type="Resource" id="blade_spin"]
 script = ExtResource("1_attack")
 id = &"blade_spin_finisher"
+hit_arc = 360.0
 animation = &"ual2/Sword_Regular_C"
 clip_end = 0.9
 damage = 10

@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://world/interactables/terminal.tscn" id="p_terminal"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
 [ext_resource type="Script" path="res://world/interactables/repair_terminal.gd" id="s_repair"]
+[ext_resource type="Script" path="res://components/hold_interact.gd" id="s_hold"]
 [ext_resource type="Material" path="res://world/props/materials/glow_olive.tres" id="m_repaired"]
 
 [sub_resource type="CylinderShape3D" id="reach"]
@@ -22,15 +23,21 @@ prompt_height = 1.8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("reach")
 
+[node name="Hold" type="Node" parent="." node_paths=PackedStringArray("interactable")]
+script = ExtResource("s_hold")
+interactable = NodePath("../Interactable")
+hold_time = 7.0
+
 [node name="FloorLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
 omni_range = 3.0
 omni_attenuation = 1.0
 shadow_enabled = false
 
-[node name="Repair" type="Node" parent="." node_paths=PackedStringArray("interactable", "screen", "floor_light")]
+[node name="Repair" type="Node" parent="." node_paths=PackedStringArray("interactable", "hold", "screen", "floor_light")]
 script = ExtResource("s_repair")
 interactable = NodePath("../Interactable")
+hold = NodePath("../Hold")
 screen = NodePath("../Head/Screen")
 repaired_material = ExtResource("m_repaired")
 screen_energy = 4.0

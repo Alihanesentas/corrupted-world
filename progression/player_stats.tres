@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatBlock" format=3]
+
+[ext_resource type="Script" path="res://progression/stat_block.gd" id="s_stats"]
+
+[resource]
+script = ExtResource("s_stats")
+integrity = 0
+power = 0
+clock = 0
+base_hp = 100
+hp_per_integrity = 10
+damage_per_power = 0.08
+speed_per_clock = 0.05

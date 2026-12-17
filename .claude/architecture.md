@@ -6,12 +6,13 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ## Klasör yapısı (repo kökü = Godot projesi)
 ```
 project.godot
-autoload/        events.gd, game_state.gd, region_state.gd
-components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd
+autoload/        events.gd, game_state.gd, region_state.gd, progression.gd
+components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd,
+                 hold_interact.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
-progression/     stat_block.gd, skill_data.gd, skills/*.tres
+progression/     stat_block.gd, skill_data.gd, skills/*.tres, player_stats.tres, player_stat_link.gd, stat_reward.gd
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
@@ -51,6 +52,8 @@ docs/            tasarım dokümanları
   `all_repaired()`, `reset()`; kendi sinyalleri `region_flag_set(id)`, `all_regions_repaired` (üçü dolunca bir kez;
   Events'e eklenmedi). Ölüm/respawn bayrağı silmez; sadece yeni oyun (`GameState.scene_change_started(GAME_SCENE)`).
   **Core kapısı (x) için öneri:** açılışta `RegionState.all_repaired()`'a bak, sonra `all_regions_repaired`'ı dinle.
+- `Progression` (`autoload/progression.gd`, 7.2, y): XP, level, harcanmamış puan, oyuncunun canlı `StatBlock`'u
+  (`stats`). Ayrıntı: "İlerleme: XP, level, stat (7.2)".
 
 ### Başlangıç sinyalleri (`Events`)
 ```gdscript
@@ -129,6 +132,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 ## Group'lar
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler), `world_navigation`
 (7.1, yürüme haritası kendini ekler), `door_barrier` (7.1, `SlidingBarrier` gövdesini ekler; navmesh bake'i onu yok sayar).
+`dead_link_exit` (7.1, ölü bağlantı odasının iki çıkış barrier'ı; `RouterSequence` açar).
 `hide_spot` (6.2): level'a konan saklanma noktası `Marker3D`'leri; Helper'ın `HideSpotFinder`'ı bonus verir (zorunlu değil).
 
 ## Ortak component'ler (Aşama 3)
@@ -258,21 +262,67 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 ## Bölge etkileşimleri (7.1, y)
 Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesinin altına Interactable'ın yanına konur.
 Ölüm sahneyi yeniden yüklemediği için açılan duvar/kapı, alınan parça ve sayaç node'larda kalır; hiçbiri respawn dinlemez.
-- `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Repair"): E → `Events.region_repaired(region_id)`
-  bir kez; ekran ve zemin ışığı (`OmniLight3D`, gölgesiz) beyazdan bölge rengine döner. Parlaklık/menzil `@export`.
+- `HoldInteract` (`components/hold_interact.gd`): Interactable'ın yanına konur; E `hold_time` kadar basılı tutulunca
+  `completed`, erken bırakma / odak kaybı / Interactable kapanması `cancelled`. Doluş `progress_changed(ratio)` ile
+  sahibine gider, bırakınca `release_time`'da boşalır. `hold_time = 0` anında çalışır. HUD'da gösterge yok, doluşu
+  sahibi kendi ışığında gösterir.
+- `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Hold to repair" + `Hold` 7 sn):
+  doluş bitince `Events.region_repaired(region_id)` bir kez; basılı tutarken ekran ve zemin ışığı (`OmniLight3D`,
+  gölgesiz) beyazdan bölge rengine dolar. Parlaklık/menzil `@export`. Memory ve Network aynı sahneyi kullanır.
 - `SlidingBarrier`: `body` (AnimatableBody3D) `open_offset` kadar Tween ile kayar (duvar yere gömülür, kapı paneli kalkar),
   çarpışma gövdeyle gider. Bitince `call_group("world_navigation", "set_door_open", nav_door, true)`: referans yok,
   haritasız sahnede hata yok. Sinyaller `opening`, `opened`. Açık kalır.
 - `WallSwitch` (`wall_switch.tscn` = `switch.tscn` + Interactable "[E] Pull"): kol oyuncudan duvara yatar, durum ve zemin
   ışığı beyazdan maviye döner, barrier açılır.
+- `LinkRouter` (`link_router.tscn`, "[E] Hold to link", `Hold` 3 sn): sembol (`<`, `=`, `>`, TextMesh), bant ve zemin
+  ışığı; sönük beyaz, yanık amber (`glow_link_amber.tres`). Karar vermez, sadece `pressed(router)` yollar. Yanınca prompt'u
+  kapanır, sönünce geri açılır.
+- `RouterSequence`: `routers`, `order` (varsayılan `> < =`). Doğru basış yakar; yanlış basışta hepsi söner, sıra baştan
+  (ceza yok). Bitince router'lar yanık ve sessiz kalır, `barriers` ve `barrier_group` (`dead_link_exit`) grubundaki
+  barrier'lar açılır, `link_restored` çıkar (7.2 ödül, 7.7 görev bunu dinler). Sinyaller `progress_changed`, `failed`.
+  Grup, farklı bölge sahnelerindeki kapılar birbirine NodePath ile bağlanamadığı için var.
+- `SequenceHint` (`sequence_hint.tscn`): duvarda eğik 3 plaka, semboller `order`'dan dizilir, ilerledikçe ambere döner.
+- **ASCII notu:** `Label3D` filtre altında görünmez (AsciiTwins sadece mesh'lere maske ikizi verir); yazı için
+  `TextMesh`'li `MeshInstance3D` kullan.
 - `ShardLock`: kapının parça sayacı; kilitli "[E] Locked n/3" (E bir şey yapmaz), 3/3 "[E] Open". Sinyaller
   `shards_changed(collected, required)`, `unlocked`. `DataShard` (`data_shard.tscn`, `pickup.tscn` görseli + "[E] Take"):
   7.6 pickup'larına kadar geçici; alınınca kaybolur, `lock.add_shard()`.
 - Yerleşim: `memory.tscn/Interactions` (terminal, `HiddenWall` + `HiddenWallBarrier`, `HiddenWallSwitch`),
-  `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`).
+  `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`),
+  `network.tscn/Interactions` (kule tepesinde terminal, `HiddenWall` + `HiddenWallBarrier`, mavi `HiddenWallSwitch`,
+  Network duvarı gibi görünen `HiddenExitDoor` + `HiddenExitBarrier`), `dead_link.tscn/Interactions` (`LinkRouter1-3`,
+  `RouterSequence`, `SequenceHint`, `CorridorExitDoor` + `Barrier`, panel yukarı).
+- Router ve kapı gövdeleri yeni engel olduğu için yürüme haritası yeniden bake edildi (`bake_navmesh.gd`).
 - **Not:** `game/game.tscn`'de (x) WorldNavigation yok; oyunda düşman harita kapısı ancak o eklenince açılır.
 - **Testler:** world.tscn artık Interactable taşıdığı için testler ve `bake_navmesh.gd` onu `preload` etmez, `load()` eder.
-  Deneme: `world/regions/memory_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`.
+  Deneme: `world/regions/memory_test.tscn`, `network_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`,
+  `test_network_interactions.gd` (gerçek 3 ve 7 sn basılı tutma dahil).
+
+### Storage ve Geri Dönüşüm Kutusu (7.1, y, 16 Ara 2026, `y/storage-interactions`)
+- `HiddenFloorSwitch` (Node3D): itilen kutunun (`cover`) altındaki basınç plakası. Kutu yatayda `reveal_distance`
+  (1 m) uzaklaşınca plaka, halka ve zemin ışığı görünür, kalıcı. Plakanın `Trigger`'ı (mask sadece player) oyuncu
+  basınca bir kez: plaka çöker, ışık beyazdan ambere, `barrier.open()`. Sinyaller `revealed`, `pressed`. Kutu
+  y'nin `pushable_block.tscn`'i, iten x'in `PropPusher`'ı (4.8); ikisine dokunulmadı.
+- `TrojanTrigger`: sahte dosya (kilitsiz `DataShard`) + `sense` Area3D (2,5 m, mask player; E menzili 1,2 m'den büyük).
+  Oyuncu girince bir kez: dosya kaybolur, prompt kapanır, `triggered(at)` (TrojanSpawn konumu). Trojan (5.6) yokken
+  sadece sinyal; spawner bunu dinleyecek.
+- `SignatureReward`: oda kapısının `Barrier`'ı açılmaya başlayınca (`opening`) bir kez `barrier_group`
+  (`recycle_bin_exit`) açılır ve `signature_acquired` çıkar; bayrak `has_signature()`. Integrity +1 (7.2) ve
+  boss'taki kullanım (9.3) bu sinyali dinler.
+- Yerleşim: `world/regions/storage_interactions.tscn` (y), `world.tscn`'de `Navigation/StorageInteractions`,
+  Storage'la aynı transform (-60, 0, 0); `storage.tscn` (x) değişmedi, konumlar onun `Markers`'ından okundu:
+  kasada terminal (`region_repaired(&"storage")` → `ArchiveSpire` durulur), `VaultDoor` + `VaultDoorBarrier`
+  (yere gömülür, `StorageVaultDoor`), güneybatı çıkmazında `VaultSwitch` (WallSwitch), güney duvar kesiğinde
+  `HiddenWall` + `HiddenWallBarrier` (`StorageHiddenWall`), güneydoğu çıkmazının ortasında `PushableBlock` +
+  `HiddenFloorSwitch` (gizli duvarı açar).
+  `recycle_bin.tscn/Interactions`: `DeletedFile1-3` (biri üst katta, `lock` → kapının `Lock`'u), köşede `FakeFile` +
+  `TrojanSense` + `TrojanSpawn` + `TrojanTrigger`, `CorridorExitDoor` (`door.tscn`, 90° dönük, `Interactable` +
+  `Barrier` panel yukarı + `Lock` = `ShardLock`: "[E] Locked n/3" → "[E] Open", 3/3'te kendiliğinden açılmaz),
+  `SignatureReward`. `corridors.tscn/Interactions`: koridor duvarı gibi görünen `HiddenExitDoor` +
+  `HiddenExitBarrier` (`CorridorsHiddenExitDoor`). İki barrier `recycle_bin_exit` grubunda.
+- Şalter, terminal ve kapılar için yürüme haritası yeniden bake edildi. Kutu (layer 9) bake'e girmez.
+- Test: `test_storage_interactions.gd` (gerçek oyuncu kutuyu `PropPusher` ile iter), `test_recycle_bin_interactions.gd`.
+  Bu iki test `Events` kullanan sınıflara tip vermez (`Node`), derleme sırası yüzünden.
 
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
@@ -324,6 +374,14 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 Play-test (`game/playtest.tscn`, `DebugSpawner`): `debug_spawn_bug` (F5), `debug_spawn_swarm` (F6), `debug_spawn_helper` (F7),
 `debug_spawn_trapped` (F8: kapana kısılmış Helper + 2 Bug), `debug_guide_point` (F9: Guide hedefi), `debug_clear` (F10).
 Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
+7.2 (sadece `progression/progression_test.tscn` dinler): `debug_add_xp` (K: +50 XP), `debug_spend_integrity` (7),
+`debug_spend_power` (8), `debug_spend_clock` (9). 1/2/3 skill tuşları olduğu için 7/8/9.
+
+## Vuruş yayı (x, 17 Ara 2026)
+- `AttackData.hit_arc` (derece, toplam): vuruş sadece saldıranın baktığı yönün etrafındaki bu açıda iner (180 = ön yarı,
+  360 = her yön, spin'ler). `PlayerCombat.start_attack` aktif `Hitbox`'a `arc_degrees` + `arc_origin` (oyuncu) yazar;
+  `Hurtbox` `hitbox.reaches(global_position)` false ise hasarı almaz. `arc_origin` boş (düşmanlar, patlama) = sınırsız.
+  Kablo: `CableDriver.hit_segments` 7 (yakın öndeki hedefi de vurur).
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
@@ -342,6 +400,34 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   Her level sahnesine bir instance konur.
 - `AsciiBar` (Label, `ui/hud/ascii_bar.gd`): `title [####....] 56/100`, `set_value`, `flash`, `low_ratio` altı kırmızı;
   `bar_text()` statik.
+
+## İlerleme: XP, level, stat (7.2, y, 17 Ara 2026, `y/xp-level`)
+- `Progression` (autoload): XP kaynakları `Events.enemy_killed` (düşmanın `xp_reward`), `Events.region_repaired`
+  (`region_xp` = 100, her bölge bir kez, `region_xp_delay` 1,5 sn sonra: HUD tek satır, önce "repaired" sonra
+  "level up" görünsün) ve `add_xp(n)` (gizli odalar, 7.6 pickup'ları). Eşik `xp_to_next()` = `xp_base` (50) +
+  (level-1) × `xp_step` (25): 50, 75, 100... Artan XP taşınır (bir ödülle birden çok level). Her level 1 puan.
+  Yayar: `Events.level_up(level)` (her level), `Events.xp_changed(xp, to_next, level)` (ödül başına bir kez).
+  HUD bu ikisini zaten dinliyor; HUD'a dokunulmadı.
+- Statlar: `stats` = `progression/player_stats.tres`'in kopyası (disk değişmez), oyun boyu aynı nesne (reset sıfırlar,
+  yenisini yaratmaz). `spend_point(stat) -> bool` (level puanı; puan yoksa false; ekranı 7.5), `add_bonus(stat)`
+  (bedava kalıcı puan, gizli odalar). Değişiklik `stats.changed` ile yayılır.
+- Ömür: ölüm/respawn ilerlemeyi silmez; yeni oyun (`GameState.scene_change_started(GAME_SCENE)`) `reset()` eder.
+- `PlayerStatLink` (`progression/player_stat_link.gd`): `Progression` her `Player`'a çalışma anında çocuk olarak
+  ekler (`node_added` + açılışta zaten ağaçta olan "player" grubu: F6'da autoload ve ana sahne aynı geçişte ağaca
+  girer, `node_added` autoload'ın `_ready`'sinden önce geçer). `player.tscn` değişmedi. Etkiler:
+  Integrity → `health.max_hp` (+10/puan, fark can olarak da verilir; HUD `PlayerLife` üzerinden duyar),
+  Clock → `Player.max_speed` (+%5/puan), Power → `PlayerCombat.attack_started`'ta aktif hitbox'ın hasarı
+  `stats.scale_damage(attack.damage)` (+%8/puan; x'in kodu taban hasarı yazmış olur, vuruş sonra gelir).
+- **Bilinen eksikler:** takedown hasarı Power ile artmıyor. Clock saldırı hızını etkilemiyor: `PlayerCombat`
+  her vuruşta `time_scale`'i 1.0'dan kuruyor ve animatör onu bizden önce okuyor; x `player_combat.gd`'ye
+  `attack_speed` (çarpan) ekleyene kadar bekliyor, sonra `PlayerStatLink` onu yazar.
+- `StatReward` (`progression/stat_reward.gd`): `source` node'unun `signal_name` sinyali gelince bir kez
+  `add_xp(xp)` + `bonus` kez `add_bonus(stat)`, `granted` yayar. Bulmaca kodu ilerlemeyi bilmez.
+  `dead_link.tscn/Interactions/StatReward`: `RouterSequence.link_restored` → Clock +1, 60 XP.
+  `recycle_bin.tscn/Interactions/StatReward`: `SignatureReward.signature_acquired` → Integrity +1.
+- Deneme: `progression/progression_test.tscn` (hub, kukla, HUD, ASCII yok, sol altta stat satırı).
+  Test: `tools/tests/test_progression.gd`; F6 durumunu `tools/tests/fixtures/progression_scene_check.tscn`'yi ayrı
+  Godot sürecinde ana sahne olarak açarak dener.
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.
