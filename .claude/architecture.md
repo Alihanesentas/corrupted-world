@@ -322,14 +322,6 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - Test: `test_storage_interactions.gd` (gerçek oyuncu kutuyu `PropPusher` ile iter), `test_recycle_bin_interactions.gd`.
   Bu iki test `Events` kullanan sınıflara tip vermez (`Node`), derleme sırası yüzünden.
 
-## Tam zamanında kaçış (x, 17 Ara 2026)
-- `PerfectDodge` (Node, `player/perfect_dodge.gd`, `player.tscn`): Dodge state'ine girilince oyuncunun durduğu yere
-  hurtbox biçiminde bir "hayalet" Area3D (`top_level`, mask enemy_hitbox) bırakır, `perfect_window` (0,3 sn) açık
-  kalır. O sürede bir düşman hitbox'ı oraya çıkarsa (kaçmasaydın vurulacaktın) kaçış kusursuzdur: oyuncu mavi parlar,
-  `perfect_dodged(hitbox)` sinyali, `counter_window` (0,9 sn) içinde başlayan sonraki vuruş karşı saldırı
-  (`PlayerCombat.attack_started`'ta hitbox'ın hasarı × `counter_damage` 2, itme × 2, hit stop × 2, tek sefer;
-  `counter_started`). Ağır çekim yok (x kararı). Test: `tools/tests/test_perfect_dodge.gd` (9/9).
-
 ## Kamera ve duvar deliği (4.2)
 - `CameraRig` (`camera/camera_rig.tscn`): `@export target`. `aim_point` (farenin oyuncu ayak
   yüksekliğindeki zemin noktası), sinyal `zoom_changed(distance)`. Sarsıntı (4.7): `add_trauma(0-1)`, trauma² kadar
@@ -395,6 +387,14 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
   Her level sahnesine bir instance konur.
 - `AsciiBar` (Label, `ui/hud/ascii_bar.gd`): `title [####....] 56/100`, `set_value`, `flash`, `low_ratio` altı kırmızı;
   `bar_text()` statik.
+
+## Tam zamanında kaçış (x, 17 Ara 2026)
+- `PerfectDodge` (Node, `player/perfect_dodge.gd`, `player.tscn`): Dodge state'ine girilince oyuncunun durduğu yere
+  hurtbox biçiminde bir "hayalet" Area3D (`top_level`, mask enemy_hitbox) bırakır, `perfect_window` (0,3 sn) açık
+  kalır. O sürede bir düşman hitbox'ı oraya çıkarsa (kaçmasaydın vurulacaktın) kaçış kusursuzdur: oyuncu mavi parlar,
+  `perfect_dodged(hitbox)` sinyali, `counter_window` (0,9 sn) içinde başlayan sonraki vuruş karşı saldırı
+  (`PlayerCombat.attack_started`'ta hitbox'ın hasarı × `counter_damage` 2, itme × 2, hit stop × 2, tek sefer;
+  `counter_started`). Ağır çekim yok (x kararı). Test: `tools/tests/test_perfect_dodge.gd` (9/9).
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.
