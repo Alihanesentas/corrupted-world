@@ -15,7 +15,7 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 3 | Temel component'ler ve altyapı | bitti | 8/8 | `stages/03-componentler.md` |
 | 4 | Oyuncu mekanikleri | aktif | 7/14 | `stages/04-oyuncu.md` |
 | 5 | Düşman NPC'ler | aktif | 8/10 | `stages/05-dusmanlar.md` |
-| 6 | Bizim NPC'ler | aktif | 1/5 | `stages/06-npcler.md` |
+| 6 | Bizim NPC'ler | aktif | 2/5 | `stages/06-npcler.md` |
 | 7 | İlerleme ve görevler | aktif | 3/7 | `stages/07-ilerleme.md` |
 | 8 | Oyun döngüsü ve UI | aktif | 0/4 | `stages/08-oyun-dongusu.md` |
 | 9 | Hikaye, intro ve boss | aktif | 2/4 | `stages/09-hikaye-boss.md` |

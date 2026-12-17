@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Diyalog sistemi</title>
+<meta name="claude:search" content="Dokuz slaytlık Türkçe ders sunumu: bir oyundaki veri tabanlı diyalog sistemi. NPC'nin satırları Resource dosyalarında, oyunun durumuna göre şartı tutan ilk dal seçiliyor, ekranın altında daktilo efektli terminal kutusu açılıyor ve ASCII filtresi açıkken de okunuyor. Akış şeması, veri yapısı, kod parçaları, ayar tablosu, demo adımları ve olası sorular; koyu terminal renklerinde yana kayan slayt destesi. Godot, GDScript, NPC diyaloğu.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA press E, the NPC picks the lines that fit the run, a terminal box types them out
+   PICTURE the in-game dialogue box itself over a glyph-filled scene
+   COLOUR fixed night palette shared with decks 01-20: ground #0A0F14, ink #E6F1FF, gold header, green text, cyan signals, red marks
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; picture large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166;--term:#B8EBBD}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font:600 17px ui-monospace,Menlo,monospace;margin:0 0 8px;color:var(--gold)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.glyphs{font-size:14px;fill:#2a4a33}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.branches{display:grid;gap:10px;max-width:760px}
+.br{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);padding:10px 14px}
+.br i{font:700 18px ui-monospace,Menlo,monospace;color:var(--dim);font-style:normal}
+.br.on{border-color:var(--node);background:#0f1f15}
+.br.on i{color:var(--node)}
+.br small{display:block;color:var(--dim);font-size:14px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Diyalog sistemi</h1>
+<p class="lede">NPC'ye yaklaşıp E'ye basınca altta bir terminal kutusu açılır, satırlar daktilo gibi yazılır. Ne söyleneceği koda değil, <code>.tres</code> veri dosyasına yazılır ve oyunun durumuna göre seçilir: Memory tamir edilince aynı NPC başka şey söyler.</p>
+<div class="facts">
+<div class="fact"><b>4</b><span>Resource tipi: diyalog, dal, şart, satır</span></div>
+<div class="fact"><b>1.</b><span>şartı tutan ilk dal seçilir</span></div>
+<div class="fact"><b>17</b><span>panelin CanvasLayer'ı</span></div>
+<div class="fact"><b>0</b><span>oyuncu kodu, events.gd değişikliği</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 560 400" role="img" aria-label="Oyun ekranı: ASCII glyph'lerle dolu sahnenin altında, yeşil kenarlı koyu kutuda RESIDENT.exe başlığı, 2/3 sayacı, yarıya kadar yazılmış metin ve [E] next ipucu">
+  <rect x="0" y="0" width="560" height="400" fill="#05080b"/>
+  <text class="glyphs" x="14" y="30">.:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:-=+*</text>
+  <text class="glyphs" x="14" y="52">=+*#%@%#*+=-:. :-=+*#%@%#*+=-:. :-=+*#%@%#*+=</text>
+  <text class="glyphs" x="14" y="74">#%@ .:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:</text>
+  <text class="glyphs" x="14" y="96">:-=+*#%@%#*+=-:. :-=+*#%@%#*+=-:. :-=+*#%@%#*+</text>
+  <text class="glyphs" x="14" y="118">@ .:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:-=</text>
+  <text class="glyphs" x="14" y="140">*+=-:. :-=+*#%@%#*+=-:. :-=+*#%@%#*+=-:. :-=+*</text>
+  <text class="glyphs" x="14" y="162">.:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:-=+*#%@ .:-=+*</text>
+  <text class="glyphs" x="14" y="184">=+*#%@%#*+=-:. :-=+*#%@%#*+=-:. :-=+*#%@%#*+=</text>
+  <text x="20" y="24" style="fill:#B8EBBD;font-size:12px" class="lab">INTEGRITY [##########] 100/100</text>
+  <text x="300" y="120" text-anchor="middle" style="fill:#FFD166;font-size:14px" class="lab">ASCII açık (F2)</text>
+  <rect x="40" y="218" width="480" height="150" fill="#050d08" fill-opacity=".92" stroke="#B8EBBD" stroke-width="2"/>
+  <text x="58" y="246" style="fill:#FFD166;font-size:15px">&gt; RESIDENT.exe</text>
+  <text x="502" y="246" text-anchor="end" style="fill:#80b385;font-size:13px">[2/3]</text>
+  <line x1="58" y1="258" x2="502" y2="258" stroke="#B8EBBD" stroke-opacity=".45"/>
+  <text x="58" y="286" style="fill:#B8EBBD;font-size:15px">The memory sector is full of bugs. I keep</text>
+  <text x="58" y="308" style="fill:#B8EBBD;font-size:15px">forgetting what I was<tspan class="pulse">_</tspan></text>
+  <text x="502" y="352" text-anchor="end" style="fill:#FFD166;font-size:13px">[E] next</text>
+</svg>
+<figcaption>Panel 2D katmanda, ASCII ise 3D görüntüye uygulanıyor: kutu glyph'e dönmüyor, F2 açıkken de okunuyor.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem</h2>
+<div class="half">
+<div>
+<p>Oyunda konuşan NPC'ler olacak: bölge sakinleri (6.4), Guide (6.3). Her biri kendi metnini koda gömerse hem tekrar olur hem de metni değiştirmek için programcı gerekir.</p>
+<ul>
+<li><b>Duruma göre metin:</b> sakin, bölgesi tamir edilmeden önce yardım ister, sonra teşekkür eder.</li>
+<li><b>Okunurluk:</b> F2 ile açılan ASCII görünümü 3D her şeyi glyph'e çevirir; kutu bozulmamalı.</li>
+<li><b>E tuşu iki işte:</b> NPC'yi başlatıyor, sonra satırı ilerletiyor. Aynı basış ikisini birden yapmamalı.</li>
+<li><b>Dokunma kuralı:</b> oyuncu kodu, <code>events.gd</code> ve <code>project.godot</code> değişmeden çözülmeli.</li>
+</ul>
+</div>
+<div>
+<p>Çözüm üç parça:</p>
+<ul>
+<li><b>Veri</b> (<code>Dialogue</code>, <code>DialogueBranch</code>, <code>DialogueCondition</code>, <code>DialogueLine</code>): ne söylenecek, ne zaman.</li>
+<li><b><code>DialogueTalker</code></b>: NPC'nin "Talk" etkileşimine bağlanır, satırları seçer, başlatır ve bitirir, sinyalleri yayar.</li>
+<li><b><code>DialoguePanel</code></b>: sadece gösterir. NPC'yi ve oyun durumunu bilmez.</li>
+</ul>
+<p class="dim">Yeni konuşan NPC = bir <code>.tres</code> + <code>Interactable</code> + <code>DialogueTalker</code>. Kod yazılmaz.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Nasıl çalışıyor</h2>
+<svg class="flow" viewBox="0 0 900 330" role="img" aria-label="Akış: E basılınca Interactable interacted yayar, DialogueTalker pick_lines ile dalı seçer, dialogue_started yayar ve paneli açar; panel E ile ilerler; kapanınca dialogue_finished">
+  <rect x="10" y="30" width="160" height="56" fill="#111922" stroke="#FFD166"/>
+  <text x="90" y="54" text-anchor="middle">[E] Talk</text>
+  <text x="90" y="72" text-anchor="middle" class="sub">Interactable (6.5)</text>
+  <line x1="170" y1="58" x2="230" y2="58" stroke="#2EC5FF" stroke-width="2"/>
+  <text x="200" y="48" text-anchor="middle" class="sub lab">interacted</text>
+  <rect x="230" y="30" width="190" height="56" fill="#111922" stroke="#33FF66"/>
+  <text x="325" y="54" text-anchor="middle">DialogueTalker.start</text>
+  <text x="325" y="72" text-anchor="middle" class="sub">prompt kapanır</text>
+  <line x1="325" y1="86" x2="325" y2="130" stroke="#9FB3C8" stroke-width="2"/>
+  <rect x="230" y="130" width="190" height="56" fill="#111922" stroke="#33FF66"/>
+  <text x="325" y="154" text-anchor="middle">pick_lines()</text>
+  <text x="325" y="172" text-anchor="middle" class="sub">ilk tutan dal</text>
+  <line x1="230" y1="158" x2="170" y2="158" stroke="#9FB3C8" stroke-dasharray="4 5"/>
+  <rect x="10" y="130" width="160" height="56" fill="#111922" stroke="#22303d"/>
+  <text x="90" y="154" text-anchor="middle">RegionState</text>
+  <text x="90" y="172" text-anchor="middle" class="sub">Progression.level</text>
+  <line x1="420" y1="58" x2="480" y2="58" stroke="#2EC5FF" stroke-width="2"/>
+  <rect x="480" y="30" width="200" height="56" fill="#111922" stroke="#2EC5FF"/>
+  <text x="580" y="54" text-anchor="middle">Events.dialogue_started</text>
+  <text x="580" y="72" text-anchor="middle" class="sub">Music sakinleşir</text>
+  <line x1="420" y1="158" x2="480" y2="158" stroke="#9FB3C8" stroke-width="2"/>
+  <rect x="480" y="130" width="200" height="56" fill="#111922" stroke="#FFD166"/>
+  <text x="580" y="154" text-anchor="middle">DialoguePanel.open</text>
+  <text x="580" y="172" text-anchor="middle" class="sub">daktilo 40 harf/sn</text>
+  <path d="M680 150 C740 130 740 186 680 168" fill="none" stroke="#FFD166" stroke-width="2"/>
+  <text x="748" y="148" class="sub lab">E: tamamla /</text>
+  <text x="748" y="164" class="sub lab">sonraki satır</text>
+  <line x1="580" y1="186" x2="580" y2="240" stroke="#9FB3C8" stroke-width="2"/>
+  <rect x="480" y="240" width="200" height="56" fill="#111922" stroke="#FF2E63"/>
+  <text x="580" y="264" text-anchor="middle">closed</text>
+  <text x="580" y="282" text-anchor="middle" class="sub">son satır, 6 m, ölüm</text>
+  <line x1="680" y1="268" x2="720" y2="268" stroke="#2EC5FF" stroke-width="2"/>
+  <rect x="720" y="240" width="170" height="56" fill="#111922" stroke="#2EC5FF"/>
+  <text x="805" y="264" text-anchor="middle">dialogue_finished</text>
+  <text x="805" y="282" text-anchor="middle" class="sub">prompt geri gelir</text>
+</svg>
+<div class="steps" style="margin-top:12px">
+<div class="step"><i>1</i><div>Oyuncu NPC'nin menzilinde E'ye basar; 6.5'teki <code>Interactable</code> <code>interacted</code> yayar, <code>DialogueTalker.start()</code> çalışır.</div></div>
+<div class="step"><i>2</i><div><code>Dialogue.pick_lines()</code> dalları sırayla dener, şartı tutan ilkinin satırlarını alır. Durumu sadece <code>DialogueCondition</code> okur.</div></div>
+<div class="step"><i>3</i><div>Talker <code>[E] Talk</code>'u kapatır, <code>Events.dialogue_started</code> yayar, paneli açar. Panel E'yi <code>_input</code>'ta alıp yer: aynı basış NPC'yi yeniden başlatmaz.</div></div>
+<div class="step"><i>4</i><div>Son satırda E, 6 m'den uzaklaşma ya da ölüm paneli kapatır; talker <code>dialogue_finished</code> yayar ve <code>[E] Talk</code>'u geri açar.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Veri: dal seçimi</h2>
+<div class="half">
+<div>
+<p><code>test_resident.tres</code> üç dallı. Sıra önceliktir; son dalın şartı yoktur, her zaman bir şey söylenir.</p>
+<div class="branches">
+<div class="br"><i>1</i><div><code>all_regions = true</code><small>"Memory, Network, Storage... all three answer my pings again."</small></div></div>
+<div class="br on"><i>2</i><div><code>repaired = [&amp;"memory"]</code><small>"You fixed the memory sector!" + KERNEL.exe satırı</small></div></div>
+<div class="br"><i>3</i><div>şart yok (yedek)<small>"Oh, a repair process. Good..."</small></div></div>
+</div>
+<p class="dim" style="margin-top:10px">Örnek durum: sadece Memory tamir edildi. 1. dal tutmaz, 2. dal tutar ve seçilir; 3. dala bakılmaz.</p>
+</div>
+<div>
+<pre><span class="c"># npcs/dialogue/dialogue.gd</span>
+func pick_branch() -&gt; DialogueBranch:
+	for branch in branches:
+		if branch != null and branch.is_usable():
+			return branch
+	return null
+
+<span class="c"># dialogue_condition.gd: every filled field must hold</span>
+func is_met() -&gt; bool:
+	for region in repaired:
+		if not RegionState.is_repaired(region):
+			return false
+	for region in not_repaired:
+		if RegionState.is_repaired(region):
+			return false
+	if all_regions and not RegionState.all_repaired():
+		return false
+	return Progression.level &gt;= min_level</pre>
+<p class="dim">Satırın kendi <code>speaker</code>'ı boşsa diyaloğunki kullanılır; böylece bir konuşmaya ikinci bir ses (KERNEL.exe) katılabilir.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<div>
+<h3>E basışı iki iş yapmasın</h3>
+<pre><span class="c"># dialogue_panel.gd</span>
+func _input(event: InputEvent) -&gt; void:
+	if event.is_action_pressed(&amp;"interact"):
+		get_viewport().set_input_as_handled()
+		advance()
+
+func advance() -&gt; void:
+	if is_typing():
+		_finish_typing()
+	elif _index + 1 &lt; _lines.size():
+		_show_line(_index + 1)
+	else:
+		close()</pre>
+<p class="dim"><code>_input</code>, <code>Interactable</code>'ın <code>_unhandled_input</code>'undan önce gelir. Panel tuşu yiyince NPC onu hiç görmez.</p>
+</div>
+<div>
+<h3>Sinyaller her konuşmada bir kez</h3>
+<pre><span class="c"># dialogue_talker.gd</span>
+_active = self
+interactable.enabled = false
+_timer.start()  <span class="c"># 0.25 s distance check</span>
+Events.dialogue_started.emit(dialogue.npc_id)
+_panel.open(dialogue, lines)
+
+func _on_panel_closed() -&gt; void:
+	_active = null
+	_timer.stop()
+	interactable.enabled = true
+	Events.dialogue_finished.emit(dialogue.npc_id)</pre>
+<p class="dim">Kapanışın dört yolu (son satır, uzaklaşma, ölüm, NPC silinmesi) aynı yere düşer. Uzaklık her karede değil Timer ile ölçülür.</p>
+</div>
+</div>
+<p class="dim">Dosyalar: <code>npcs/dialogue/dialogue.gd</code>, <code>dialogue_branch.gd</code>, <code>dialogue_condition.gd</code>, <code>dialogue_line.gd</code>, <code>dialogue_talker.gd</code>, <code>dialogue_panel.gd</code> + <code>.tscn</code>.</p>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Nerede</th><th>Değer</th><th>Varsayılan</th><th>Etkisi</th></tr></thead>
+<tbody>
+<tr><td>DialoguePanel</td><td><code>chars_per_second</code></td><td>40</td><td>Daktilo hızı; 0 = satır bir anda.</td></tr>
+<tr><td>DialoguePanel</td><td><code>next_text</code> / <code>close_text</code></td><td>next / close</td><td>Sağ alttaki ipucu; tuş Input Map'ten.</td></tr>
+<tr><td>DialogueTalker</td><td><code>dialogue</code></td><td>-</td><td>Bu NPC'nin <code>.tres</code>'i.</td></tr>
+<tr><td>DialogueTalker</td><td><code>leave_radius</code></td><td>6 m</td><td>Oyuncu yatayda bundan uzaklaşınca konuşma biter.</td></tr>
+<tr><td>DialogueTalker</td><td><code>check_interval</code></td><td>0,25 sn</td><td>Uzaklık kontrolünün sıklığı.</td></tr>
+<tr><td>DialogueTalker</td><td><code>panel_scene</code></td><td>dialogue_panel.tscn</td><td>Başka görünümde bir panel takılabilir.</td></tr>
+<tr><td>Dialogue</td><td><code>npc_id</code>, <code>speaker</code></td><td>-</td><td>Sinyallerdeki kimlik; başlıktaki <code>NAME.exe</code>.</td></tr>
+<tr><td>DialogueCondition</td><td><code>repaired</code>, <code>not_repaired</code>, <code>all_regions</code>, <code>min_level</code></td><td>boş, boş, false, 1</td><td>Dalın ne zaman seçileceği. Boş şart = her zaman.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>F2: ASCII açıkken</h2>
+<div class="half">
+<div>
+<p>Oyundaki ASCII filtresi (<code>AsciiPost</code>) bir CanvasLayer değil, kameranın önündeki tam ekran bir 3D kare. Sadece 3D görüntüyü glyph'e çevirir. Godot bütün 2D katmanları 3D görüntüden sonra çizer, bu yüzden panel hiçbir zaman glyph'e dönmez.</p>
+<ul>
+<li>Panel ASCII'nin açık olup olmadığına hiç bakmaz; F2'de taşınmaz, yeniden kurulmaz.</li>
+<li>Panel sadece <code>interact</code>'i yer. <code>toggle_ascii</code> (F2) yine <code>AsciiPost</code>'a gider; konuşma ortasında F2 çalışır.</li>
+<li>Arka plan %92 opak, metinde siyah outline: arkadaki glyph'ler metne karışmaz.</li>
+<li>Font ve renkler <code>terminal_theme.tres</code>'ten (JetBrains Mono, yeşil): HUD'daki INTEGRITY ile aynı dil.</li>
+</ul>
+</div>
+<div>
+<p>Katman 17: prompt (16) üstü, envanter (20) ve pause (30) altı. Pause ekranı kutunun üstünde görünür, daktilo oyunla birlikte durur.</p>
+<p class="dim">Label3D kullanılsaydı ASCII'de görünmezdi (AsciiTwins sadece mesh'lere maske verir). 2D yazı bu sorunu baştan ortadan kaldırıyor.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<div class="steps">
+<div class="step"><i>1</i><div><code>npcs/dialogue/dialogue_test.tscn</code>'yi aç, F6. Önde mavi kapsül (Resident), solda sarı tabela (Readme).</div></div>
+<div class="step"><i>2</i><div>Resident'a yürü, <code>[E] Talk</code> çıkar. E: kutu açılır, metin yazılır; yazılırken E metni tamamlar, sonra sonraki satır. Sol üstte <code>dialogue_started(test_resident)</code>.</div></div>
+<div class="step"><i>3</i><div>Konuşurken yürüyerek uzaklaş: oyuncu kilitli değil, 6 m'de kutu kapanır, <code>dialogue_finished</code>.</div></div>
+<div class="step"><i>4</i><div>7'ye bas (Memory tamir edildi), tekrar konuş: metin değişir, 2. satırda <code>KERNEL.exe</code>. 8 ve 9: üçüncü dal.</div></div>
+<div class="step"><i>5</i><div>F2 ile ASCII'yi aç, konuşurken birkaç kez F2'ye bas: dünya değişir, kutu yerinde ve okunur kalır.</div></div>
+<div class="step"><i>6</i><div>Inspector'da <code>test_resident.tres</code>'de bir satırı değiştir, tekrar oynat: metin kod değişmeden güncellenir.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Sorulabilecek sorular</h2>
+<div class="qa">
+<div><b>Neden metinler kodda değil?</b>Metin veri, davranış kod. <code>.tres</code>'te durunca yeni NPC ya da yeni dal için kod yazılmaz, Inspector'dan düzenlenir. Kod sadece "ilk tutan dalı seç ve göster" kuralını bilir.</div>
+<div><b>Neden "şartı tutan ilk dal"?</b>En basit, okunur kural: sıra önceliktir. Daha özel durum (üç bölge) üste, genel durum alta, şartsız yedek en sona. Puanlama gibi karmaşık bir seçim bu oyun için gereksiz.</div>
+<div><b>Konuşurken oyuncu neden durmuyor?</b>Hareketi kilitlemek başkasının oyuncu kodunu değiştirmeyi gerektiriyordu. Guide NPC'si gibi oyuncu serbest; uzaklaşırsa konuşma kendiliğinden kapanır, bu da "konuşmayı atla" işini görür.</div>
+<div><b>Aynı E basışı neden iki kez işlenmiyor?</b>Godot girdiyi önce <code>_input</code>'a, sonra <code>_unhandled_input</code>'a verir. Panel <code>_input</code>'ta tuşu alıp işlenmiş sayar; NPC'nin Interactable'ı onu görmez. Konuşma sırasında Interactable zaten kapalı.</div>
+<div><b>Diğer sistemler konuşmayı nasıl duyuyor?</b><code>Events.dialogue_started</code> / <code>dialogue_finished</code> ile, her konuşmada birer kez. Müzik bunları zaten dinliyordu; <code>events.gd</code> hiç değişmedi.</div>
+</div>
+</section>
+
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 9</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>

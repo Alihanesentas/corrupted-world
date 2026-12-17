@@ -113,10 +113,11 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 |---|---|
 | 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
 | 6 | Guide paneli (`GuidePanel`, 6.3) |
-| 10 | ASCII filtresi (`AsciiPost`, 2.x) |
+| 10 | ASCII filtresi (eski `AsciiOverlay`, sadece `ascii_test.tscn`). Oyundaki `AsciiPost` CanvasLayer değil, tam ekran 3D kare: bütün 2D katmanlar onun üstünde kalır |
 | 14 | Virus boss barı (`VirusBar`, 9.3) |
 | 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
+| 17 | diyalog paneli (`DialoguePanel`, 6.1) |
 | 20 | envanter (4.11) |
 | 30 | pause / zafer ekranları (8.1) |
 | 100 | F1 debug (`DebugAI`, 3.8) |
@@ -543,6 +544,30 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   hedef ekrandaysa üstünde `v`, değilse (ya da kameranın arkasındaysa) kenarda hedefe dönen `>`. Ok her karede kamerayı
   izler, sadece hedef varken çalışır.
 - Testler: `test_objectives.gd`, `test_objective_indicator.gd`, `test_guide.gd`, `test_game_goal.gd`.
+
+## Diyalog (6.1, y, 17 Ara 2026, `y/dialogue`)
+- Veri (`npcs/dialogue/`, Resource): `Dialogue` (`npc_id`, `speaker`, `branches`) → `DialogueBranch` (`condition`,
+  `lines`) → `DialogueLine` (`speaker` boşsa diyaloğunki, `text`). `Dialogue.pick_lines()` şartı tutan **ilk** dalı
+  seçer (sıra = öncelik, son dal şartsız yedek); konuşma başında bir kez, ortada değişmez.
+- `DialogueCondition`: `repaired`, `not_repaired` (bölge id'leri), `all_regions`, `min_level`; `is_met()` sadece
+  `RegionState` ve `Progression.level`'ı okur. Panel ve talker oyun durumunu bilmez.
+- `DialogueTalker` (Node): NPC'nin altında `Interactable`'ın (`action_text` "Talk") yanına konur; `interactable` boşsa
+  kardeş "Interactable". `interacted` → `start(actor)`: satırları seçer, paneli ilk konuşmada kendi çocuğu olarak kurar
+  (`panel_scene`), Interactable'ı kapatır (prompt gizlenir), `Events.dialogue_started(npc_id)`, paneli açar. Kapanış:
+  son satır, oyuncu yatayda `leave_radius` (6 m) dışı (0,25 sn'lik Timer), `Events.player_died`, NPC silinmesi
+  (`_exit_tree`); hepsinde `Events.dialogue_finished` bir kez, Interactable geri açılır. Aynı anda tek konuşma (static
+  `_active`). **Hareket kilitlenmez** (Guide gibi). Sinyaller `talk_started`, `talk_finished`.
+- `DialoguePanel` (`dialogue_panel.tscn`, CanvasLayer 17): altta ortada kutu, `terminal_theme.tres`; başlık amber
+  `> NAME.exe`, sayaç `[2/3]`, gövde yeşil 18 pt outline'lı, arka plan 0,92 opak; ipucu `[E] next` / `[E] close`.
+  Daktilo `chars_per_second` (40); `_process` sadece yazarken. `interact`'i `_input`'ta alır ve işlenmiş sayar (aynı basış
+  NPC'yi yeniden başlatmaz): yazıyorsa tamamlar, değilse sonraki satır, son satırda kapatır. API `open(dialogue, lines)`,
+  `close()`, `advance()`, `is_open()`, `is_typing()`, `shown_text()`; sinyaller `closed`, `line_shown(index, count)`.
+- **ASCII (F2):** panel 2D, `AsciiPost` 3D kare, glyph'e dönmez; ASCII durumuna bakmaz, `toggle_ascii`'yi yemez.
+- Yeni konuşan NPC = `.tres` (`Dialogue`) + NPC'de `Interactable` + `DialogueTalker`. `events.gd` değişmedi; Music
+  konuşmayı zaten dinliyor (puzzle katmanı).
+- Deneme: `npcs/dialogue/dialogue_test.tscn` (hub, Resident üç dallı `test_resident.tres`, Readme tabelası
+  `test_sign.tres`, HUD, ASCII; 7/8/9 Memory/Network/Storage'ı tamir edilmiş sayar, F4 ölüm). Test
+  `tools/tests/test_dialogue.gd`.
 
 ## HUD ve arayüz (8.2)
 - Ortak tema: `ui/theme/terminal_theme.tres` (JetBrains Mono, ligatür kapalı, yeşil terminal renkleri). Envanter, HUD ve
