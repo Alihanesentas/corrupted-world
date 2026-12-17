@@ -13,7 +13,8 @@ player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil,
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
 progression/     stat_block.gd, skill_data.gd, player_stats.tres, player_stat_link.gd, stat_reward.gd,
-                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd)
+                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd),
+                 screen/ (Tab ekranı 7.5: progression_screen, stat_row, skill_list, point_draft)
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
@@ -118,6 +119,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
 | 17 | diyalog paneli (`DialoguePanel`, 6.1) |
+| 19 | Tab ekranı (`ProgressionScreen`, 7.5; `Progression` autoload'unun çocuğu) |
 | 20 | envanter (4.11) |
 | 30 | pause / zafer ekranları (8.1) |
 | 100 | F1 debug (`DebugAI`, 3.8) |
@@ -482,7 +484,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
-`zoom_in`, `zoom_out`, `pause`, `open_progression`, `debug_hitboxes` (F3: aktif hitbox'ları
+`zoom_in`, `zoom_out`, `pause`, `open_progression` (Tab: `ProgressionScreen`, 7.5), `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 `toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
@@ -644,6 +646,31 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   Storage'ı tamir edilmiş sayar, stat harcamaz; tamir +100 XP de verir). Test: `tools/tests/test_skills.gd`.
 - **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt), HUD'da cooldown göstergesi yok (7.5 Tab ekranı listeler),
   HUD'un "> new skill" mesajı id gösteriyor (`SkillData.display_name` hazır).
+
+## Tab ekranı (7.5, y, 17 Ara 2026, `y/progression-screen`)
+- `ProgressionScreen` (`progression/screen/progression_screen.tscn`, CanvasLayer 19, `process_mode` Always): `Progression`
+  autoload'u `_ready`'de bir kez çocuk olarak kurar (`screen_scene`); level sahnelerine eklenmez, sahne değişince kalır.
+  Level, XP barı (`AsciiBar.bar_text`), `POINTS`, üç stat satırı (`StatRow`) ve skill listesi (`SkillList`). Kutu stili diyalog
+  paneliyle aynı değerler (sahnede kendi kopyası), tema `terminal_theme.tres`, yazılar 3 px outline'lı.
+- Aç/kapa: `open_progression` (Tab) `_input`'ta (Tab aynı zamanda `ui_focus_next`, GUI önce almasın; butonların
+  `focus_mode` None). Açılınca `get_tree().paused = true` (envanter gibi), açıkken `pause` (Esc) ekranı kapatır ve tuşu yer,
+  `GameState` PAUSED'a geçmez. `can_open()`: `GameState.current == PLAYING`, ağaç durmuyor (pause menüsü, envanter, harita),
+  oyuncu var ve ölü değil. Faz PLAYING'den çıkarsa kendiliğinden gizlenir. API `open() -> bool`, `close()`, `is_open()`;
+  sinyaller `opened`, `closed`, `applied(count)`.
+- Puan: W/S (ya da oklar) satır seçer, D/→ ya da `[+]` taslağa puan koyar, A/← ya da `[-]` geri alır, Enter ya da `[Apply]`
+  `Progression.spend_point()` ile harcar (sonra kalıcı). Taslak `PointDraft` (`point_draft.gd`, RefCounted: `add(stat, unspent)`,
+  `remove`, `count`, `total`, `clear`, `apply(progression)`); `Progression`'a geri alma fonksiyonu eklenmedi. Satır önizlemesi
+  `stats.duplicate()` üstünde, sayılar `StatBlock` formüllerinden. Puan yoksa `[+]` sönük, klavyede `no points left`.
+  Apply'sız kapanış taslağı siler; sonraki açılışta kırmızı `unsaved: n point(s) were not applied...`.
+- `SkillList`: `Progression.skills` sırasıyla `[tuş] isim  cooldown Ns  ready` ya da `LOCKED: repair BÖLGE` (bölgesiz
+  skill için `LOCKED: level N`); kilit `Progression.is_skill_unlocked()`. Sadece toplam cooldown (kalan süre yok).
+  Tuş adları `ControlsList.action_keys()`. Headless testlerde `controls_list` uyarısı görünmüyor; editörde çalıştırınca
+  `controls_list.gd:47` uyarısı çıkabilir.
+- Yenileme sadece sinyalle ve açıkken: `stats.changed`, `Events.xp_changed`, `level_up`, `skill_unlocked`, açılış.
+- **ASCII (F2):** 2D katman, `AsciiPost` 3D kare olduğu için hep üstünde; `toggle_ascii`'yi yemez. Ağaç durduğu için F2
+  ekran açıkken çalışmaz.
+- Deneme `progression/screen/progression_screen_test.tscn` (hub, HUD, ASCII; K +50 XP, 7/8/9 bölge tamiri, F4 ölüm, sol
+  altta oyuncunun gerçek değerleri). Test `tools/tests/test_progression_screen.gd`.
 
 ## Pickup'lar (7.6, y, 17 Ara 2026, `y/pickups`)
 - `PickupItem` (`world/interactables/pickup_item.gd`, Area3D, layer 8 interactable, mask 2 player): dokununca alınır,
