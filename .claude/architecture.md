@@ -374,6 +374,12 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 7.2 (sadece `progression/progression_test.tscn` dinler): `debug_add_xp` (K: +50 XP), `debug_spend_integrity` (7),
 `debug_spend_power` (8), `debug_spend_clock` (9). 1/2/3 skill tuşları olduğu için 7/8/9.
 
+## Vuruş yayı (x, 17 Ara 2026)
+- `AttackData.hit_arc` (derece, toplam): vuruş sadece saldıranın baktığı yönün etrafındaki bu açıda iner (180 = ön yarı,
+  360 = her yön, spin'ler). `PlayerCombat.start_attack` aktif `Hitbox`'a `arc_degrees` + `arc_origin` (oyuncu) yazar;
+  `Hurtbox` `hitbox.reaches(global_position)` false ise hasarı almaz. `arc_origin` boş (düşmanlar, patlama) = sınırsız.
+  Kablo: `CableDriver.hit_segments` 7 (yakın öndeki hedefi de vurur).
+
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
   `owned`, `slot(i)`, `equip(weapon, slot)` (0 = sol tık, 1 = sağ tık; diğer slottaysa takas), `add_weapon(weapon)`
