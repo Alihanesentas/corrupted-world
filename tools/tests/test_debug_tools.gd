@@ -41,6 +41,8 @@ var labels: Control
 var bug: Node3D
 var worm: Node3D
 var swarm: Node3D
+## Enemies in the test scene when it starts (every one has a Perception).
+var enemy_count: int = 0
 
 
 func _init() -> void:
@@ -59,6 +61,8 @@ func _run() -> void:
 	worm = scene.get_node("Enemies/Swarm/Worm1")
 	swarm = scene.get_node("Enemies/Swarm")
 	await _frames(10)
+	# The world holds enemies of its own too (the Virus boss in the Core, 9.3).
+	enemy_count = get_nodes_in_group(&"enemy").size()
 
 	await _test_off_at_start()
 	await _test_key_cycle()
@@ -88,12 +92,12 @@ func _test_key_cycle() -> void:
 	await _press()
 	_check("1st press: LABELS", debug.level == LABELS)
 	_check("overlay shown, FPS timer running", _overlay().visible and not _fps_timer().is_stopped())
-	_check("one label per enemy (4)", labels.get_child_count() == 4)
+	_check("one label per enemy (%d)" % enemy_count, labels.get_child_count() == enemy_count)
 	_check("still no perception drawer", _all(scene, "PerceptionDebug").is_empty())
 	await _press()
 	_check("2nd press: FULL", debug.level == FULL)
 	var drawers := _all(scene, "PerceptionDebug")
-	_check("4 perception drawers, all shown", drawers.size() == 4 and drawers.all(func(n: Node) -> bool: return n.is_visible_in_tree()))
+	_check("%d perception drawers, all shown" % enemy_count, drawers.size() == enemy_count and drawers.all(func(n: Node) -> bool: return n.is_visible_in_tree()))
 	_check("alarm and swarm forced", bug.alarm.debug_forced and swarm.debug_forced)
 	await _press()
 	_check("3rd press: OFF", debug.level == OFF)
@@ -133,10 +137,10 @@ func _test_enemy_removed() -> void:
 	_check("killed Worm label shows Dead", _label_of(worm) != null and _label_of(worm).text.begins_with("Dead"))
 	await _seconds(2.0)
 	_check("Worm gone after its death fade", not is_instance_valid(worm))
-	_check("its label went with it (3 left)", labels.get_child_count() == 3)
+	_check("its label went with it (%d left)" % (enemy_count - 1), labels.get_child_count() == enemy_count - 1)
 	bug.queue_free()
 	await _frames(3)
-	_check("freed Bug label went with it (2 left)", labels.get_child_count() == 2)
+	_check("freed Bug label went with it (%d left)" % (enemy_count - 2), labels.get_child_count() == enemy_count - 2)
 	scene.queue_free()
 	await _frames(3)
 	_check("scene gone: no labels left", labels.get_child_count() == 0)
