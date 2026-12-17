@@ -78,8 +78,8 @@ func _run() -> void:
 	_check("after a reset: Memory again", _last_id() == &"memory")
 	_check("a GuideWaypoint wins over the terminal", _last_target() == waypoint)
 
-	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
+	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures > 0 else 0)
 
 
