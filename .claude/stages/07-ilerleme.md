@@ -50,6 +50,14 @@
   > Deneme `progression/skills_test.tscn` (7/8/9 bölge açar, 1/2/3 skill, F4), test `test_skills.gd`.
   > Ayrıntı: architecture.md "Skill'ler (7.3)". **x'e bağlı:** skill animasyonları, HUD cooldown göstergesi,
   > "new skill" mesajında `display_name`.
+  > **Karar (x, 17 Ara 2026):** skill sayısı 5'e çıkar (tuş 1-5); y'nin 1-3'ü aynen kalır, y'nin dosyalarına sadece
+  > ekleme yapılır. Skill 4 **Firewall**: 2,5 sn bariyer, hasar alınmaz, değen düşman itilir. Skill 5 **Kill -9**:
+  > fare yönünde öndeki en yakın tek düşmana ağır vuruş (40, Power ile), canı %30 ve altındaysa anında ölür, boss
+  > infaz edilmez. Açılma level ile: Firewall level 3, Kill -9 level 5. Kaynak sadece cooldown: 12 / 25 sn (enerji barı
+  > yok). Hedefleme fare yönü; hedef yoksa basış reddedilir, cooldown başlamaz. HUD'da altta 5 slotlu ASCII şerit
+  > (kilitli `[4 ----]`, bekleyen süresiyle), "new skill" mesajı ad + tuş yazar.
+  > 17 Ara 2026 (x): **4-5 ve HUD şeridi bitti** (`x/skills-4-5`). Ayrıntı: architecture.md "Skill 4-5 ve HUD skill şeridi".
+  > Açık: skill animasyonları (hepsi sadece efekt).
 - [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
 - [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y
 - [ ] **7.6** Pickup'lar: data (XP), heal. **S** · R: Fizik · Sahip: y

@@ -3,7 +3,8 @@ extends CanvasLayer
 ## In-game HUD (8.2) in the terminal look. Never polls: every part changes only
 ## when an Events signal arrives. HP bar (flashes on a hit), XP bar (hidden
 ## until progression sends xp_changed), short messages (checkpoint, level up,
-## repaired region, new skill) and the death screen until the respawn.
+## repaired region, new skill) and the death screen until the respawn. The skill strip at
+## the bottom is its own scene (SkillBar), signal-driven the same way.
 
 ## Seconds a message stays before it fades.
 @export var toast_seconds: float = 2.0
@@ -90,7 +91,12 @@ func _on_region_repaired(region_id: StringName) -> void:
 
 
 func _on_skill_unlocked(skill_id: StringName) -> void:
-	show_message("> new skill: %s" % skill_id)
+	var skill_name := String(skill_id)
+	for i in Progression.skills.size():
+		var skill: SkillData = Progression.skills[i]
+		if skill.id == skill_id:
+			skill_name = "%s [%d]" % [skill.display_name, i + 1]
+	show_message("> new skill: %s" % skill_name)
 
 
 func _on_takedown_started(takedown_name: String) -> void:

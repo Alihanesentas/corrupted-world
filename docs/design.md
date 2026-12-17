@@ -75,6 +75,11 @@ Defeated enemies scatter into symbols.
   - Memory: *Cache Dash*, a dash strike through enemies
   - Network: *Ping*, a pulse that reveals and staggers nearby enemies
   - Storage: *Defrag Sweep*, a spinning cable area attack
+- **Level skills:** two more open with levels:
+  - Level 3: *Firewall*, a short barrier: no damage gets in, enemies that touch it are pushed out
+  - Level 5: *Kill -9*, a heavy strike on the nearest enemy in front; a weakened one is terminated at once
+    (not the Virus)
+- Skills use keys 1-5 and cooldowns only (no energy bar). The HUD shows the five slots and their cooldowns.
 - **Combos:** extra combo routes unlock with levels.
 
 ## Enemies
