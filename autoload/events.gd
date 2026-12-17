@@ -24,6 +24,11 @@ signal xp_changed(current: int, to_next: int, level: int)
 signal level_up(new_level: int)
 ## Emitter: progression. Listeners: player skill slots, HUD.
 signal skill_unlocked(skill_id: StringName)
+## A skill fired and its cooldown started (game seconds). Emitter: PlayerSkills.
+## Listeners: HUD skill bar.
+signal skill_cooldown_started(skill_id: StringName, seconds: float)
+## A skill's cooldown ended. Emitter: PlayerSkills. Listeners: HUD skill bar.
+signal skill_ready(skill_id: StringName)
 ## region_id is &"memory", &"network" or &"storage".
 ## Emitter: repair terminal. Listeners: GameState flags, region visuals (calm the
 ## corruption), Core door, music.

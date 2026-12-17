@@ -11,9 +11,10 @@ extends Node
 ## PlayerStatLink child that applies the stats to it (HP, speed, hit damage).
 ## Progress lives for one run: dying keeps it, a new game (GameState loads
 ## GAME_SCENE) clears it, like RegionState.
-## Skills (7.3): `skills` is the slot order (skill_1/2/3). A skill unlocks when its region
-## is repaired (RegionState); Events.skill_unlocked follows skill_message_delay later. Each
-## player also gets a PlayerSkills child that fires them.
+## Skills (7.3): `skills` is the slot order (skill_1..5). Skills 1-3 unlock when their region
+## is repaired (RegionState), skills 4-5 when the player reaches their level;
+## Events.skill_unlocked follows skill_message_delay later. Each player also gets a
+## PlayerSkills child that fires them.
 
 ## XP for repairing a region (each region pays once per run).
 @export var region_xp: int = 100
@@ -25,11 +26,13 @@ extends Node
 @export var xp_step: int = 25
 ## Starting stats of the player. Copied at start, the file on disk never changes.
 @export var base_stats: StatBlock = preload("res://progression/player_stats.tres")
-## Skills in slot order: skill_1, skill_2, skill_3.
+## Skills in slot order: skill_1 .. skill_5.
 @export var skills: Array[SkillData] = [
 	preload("res://progression/skills/cache_dash.tres"),
 	preload("res://progression/skills/ping.tres"),
 	preload("res://progression/skills/defrag_sweep.tres"),
+	preload("res://progression/skills/firewall.tres"),
+	preload("res://progression/skills/kill_nine.tres"),
 ]
 ## Real seconds between a repair and its "new skill" message, after the "repaired" and
 ## "level up" lines (the HUD has one message line).
@@ -81,6 +84,7 @@ func add_xp(amount: int) -> void:
 		level += 1
 		unspent_points += 1
 		Events.level_up.emit(level)
+		_announce_level_skills(level)
 	Events.xp_changed.emit(xp, xp_to_next(), level)
 
 
@@ -151,6 +155,24 @@ func _on_region_repaired(region_id: StringName) -> void:
 
 
 ## Announces the skills this region unlocks, after skill_message_delay.
+## Skills with no region that open at `new_level` (Firewall at 3, Kill -9 at 5): their
+## skill_unlocked comes skill_message_delay after the "level up" line, like a region's.
+func _announce_level_skills(new_level: int) -> void:
+	var opened: Array[StringName] = []
+	for skill in skills:
+		if skill.unlock_region == &"" and skill.required_level == new_level:
+			opened.append(skill.id)
+	if opened.is_empty():
+		return
+	var run := _run
+	if skill_message_delay > 0.0:
+		await get_tree().create_timer(skill_message_delay, false, false, true).timeout
+	if run != _run:
+		return
+	for id in opened:
+		Events.skill_unlocked.emit(id)
+
+
 func _on_region_flag_set(region_id: StringName) -> void:
 	var run := _run
 	if skill_message_delay > 0.0:
