@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/game.tscn" id="p_game"]
+[ext_resource type="PackedScene" path="res://world/navigation/world_navigation.tscn" id="p_nav"]
+[ext_resource type="Script" path="res://game/debug/debug_spawner.gd" id="s_spawner"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
+[ext_resource type="PackedScene" path="res://npcs/helper/helper.tscn" id="p_helper"]
+
+[node name="Playtest" type="Node3D"]
+
+[node name="Game" parent="." instance=ExtResource("p_game")]
+
+[node name="WorldNavigation" parent="." instance=ExtResource("p_nav")]
+
+[node name="DebugSpawner" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("s_spawner")
+player = NodePath("../Game/Player")
+bug_scene = ExtResource("p_bug")
+worm_scene = ExtResource("p_worm")
+helper_scene = ExtResource("p_helper")
+
+[node name="Spawned" type="Node3D" parent="DebugSpawner"]
+
+[node name="Keys" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Label" type="Label" parent="Keys"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 12.0
+offset_right = -12.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.6, 1, 0.6, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "PLAYTEST
+F1  AI debug view
+F2  ASCII on/off
+F3  hitboxes
+F4  kill player
+F5  spawn Bug
+F6  spawn Worm swarm
+F7  spawn Helper (follow)
+F8  trapped Helper + 2 Bugs
+F9  drop guide point here
+F10 clear spawned"
