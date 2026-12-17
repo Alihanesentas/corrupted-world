@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/lighting/world_lighting.gd" id="1_lighting"]
+[ext_resource type="Environment" path="res://world/lighting/game_environment.tres" id="2_env"]
+[ext_resource type="Script" path="res://world/lighting/region_light.gd" id="3_region"]
+[ext_resource type="Script" path="res://world/lighting/objective_beam.gd" id="4_beam"]
+
+[sub_resource type="StandardMaterial3D" id="beam_mat"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.85, 0.9, 0.95, 0.55)
+
+[sub_resource type="CylinderMesh" id="beam_mesh"]
+material = SubResource("beam_mat")
+top_radius = 0.18
+bottom_radius = 0.3
+height = 30.0
+radial_segments = 8
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="WorldLighting" type="Node3D"]
+script = ExtResource("1_lighting")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.86603, -0.40958, 0.28679, 0, 0.57358, 0.81915, -0.5, -0.70941, 0.49673, 0, 20, 0)
+light_color = Color(0.72, 0.8, 0.92, 1)
+light_energy = 0.35
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="Regions" type="Node3D" parent="."]
+
+[node name="Memory" type="OmniLight3D" parent="Regions"]
+omni_range = 28.0
+omni_attenuation = 0.8
+script = ExtResource("3_region")
+region_id = &"memory"
+region_path = NodePath("Navigation/Memory")
+calm_color = Color(0.55, 0.6, 0.43, 1)
+
+[node name="Network" type="OmniLight3D" parent="Regions"]
+omni_range = 28.0
+omni_attenuation = 0.8
+script = ExtResource("3_region")
+region_id = &"network"
+region_path = NodePath("Navigation/Network")
+calm_color = Color(0.37, 0.54, 0.55, 1)
+
+[node name="Storage" type="OmniLight3D" parent="Regions"]
+omni_range = 28.0
+omni_attenuation = 0.8
+script = ExtResource("3_region")
+region_id = &"storage"
+region_path = NodePath("Navigation/Storage")
+calm_color = Color(0.6, 0.49, 0.35, 1)
+
+[node name="Core" type="OmniLight3D" parent="Regions"]
+omni_range = 28.0
+omni_attenuation = 0.8
+script = ExtResource("3_region")
+region_id = &"core"
+region_path = NodePath("Navigation/Core")
+broken_color = Color(0.63, 0.2, 0.16, 1)
+calm_color = Color(0.66, 0.68, 0.69, 1)
+
+[node name="ObjectiveBeam" type="Node3D" parent="."]
+script = ExtResource("4_beam")
+
+[node name="Column" type="MeshInstance3D" parent="ObjectiveBeam"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 0)
+cast_shadow = 0
+mesh = SubResource("beam_mesh")
+
+[node name="Foot" type="OmniLight3D" parent="ObjectiveBeam"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+light_color = Color(0.85, 0.9, 0.95, 1)
+light_energy = 1.2
+omni_range = 5.0
