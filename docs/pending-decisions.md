@@ -23,7 +23,7 @@ işlenir ve bu dosyadan satır silinir.
 | 4.7 sarsıntı | 0,2 / 0,35 / 0,3, oyuncu vurulunca ×1,8; ASCII glifleri sarsıntıda kayıyor, rahatsız mı? | `AttackData`, `CameraRig` Shake |
 | 4.7 oyuncu itilmesi | ~0,5 m | `Player` Knockback |
 | 4.9 respawn | 2,5 sn bekleme, 1,5 sn dokunulmazlık; checkpoint can doldurmuyor; düşmanlar sıfırlanmıyor; ceza yok | `GameState.RESPAWN_DELAY`, `PlayerLife`, `Checkpoint.heal_on_touch` |
-| 4.13 kill cam | 10 m yarıçap, 0,9 sn, %25 hız, kamera 7 m | `Player/KillCam` |
+| 4.13 kill cam | 16 Ara x: sadece kalabalıkta (8 m'de 3+ düşman) %35 şansla, 0,5 sn %30 hız, 6 sn bekleme, zoom yok | `Player/KillCam` |
 | 8.2 HUD | İngilizce terminal metinleri ("INTEGRITY", "PROCESS TERMINATED") — Türkçe mi? | `ui/hud/hud.tscn` |
 | 8.3 menü | başlık şimdilik proje adı; ses ayarı kaydedilmiyor | `ui/menus/main_menu.tscn` |
 | 4.8 kutu | 20 kg blok 2,5 m/s, 200 kg 0,5 m/s | `Player/PropPusher` |

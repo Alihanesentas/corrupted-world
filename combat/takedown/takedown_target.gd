@@ -45,6 +45,8 @@ var _slow_id: int = -1
 var _window_id: int = 0
 var _closes_at_ms: int = 0
 var _frozen: Dictionary[Node, ProcessMode] = {}
+## Frozen nodes whose movement_enabled was on (EnemyNavigation): switched back on at the end.
+var _stopped_movers: Array[Node] = []
 var _wobble_tween: Tween
 var _visual_home := Vector3.ZERO
 
@@ -171,14 +173,31 @@ func _freeze(on: bool) -> void:
 			if is_instance_valid(node) and not _frozen.has(node):
 				_frozen[node] = node.process_mode
 				node.process_mode = Node.PROCESS_MODE_DISABLED
+				_stop_mover(node)
 		var root := owner if owner else get_parent()
 		for box in root.find_children("*", "Hitbox", true, false):
 			(box as Hitbox).set_active(false)
+		var body := root as CharacterBody3D
+		if body:
+			body.velocity = Vector3.ZERO
 	else:
 		for node in _frozen:
 			if is_instance_valid(node):
 				node.process_mode = _frozen[node]
 		_frozen.clear()
+		for node in _stopped_movers:
+			if is_instance_valid(node):
+				node.set(&"movement_enabled", true)
+		_stopped_movers.clear()
+
+
+## A disabled node can still be called from outside: the navigation agent's avoidance
+## answer (velocity_computed) kept sliding a frozen enemy away from the player. Nodes
+## with movement_enabled (EnemyNavigation) are told to stop moving the body too.
+func _stop_mover(node: Node) -> void:
+	if node.get(&"movement_enabled") == true:
+		node.set(&"movement_enabled", false)
+		_stopped_movers.append(node)
 
 
 ## Staggering: the model shakes on the spot in small random steps.

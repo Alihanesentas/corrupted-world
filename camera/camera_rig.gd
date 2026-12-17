@@ -26,6 +26,9 @@ signal zoom_changed(distance: float)
 @export_group("Follow")
 ## Higher = tighter follow, lower = more lag.
 @export var follow_speed: float = 8.0
+## Tighter follow while a close-up (takedown, kill cam) runs, so it settles on the fight
+## quickly instead of drifting toward it (x, 17 Dec 2026).
+@export var punch_follow_speed: float = 16.0
 @export var zoom_speed: float = 10.0
 ## Share of the player-to-mouse vector the view leans toward, capped below.
 @export_range(0.0, 1.0) var look_ahead_ratio: float = 0.25
@@ -106,7 +109,8 @@ func _process(delta: float) -> void:
 	var focus := _punch_focus if punching else feet + look_ahead_offset(feet, aim_point)
 	var want := _punch_distance if punching else _target_distance
 	# Frame-rate independent smoothing: the same lag at 60 and 120 fps.
-	global_position = global_position.lerp(focus, 1.0 - exp(-follow_speed * real_delta))
+	var speed := punch_follow_speed if punching else follow_speed
+	global_position = global_position.lerp(focus, 1.0 - exp(-speed * real_delta))
 	distance = lerpf(distance, want, 1.0 - exp(-zoom_speed * real_delta))
 	_ease_angle(punching, real_delta)
 	_place_camera()
@@ -151,7 +155,7 @@ func punch_in(point: Vector3, close_distance: float, real_seconds: float,
 func _ease_angle(punching: bool, real_delta: float) -> void:
 	var want_yaw := _punch_yaw if punching else 0.0
 	var want_pitch := (_punch_pitch - pitch_degrees) if punching and _punch_pitch > 0.0 else 0.0
-	var weight := 1.0 - exp(-follow_speed * 0.5 * real_delta)
+	var weight := 1.0 - exp(-(punch_follow_speed if punching else follow_speed) * 0.5 * real_delta)
 	_yaw_offset = lerpf(_yaw_offset, want_yaw, weight)
 	_pitch_offset = lerpf(_pitch_offset, want_pitch, weight)
 	if absf(_yaw_offset - want_yaw) < 0.01:
