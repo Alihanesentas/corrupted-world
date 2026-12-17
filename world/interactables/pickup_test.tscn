@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/pickup_test.gd" id="s_test"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="p_world"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="p_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="p_rig"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="p_hud"]
+[ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
+[ext_resource type="PackedScene" path="res://world/interactables/heal_pickup.tscn" id="p_heal_pickup"]
+
+[node name="PickupTest" type="Node3D" node_paths=PackedStringArray("player", "info", "pickups")]
+script = ExtResource("s_test")
+player = NodePath("Player")
+info = NodePath("InfoLayer/Info")
+pickups = NodePath("Pickups")
+
+[node name="World" parent="." instance=ExtResource("p_world")]
+
+[node name="Player" parent="." instance=ExtResource("p_player")]
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("p_rig")]
+target = NodePath("../Player")
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="XpPickup1" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -3)
+
+[node name="XpPickup2" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -6)
+
+[node name="HealPickup1" parent="Pickups" instance=ExtResource("p_heal_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -3)
+
+[node name="HealPickup2" parent="Pickups" instance=ExtResource("p_heal_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -6)
+
+[node name="Hud" parent="." instance=ExtResource("p_hud")]
+
+[node name="InfoLayer" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Info" type="Label" parent="InfoLayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -120.0
+offset_right = 724.0
+offset_bottom = -16.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16

@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Script" path="res://progression/stat_reward.gd" id="s_stat_reward"]
+[ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
 
 [sub_resource type="BoxMesh" id="unit_box_mesh"]
 size = Vector3(1, 1, 1)
@@ -939,6 +940,11 @@ body = NodePath("../Panel")
 open_offset = Vector3(0, 2.6, 0)
 nav_door = &"DeadLinkCorridorExitDoor"
 
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="XpPickup" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
 
 [editable path="Dress/DataPath/CorridorWest"]
 

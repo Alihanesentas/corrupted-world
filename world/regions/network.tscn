@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
 [ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_rust"]
+[ext_resource type="PackedScene" path="res://world/interactables/heal_pickup.tscn" id="p_heal_pickup"]
+[ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
 
 [sub_resource type="BoxMesh" id="unit_box_mesh"]
 size = Vector3(1, 1, 1)
@@ -1706,6 +1708,17 @@ shape = SubResource("hidden_wall_shape")
 script = ExtResource("s_barrier")
 body = NodePath("../HiddenExitDoor")
 nav_door = &"NetworkHiddenExitDoor"
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="XpPickup1" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 3, 0)
+
+[node name="XpPickup2" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -15)
+
+[node name="HealPickup1" parent="Pickups" instance=ExtResource("p_heal_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -13)
 
 [editable path="Dress/DataPaths/StripNorth"]
 
