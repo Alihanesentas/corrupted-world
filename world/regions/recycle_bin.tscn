@@ -12,6 +12,10 @@
 [ext_resource type="Script" path="res://world/interactables/shard_lock.gd" id="s_lock"]
 [ext_resource type="Script" path="res://progression/stat_reward.gd" id="s_stat_reward"]
 [ext_resource type="PackedScene" path="res://world/interactables/heal_pickup.tscn" id="p_heal_pickup"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
+[ext_resource type="Script" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
+[ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
 
 [sub_resource type="CylinderShape3D" id="door_reach"]
 height = 2.6
@@ -443,3 +447,47 @@ stat = 0
 
 [node name="HealPickup" parent="Pickups" instance=ExtResource("p_heal_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 4)
+
+[node name="CheckpointEntry" parent="." instance=ExtResource("p_checkpoint")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0, -3.5)
+id = &"recycle_bin_entry"
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="PatrolPoints" type="Node3D" parent="Enemies"]
+
+[node name="RecycleBinBug1A" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 4.5)
+
+[node name="RecycleBinBug1B" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 3.5)
+
+[node name="RecycleBinBug2A" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2.5)
+
+[node name="RecycleBinBug2B" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4)
+
+[node name="RecycleBinBug1" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 4.5)
+patrol_points = [NodePath("../PatrolPoints/RecycleBinBug1A"), NodePath("../PatrolPoints/RecycleBinBug1B")]
+
+[node name="RecycleBinBug2" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2.5)
+patrol_points = [NodePath("../PatrolPoints/RecycleBinBug2A"), NodePath("../PatrolPoints/RecycleBinBug2B")]
+
+[node name="WormSwarm" type="Node3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -7.5)
+script = ExtResource("s_swarm")
+
+[node name="RecycleBinWorm1" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+
+[node name="RecycleBinWorm2" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+
+[node name="RecycleBinWorm3" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+
+[node name="RecycleBinWorm4" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)

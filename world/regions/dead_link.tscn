@@ -21,6 +21,10 @@
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Script" path="res://progression/stat_reward.gd" id="s_stat_reward"]
 [ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
+[ext_resource type="Script" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
+[ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
 
 [sub_resource type="BoxMesh" id="unit_box_mesh"]
 size = Vector3(1, 1, 1)
@@ -945,6 +949,47 @@ nav_door = &"DeadLinkCorridorExitDoor"
 
 [node name="XpPickup" parent="Pickups" instance=ExtResource("p_xp_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+
+[node name="CheckpointEntry" parent="." instance=ExtResource("p_checkpoint")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, 0, -12)
+id = &"dead_link_entry"
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="PatrolPoints" type="Node3D" parent="Enemies"]
+
+[node name="DeadLinkBug1A" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 9)
+
+[node name="DeadLinkBug1B" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 9)
+
+[node name="DeadLinkBug2A" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1)
+
+[node name="DeadLinkBug2B" type="Marker3D" parent="Enemies/PatrolPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+
+[node name="DeadLinkBug1" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.5)
+patrol_points = [NodePath("../PatrolPoints/DeadLinkBug1A"), NodePath("../PatrolPoints/DeadLinkBug1B")]
+
+[node name="DeadLinkBug2" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1)
+patrol_points = [NodePath("../PatrolPoints/DeadLinkBug2A"), NodePath("../PatrolPoints/DeadLinkBug2B")]
+
+[node name="WormSwarm" type="Node3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 3, -7.5)
+script = ExtResource("s_swarm")
+
+[node name="DeadLinkWorm1" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+
+[node name="DeadLinkWorm2" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, -0.6)
+
+[node name="DeadLinkWorm3" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -0.6)
 
 [editable path="Dress/DataPath/CorridorWest"]
 
