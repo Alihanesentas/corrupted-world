@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://world/interactables/wall_switch.tscn" id="p_wall_switch"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_rust"]
+[ext_resource type="PackedScene" path="res://world/interactables/heal_pickup.tscn" id="p_heal_pickup"]
+[ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
 
 [sub_resource type="BoxShape3D" id="slab_shape"]
 size = Vector3(0.9, 3, 8)
@@ -400,3 +402,14 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 0, 11.5)
 
 [node name="Pull" parent="Interactions/HiddenWallSwitch" node_paths=PackedStringArray("barrier")]
 barrier = NodePath("../../HiddenWallBarrier")
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="XpPickup1" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 1.8, -18.5)
+
+[node name="XpPickup2" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 17)
+
+[node name="HealPickup1" parent="Pickups" instance=ExtResource("p_heal_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)

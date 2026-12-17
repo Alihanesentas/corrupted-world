@@ -620,6 +620,24 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 - **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt), HUD'da cooldown göstergesi yok (7.5 Tab ekranı listeler),
   HUD'un "> new skill" mesajı id gösteriyor (`SkillData.display_name` hazır).
 
+## Pickup'lar (7.6, y, 17 Ara 2026, `y/pickups`)
+- `PickupItem` (`world/interactables/pickup_item.gd`, Area3D, layer 8 interactable, mask 2 player): dokununca alınır,
+  E yok. `body_entered` bir `Player` ise `_apply(player) -> bool`; `true` ise bir kez alınır (`monitoring` kapanır,
+  `collected(player)`, `visual` `vanish_time` (0,25 sn) içinde küçülür, `queue_free`). `false` ise yerinde kalır, bir
+  sonraki girişte yeniden dener (üstünde dururken hasar alınca çıkıp girmek gerekir). `@export amount`.
+- `XpPickup` (`xp_pickup.tscn`, `pickup.tscn` kristalinden miras, `amount` 20): `Progression.add_xp(amount)`, hep alınır.
+- `HealPickup` (`heal_pickup.tscn`, `pickup_heal.tscn` artısından miras, `amount` 25): `player.health.heal(amount)`;
+  can doluysa ya da oyuncu ölüyse alınmaz. Can `max_hp`'yi geçmez.
+- Yeni sinyal yok: HUD XP'yi `xp_changed`/`level_up`'tan, canı `PlayerLife`'ın `player_health_changed`'inden duyar.
+  `events.gd`, `player/`, HUD değişmedi. Yeni tür = `PickupItem` alt sınıfı + görselden miras sahne.
+- Bir oyun boyunca tek sefer: alınan silinir, ölüm sahneyi yeniden yüklemez; yeni oyun yükler, pickup'lar geri gelir.
+- Yerleşim: memory, network, dead_link, quarantine, recycle_bin sahnelerinde kökte `Pickups` düğümü, her
+  `PickupXP*`/`PickupHeal*` marker'ının transform'unda bir pickup (`PickupXP1` → `XpPickup1`); marker'lar yerinde.
+  Toplam 6 XP (120 XP), 4 heal. Storage ve Core marker'ları boş (sahneler x'in).
+- `DataShard` (7.1) ayrı kalır: E ile alınır, `ShardLock`'a sayılır; sadece görseli `pickup.tscn`.
+- Deneme `world/interactables/pickup_test.tscn` (hub, 2 XP + 2 heal, HUD; oyuncu 60 hasarla başlar, K 30 hasar,
+  F4 ölüm). Test `tools/tests/test_pickups.gd`.
+
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.
 - `AttackData` (`combat/attack_data.gd`): damage, knockback, reach, duration, hitbox penceresi

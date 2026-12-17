@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Script" path="res://world/interactables/shard_lock.gd" id="s_lock"]
+[ext_resource type="PackedScene" path="res://world/interactables/heal_pickup.tscn" id="p_heal_pickup"]
+[ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
 
 [sub_resource type="BoxMesh" id="dash_mesh"]
 size = Vector3(0.6, 0.012, 0.15)
@@ -340,3 +342,11 @@ lock = NodePath("../ShortcutDoor/Lock")
 [node name="DataShard3" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_shard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 6.5)
 lock = NodePath("../ShortcutDoor/Lock")
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="XpPickup" parent="Pickups" instance=ExtResource("p_xp_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 6.5)
+
+[node name="HealPickup" parent="Pickups" instance=ExtResource("p_heal_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 6.5)
