@@ -104,7 +104,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 |---|---|
 | 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
 | 10 | ASCII filtresi (`AsciiPost`, 2.x) |
-| 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
+| 15 | düşman can barı (`EnemyHealthBar`, 5.8), saldırı uyarısı "!" (`AttackTell`) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
 | 20 | envanter (4.11) |
 | 30 | pause / zafer ekranları (8.1) |
@@ -209,6 +209,23 @@ Yeni bir katman açarken bu tabloya satır eklenir.
   tam görünme hızları (`walk_full_speed`/`run_full_speed`) `@export`. `attack_signal` doluysa saldırı o sinyalle başlar
   (Worm: `bite_started`). Model sahnesine dokunmaz; ortak `Animation` kaynağı değişmez.
 - `ModelReaction` (`enemies/model_reaction.gd`): klibi olmayan düşmanda Hit → ezilme, Dead → devrilme (Worm).
+
+## Savaş düzeni (x, 17 Ara 2026)
+- `CombatDirector` (Node, `ai/combat_director.gd`): hedefin (oyuncunun) çocuğu, `CombatDirector.of(hedef)` ilk
+  kullanımda yaratır. Hedefle savaşan her düşman (Bug + Worm) üye: aynı anda en fazla `max_attackers` (3) saldırı
+  sırası, iki sıra arasında `attack_gap`; sırası olmayanlar `ring_radius` (3,8 m) halkasında eşit açılı yerde,
+  halka yavaşça döner (`orbit_speed_deg`), arada bir üye içeri adım atıp çıkar (`feint_*`, aynı anda 1).
+  API: `join/leave`, `slot_for`, `can_attack`, `try_take_attack`, `release_attack`, `has_turn`, `is_feinting`.
+- `CombatMember` (Node, `ai/combat_member.gd`): düşmanın kodla eklenen çocuğu (`_add_combat_parts`, sahneler
+  değişmedi). `StateMachine.state_changed`'i izler: `fight_states` (Bug: Chase/Attack/Hit, Worm: Surround/Attack/Hit)
+  dışına çıkınca ayrılır; sıra sadece saldırı state'ine taşınır, saldırı bitince geri verilir; `turn_time` içinde
+  kullanılmayan sıra geri verilir. State'ler sadece `combat.slot()`, `try_attack()`, `has_turn()` sorar.
+  Bug Chase: sırası yoksa halkada bekler (uzaksa koşar, yakınsa `circle_speed` ile döner), sırası varsa koşup ısırır.
+  Worm Surround: yer `combat.slot()`; ısırmak için hem director sırası hem sürünün kendi sırası (sürü başına 1) gerekir.
+- `AttackTell` (Node3D, `enemies/attack_tell.gd`): hazırlıkta kırmızı parlama (mesh `material_overlay`, bitince
+  `hit_flash_overlay` meta'sındaki malzemeyi geri koyar) + başın üstünde 2D "!" (CanvasLayer 15). Attack state'i
+  `start(saniye)` / hitbox açılınca ya da çıkışta `stop()`.
+- Test: `tools/tests/test_combat_director.gd` (15/15).
 
 ## Debug görünümü (3.8)
 - `DebugAI` autoload: F1 her basışta OFF → LABELS → FULL → OFF; `level_changed(level)`. Kendi `CanvasLayer`'ı

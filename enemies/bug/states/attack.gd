@@ -2,6 +2,7 @@ extends BugState
 ## One bite from the Bug's AttackData: stand, turn to the target during the wind-up, open the
 ## hitbox only between active_start and active_end, then decide again. The wind-up is what
 ## lets the player see the bite coming; the cooldown starts with the bite.
+## The wind-up shows the AttackTell (red glow and "!", x 17 Dec 2026) until the hitbox opens.
 
 var _time: float = 0.0
 var _hitbox_on: bool = false
@@ -12,11 +13,15 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	bug.attack_cooldown_left = bug.attack_cooldown
 	_time = 0.0
 	_set_hitbox(false)
+	var attack := bug.attack()
+	if attack != null:
+		bug.tell.start(attack.active_start)
 
 
 func exit() -> void:
 	super()
 	_set_hitbox(false)
+	bug.tell.stop()
 
 
 func physics_update(delta: float) -> void:
@@ -49,3 +54,5 @@ func _set_hitbox(on: bool) -> void:
 	if on != _hitbox_on:
 		_hitbox_on = on
 		bug.hitbox.set_active(on)
+		if on:
+			bug.tell.stop()
