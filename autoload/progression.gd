@@ -36,6 +36,8 @@ extends Node
 @export var skill_message_delay: float = 3.0
 ## Given to each player: PlayerSkills with one SkillEffect child per skill.
 @export var player_skills_scene: PackedScene = preload("res://progression/player_skills.tscn")
+## The Tab screen (7.5), made once as a child of this autoload, so no level scene needs it.
+@export var screen_scene: PackedScene = preload("res://progression/screen/progression_screen.tscn")
 
 var level: int = 1
 ## XP collected inside the current level (0 .. xp_to_next() - 1).
@@ -62,6 +64,8 @@ func _ready() -> void:
 	Events.region_repaired.connect(_on_region_repaired)
 	RegionState.region_flag_set.connect(_on_region_flag_set)
 	GameState.scene_change_started.connect(_on_scene_change_started)
+	# After `stats` exists: the screen listens to stats.changed in its _ready.
+	add_child(screen_scene.instantiate())
 
 
 ## XP needed to leave `at_level` (default: the current level).
