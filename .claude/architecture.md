@@ -6,13 +6,13 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ## Klasör yapısı (repo kökü = Godot projesi)
 ```
 project.godot
-autoload/        events.gd, game_state.gd, region_state.gd
+autoload/        events.gd, game_state.gd, region_state.gd, progression.gd
 components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd,
                  hold_interact.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
-progression/     stat_block.gd, skill_data.gd, skills/*.tres
+progression/     stat_block.gd, skill_data.gd, skills/*.tres, player_stats.tres, player_stat_link.gd, stat_reward.gd
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
@@ -52,6 +52,8 @@ docs/            tasarım dokümanları
   `all_repaired()`, `reset()`; kendi sinyalleri `region_flag_set(id)`, `all_regions_repaired` (üçü dolunca bir kez;
   Events'e eklenmedi). Ölüm/respawn bayrağı silmez; sadece yeni oyun (`GameState.scene_change_started(GAME_SCENE)`).
   **Core kapısı (x) için öneri:** açılışta `RegionState.all_repaired()`'a bak, sonra `all_regions_repaired`'ı dinle.
+- `Progression` (`autoload/progression.gd`, 7.2, y): XP, level, harcanmamış puan, oyuncunun canlı `StatBlock`'u
+  (`stats`). Ayrıntı: "İlerleme: XP, level, stat (7.2)".
 
 ### Başlangıç sinyalleri (`Events`)
 ```gdscript
@@ -369,6 +371,8 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 `toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
+7.2 (sadece `progression/progression_test.tscn` dinler): `debug_add_xp` (K: +50 XP), `debug_spend_integrity` (7),
+`debug_spend_power` (8), `debug_spend_clock` (9). 1/2/3 skill tuşları olduğu için 7/8/9.
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
@@ -387,6 +391,34 @@ kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
   Her level sahnesine bir instance konur.
 - `AsciiBar` (Label, `ui/hud/ascii_bar.gd`): `title [####....] 56/100`, `set_value`, `flash`, `low_ratio` altı kırmızı;
   `bar_text()` statik.
+
+## İlerleme: XP, level, stat (7.2, y, 17 Ara 2026, `y/xp-level`)
+- `Progression` (autoload): XP kaynakları `Events.enemy_killed` (düşmanın `xp_reward`), `Events.region_repaired`
+  (`region_xp` = 100, her bölge bir kez, `region_xp_delay` 1,5 sn sonra: HUD tek satır, önce "repaired" sonra
+  "level up" görünsün) ve `add_xp(n)` (gizli odalar, 7.6 pickup'ları). Eşik `xp_to_next()` = `xp_base` (50) +
+  (level-1) × `xp_step` (25): 50, 75, 100... Artan XP taşınır (bir ödülle birden çok level). Her level 1 puan.
+  Yayar: `Events.level_up(level)` (her level), `Events.xp_changed(xp, to_next, level)` (ödül başına bir kez).
+  HUD bu ikisini zaten dinliyor; HUD'a dokunulmadı.
+- Statlar: `stats` = `progression/player_stats.tres`'in kopyası (disk değişmez), oyun boyu aynı nesne (reset sıfırlar,
+  yenisini yaratmaz). `spend_point(stat) -> bool` (level puanı; puan yoksa false; ekranı 7.5), `add_bonus(stat)`
+  (bedava kalıcı puan, gizli odalar). Değişiklik `stats.changed` ile yayılır.
+- Ömür: ölüm/respawn ilerlemeyi silmez; yeni oyun (`GameState.scene_change_started(GAME_SCENE)`) `reset()` eder.
+- `PlayerStatLink` (`progression/player_stat_link.gd`): `Progression` her `Player`'a çalışma anında çocuk olarak
+  ekler (`node_added` + açılışta zaten ağaçta olan "player" grubu: F6'da autoload ve ana sahne aynı geçişte ağaca
+  girer, `node_added` autoload'ın `_ready`'sinden önce geçer). `player.tscn` değişmedi. Etkiler:
+  Integrity → `health.max_hp` (+10/puan, fark can olarak da verilir; HUD `PlayerLife` üzerinden duyar),
+  Clock → `Player.max_speed` (+%5/puan), Power → `PlayerCombat.attack_started`'ta aktif hitbox'ın hasarı
+  `stats.scale_damage(attack.damage)` (+%8/puan; x'in kodu taban hasarı yazmış olur, vuruş sonra gelir).
+- **Bilinen eksikler:** takedown hasarı Power ile artmıyor. Clock saldırı hızını etkilemiyor: `PlayerCombat`
+  her vuruşta `time_scale`'i 1.0'dan kuruyor ve animatör onu bizden önce okuyor; x `player_combat.gd`'ye
+  `attack_speed` (çarpan) ekleyene kadar bekliyor, sonra `PlayerStatLink` onu yazar.
+- `StatReward` (`progression/stat_reward.gd`): `source` node'unun `signal_name` sinyali gelince bir kez
+  `add_xp(xp)` + `bonus` kez `add_bonus(stat)`, `granted` yayar. Bulmaca kodu ilerlemeyi bilmez.
+  `dead_link.tscn/Interactions/StatReward`: `RouterSequence.link_restored` → Clock +1, 60 XP.
+  `recycle_bin.tscn/Interactions/StatReward`: `SignatureReward.signature_acquired` → Integrity +1.
+- Deneme: `progression/progression_test.tscn` (hub, kukla, HUD, ASCII yok, sol altta stat satırı).
+  Test: `tools/tests/test_progression.gd`; F6 durumunu `tools/tests/fixtures/progression_scene_check.tscn`'yi ayrı
+  Godot sürecinde ana sahne olarak açarak dener.
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.
