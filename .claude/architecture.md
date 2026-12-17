@@ -500,6 +500,13 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 - `AsciiBar` (Label, `ui/hud/ascii_bar.gd`): `title [####....] 56/100`, `set_value`, `flash`, `low_ratio` altı kırmızı;
   `bar_text()` statik.
 
+## Tam zamanında kaçış (x, 17 Ara 2026)
+- `PerfectDodge` (Node, `player/perfect_dodge.gd`, `player.tscn`): Dodge state'ine girilince oyuncunun durduğu yere
+  hurtbox biçiminde bir "hayalet" Area3D (`top_level`, mask enemy_hitbox) bırakır, `perfect_window` (0,3 sn) açık
+  kalır. O sürede bir düşman hitbox'ı oraya çıkarsa (kaçmasaydın vurulacaktın) kaçış kusursuzdur: oyuncu mavi parlar,
+  `perfect_dodged(hitbox)` sinyali, `counter_window` (0,9 sn) içinde başlayan sonraki vuruş karşı saldırı
+  (`PlayerCombat.attack_started`'a ertelenmiş bağlı, `PlayerStatLink`'in yazdığı son hasar × `counter_damage` 2, itme × 2, hit stop × 2, tek sefer;
+  `counter_started`). Ağır çekim yok (x kararı). Test: `tools/tests/test_perfect_dodge.gd` (9/9).
 ## İlerleme: XP, level, stat (7.2, y, 17 Ara 2026, `y/xp-level`)
 - `Progression` (autoload): XP kaynakları `Events.enemy_killed` (düşmanın `xp_reward`), `Events.region_repaired`
   (`region_xp` = 100, her bölge bir kez, `region_xp_delay` 1,5 sn sonra: HUD tek satır, önce "repaired" sonra
