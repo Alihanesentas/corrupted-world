@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Tutorial" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://npcs/guide/tutorial.gd" id="1_tutorial"]
+[ext_resource type="Script" path="res://npcs/guide/tutorial_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+text = "Move with {move_forward} {move_left} {move_back} {move_right}."
+done_actions = PackedStringArray("move_forward", "move_left", "move_back", "move_right")
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+text = "Jump with {jump}."
+done_actions = PackedStringArray("jump")
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+text = "Dodge with {dodge}. Nothing can hit you while you dodge."
+done_actions = PackedStringArray("dodge")
+
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2_step")
+text = "{attack_light} swings your left weapon. Press it again and again to chain a combo."
+done_actions = PackedStringArray("attack_light")
+
+[sub_resource type="Resource" id="step_5"]
+script = ExtResource("2_step")
+text = "{attack_heavy} swings your right weapon. Mix the two for new combos."
+done_actions = PackedStringArray("attack_heavy")
+
+[sub_resource type="Resource" id="step_6"]
+script = ExtResource("2_step")
+text = "{interact} talks, uses terminals and frees trapped processes. Try it on me."
+done_actions = PackedStringArray("interact")
+
+[resource]
+script = ExtResource("1_tutorial")
+greeting = "Hey, process. The virus broke this system and you are the repair job. Let me boot your controls."
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4"), SubResource("step_5"), SubResource("step_6")])
+outro = "Three regions are broken. Start with MEMORY: follow the arrow on your screen. Come back if you forget."
