@@ -63,3 +63,7 @@ signal takedown_impact(position: Vector3, strength: float, final: bool)
 ## Emitter: DataExplosion when an enemy's body blows up (x, 17 Dec 2026); size 1 = a normal
 ## kill. Listeners: HUD ImpactFx (screen kick), music.
 signal explosion_happened(position: Vector3, size: float)
+## Emitter: ObjectiveTracker (6.3, x 17 Dec 2026) whenever the current goal changes (start,
+## region repaired, Core fight, boss down); target = where the goal is (null = nowhere to
+## point, text "" = no goal). Listeners: HUD ObjectiveIndicator.
+signal objective_changed(objective_id: StringName, text: String, target: Node3D)
