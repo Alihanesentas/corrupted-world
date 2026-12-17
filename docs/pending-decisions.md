@@ -7,6 +7,10 @@ işlenir ve bu dosyadan satır silinir.
 ## A. AI tasarımı (rubrik: "AI mantığı öğrencinin kendi işi", kodu yazmadan önce x seçer)
 Şu an açık AI kararı yok (6.2 Helper ve 9.3 Virus boss kararları aşama dosyalarında).
 
+## A2. Öğretici tasarım (17 Ara 2026)
+4 bulmacanın kararı verildi (aşama 7, 7.8-7.12). Terminal görevleri, CS konuları, tekrar eden görevler,
+harita, asset, dil ve kapsam için 9 açık soru: `docs/learning-design.md` §8 (öneri hep **a**).
+
 ## B. Gece yapılan işlerdeki varsayılanlar (oyunda deneyip söyle)
 | İş | Değer | Nerede değişir |
 |---|---|---|
@@ -58,3 +62,6 @@ işlenir ve bu dosyadan satır silinir.
 - **Core arenası (9.4, x):** `core.tscn`'e antivirus terminali (StaticBody3D, batı duvarı) ve girişin dışında
   `CheckpointEntry` (güney koridoru, z 41) eklendi. Kapı (`ArenaGate`) `door_barrier` grubunda, bake onu yok sayar.
   Bir sonraki navmesh bake'i terminalin küçük gövdesini içerir; boss arenada kaldığı için sorun değil.
+- **Öğretici bulmacalar (7.10, 7.12, x ↔ y):** Storage toplayıcı kilidi kasa kapısının şalterinin yerine geçer
+  (`storage_interactions.tscn`, y'nin). Memory bit plakaları Memory'ye (y'nin) konur; sahibi seçilmedi: y mi yapar,
+  x mi yapar (y'nin onayıyla)?

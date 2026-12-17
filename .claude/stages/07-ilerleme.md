@@ -61,3 +61,22 @@
   > sırası, ipucu kuzey duvarında, ödül Clock +1 + XP. Akış `docs/design.md` → "Hidden room: dead link". Sahip hâlâ atanmadı.
   > 11 Ara 2026 (y): üçüncü yan görev yeri Geri Dönüşüm Kutusu (`world/regions/recycle_bin.tscn`): Bug + 2-3 Worm + Trojan,
   > 4 dosyadan biri sahte (köşede Trojan), ödül Integrity +1 + imza. Akış `docs/design.md` → "Hidden room: recycle bin". Sahip hâlâ atanmadı.
+
+### Öğretici bulmacalar (x, 17 Ara 2026)
+Bilgisayar bilgisi isteyen ve öğreten bulmacalar. Fikir ve araştırma: `docs/learning-design.md`.
+> **Karar (x, 17 Ara 2026), 7 sorunun hepsinde önerilen seçenek:**
+> 1. Paket: Hub ilk kapı, Storage toplayıcı kilidi, Core kapı mantığı, Memory bit plakaları (7.8-7.12).
+>    Yedek fikirler (Network yönlendirme tablosu, Memory pointer zinciri) şimdilik yok.
+> 2. Ana yolda zorunlu; her bulmacada ipucu terminali (`man` sayfası) ve kademeli ipucu.
+> 3. Yanlış denemede ceza yok: devre sıfırlanır, 2 yanlıştan sonra daha açık ipucu gelir.
+> 4. Görünüm: mantık devreleri ekrandaki ASCII terminal panelinde; Memory bitleri dünyada plaka olarak.
+> 5. Kurma biçimi: kablolar sabit, oyuncu boş yuvaya kapı türü seçer (AND, OR, XOR, NOT, gerekirse NAND).
+> 6. Kontrol: "Test" tüm doğruluk tablosunu satır satır dener; hepsi doğruysa açılır.
+> 7. Panel açıkken oyun durur.
+> Çözülünce panel tek satırda ne kurulduğunu söyler (ör. "You just built a full adder").
+
+- [ ] **7.8** Bulmaca motoru ve devre paneli: `CircuitPuzzle` Resource (.tres: girişler, yuvalar, sabit kablolar, beklenen doğruluk tablosu, ipuçları, `man` metni), ASCII panel (CanvasLayer), Test, kademeli ipucu, açıkken oyun durur. **L** · R: UI, Kod mimarisi · Sahip: x
+- [ ] **7.9** Hub ilk kapı: Guide'ın yanında tek yuvalı NOT / AND devresi; paneli ve doğruluk tablosunu öğretir. 7.8'e bağlı. **S** · Sahip: x (Hub sahnesine yerleşim y'nin onayıyla)
+- [ ] **7.10** Storage toplayıcı kilidi: kasa kapısı önce half adder (2 yuva), sonra full adder (5 yuva) ile açılır; yanında `man adder` terminali. 7.8'e bağlı. **M** · Sahip: x · y'nin onayı: kasa kapısı ve şalteri y'nin (7.1, `storage_interactions.tscn`)
+- [ ] **7.11** Core kapı mantığı: üç bölge lambası A, B, C giriş; kapı sadece 111'de açılmalı, oyuncu (A ? B) ? C yuvalarını doldurur. Core kapısının (1.7) üstüne gelir. 7.8'e bağlı. **S** · Sahip: x
+- [ ] **7.12** Memory bit plakaları: duvarda hedef adres (ör. `0x2A`), yerde bit 7..0 için 8 plaka; basınca bit yanar, duvardaki değer canlı hex olur; eşleşince rampa kapısı açılır. **M** · R: Fizik · Sahip: ? (Memory y'nin; y yapar ya da y'nin onayıyla x)

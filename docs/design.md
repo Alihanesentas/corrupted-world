@@ -98,6 +98,20 @@ Dialogue is short, pre-written text that changes with quest state.
 Repair terminals (switches that repair a region), data pickups (XP or health), pushable
 blocks and the Core gate, which opens when all three regions are repaired.
 
+## Teaching puzzles (decided by x, 17 Dec 2026)
+Some doors need real computer knowledge, and the game teaches it on the spot. The concept is the
+mechanic: the vault really opens because the player built a working adder, not because they answered
+a quiz. Four puzzles on the main path, each with a `man` hint terminal and hints that get clearer
+after two wrong tries; no penalty, the circuit just resets.
+- **Hub, first gate:** one empty slot, NOT or AND. Teaches the panel and truth tables.
+- **Storage, adder lock:** the vault opens with a half adder, then a full adder (binary addition, carry).
+- **Core gate logic:** the three region lamps are inputs A, B, C; the gate must open only on 111.
+- **Memory, bit plates:** a hex address on the wall, eight floor plates for bits 7..0.
+Circuits are drawn in an on-screen ASCII terminal panel with fixed wires; the player picks the gate
+type for each empty slot and presses Test, which runs the whole truth table. The game pauses while
+the panel is open. Memory's bits are physical plates in the world. Tasks 7.8-7.12; research and
+open options in `docs/learning-design.md`.
+
 ## Hidden path: Memory → Network (map expansion, first piece, 11 Dec 2026)
 First optional route of the bigger map (task 1.13), greybox in `world/regions/quarantine.tscn`.
 1. In Memory, one piece of the east wall looks different, with a small switch next to it.
