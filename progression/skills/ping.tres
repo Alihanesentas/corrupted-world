@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://progression/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://progression/skills/ping_hit.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"ping"
+display_name = "Ping"
+description = "A pulse that makes nearby enemies flash and staggers them."
+cooldown = 8.0
+unlock_region = &"network"
+attack = ExtResource("2_hit")

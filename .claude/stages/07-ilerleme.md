@@ -40,7 +40,16 @@
   > **Bilinen eksikler:** takedown hasarı Power ile artmıyor. Clock saldırı hızını etkilemiyor: x `player/player_combat.gd`'ye
   > `attack_speed` çarpanı ekleyene kadar bekliyor (`time_scale = (...) * attack_speed`, 2 satır); sonra `PlayerStatLink` yazar.
   > Sonra: puan dağıtma ekranı 7.5, XP/can eşyaları 7.6, skill'ler 7.3.
-- [ ] **7.3** Skill'ler: Cache Dash, Ping, Defrag Slash (bölge tamiriyle açılır). **L** · Sahip: y
+- [x] **7.3** Skill'ler: Cache Dash, Ping, Defrag Slash (bölge tamiriyle açılır). **L** · Sahip: y
+  > 17 Ara 2026 (y): **bitti** (`y/skills`). Kararlar (y): sadece bölge tamiriyle açılır, level şartı yok; cooldown
+  > Cache Dash 4, Ping 8, Defrag 6 sn; Cache Dash fare yönüne 6 m, 15 hasar, dash boyunca dokunulmaz, düşmanların içinden
+  > geçer; Ping 6 m, 3 sn parlama + 1 hasarla sersemletme (Power ile artmaz), Perception'a dokunmaz; Defrag 3 m, 20 hasar
+  > (Power ile), tek dönüş; isim "Defrag Sweep" (tasarım ve kodla aynı); ayrı cooldown göstergesi yok (7.5 listeler);
+  > açılma mesajı 3 sn gecikmeli. `player/` ve HUD değişmedi: `Progression` her oyuncuya `PlayerSkills` sahnesini ekler,
+  > her skill ayrı `SkillEffect` çocuğu. Ölü, takedown ya da saldırı sırasında çalışmaz.
+  > Deneme `progression/skills_test.tscn` (7/8/9 bölge açar, 1/2/3 skill, F4), test `test_skills.gd`.
+  > Ayrıntı: architecture.md "Skill'ler (7.3)". **x'e bağlı:** skill animasyonları, HUD cooldown göstergesi,
+  > "new skill" mesajında `display_name`.
 - [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
 - [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y
 - [ ] **7.6** Pickup'lar: data (XP), heal. **S** · R: Fizik · Sahip: y

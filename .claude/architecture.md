@@ -12,7 +12,8 @@ components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, s
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
-progression/     stat_block.gd, skill_data.gd, skills/*.tres, player_stats.tres, player_stat_link.gd, stat_reward.gd
+progression/     stat_block.gd, skill_data.gd, player_stats.tres, player_stat_link.gd, stat_reward.gd,
+                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd)
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
@@ -54,7 +55,7 @@ docs/            tasarım dokümanları
   Events'e eklenmedi). Ölüm/respawn bayrağı silmez; sadece yeni oyun (`GameState.scene_change_started(GAME_SCENE)`).
   **Core kapısı (x) için öneri:** açılışta `RegionState.all_repaired()`'a bak, sonra `all_regions_repaired`'ı dinle.
 - `Progression` (`autoload/progression.gd`, 7.2, y): XP, level, harcanmamış puan, oyuncunun canlı `StatBlock`'u
-  (`stats`). Ayrıntı: "İlerleme: XP, level, stat (7.2)".
+  (`stats`), skill listesi ve kilidi (7.3). Ayrıntı: "İlerleme: XP, level, stat (7.2)", "Skill'ler (7.3)".
 
 ### Başlangıç sinyalleri (`Events`)
 ```gdscript
@@ -587,6 +588,37 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 - Deneme: `progression/progression_test.tscn` (hub, kukla, HUD, ASCII yok, sol altta stat satırı).
   Test: `tools/tests/test_progression.gd`; F6 durumunu `tools/tests/fixtures/progression_scene_check.tscn`'yi ayrı
   Godot sürecinde ana sahne olarak açarak dener.
+
+## Skill'ler (7.3, y, 17 Ara 2026, `y/skills`)
+- Veri `progression/skills/`: `cache_dash.tres`, `ping.tres`, `defrag_sweep.tres` (`SkillData`; cooldown 4 / 8 / 6 sn,
+  `unlock_region` memory / network / storage, `required_level` 0) ve vuruşları `*_hit.tres` (`AttackData`, `hit_arc` 360).
+  `skill_data.gd` (x) değişmedi.
+- Kilit: sadece bölge tamiri. `Progression.is_skill_unlocked(skill)` = `skill.is_unlocked(RegionState.repaired_regions(),
+  level)`; ayrı bayrak yok, `RegionState` ile birlikte ölümde kalır, yeni oyunda sıfırlanır. `Progression.skills`
+  slot sırası (skill_1/2/3). `RegionState.region_flag_set` gelince `skill_message_delay` (3 sn, gerçek zaman: HUD'da
+  önce "repaired", sonra "level up") sonra `Events.skill_unlocked(id)` (sadece yayılır; `events.gd` değişmedi).
+- `PlayerSkills` (`progression/player_skills.tscn`, Node3D): `Progression` her `Player`'a çalışma anında ekler
+  (`PlayerStatLink` gibi, `player.tscn` değişmedi; Node3D, çünkü etkilerin hitbox'ları oyuncuyla gitmeli).
+  `skill_1/2/3`'ü `_unhandled_input`'ta alır. `refusal(skill)`: `&"locked"`, `&"cooldown"`, `&"busy"` (ölü ya da
+  state `Attack` / `Takedown` / `Dead`) ya da `&""`. `try_use(skill) -> bool`, `cooldown_left(skill)`. Cooldown oyun
+  zamanıyla sayılır (pause ve yavaş çekim uzatır). Sinyaller `skill_used`, `skill_refused(skill, reason)`, `skill_ready`.
+  Etkiyi bilmez: `skill`'i eşleşen `SkillEffect` çocuğunun `run()`'ını çağırır.
+- `SkillEffect` (`progression/skill_effect.gd`, Node3D): `skill`, `player`, `run()`; `load_attack(hitbox, scale_by_power)`
+  (`AttackData` → Hitbox, hasar `stats.scale_damage`), `pulse(hitbox, sn)` (bir kez açılır, her hedefe bir vuruş).
+  Yeni skill = `.tres` + `SkillEffect` alt sınıfı + `player_skills.tscn`'de çocuk + `Progression.skills`'e satır.
+- `CacheDash`: fare yönüne (`aim_direction_free`) 0,3 sn'de 6 m. Her fizik karesinde `clear_knockback` +
+  `apply_knockback` (sabit hız, state'ler kendi hızını sürmeye devam eder). Süre boyunca `make_invulnerable`, gövde
+  maskesinden layer 3 (enemy) çıkar, 1 m küre Hitbox açık (15 hasar, Power ile). Ölüm/takedown dash'i bitirir.
+  Bilinen sınır: dash bir düşmanın içinde biterse gövde ondan itilerek ayrılır.
+- `Ping`: 6 m küre Hitbox 0,12 sn, hasar 1 (Power ile **artmaz**). Sersemletme düşmanın kendi Hit state'i.
+  `Events.hit_landed`'de kendi hitbox'unun vurduklarını `HitFlash.flash` ile 3 sn camgöbeği parlatır
+  (`TakedownTarget.visual`, yoksa gövde). Perception'a dokunmaz. `CombatChaos`'tan sonra bağlandığı için uzun parlama
+  ortak overlay'de baskın kalır. Yerde 6 m'ye büyüyen halka.
+- `DefragSweep`: 3 m silindir Hitbox 0,3 sn (tek dönüş, her hedefe bir kez), 20 hasar Power ile. Dönen kol sadece görsel.
+- Deneme: `progression/skills_test.tscn` (hub, 2 kukla kuzeyde, 2 Bug doğu/batı, HUD; 7/8/9 sadece Memory/Network/
+  Storage'ı tamir edilmiş sayar, stat harcamaz; tamir +100 XP de verir). Test: `tools/tests/test_skills.gd`.
+- **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt), HUD'da cooldown göstergesi yok (7.5 Tab ekranı listeler),
+  HUD'un "> new skill" mesajı id gösteriyor (`SkillData.display_name` hazır).
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.

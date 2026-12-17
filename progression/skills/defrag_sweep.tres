@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://progression/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://progression/skills/defrag_sweep_hit.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"defrag_sweep"
+display_name = "Defrag Sweep"
+description = "A spinning cable sweep that hits every enemy around you."
+cooldown = 6.0
+unlock_region = &"storage"
+attack = ExtResource("2_hit")

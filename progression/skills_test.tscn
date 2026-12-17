@@ -1,0 +1,60 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://progression/skills_test.gd" id="s_test"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="p_world"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="p_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="p_rig"]
+[ext_resource type="PackedScene" path="res://combat/training_dummy.tscn" id="p_dummy"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="p_hud"]
+[ext_resource type="PackedScene" path="res://world/navigation/world_navigation.tscn" id="p_nav"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
+
+[node name="SkillsTest" type="Node3D" node_paths=PackedStringArray("player", "info")]
+script = ExtResource("s_test")
+player = NodePath("Player")
+info = NodePath("InfoLayer/Info")
+
+[node name="World" parent="." instance=ExtResource("p_world")]
+
+[node name="WorldNavigation" parent="." instance=ExtResource("p_nav")]
+
+[node name="Player" parent="." instance=ExtResource("p_player")]
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("p_rig")]
+target = NodePath("../Player")
+
+[node name="Dummies" type="Node3D" parent="."]
+
+[node name="Dummy1" parent="Dummies" instance=ExtResource("p_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
+
+[node name="Dummy2" parent="Dummies" instance=ExtResource("p_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.5)
+
+[node name="Bugs" type="Node3D" parent="."]
+
+[node name="BugEast" parent="Bugs" instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -4)
+
+[node name="BugWest" parent="Bugs" instance=ExtResource("p_bug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -4)
+
+[node name="Hud" parent="." instance=ExtResource("p_hud")]
+
+[node name="RefreshTimer" type="Timer" parent="."]
+wait_time = 0.1
+autostart = true
+
+[node name="InfoLayer" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Info" type="Label" parent="InfoLayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -100.0
+offset_right = 1024.0
+offset_bottom = -16.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16

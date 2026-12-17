@@ -1,0 +1,100 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://progression/player_skills.gd" id="1_skills"]
+[ext_resource type="Script" path="res://progression/skills/cache_dash.gd" id="2_dash"]
+[ext_resource type="Resource" path="res://progression/skills/cache_dash.tres" id="3_dash_data"]
+[ext_resource type="Script" path="res://components/hitbox.gd" id="4_hitbox"]
+[ext_resource type="Script" path="res://progression/skills/ping.gd" id="5_ping"]
+[ext_resource type="Resource" path="res://progression/skills/ping.tres" id="6_ping_data"]
+[ext_resource type="Script" path="res://progression/skills/defrag_sweep.gd" id="7_sweep"]
+[ext_resource type="Resource" path="res://progression/skills/defrag_sweep.tres" id="8_sweep_data"]
+
+[sub_resource type="SphereShape3D" id="dash_shape"]
+radius = 1.0
+
+[sub_resource type="SphereShape3D" id="ping_shape"]
+radius = 6.0
+
+[sub_resource type="TorusMesh" id="ping_ring_mesh"]
+inner_radius = 0.92
+outer_radius = 1.0
+rings = 48
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="ping_ring_material"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.85, 1, 1)
+
+[sub_resource type="CylinderShape3D" id="sweep_shape"]
+height = 2.0
+radius = 3.0
+
+[sub_resource type="BoxMesh" id="sweep_arm_mesh"]
+size = Vector3(3, 0.08, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="sweep_arm_material"]
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.35, 1)
+
+[node name="PlayerSkills" type="Node3D"]
+script = ExtResource("1_skills")
+
+[node name="CacheDash" type="Node3D" parent="."]
+script = ExtResource("2_dash")
+skill = ExtResource("3_dash_data")
+
+[node name="Hitbox" type="Area3D" parent="CacheDash"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CacheDash/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("dash_shape")
+
+[node name="Ping" type="Node3D" parent="."]
+script = ExtResource("5_ping")
+skill = ExtResource("6_ping_data")
+
+[node name="Hitbox" type="Area3D" parent="Ping"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ping/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("ping_shape")
+
+[node name="Ring" type="MeshInstance3D" parent="Ping"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+cast_shadow = 0
+mesh = SubResource("ping_ring_mesh")
+material_override = SubResource("ping_ring_material")
+
+[node name="DefragSweep" type="Node3D" parent="."]
+script = ExtResource("7_sweep")
+skill = ExtResource("8_sweep_data")
+
+[node name="Hitbox" type="Area3D" parent="DefragSweep"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DefragSweep/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("sweep_shape")
+
+[node name="Arm" type="Node3D" parent="DefragSweep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DefragSweep/Arm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
+cast_shadow = 0
+mesh = SubResource("sweep_arm_mesh")
+surface_material_override/0 = SubResource("sweep_arm_material")
