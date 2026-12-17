@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"ping_hit"
+damage = 1
+knockback = 3.0
+reach = 6.0
+width = 12.0
+hit_arc = 360.0
+duration = 0.12
+active_start = 0.0
+active_end = 0.12
+hit_stop = 0.02
+shake = 0.15

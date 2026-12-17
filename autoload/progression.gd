@@ -11,6 +11,9 @@ extends Node
 ## PlayerStatLink child that applies the stats to it (HP, speed, hit damage).
 ## Progress lives for one run: dying keeps it, a new game (GameState loads
 ## GAME_SCENE) clears it, like RegionState.
+## Skills (7.3): `skills` is the slot order (skill_1/2/3). A skill unlocks when its region
+## is repaired (RegionState); Events.skill_unlocked follows skill_message_delay later. Each
+## player also gets a PlayerSkills child that fires them.
 
 ## XP for repairing a region (each region pays once per run).
 @export var region_xp: int = 100
@@ -22,6 +25,17 @@ extends Node
 @export var xp_step: int = 25
 ## Starting stats of the player. Copied at start, the file on disk never changes.
 @export var base_stats: StatBlock = preload("res://progression/player_stats.tres")
+## Skills in slot order: skill_1, skill_2, skill_3.
+@export var skills: Array[SkillData] = [
+	preload("res://progression/skills/cache_dash.tres"),
+	preload("res://progression/skills/ping.tres"),
+	preload("res://progression/skills/defrag_sweep.tres"),
+]
+## Real seconds between a repair and its "new skill" message, after the "repaired" and
+## "level up" lines (the HUD has one message line).
+@export var skill_message_delay: float = 3.0
+## Given to each player: PlayerSkills with one SkillEffect child per skill.
+@export var player_skills_scene: PackedScene = preload("res://progression/player_skills.tscn")
 
 var level: int = 1
 ## XP collected inside the current level (0 .. xp_to_next() - 1).
@@ -46,6 +60,7 @@ func _ready() -> void:
 		_on_node_added(node)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.region_repaired.connect(_on_region_repaired)
+	RegionState.region_flag_set.connect(_on_region_flag_set)
 	GameState.scene_change_started.connect(_on_scene_change_started)
 
 
@@ -78,6 +93,11 @@ func spend_point(stat: StatBlock.Stat) -> bool:
 	return true
 
 
+## True when the skill's region is repaired (no level condition is used, 7.3).
+func is_skill_unlocked(skill: SkillData) -> bool:
+	return skill.is_unlocked(RegionState.repaired_regions(), level)
+
+
 ## A permanent point that costs nothing (hidden room rewards).
 func add_bonus(stat: StatBlock.Stat) -> void:
 	stats.add_point(stat)
@@ -97,8 +117,8 @@ func reset() -> void:
 	Events.xp_changed.emit(xp, xp_to_next(), level)
 
 
-## Gives a player its PlayerStatLink, once (the link is added a frame later, so the meta
-## marks a player that already has one on the way).
+## Gives a player its PlayerStatLink and PlayerSkills, once (they are added a frame later,
+## so the meta marks a player that already has them on the way).
 func _on_node_added(node: Node) -> void:
 	if node is Player and not node.has_meta(&"stat_link"):
 		node.set_meta(&"stat_link", true)
@@ -107,6 +127,10 @@ func _on_node_added(node: Node) -> void:
 		link.player = node
 		link.stats = stats
 		node.add_child.call_deferred(link)  # the player is still entering the tree
+		var player_skills := player_skills_scene.instantiate() as PlayerSkills
+		player_skills.player = node
+		player_skills.skills = skills
+		node.add_child.call_deferred(player_skills)
 
 
 func _on_enemy_killed(_enemy_id: StringName, enemy_xp: int, _position: Vector3) -> void:
@@ -124,6 +148,18 @@ func _on_region_repaired(region_id: StringName) -> void:
 	await get_tree().create_timer(region_xp_delay, false, false, true).timeout
 	if run == _run:
 		add_xp(region_xp)
+
+
+## Announces the skills this region unlocks, after skill_message_delay.
+func _on_region_flag_set(region_id: StringName) -> void:
+	var run := _run
+	if skill_message_delay > 0.0:
+		await get_tree().create_timer(skill_message_delay, false, false, true).timeout
+	if run != _run:
+		return
+	for skill in skills:
+		if skill.unlock_region == region_id:
+			Events.skill_unlocked.emit(skill.id)
 
 
 func _on_scene_change_started(path: String) -> void:
