@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="s_scenario"]
+
+[resource]
+script = ExtResource("s_scenario")
+chapter = "CHAPTER 06 // DEFAULT ROUTE"
+learned = "traffic with no route of its own takes the default route; a bad default loses the packets"
+hostname = "network-node"
+user = "repair"
+home = "/home/repair"
+files = {
+"/home/repair/README": "NETWORK NODE - INCIDENT\n\nThe virus is back. The core answers, but packets to the backup mirror\nare lost on the way.\n1. 'ping mirror' and 'traceroute mirror' to see where they go.\n2. 'route -n' to see which router the node sends them to.\n3. Send them through a router that works, then type 'commit'.\n",
+"/var/log/net.log": "[14:30:02] gateway (10.0.0.1): link up, forwarding ok, reaches every net\n[14:30:05] route change by pid 666: default via 10.0.0.66\n[14:30:06] 10.0.0.66 (sink): drops every packet\n"
+}
+hosts = {
+"core": "10.0.2.10",
+"edge": "10.0.9.1",
+"gateway": "10.0.0.1",
+"mirror": "10.0.9.20",
+"sink": "10.0.0.66"
+}
+routes = PackedStringArray("10.0.0.0/24 via 10.0.0.1", "10.0.2.0/24 via 10.0.0.1", "default via 10.0.0.66")
+live_gateways = {
+"10.0.0.1": []
+}
+hops = {
+"10.0.9.20": ["10.0.0.1 gateway", "10.0.9.1 edge", "10.0.9.20 mirror"]
+}
+goal = PackedStringArray("reachable:mirror")
+hints = PackedStringArray("'ping core' works but 'ping mirror' does not. 'route -n' has a route for 10.0.2.0/24 (core), none for 10.0.9.0/24 (mirror).", "With no route of its own, the mirror's traffic takes the 'default' route. 'cat /var/log/net.log' says who changed it and to what.", "Point the default route at the gateway: 'ip route replace default via 10.0.0.1' (or 'route del default', then 'route add default gw 10.0.0.1'). Check with 'ping mirror', then 'commit'.")
+motd = "network-node  ALERT: PACKET LOSS  mirror: 100% packet loss\nIncident ticket: cat README"

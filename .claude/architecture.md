@@ -89,6 +89,8 @@ signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife ya
 signal explosion_happened(position: Vector3, size: float)  # x 17 Ara: DataExplosion yayar; ImpactFx, müzik
 signal objective_changed(objective_id: StringName, text: String, target: Node3D)  # 6.3: ObjectiveTracker yayar; HUD ObjectiveIndicator
 signal expert_finished(region_id: StringName)     # 12.19: uzman (ExpertNPC, 12.20) alıştırma bitince yayar; ObjectiveTracker
+signal system_event_started(region_id: StringName, title: String)  # 12.16: SystemEvents yayar; ObjectiveTracker, HUD
+signal system_event_finished(region_id: StringName)  # 12.16: EventConsole commit'te yayar; ObjectiveTracker, HUD
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
@@ -160,6 +162,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 `dead_link_exit` (7.1, ölü bağlantı odasının iki çıkış barrier'ı; `RouterSequence` açar).
 `objective_tracker` (12.19, `ObjectiveTracker` kendini ekler; Helper hedefi buradan okur), `expert` (12.19/12.20: bölge
 uzmanı; `region_id` ve `is_done` taşır, bitmemişse bölgenin ilk hedefi).
+`system_event` (12.16, `EventConsole` kendini ekler; `region_id`, `is_done`; açık olay boss dövüşü dışında her hedefin önünde).
 `hide_spot` (6.2): level'a konan saklanma noktası `Marker3D`'leri; Helper'ın `HideSpotFinder`'ı bonus verir (zorunlu değil).
 
 ## Ortak component'ler (Aşama 3)
@@ -823,3 +826,18 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   mesafesi/açısı, duyma yarıçapı.
 - `SkillData` (`progression/skill_data.gd`): id, isim, açıklama, cooldown, opsiyonel
   `attack`, açılma koşulu `unlock_region` + `required_level`, `is_unlocked()`.
+
+## Sistem olayları (12.16, x, 18 Ara 2026, E2)
+- `game.tscn/SystemEvents` (`game/system_events.gd`): `RegionState.region_flag_set`'i dinler. En az 2 bölge tamir
+  edilince her yeni tamirden `start_delay` (3 sn) sonra, olayı olmamış **en eski** tamirli bölgede olay başlatır;
+  koşu başına en çok `max_events` (2). Veri: `world/events/event_<bölge>.tres` (`SystemEvent`: başlık, shell
+  senaryosu, Bug sayısı, XP).
+- Olay = bölge terminalinin üstüne `EventConsole` (`world/events/event_console.tscn`, kendi RepairPanel'i, "[E] Fix",
+  yanıp sönen alarm) + bölgenin terminale en yakın `BugSpawn*` marker'larında Bug'lar (y'nin `bug.tscn`'i,
+  değişiklik yok). Tamir edilmiş terminalin kendi [E]'si kapalı olduğu için aynı ekran "admin konsolu" olur.
+  Storage terminali y'nin `StorageInteractions` katmanında: marker'lar bölge adlı düğümden (`Storage/Markers`) bulunur.
+- Görevler: Memory "MEMORY LEAK" (`top`, `kill`), Network "PACKET LOSS" (default route, `route`/`ip route`),
+  Storage "DISK FULL" (`df -h`, `du -h`, `rm -r`; `exists:` hedefi kayıt dosyasının silinmemesini ister).
+  Shell'e `du`/`df` (`commands/disk_commands.gd`), senaryoya `sizes`/`disk_size`, `rm -r` eklendi.
+- Bilgi anahtarlı kilit (12.16'nın ikinci yarısı) henüz yok; kesme sırasında ilk kesilen.
+

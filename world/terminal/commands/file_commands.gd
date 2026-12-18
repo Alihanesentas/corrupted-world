@@ -48,8 +48,8 @@ func _ls_line(path: String, shown: String) -> String:
 	if not sys.is_file(path):
 		return "drwxr-xr-x 2 %s %s %5d Dec 18 09:00 %s" % [sys.scenario.user, sys.scenario.user, 4096, shown]
 	var f: Dictionary = sys.files[path]
-	return "-%s 1 %s %s %5d Dec 18 09:00 %s" % [VirtualSystem.mode_text(int(f.mode)), sys.scenario.user,
-		sys.scenario.user, String(f.content).to_utf8_buffer().size(), shown]
+	return "-%s 1 %s %s %5s Dec 18 09:00 %s" % [VirtualSystem.mode_text(int(f.mode)), sys.scenario.user,
+		sys.scenario.user, str(sys.size_of(path)), shown]
 
 
 func _cd(args: PackedStringArray) -> String:
@@ -133,6 +133,9 @@ func _rm(args: PackedStringArray) -> String:
 		var path := sys.resolve(a)
 		if sys.is_file(path):
 			sys.files.erase(path)
+		elif sys.is_dir(path) and ("r" in parsed[0] or "R" in parsed[0]):
+			for file in sys.files_under(path):
+				sys.files.erase(file)
 		elif sys.is_dir(path):
 			out.append("rm: cannot remove '%s': Is a directory" % a)
 		else:

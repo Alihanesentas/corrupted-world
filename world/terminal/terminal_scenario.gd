@@ -19,6 +19,11 @@ extends Resource
 @export var executables: PackedStringArray = []
 ## Script path -> what it prints when it runs. Running one counts for "ran:<path>".
 @export var scripts: Dictionary = {}
+## Path -> size in bytes, for files far bigger than their text (logs, dumps); `ls -l`, `du`
+## and `df` use it (12.16). A file not listed is as big as its text.
+@export var sizes: Dictionary = {}
+## The disk's size in bytes for `df` (0: df finds no disk).
+@export var disk_size: int = 0
 
 @export_group("Processes")
 ## Each one: {"pid": int, "user": String, "cpu": float, "mem": float, "cmd": String}.
@@ -43,7 +48,7 @@ extends Resource
 @export_group("Task")
 ## Every condition must hold for `commit` to finish the task (any order of commands works):
 ## "killed:<process name>", "reachable:<host or ip>", "ran:<script path>", "exec:<path>",
-## "missing:<path>", "solved:circuit".
+## "missing:<path>", "exists:<path>" (must not be deleted), "solved:circuit".
 @export var goal: PackedStringArray = []
 ## Shown one at a time by `hint`, from vague to exact.
 @export var hints: PackedStringArray = []

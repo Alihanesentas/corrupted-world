@@ -61,6 +61,44 @@ func is_file(path: String) -> bool:
 
 
 ## A folder exists when some file lives under it (the root always does).
+## Size in bytes: the scenario's `sizes` entry, else the length of the text (12.16).
+func size_of(path: String) -> int:
+	if scenario.sizes.has(path):
+		return int(scenario.sizes[path])
+	return String(files[path].content).to_utf8_buffer().size() if files.has(path) else 0
+
+
+## Every file inside the folder `dir`, at any depth, sorted.
+func files_under(dir: String) -> PackedStringArray:
+	var prefix := dir.trim_suffix("/") + "/"
+	var out: PackedStringArray = []
+	for path: String in files:
+		if path.begins_with(prefix):
+			out.append(path)
+	out.sort()
+	return out
+
+
+## Bytes the files take on the disk together (`df`).
+func used_bytes() -> int:
+	var total := 0
+	for path: String in files:
+		total += size_of(path)
+	return total
+
+
+## du -h style: 512, 4.0K, 1.5M, 3.2G (1K = 1024 bytes).
+static func human_size(bytes: int) -> String:
+	if bytes < 1024:
+		return str(bytes)
+	var value := float(bytes)
+	for unit in ["K", "M", "G", "T"]:
+		value /= 1024.0
+		if value < 1024.0 or unit == "T":
+			return ("%.1f%s" % [value, unit]) if value < 10.0 else ("%d%s" % [ceili(value), unit])
+	return str(bytes)
+
+
 func is_dir(path: String) -> bool:
 	if path == "/":
 		return true

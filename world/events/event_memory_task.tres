@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="s_scenario"]
+
+[resource]
+script = ExtResource("s_scenario")
+chapter = "CHAPTER 05 // MEMORY LEAKS"
+learned = "a leak keeps taking memory it never gives back; top shows who grows, kill stops it"
+hostname = "memory-node"
+user = "repair"
+home = "/home/repair"
+files = {
+"/home/repair/README": "MEMORY NODE - INCIDENT\n\nThe virus is back. Free memory goes down a little every few seconds\nand never comes back: something allocates memory and never frees it.\n1. Find the process whose %MEM keeps growing ('top', or 'ps aux').\n2. Stop it ('kill <pid>').\n3. Type 'commit' to check the node.\n",
+"/var/log/memory.log": "[14:20:01] mem 52% used\n[14:20:31] mem 61% used\n[14:21:01] mem 70% used\n[14:21:31] mem 79% used\n[14:21:32] WARN: pid 2716 grew by 9% in 30s and freed nothing\n[14:22:01] mem 88% used\n"
+}
+processes = Array[Dictionary]([{
+"cmd": "/sbin/init",
+"cpu": 0.0,
+"mem": 0.4,
+"pid": 1,
+"user": "root"
+}, {
+"cmd": "/usr/sbin/sshd",
+"cpu": 0.0,
+"mem": 0.6,
+"pid": 412,
+"user": "root"
+}, {
+"cmd": "/usr/bin/repaird",
+"cpu": 0.3,
+"mem": 1.2,
+"pid": 803,
+"user": "repair"
+}, {
+"cmd": "/usr/lib/thumbnail-cache",
+"cpu": 1.1,
+"mem": 3.4,
+"pid": 1990,
+"user": "repair"
+}, {
+"cmd": "-bash",
+"cpu": 0.0,
+"mem": 0.3,
+"pid": 2102,
+"user": "repair"
+}, {
+"cmd": "/opt/.virus/leakd",
+"cpu": 14.2,
+"mem": 81.6,
+"pid": 2716,
+"user": "repair"
+}])
+goal = PackedStringArray("killed:leakd")
+hints = PackedStringArray("A leak is a program that keeps asking for memory and never gives it back. 'top' lists the processes by %MEM.", "'cat /var/log/memory.log' names the PID that grows. 'kill <pid>' stops it.", "'kill 2716' stops leakd. Check with 'ps aux', then type 'commit'.")
+motd = "memory-node  ALERT: MEMORY LEAK  RAM 88% used and climbing\nIncident ticket: cat README"

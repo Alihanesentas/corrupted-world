@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/events/event_console.gd" id="1_console"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="2_interact"]
+[ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="3_panel"]
+
+[sub_resource type="CylinderShape3D" id="reach"]
+height = 2.0
+radius = 1.6
+
+[node name="EventConsole" type="Node3D"]
+script = ExtResource("1_console")
+
+[node name="Fix" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_interact")
+action_text = "Fix"
+prompt_height = 1.8
+
+[node name="Reach" type="CollisionShape3D" parent="Fix"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Alert" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.3, 0.25, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 56
+outline_size = 10
+text = "! ALERT"
+visibility_range_end = 60.0
+
+[node name="RepairPanel" parent="." instance=ExtResource("3_panel")]

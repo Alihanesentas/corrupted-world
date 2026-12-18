@@ -18,6 +18,13 @@
 [ext_resource type="PackedScene" path="res://npcs/expert/memory_expert.tscn" id="15_memory_expert"]
 [ext_resource type="PackedScene" path="res://npcs/expert/network_expert.tscn" id="16_network_expert"]
 [ext_resource type="PackedScene" path="res://npcs/expert/storage_expert.tscn" id="17_storage_expert"]
+[ext_resource type="Script" path="res://game/system_events.gd" id="18_events"]
+[ext_resource type="PackedScene" path="res://world/events/event_console.tscn" id="19_console"]
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="20_bug"]
+[ext_resource type="Script" path="res://world/events/system_event.gd" id="24_ev_script"]
+[ext_resource type="Resource" path="res://world/events/event_memory.tres" id="21_ev_memory"]
+[ext_resource type="Resource" path="res://world/events/event_network.tres" id="22_ev_network"]
+[ext_resource type="Resource" path="res://world/events/event_storage.tres" id="23_ev_storage"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -46,6 +53,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, 3.5)
 
 [node name="Objectives" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("12_objectives")
+world = NodePath("../World")
+
+[node name="SystemEvents" type="Node" parent="." node_paths=PackedStringArray("world")]
+script = ExtResource("18_events")
+events = Array[ExtResource("24_ev_script")]([ExtResource("21_ev_memory"), ExtResource("22_ev_network"), ExtResource("23_ev_storage")])
+console_scene = ExtResource("19_console")
+bug_scene = ExtResource("20_bug")
 world = NodePath("../World")
 
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_rig")]
