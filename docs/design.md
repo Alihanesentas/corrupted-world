@@ -98,6 +98,30 @@ Dialogue is short, pre-written text that changes with quest state.
 Repair terminals (switches that repair a region), data pickups (XP or health), pushable
 blocks and the Core gate, which opens when all three regions are repaired.
 
+## Teaching puzzles (decided by x, 17 Dec 2026)
+Some doors need real computer knowledge, and the game teaches it on the spot. The concept is the
+mechanic: the vault really opens because the player built a working adder, not because they answered
+a quiz. Four puzzles on the main path, each with a `man` hint terminal and hints that get clearer
+after two wrong tries; no penalty, the circuit just resets.
+- **Hub, first gate:** one empty slot, NOT or AND. Teaches the panel and truth tables.
+- **Storage, adder lock:** the vault opens with a half adder, then a full adder (binary addition, carry).
+- **Core gate logic:** the three region lamps are inputs A, B, C; the gate must open only on 111.
+- **Memory, bit plates:** a hex address on the wall, eight floor plates for bits 7..0.
+Circuits are drawn in an on-screen ASCII terminal panel with fixed wires; the player picks the gate
+type for each empty slot and presses Test, which runs the whole truth table. The game pauses while
+the panel is open. Memory's bits are physical plates in the world.
+
+**Every CS topic is its own chapter (decided by x, 17 Dec 2026).** Fourteen chapters, each with its own
+station in an existing area (no new region): logic gates, gate chains, binary addition, binary and hex,
+processes, networks, file systems, hashing, binary search, regex, SQL, stack and pointers, deadlock,
+sorting. A station's terminal opens with `CHAPTER NN // TITLE`, a `man` page and 1-3 steps; solving it
+prints one line naming the idea and adds it to a "what you learned" list on the Victory screen. The
+terminal is a small fake shell where the player types real commands (`ps`, `kill -9`, `ping`, `chmod`,
+`grep`), in English. Repair terminals put a short shell task before the hold-to-repair. Regions are
+revisited: after each repair the virus starts an incident in the oldest repaired region (memory leak,
+packet loss, disk full) and some locks open only with knowledge from another chapter. Stage 12;
+research in `docs/learning-design.md`.
+
 ## Hidden path: Memory → Network (map expansion, first piece, 11 Dec 2026)
 First optional route of the bigger map (task 1.13), greybox in `world/regions/quarantine.tscn`.
 1. In Memory, one piece of the east wall looks different, with a small switch next to it.

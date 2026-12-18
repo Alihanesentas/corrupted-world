@@ -7,6 +7,10 @@ işlenir ve bu dosyadan satır silinir.
 ## A. AI tasarımı (rubrik: "AI mantığı öğrencinin kendi işi", kodu yazmadan önce x seçer)
 Şu an açık AI kararı yok (6.2 Helper ve 9.3 Virus boss kararları aşama dosyalarında).
 
+## A2. Öğretici tasarım (17 Ara 2026)
+Kararlar verildi: `.claude/stages/12-ogretici.md` (her CS konusu ayrı bölüm, diğerleri önerilen).
+Açık kalan sadece y ile konuşulacaklar (D bölümü).
+
 ## B. Gece yapılan işlerdeki varsayılanlar (oyunda deneyip söyle)
 | İş | Değer | Nerede değişir |
 |---|---|---|
@@ -58,3 +62,7 @@ işlenir ve bu dosyadan satır silinir.
 - **Core arenası (9.4, x):** `core.tscn`'e antivirus terminali (StaticBody3D, batı duvarı) ve girişin dışında
   `CheckpointEntry` (güney koridoru, z 41) eklendi. Kapı (`ArenaGate`) `door_barrier` grubunda, bake onu yok sayar.
   Bir sonraki navmesh bake'i terminalin küçük gövdesini içerir; boss arenada kaldığı için sorun değil.
+- **Öğretici CS bölümleri (aşama 12, x ↔ y):** bölümlerin çoğu y'nin sahnelerine konur (bölgeler, gizli odalar,
+  `RepairTerminal`). Storage toplayıcı kilidi (12.4) kasa şalterinin yerine geçer (`storage_interactions.tscn`).
+  Memory bit plakalarının (12.5) sahibi seçilmedi: y mi yapar, x mi (y'nin onayıyla)? Tamir terminallerine shell
+  görevi (12.6-12.8) `RepairTerminal`'e bir kanca ister. 12.16 sistem olaylarında düşman doğuşu y'nin düşmanlarıyla.
