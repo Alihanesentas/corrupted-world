@@ -13,6 +13,11 @@ enum Kind { POWER, DATA, GPU }
 
 const FaultSign := preload("res://world/interactables/network_pc_case/fault_sign.gd")
 var fault_sign := FaultSign.new()
+const FaultOverlay := preload("res://world/interactables/network_pc_case/fault_overlay.gd")
+var overlay := FaultOverlay.new()
+var visual: GeometryInstance3D
+var ascii_post: Node3D
+var unobstructed: bool = false
 
 const SOCKET := Vector3(0, 1.13, 0.39)
 const STEPS := 9
@@ -67,15 +72,54 @@ func _ready() -> void:
 		lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		lamp.position = base + Vector3.UP * 0.2
 		add_child(lamp)
+		visual = lamp
 	else:
 		_box(self, base + Vector3.UP * 0.09, Vector3(0.46, 0.04, 0.34), indicator)
 		_make_particles(kind == Kind.POWER)
+		visual = particles
 	fault_sign.kind = kind
 	var signs := CanvasLayer.new()
 	signs.layer = 12
 	add_child(signs)
+	overlay.kind = kind
+	signs.add_child(overlay)
 	signs.add_child(fault_sign)
+	# Project after the camera rig has moved.
+	process_priority = 100
+	_bind_view.call_deferred()
 	_draw_lead(0.0)
+
+
+func _bind_view() -> void:
+	var scene := get_tree().current_scene
+	if scene:
+		ascii_post = scene.get_node_or_null("AsciiPost") as Node3D
+	if ascii_post:
+		ascii_post.visibility_changed.connect(_sync_view)
+	_sync_view()
+
+
+func _sync_view() -> void:
+	var ascii_on := is_instance_valid(ascii_post) and ascii_post.is_visible_in_tree()
+	visual.visible = not ascii_on and (is_processing() or kind == Kind.DATA)
+	if particles:
+		particles.emitting = visual.visible
+	if not ascii_on:
+		overlay.hide()
+
+
+func _physics_process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	unobstructed = false
+	if not camera or not is_visible_in_tree():
+		return
+	var vent := to_global(Vector3(0, roof_height + 0.12, -0.22))
+	if not camera.is_position_in_frustum(vent):
+		return
+	# World, characters and physics props can block the vent. Ignore trigger areas.
+	var origin := camera.project_ray_origin(camera.unproject_position(vent))
+	var query := PhysicsRayQueryParameters3D.create(origin, vent, 1 | 2 | 4 | 8 | 256)
+	unobstructed = get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -160,8 +204,14 @@ func _draw_lead(t: float) -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	var pulse := 0.75 + 0.25 * sin(elapsed * 6.0)
-	fault_sign.track(self, roof_height, next)
 	var lit := kind != Kind.DATA or fmod(elapsed, 0.85) < 0.47
+	if unobstructed:
+		fault_sign.track(self, roof_height, next)
+		if is_instance_valid(ascii_post) and ascii_post.is_visible_in_tree():
+			overlay.track(self, roof_height, elapsed, lit)
+	else:
+		fault_sign.hide()
+		overlay.hide()
 	beacon.light_energy = (fault_energy + (highlight_energy * pulse if next else 0.0)) if lit else 0.0
 	var color: Color = [Color("fff885"), Color("ff0000"), Color("ff9437")][kind]
 	indicator.albedo_color = color if lit else Color("170002")
@@ -171,6 +221,8 @@ func _process(delta: float) -> void:
 
 func connect_plug() -> void:
 	set_process(false)
+	set_physics_process(false)
+	overlay.hide()
 	fault_sign.hide()
 	beacon.light_energy = 0.0
 	indicator.emission_enabled = false
