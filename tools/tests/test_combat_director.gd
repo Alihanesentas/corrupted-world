@@ -8,7 +8,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 const NAV := preload("res://world/navigation/world_navigation.tscn")
-const EXPECTED_CHECKS := 15
+const EXPECTED_CHECKS := 20
 
 var failures := 0
 var checks := 0
@@ -22,6 +22,7 @@ func _init() -> void:
 func _run() -> void:
 	director_script = load("res://ai/combat_director.gd")
 	await _test_turns()
+	await _test_one_queue()
 	await _test_ring()
 	await _test_crowd()
 	if checks != EXPECTED_CHECKS:
@@ -83,6 +84,37 @@ func _test_turns() -> void:
 	for m in members:
 		if is_instance_valid(m):
 			m.free()
+
+
+## One-queue mode for the boss fight (B6, x 18 Dec 2026): one attacker at a time, the gap
+## counts from the end of a turn, a waiting boss goes first, and end_queue restores it all.
+func _test_one_queue() -> void:
+	var s := _setup(2)
+	var target: Node3D = s[0]
+	var director: Node = s[1]
+	var bug: Node3D = s[2][0]
+	var boss: Node3D = s[2][1]
+	director.attack_gap = 0.35
+	director.one_queue(0.2)
+	_check(director.try_take_attack(bug) and not director.try_take_attack(boss),
+			"one queue: only one attacker at a time")
+	await create_timer(0.3).timeout
+	_check(not director.try_take_attack(boss), "one queue: a long turn still holds the queue")
+	director.release_attack(bug)
+	_check(not director.can_attack(boss), "one queue: the gap starts when the turn ends")
+	director.ask_priority(boss)
+	await create_timer(0.25).timeout
+	director.ask_priority(boss)
+	_check(not director.can_attack(bug) and director.can_attack(boss),
+			"one queue: the waiting boss goes before a Bug")
+	director.try_take_attack(boss)
+	director.release_attack(boss)
+	director.end_queue()
+	_check(director.max_attackers == 4 and is_equal_approx(director.attack_gap, 0.35)
+			and not director.gap_after_turn, "end_queue restores the old turn settings")
+	target.free()
+	for m in s[2]:
+		m.free()
 
 
 func _test_ring() -> void:
