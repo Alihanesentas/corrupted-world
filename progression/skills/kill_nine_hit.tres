@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"kill_nine_hit"
+damage = 40
+knockback = 8.0
+reach = 3.0
+width = 1.0
+hit_arc = 90.0
+duration = 0.12
+active_start = 0.0
+active_end = 0.12
+hit_stop = 0.12
+shake = 0.55
