@@ -8,7 +8,8 @@ extends CanvasLayer
 
 signal opened
 signal closed
-## The shell's `commit` found the terminal's task done (shell mode, 12.1).
+## The task on the screen is done: the shell's `commit` passed, or (circuit mode opened on
+## its own) the last circuit passed its test (12.1).
 signal committed
 
 ## Empty: shell only (a terminal with no hold, like Network's PC case after its cables).
@@ -36,6 +37,7 @@ signal committed
 @onready var _led: Panel = %Led
 @onready var _typing: TypingScreen = %Code
 @onready var _shell: ShellScreen = %Shell
+@onready var _circuit: CircuitScreen = %Circuit
 @onready var _keyboard: KeyboardView = %Keyboard
 @onready var _click: KeyClick = $KeyClick
 
@@ -46,6 +48,10 @@ var _led_tween: Tween
 var _session: int = 0
 ## Open with a shell the player types into (12.1) instead of the self-typing screen.
 var _shell_mode: bool = false
+## The circuit panel is on the screen (12.1): on its own, or from the shell's `circuit`.
+var _circuit_mode: bool = false
+## The circuit was opened from the shell, so leaving it goes back to the shell.
+var _circuit_from_shell: bool = false
 
 
 func _ready() -> void:
@@ -65,6 +71,11 @@ func _ready() -> void:
 	_shell.key_typed.connect(_click.play)
 	_shell.exited.connect(close)
 	_shell.committed.connect(_on_committed)
+	_shell.circuit_requested.connect(_on_circuit_requested)
+	_circuit.key_typed.connect(_keyboard.tap)
+	_circuit.key_typed.connect(_click.play)
+	_circuit.exited.connect(_on_circuit_exited)
+	_circuit.solved.connect(_on_circuit_solved)
 
 
 func is_open() -> bool:
@@ -93,7 +104,7 @@ func open_shell(scenario: TerminalScenario) -> void:
 	_shell_mode = true
 	visible = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_show_shell(true)
+	_show_screen(_shell)
 	_status.text = "TERMINAL %s" % _region_name()
 	_set_led(led_working, true)
 	_shell.start(scenario)
@@ -106,15 +117,40 @@ func is_shell_open() -> bool:
 	return visible and _shell_mode
 
 
+## Circuit mode on its own (12.1, 12.2): fill the gate slots until every puzzle passes its
+## test; `committed` goes out after the last one. The game pauses as in shell mode.
+func open_circuit(puzzles: Array[CircuitPuzzle]) -> void:
+	if visible or GameState.current != GameState.Phase.PLAYING or puzzles.is_empty():
+		return
+	_session += 1
+	_circuit_mode = true
+	_circuit_from_shell = false
+	visible = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_show_screen(_circuit)
+	_status.text = "CIRCUIT %s" % _region_name()
+	_set_led(led_working, true)
+	_circuit.start(puzzles)
+	get_tree().paused = true
+	_music.mute()
+	opened.emit()
+
+
+func is_circuit_open() -> bool:
+	return visible and _circuit_mode
+
+
 func close() -> void:
 	if not visible:
 		return
 	_session += 1
 	visible = false
-	if _shell_mode:
+	if _shell_mode or _circuit_mode:
 		_shell_mode = false
+		_circuit_mode = false
 		_shell.stop()
-		_show_shell(false)
+		_circuit.stop()
+		_show_screen(null)
 		process_mode = Node.PROCESS_MODE_INHERIT
 		get_tree().paused = false
 	_set_led(led_working, false)
@@ -156,12 +192,55 @@ func _on_committed() -> void:
 		close()
 
 
-## The shell takes the screen's place; the hold's bar and timer have nothing to show then.
-func _show_shell(on: bool) -> void:
-	_shell.visible = on
-	_typing.visible = not on
-	_bar.visible = not on
-	_time.visible = not on
+## The shell `circuit`: the circuit panel takes the screen until it passes or Esc.
+func _on_circuit_requested(puzzles: Array[CircuitPuzzle]) -> void:
+	if not _shell_mode:
+		return
+	_shell.stop()
+	_circuit_mode = true
+	_circuit_from_shell = true
+	_show_screen(_circuit)
+	_status.text = "CIRCUIT %s" % _region_name()
+	_circuit.start(puzzles)
+
+
+func _on_circuit_exited() -> void:
+	if _circuit_from_shell:
+		_back_to_shell("circuit: closed, not tested")
+	else:
+		close()
+
+
+func _on_circuit_solved() -> void:
+	if _circuit_from_shell:
+		_shell.shell.sys.circuit_solved = true
+		_back_to_shell("circuit: test passed, every row matches")
+		return
+	_status.text = "CIRCUIT VERIFIED"
+	_set_led(led_done, false)
+	committed.emit()
+	var session := _session
+	await get_tree().create_timer(complete_time, true).timeout
+	if session == _session:
+		close()
+
+
+func _back_to_shell(note: String) -> void:
+	_circuit.stop()
+	_circuit_mode = false
+	_show_screen(_shell)
+	_status.text = "TERMINAL %s" % _region_name()
+	_shell.resume(note)
+
+
+## The shell or the circuit takes the screen's place (null: the self-typing screen); the
+## hold's bar and timer have nothing to show then.
+func _show_screen(screen: Control) -> void:
+	_shell.visible = screen == _shell
+	_circuit.visible = screen == _circuit
+	_typing.visible = screen == null
+	_bar.visible = screen == null
+	_time.visible = screen == null
 
 
 func _on_player_died() -> void:

@@ -23,6 +23,9 @@ static func unmet(sys: VirtualSystem) -> PackedStringArray:
 			"exec":
 				if not sys.is_executable(what):
 					out.append("%s is not executable" % what.get_file())
+			"solved":
+				if not sys.circuit_solved:
+					out.append("the circuit has not passed its test")
 			"missing":
 				if sys.is_file(what):
 					out.append("%s still exists" % what.get_file())

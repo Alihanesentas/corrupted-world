@@ -11,6 +11,8 @@ signal cleared
 signal exited
 ## `commit` found every goal condition met: the task is done.
 signal committed
+## `circuit` was typed on a node with a circuit panel: the panel switches to its puzzles.
+signal circuit_requested(puzzles: Array[CircuitPuzzle])
 
 var sys: VirtualSystem
 var history: PackedStringArray = []
@@ -72,6 +74,11 @@ func _run_one(words: PackedStringArray) -> String:
 			return ""
 		"hint": return _hint()
 		"commit": return _commit()
+		"circuit":
+			if sys.scenario.circuit.is_empty():
+				return "circuit: this node has no circuit panel"
+			circuit_requested.emit(sys.scenario.circuit)
+			return ""
 		"history":
 			var out: PackedStringArray = []
 			for i in history.size():
@@ -144,6 +151,8 @@ func history_newer() -> String:
 ## Every name a player can type first.
 func command_names() -> PackedStringArray:
 	var names: PackedStringArray = ["help", "man", "clear", "exit", "hint", "commit", "history"]
+	if not sys.scenario.circuit.is_empty():
+		names.append("circuit")
 	for g in _groups:
 		for n in g.handles():
 			if n != "./":

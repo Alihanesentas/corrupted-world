@@ -11,10 +11,12 @@ const HELP := """Commands:
   traceroute <host>    path to a host        route / ip route  routing table
   grep <text> <file>   find lines            sha256sum <file>  file fingerprint
   rm <file>            delete a file         hint              a nudge
-  commit               finish the repair     clear, exit, man <command>
+  commit               finish the repair     circuit           circuit panel (if any)
+  clear, exit, man <command>
 Tab completes, Up/Down walk the history, `a | grep b` filters a command's output."""
 
 const PAGES := {
+	"circuit": "circuit - open this node's circuit panel\n  Left/Right pick a gate slot, Up/Down change its gate, Enter tests\n  every row of the truth table, H shows a hint, Esc goes back.\n  AND: 1 only if both are 1   OR: 1 if any is 1   NOT: flips its one input\n  NAND, NOR, XNOR: the opposite of AND, OR, XOR   XOR: 1 if they differ",
 	"ls": "ls - list folder contents\n  ls        names\n  ls -l     long form: permissions, owner, size, name\n  ls -a     include hidden files\n  -rwxr-xr-x: owner can read, write, execute; others read and execute.",
 	"cd": "cd - change the working folder\n  cd /path   absolute     cd name   relative\n  cd ..      one up       cd ~      home      cd -   back to the previous one",
 	"cat": "cat - print files\n  cat notes.txt",

@@ -17,6 +17,8 @@ var processes: Array[Dictionary] = []
 var routes: Array[Dictionary] = []
 ## Scripts that ran to the end.
 var ran: PackedStringArray = []
+## The scenario's circuit passed its test on the circuit panel ("solved:circuit").
+var circuit_solved: bool = false
 
 
 func _init(from: TerminalScenario) -> void:

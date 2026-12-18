@@ -11,6 +11,8 @@ signal key_typed(key: String)
 signal exited
 ## `commit` found the task done.
 signal committed
+## `circuit` was typed: the panel shows these puzzles, then comes back with resume().
+signal circuit_requested(puzzles: Array[CircuitPuzzle])
 
 @export var cursor: String = "█"
 ## Seconds the cursor stays on (and off).
@@ -49,11 +51,21 @@ func start(scenario: TerminalScenario) -> void:
 	shell.cleared.connect(func() -> void: _lines.clear())
 	shell.exited.connect(exited.emit)
 	shell.committed.connect(committed.emit)
+	shell.circuit_requested.connect(circuit_requested.emit)
 	_lines.clear()
 	_input_text = ""
 	if scenario.motd != "":
 		_lines.append_array(scenario.motd.split("\n"))
 	_lines.append("Type 'help' for commands, 'hint' if stuck.")
+	set_process(true)
+	set_process_input(true)
+	_refresh()
+
+
+## Takes keys again after the circuit panel, with `note` (if any) printed above the prompt.
+func resume(note: String = "") -> void:
+	if note != "":
+		_lines.append(note)
 	set_process(true)
 	set_process_input(true)
 	_refresh()
