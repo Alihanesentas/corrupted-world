@@ -11,6 +11,8 @@ signal exited
 ## Every puzzle passed its test.
 signal solved
 
+## The last UiSfx role played: toggle on a gate change, error or ok on a test.
+var last_sound: StringName = &""
 var circuit: Circuit
 var slot_index: int = 0
 var _puzzles: Array[CircuitPuzzle] = []
@@ -79,6 +81,7 @@ func change(dir: int) -> void:
 	if is_finished():
 		return
 	circuit.cycle(slot_index, dir)
+	last_sound = TerminalSounds.play(&"toggle")
 	_rows.clear()
 	_message = ""
 	_refresh()
@@ -92,6 +95,7 @@ func run_test() -> void:
 	var empty := circuit.empty_slots()
 	if not empty.is_empty():
 		_message = "TEST: slot %s is empty. Pick a gate with ↑/↓." % ", ".join(empty)
+		last_sound = TerminalSounds.play(&"error")
 		_refresh()
 		return
 	_rows = circuit.test()
@@ -101,9 +105,11 @@ func run_test() -> void:
 			wrong += 1
 	if wrong > 0:
 		_message = "TEST FAILED: %d of %d rows wrong." % [wrong, _rows.size()]
+		last_sound = TerminalSounds.play(&"error")
 		_refresh()
 		return
 	LearnedLog.add(_puzzles[_step].chapter, _puzzles[_step].learned)
+	last_sound = TerminalSounds.play(&"ok")
 	if _step + 1 < _puzzles.size():
 		_load(_step + 1)
 		_message = "TEST PASSED. Next circuit."

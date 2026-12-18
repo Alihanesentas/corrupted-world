@@ -109,6 +109,7 @@ func open_shell(scenario: TerminalScenario) -> void:
 	_set_led(led_working, true)
 	_shell.start(scenario)
 	get_tree().paused = true
+	UiSfx.play(&"open")
 	_music.mute()
 	opened.emit()
 
@@ -132,6 +133,7 @@ func open_circuit(puzzles: Array[CircuitPuzzle]) -> void:
 	_set_led(led_working, true)
 	_circuit.start(puzzles)
 	get_tree().paused = true
+	UiSfx.play(&"open")
 	_music.mute()
 	opened.emit()
 
@@ -146,6 +148,7 @@ func close() -> void:
 	_session += 1
 	visible = false
 	if _shell_mode or _circuit_mode:
+		UiSfx.play(&"close")
 		_shell_mode = false
 		_circuit_mode = false
 		_shell.stop()
