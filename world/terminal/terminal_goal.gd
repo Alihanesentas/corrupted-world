@@ -29,10 +29,6 @@ static func unmet(sys: VirtualSystem) -> PackedStringArray:
 			"missing":
 				if sys.is_file(what):
 					out.append("%s still exists" % what.get_file())
-			"exists":
-				if not sys.is_file(what):
-					out.append("%s was deleted ('exit' and open the terminal again to undo)"
-						% what.get_file())
 			_:
 				push_warning("TerminalGoal: unknown condition '%s'" % condition)
 	return out
