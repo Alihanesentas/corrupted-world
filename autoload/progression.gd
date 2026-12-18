@@ -25,6 +25,8 @@ extends Node
 @export var xp_step: int = 25
 ## Starting stats of the player. Copied at start, the file on disk never changes.
 @export var base_stats: StatBlock = preload("res://progression/player_stats.tres")
+## Shared by the player's combo tracker and the Tab screen.
+@export var combo_unlocks: ComboUnlocks = preload("res://progression/combo_unlocks.tres")
 ## Skills in slot order: skill_1, skill_2, skill_3.
 @export var skills: Array[SkillData] = [
 	preload("res://progression/skills/cache_dash.tres"),
@@ -121,9 +123,15 @@ func reset() -> void:
 	Events.xp_changed.emit(xp, xp_to_next(), level)
 
 
-## Gives a player its PlayerStatLink and PlayerSkills, once (they are added a frame later,
-## so the meta marks a player that already has them on the way).
+## Attach the combo guard independently of the player's deferred stat and skill setup.
 func _on_node_added(node: Node) -> void:
+	if node is PlayerCombat and node.body is Player:
+		_attach_combo_guard(node)
+	if node is Player:
+		# An F6 scene can already be in the tree when this autoload connects.
+		var combat := node.get_node_or_null(^"PlayerCombat") as PlayerCombat
+		if combat != null:
+			_attach_combo_guard(combat)
 	if node is Player and not node.has_meta(&"stat_link"):
 		node.set_meta(&"stat_link", true)
 		var link := PlayerStatLink.new()
@@ -135,6 +143,19 @@ func _on_node_added(node: Node) -> void:
 		player_skills.player = node
 		player_skills.skills = skills
 		node.add_child.call_deferred(player_skills)
+
+
+func _attach_combo_guard(combat: PlayerCombat) -> void:
+	if combat.tracker is LevelComboTracker:
+		return
+	var tracker := LevelComboTracker.new()
+	tracker.step = combat.tracker.step
+	tracker.last_weapon = combat.tracker.last_weapon
+	combat.tracker = tracker
+	var guard := ComboInputGuard.new()
+	guard.name = &"ComboInputGuard"
+	guard.combat = combat
+	combat.add_child.call_deferred(guard)
 
 
 func _on_enemy_killed(_enemy_id: StringName, enemy_xp: int, _position: Vector3) -> void:

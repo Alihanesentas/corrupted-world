@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://progression/progression_test.gd" id="s_test"]
 [ext_resource type="PackedScene" path="res://world/world.tscn" id="p_world"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="p_rig"]
 [ext_resource type="PackedScene" path="res://combat/training_dummy.tscn" id="p_dummy"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="p_hud"]
+[ext_resource type="PackedScene" path="res://ui/menus/inventory_screen.tscn" id="p_inventory"]
+[ext_resource type="Script" path="res://progression/combo_readout.gd" id="s_combo"]
 
 [node name="ProgressionTest" type="Node3D" node_paths=PackedStringArray("player", "info")]
 script = ExtResource("s_test")
@@ -24,8 +26,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 
 [node name="Hud" parent="." instance=ExtResource("p_hud")]
 
+[node name="InventoryScreen" parent="." node_paths=PackedStringArray("inventory") instance=ExtResource("p_inventory")]
+inventory = NodePath("../Player/WeaponInventory")
+
 [node name="InfoLayer" type="CanvasLayer" parent="."]
 layer = 6
+
+[node name="Combo" type="Label" parent="InfoLayer" node_paths=PackedStringArray("player")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -176.0
+offset_right = 724.0
+offset_bottom = -122.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+script = ExtResource("s_combo")
+player = NodePath("../../Player")
 
 [node name="Info" type="Label" parent="InfoLayer"]
 anchors_preset = 2

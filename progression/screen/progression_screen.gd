@@ -1,7 +1,7 @@
 class_name ProgressionScreen
 extends CanvasLayer
 ## Tab screen (7.5): level, XP, the three stats with a way to spend stat points, and the
-## skill list. A 2D layer above the ASCII frame, so it stays readable with F2 on.
+## skill and combo lists. A 2D layer above the ASCII frame, so it stays readable with F2 on.
 ## open_progression (Tab) opens and closes it, pause (Esc) closes it. The game pauses
 ## while it is open, like the inventory; it does not open over another paused screen,
 ## outside PLAYING or while the player is dead.
@@ -22,6 +22,7 @@ signal applied(count: int)
 @onready var _xp: Label = %Xp
 @onready var _rows: Array[StatRow] = [%IntegrityRow, %PowerRow, %ClockRow]
 @onready var _skills: SkillList = %Skills
+@onready var _combos: ComboList = %Combos
 @onready var _warning: Label = %Warning
 @onready var _hint: Label = %Hint
 @onready var _apply: Button = %Apply
@@ -168,6 +169,7 @@ func _refresh() -> void:
 		row.show_values(Progression.stats, draft.count(row.stat), i == _selected, free > 0)
 	_apply.disabled = draft.is_empty()
 	_skills.show_skills(Progression.skills)
+	_combos.refresh()
 	_warning.text = _warning_text()
 	_warning.visible = not _warning.text.is_empty()
 

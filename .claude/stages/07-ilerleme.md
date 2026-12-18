@@ -57,7 +57,10 @@
   > Deneme `progression/skills_test.tscn` (7/8/9 bölge açar, 1/2/3 skill, F4), test `test_skills.gd`.
   > Ayrıntı: architecture.md "Skill'ler (7.3)". **x'e bağlı:** skill animasyonları, HUD cooldown göstergesi,
   > "new skill" mesajında `display_name`.
-- [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
+- [x] **7.4** Level-based combo finishers. **S** · [K] · Sahip: y
+  > Blade → Cable unlocks at LV 2 and Cable → Blade at LV 3 (`progression/combo_unlocks.tres`).
+  > Tab shows the equipped buttons and lock status. Unlocks survive respawn and reset on a new game.
+  > Verified in `progression/progression_test.tscn` and `tools/tests/test_combo_unlocks.gd`.
 - [x] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y
   > 17 Ara 2026 (y): **bitti** (`y/progression-screen`). Kararlar (y): klasör `progression/screen/`; ekranı `Progression`
   > autoload'u kurar (level sahnelerine eklenmez); Tab (`open_progression`, zaten vardı) aç/kapa, Esc kapatır, açıkken oyun
