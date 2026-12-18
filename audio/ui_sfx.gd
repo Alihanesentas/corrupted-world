@@ -28,12 +28,21 @@ static func use_set(set_name: StringName) -> void:
 
 ## Plays `role` from the chosen set (or gen if that set lacks it). False if nothing played.
 static func play(role: StringName, volume_db: float = 0.0) -> bool:
-	return Sfx.play(sound_name(role), null, volume_db)
+	var sfx := _sfx()
+	return sfx != null and sfx.call("play", sound_name(role), null, volume_db)
 
 
 ## The Sfx sound name for `role`, e.g. &"ui/gen/key".
 static func sound_name(role: StringName) -> StringName:
 	var chosen := StringName("ui/%s/%s" % [current_set(), role])
-	if not Sfx.variants(chosen).is_empty():
+	var sfx := _sfx()
+	if sfx != null and not (sfx.call("variants", chosen) as Array).is_empty():
 		return chosen
 	return StringName("ui/%s/%s" % [FALLBACK_SET, role])
+
+
+## The Sfx autoload found at runtime: naming it directly would break the compile of any script
+## that uses UiSfx before the autoloads exist (headless tests, tools).
+static func _sfx() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null(^"Sfx") if tree else null

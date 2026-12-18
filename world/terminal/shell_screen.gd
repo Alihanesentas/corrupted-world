@@ -20,6 +20,8 @@ signal circuit_requested(puzzles: Array[CircuitPuzzle])
 ## Lines kept above the prompt; older ones are dropped.
 @export_range(20, 500) var scrollback: int = 200
 
+## The last UiSfx role a command played (TerminalSounds), for tests; &"" for none.
+var last_sound: StringName = &""
 var shell: Shell
 var _scenario: TerminalScenario
 var _lines: PackedStringArray = []
@@ -129,6 +131,7 @@ func submit() -> void:
 	_input_text = ""
 	_lines.append(shell.prompt() + line)
 	var output := shell.run(line)
+	last_sound = TerminalSounds.play(TerminalSounds.for_shell(line, output))
 	if output != "":
 		_lines.append_array(output.split("\n"))
 	if _lines.size() > scrollback:
