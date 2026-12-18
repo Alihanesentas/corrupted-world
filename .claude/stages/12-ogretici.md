@@ -71,9 +71,11 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.3** Bölüm 02 · Kapıları zincirleme — Core kapı mantığı: bölge lambaları A, B, C; kapı sadece 111'de açılır, (A ? B) ? C. Core kapısının (1.7) üstüne. **S** · Sahip: x
 - [ ] **12.4** Bölüm 03 · İkili toplama — Storage toplayıcı kilidi: kasa kapısı half adder (2 yuva), sonra full adder (5 yuva); `man adder`. **M** · Sahip: x · y'nin onayı: kasa şalterinin yerine geçer
 - [ ] **12.5** Bölüm 04 · Binary ve hex — Memory bit plakaları: duvarda `0x2A` gibi hedef, yerde bit 7..0 için 8 plaka, değer canlı hex. **M** · R: Fizik · Sahip: ? (y yapar ya da y'nin onayıyla x)
-- [ ] **12.6** Bölüm 05 · Process'ler (OS) — Memory tamiri: `ps` ile virüs process'ini bul, `kill -9 <pid>`, sonra `commit` (C1: basılı tutma kalktı). **S** · Sahip: x · y'nin onayı: `RepairTerminal`
+- [x] **12.6** Bölüm 05 · Process'ler (OS) — Memory tamiri: `ps` ile virüs process'ini bul, `kill -9 <pid>`, sonra `commit` (C1: basılı tutma kalktı). **S** · Sahip: x · y'nin onayı: `RepairTerminal`
+  > **Bitti (18 Ara, x/repair-chapters):** `world/terminal/scenarios/memory.tres`: virusd (pid 1337) RAM'i yiyor, düz `kill` (SIGTERM) etkisiz, `kill -9` + `commit` tamir eder. Terminal [E] Open terminal ile açılır, basılı tutma kalktı (C1). Test: `test_memory_interactions` 48.
 - [ ] **12.7** Bölüm 06 · Ağlar — Network tamiri: `ping` başarısız, `traceroute` ile kopuk hop, `route add`. **M** · Sahip: x · y'nin onayı: `RepairTerminal`
-- [ ] **12.8** Bölüm 07 · Dosya sistemi ve izinler — Storage tamiri (kasa içi): `ls -l`, `cd`, `cat`, `chmod +x repair.sh`, `./repair.sh`. **S** · Sahip: x · y'nin onayı: `RepairTerminal`
+- [x] **12.8** Bölüm 07 · Dosya sistemi ve izinler — Storage tamiri (kasa içi): `ls -l`, `cd`, `cat`, `chmod +x repair.sh`, `./repair.sh`. **S** · Sahip: x · y'nin onayı: `RepairTerminal`
+  > **Bitti (18 Ara, x/repair-chapters):** `world/terminal/scenarios/storage.tres`: `/srv/archive/tools/repair.sh` +x olmadan `Permission denied`; `chmod +x`, `./repair.sh`, `commit` (hedef: exec + ran). Test: `test_storage_interactions` 26.
 - [ ] **12.9** Bölüm 08 · Hash ve bütünlük (güvenlik) — Geri Dönüşüm Kutusu: 3 gerçek dosyanın `sha256sum`'u imza listesiyle eşleşir, sahte dosyanınki eşleşmez. **S** · Sahip: x · y'nin onayı: oda y'nin
 - [ ] **12.10** Bölüm 09 · İkili arama (algoritma) — Storage labirent köşesi: bozuk sektör 0-127 arasında, terminal "higher/lower" der, 7 denemede bulunur (log2 128). **S** · Sahip: x · yer y'nin onayıyla
 - [ ] **12.11** Bölüm 10 · Regex (diller ve otomatlar) — Hub → Core koridorunda log terminali: `grep -E` ile virüsün izini filtrele, sonuç Core'da bir ipucu verir. **S** · Sahip: x · yer y'nin onayıyla
