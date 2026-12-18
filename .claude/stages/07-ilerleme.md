@@ -23,6 +23,10 @@
   > 18 Ara 2026 (y): tamir terminali paneli (`y/repair-panel`): E basılı tutulurken ekranın önünde monitör + klavye
   > (`RepairPanel`, CanvasLayer 18): dolum çubuğu (7 sn), bölgenin satırlarını yazan yeşil ekran, tuş basma + kodla üretilen
   > tık sesi, panel açıkken Music bus'ı susar. Sadece terminallerde, router'larda yok. Ayrıntı: architecture.md.
+  > 18 Ara 2026 (y): gizli oda cilası (`y/secret-room-polish`): router'larda E basılı tutulurken kablo paneli (`LinkPanel`,
+  > CanvasLayer 18; fiş porta ilerler, 3. sn'de oturur, tık sesi, "CONNECTED" 1 sn, müziğe dokunmaz; router sıraya ancak
+  > panel kapanınca bildirir). Memory ve Network gizli duvar şalterleri bölge tamir edilmeden açılmaz
+  > (`WallSwitch.required_region`, `AccessNotice` CanvasLayer 17'de "ACCESS DENIED..." 3 sn). Storage kasa şalteri serbest.
   > Storage ve Geri Dönüşüm Kutusu: `y/storage-interactions`.
   > Storage (`storage_interactions.tscn`, `storage.tscn`'ye dokunmadan aynı transform'la): kasa kapısı + güneybatıdaki
   > şalter, kasada tamir terminali (7 sn), güney duvarda gizli duvar, güneydoğu çıkmazında fizikle itilen kutu ve altında

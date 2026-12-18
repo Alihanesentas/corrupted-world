@@ -40,8 +40,8 @@ func _ready() -> void:
 	GameState.state_changed.connect(_on_state_changed)
 	# Only signals change the text; the screen never polls Progression per frame.
 	Progression.stats.changed.connect(_refresh)
-	Events.xp_changed.connect(func(_xp: int, _to_next: int, _level: int) -> void: _refresh())
-	Events.level_up.connect(func(_level: int) -> void: _refresh())
+	Events.xp_changed.connect(_refresh.unbind(3))
+	Events.level_up.connect(_refresh.unbind(1))
 	Events.skill_unlocked.connect(func(_id: StringName) -> void: _refresh())
 	for row in _rows:
 		row.add_requested.connect(func(r: StatRow) -> void: add_point(r.stat))
