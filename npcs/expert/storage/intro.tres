@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_line.gd" id="3_line"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("3_line")
+text = "You came for the vault? Disks die. Data shouldn't."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("3_line")
+text = "RAID keeps a parity bit next to the data. If one disk is lost, the parity brings it back."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("3_line")
+text = "Parity is 1 when an odd number of bits are 1. With two bits: exactly one of them."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("3_line")
+text = "Wire my panel's parity gate and I'll tell you how to run the vault's repair script."
+
+[sub_resource type="Resource" id="branch"]
+script = ExtResource("2_branch")
+lines = Array[ExtResource("3_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"storage_expert"
+speaker = "disk_expert"
+branches = Array[ExtResource("2_branch")]([SubResource("branch")])

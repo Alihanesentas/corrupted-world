@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CircuitPuzzle" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="s_puzzle"]
+
+[resource]
+script = ExtResource("s_puzzle")
+chapter = "CHAPTER 07 // PARITY"
+learned = "Parity (XOR) is 1 for an odd count of ones; RAID rebuilds a lost disk with it"
+brief = "Data bits A and B sit on two disks. The parity disk P
+must be 1 when exactly one of them is 1."
+inputs = PackedStringArray("A", "B")
+slots = Array[Dictionary]([{
+"gates": ["OR", "AND", "XOR", "XNOR"],
+"in": ["A", "B"],
+"name": "G1"
+}])
+expected = "0110"
+diagram = "   DISK A ──┐
+            ├──{G1}────── PARITY P
+   DISK B ──┘"
+hints = PackedStringArray("1 1 has two ones, an even count: the parity must be 0 there.", "OR also gives 1 for 1 1. The gate for 'exactly one' is XOR.")

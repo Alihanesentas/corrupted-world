@@ -640,7 +640,7 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   `Events.expert_finished(region_id)`, panel kapanınca `hint` diyaloğu; sonraki konuşmalar `summary`.
 - Veri: bölge başına bir `*_expert.tscn` (kök `expert_npc.tscn`'den türetilmiş) ve 4 `Dialogue` .tres
   (`npcs/expert/<bölge>/`). Memory uzmanı `game.tscn/Experts/MemoryExpert`, Memory kapısının hemen içinde
-  (dünya (3.5, 0, -45)). `ObjectiveTracker` uzmanı grupla bulur (dünyanın altında olması gerekmez).
+  (dünya (3.5, 0, -45)); Network uzmanı (45, 0, 3.5, OR), Storage uzmanı (-45, 0, 3.5, XOR). `ObjectiveTracker` uzmanı grupla bulur (dünyanın altında olması gerekmez).
 - Test: `test_logic_expert.gd`.
 
 ## Diyalog (6.1, y, 17 Ara 2026, `y/dialogue`)

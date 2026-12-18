@@ -100,8 +100,12 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
   > **Durum (18 Ara, x/logic-expert, kararlar U1a, U2a):** `ExpertNPC` + `memory_expert.tscn`, Memory kapısının içinde. 8 m'de oyuncuya döner, "!"
   gösterir; [E] Talk → 4 satır (bitler, NOT, AND, panel tuşları) → devre paneli (NOT, AND) → 50 XP, `expert_finished`, ipucu (`ps aux`,
   `kill -9`, `commit`); sonra kısa özet. Çözülmeden kapanırsa bir satırlık tekrar, sonra panel. Test: `test_logic_expert` 12.
-- [ ] **12.21** Network uzmanı: ağlar (ping, route) üstüne aynı kalıp. **S** · [K] · Sahip: x
-- [ ] **12.22** Storage uzmanı: dosyalar ve izinler üstüne aynı kalıp. **S** · [K] · Sahip: x
+- [x] **12.21** Network uzmanı: ağlar (ping, route) üstüne aynı kalıp. **S** · [K] · Sahip: x
+  > **Durum (18 Ara, x/logic-expert):** `network_expert.tscn` Network kapısının içinde (dünya (45, 0, 3.5)): yedek bağlantı = OR
+  (`network_or.tres`), ipucu `traceroute` ve `ip route replace`.
+- [x] **12.22** Storage uzmanı: dosyalar ve izinler üstüne aynı kalıp. **S** · [K] · Sahip: x
+  > **Durum (18 Ara, x/logic-expert):** `storage_expert.tscn` Storage girişinde (dünya (-45, 0, 3.5)): RAID parity = XOR
+  (`storage_xor.tres`), ipucu `ls -l`, `chmod +x`, `./repair.sh`.
 - [ ] **12.18** Bölüm sesleri: iki takım, aynı 8 rol (`audio/ui_sfx.gd`). Kendi takımımız `audio/sfx/ui/gen/` hazır; Kenney CC0 takımı `audio/sfx/ui/kenney/`'e x ekleyince gelir (CREDITS satırıyla). Oyunda karşılaştırılıp biri seçilir, sonra terminal ve devre paneline bağlanır. **S** · R: Ses/UI · Sahip: x
 
 **Kesme sırası (zaman yetmezse, önce kesilen):** 12.16'da bilgi anahtarlı kilitler ve ilk olaydan sonraki olaylar → 12.15 → 12.14 → 12.13 →

@@ -3,13 +3,14 @@ extends SceneTree
 ## group with "!" up, turns to a player within 8 m, [E] Talk runs the intro and then opens the
 ## circuit panel; closing the panel unsolved leaves a retry talk that opens it again; solving
 ## NOT and AND gives 50 XP, sends Events.expert_finished(memory), drops the "!", tells the hint
-## once the panel closes and from then on only the summary.
+## once the panel closes and from then on only the summary. The Network (OR, 12.21) and Storage
+## (XOR, 12.22) experts finish the same way with their own circuit.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_logic_expert.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check before the last one; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 12
+const EXPECTED_CHECKS := 14
 const EXPERT := "res://npcs/expert/memory_expert.tscn"
 
 ## Untyped: they name autoloads (Events, Progression, GameState), which do not exist yet when
@@ -42,6 +43,8 @@ func _run() -> void:
 	await _test_intro()
 	await _test_retry()
 	await _test_solve(progression)
+	await _test_other(&"network", "res://npcs/expert/network_expert.tscn", "OR")
+	await _test_other(&"storage", "res://npcs/expert/storage_expert.tscn", "XOR")
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures > 0 else 0)
@@ -88,6 +91,25 @@ func _test_solve(progression) -> void:
 	expert.talk.interact(player)
 	await _finish_talk()
 	_check("a later talk opens no panel", not expert.panel.visible and finished.size() == 1)
+
+
+## Another region's expert: its panel opens, the third gate (OR or XOR) solves it.
+func _test_other(region: StringName, path: String, gate: String) -> void:
+	var other = load(path).instantiate()
+	root.add_child(other)
+	await _frames(2)
+	other.open_exercise()
+	var screen = other.panel.get_node(^"%Circuit")
+	for i in 3:
+		screen.change(1)
+	var picked: String = screen.circuit.choice.get("G1", "")
+	screen.run_test()
+	await _frames(2)
+	_check("%s expert: %s solves it and sends expert_finished" % [region, picked],
+		picked == gate and other.is_done and finished.has(region) and other.region_id == region)
+	other.panel.close()
+	other.queue_free()
+	await _frames(2)
 
 
 ## Clicks through the open conversation until it ends.
