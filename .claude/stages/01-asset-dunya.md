@@ -68,7 +68,14 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > glif seti, kahverengi bölgeden ayrılsın diye), amber izli; bozukken yalpalayarak döner, okuma kolu plakalar arasında arar;
   > `Events.region_repaired(&"storage")` gelince plakalar 2,5 sn'de düzelir. Gövde: kaide kutusu + yığın silindiri + kol direği.
   > Duvar üst şeritleri 8 cm orta çizgiye indi (Memory'deki gibi; tam genişlik çok parlıyordu). Test: `test_archive_spire.gd` (6).
-  > **Açık:** vault çerçevesi, gizli duvar ipucu, dağınık prop'lar.
+  > **Karar (x, 17 Ara 2026):** kalan üç parçanın üçü de yapılsın: vault çerçevesi, gizli duvar ipucu, dağınık prop'lar.
+  > **17 Ara (Claude, `x/storage-finish`): Yapıldı**, x'in oyunda denemesi bekleniyor. `Dress/VaultFrame`: kasa kapısına
+  > disk kapağı gibi çerçeve (gümüş plaka malzemesi, iki dikme + lento, amber şerit, 4 cıvata; 2 m geçiş boş). `Dress/HiddenWallHint`:
+  > zeminde güneyden gizli duvarın kesiğine giden, duvara yaklaştıkça büyüyen 6 sönük amber çizgi (`storage_hint.tres`,
+  > ışıma `sector_on` ile `glow_amber` arası). `Dress/Clutter`: 3 devrilmiş raf, 7 düşmüş plaka, 5 kutu; raflara 1 m'den,
+  > marker'lara 1,3 m'den uzak, kasa odası boş. Hepsi sadece MeshInstance3D, gölge yok, çarpışma yok (NavMesh değişmez).
+  > Test `test_storage_dress.gd` (12). **x oyunda deneyecek:** çerçeve ASCII altında kapıyı belli ediyor mu, ipucu fazla mı
+  > belirgin, prop'lar labirenti kalabalık gösteriyor mu. Sonra 1.7 kutusu işaretlenir (Core zaten bitti).
   > **Core bitti** (16 Ara 2026, x, branch `x/virus-boss`, 9.4 ile birlikte). Kimlik "sistemin hasta kalbi": duvar ve sütunlar koyu
   > pas (`core_wall`, ASCII `core` seti), zemin `core_floor`, tepe şeritleri `trim_rust`. Landmark yerde: `Dress/CoreHeart`
   > (`world/props/core_heart.gd`): 4 segmentli halka (r 2,6 / 5,4 / 9,6 / 13,2) + duvara uzanan 8 iz, işlemci çekirdeği gibi;
