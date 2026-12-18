@@ -1,0 +1,46 @@
+class_name TerminalScenario
+extends Resource
+## One terminal's virtual machine (12.1): its files, processes and network, the goal that ends
+## the task and the hints. A new terminal task is a new .tres, not new code.
+
+@export var hostname: String = "memory-node"
+@export var user: String = "repair"
+## Starting directory (absolute).
+@export var home: String = "/home/repair"
+
+@export_group("Files")
+## Absolute path -> file text. Folders come from the paths.
+@export var files: Dictionary = {}
+## Paths that start executable (+x); every other file starts rw-r--r--.
+@export var executables: PackedStringArray = []
+## Script path -> what it prints when it runs. Running one counts for "ran:<path>".
+@export var scripts: Dictionary = {}
+
+@export_group("Processes")
+## Each one: {"pid": int, "user": String, "cpu": float, "mem": float, "cmd": String}.
+@export var processes: Array[Dictionary] = []
+## Processes that only die to SIGKILL (-9); a plain kill (SIGTERM) leaves them running.
+@export var stubborn: PackedStringArray = []
+
+@export_group("Network")
+## Host name -> IP address (ping and traceroute take either).
+@export var hosts: Dictionary = {}
+## Starting routes, "<net>/<bits> via <gateway>"; "default via <gateway>" for the rest.
+@export var routes: PackedStringArray = []
+## Gateways that really forward traffic -> the nets each one reaches ("a.b.c.d/bits"; an empty
+## list reaches everything). A route through any other gateway goes nowhere.
+@export var live_gateways: Dictionary = {}
+## Target IP -> the hops on the way to it, "<ip> <name>" each, the last one the target.
+@export var hops: Dictionary = {}
+
+@export_group("Task")
+## Every condition must hold for `commit` to finish the task (any order of commands works):
+## "killed:<process name>", "reachable:<host or ip>", "ran:<script path>", "exec:<path>",
+## "missing:<path>".
+@export var goal: PackedStringArray = []
+## Shown one at a time by `hint`, from vague to exact.
+@export var hints: PackedStringArray = []
+## Command -> manual text, on top of the built-in pages.
+@export var man_pages: Dictionary = {}
+## First lines on the screen.
+@export_multiline var motd: String = ""
