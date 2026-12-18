@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://npcs/expert/expert_npc.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://npcs/expert/storage/intro.tres" id="2_intro"]
+[ext_resource type="Resource" path="res://npcs/expert/storage/retry.tres" id="3_retry"]
+[ext_resource type="Resource" path="res://npcs/expert/storage/hint.tres" id="4_hint"]
+[ext_resource type="Resource" path="res://npcs/expert/storage/summary.tres" id="5_summary"]
+[ext_resource type="Resource" path="res://world/terminal/circuits/storage_xor.tres" id="6_puzzle"]
+[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="7_script"]
+
+[node name="StorageExpert" instance=ExtResource("1_base")]
+region_id = &"storage"
+display_name = "STORAGE EXPERT"
+intro = ExtResource("2_intro")
+retry = ExtResource("3_retry")
+hint = ExtResource("4_hint")
+summary = ExtResource("5_summary")
+puzzles = Array[ExtResource("7_script")]([ExtResource("6_puzzle")])

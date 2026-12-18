@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_line.gd" id="3_line"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("3_line")
+text = "Repair process, right? Every packet here needs a path to the core."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("3_line")
+text = "A network with one path breaks with one cable. Good networks keep two: redundancy."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("3_line")
+text = "My panel models it: link A, link B. Traffic should flow while either link is up."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("3_line")
+text = "Get it right and I'll show you what is wrong with this node's routes."
+
+[sub_resource type="Resource" id="branch"]
+script = ExtResource("2_branch")
+lines = Array[ExtResource("3_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"network_expert"
+speaker = "net_expert"
+branches = Array[ExtResource("2_branch")]([SubResource("branch")])

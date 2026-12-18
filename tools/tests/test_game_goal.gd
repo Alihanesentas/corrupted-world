@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless smoke test for 6.3 in the real game scene (game/game.tscn): the Guide stands on
-## the hub's GuideSpot facing the player's start, and the HUD shows "Repair MEMORY" with the
-## arrow pointing somewhere; the Helper (12.19) starts next to the player, following.
+## the hub's GuideSpot facing the player's start, and the HUD sends the player to the Memory
+## expert (12.20) first with the arrow pointing somewhere; the Helper (12.19) starts next to the
+## player, following.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_game_goal.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
@@ -29,8 +30,8 @@ func _run() -> void:
 	var to := start.global_position - guide.global_position
 	_check("Guide faces the player's start", absf(angle_difference(guide.rotation.y, atan2(to.x, to.z))) < 0.05)
 	var indicator: Control = game.get_node("Hud/Root/ObjectiveIndicator")
-	_check("HUD goal: Repair MEMORY", indicator.objective_id == &"memory"
-			and (indicator.get_node("%Goal") as Label).text.contains("Repair MEMORY"))
+	_check("HUD goal: Talk to the MEMORY expert", indicator.objective_id == &"memory_expert"
+			and (indicator.get_node("%Goal") as Label).text.contains("Talk to the MEMORY expert"))
 	_check("the arrow is up", (indicator.get_node("%Arrow") as Label).visible)
 	var helper: Node3D = game.get_node("Helper")
 	var player: Node3D = game.get_node("Player")

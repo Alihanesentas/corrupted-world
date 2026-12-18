@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_line.gd" id="3_line"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("3_line")
+text = "XOR. Lose disk A, and A = B XOR P brings it back."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("3_line")
+text = "The repair script is in the archive. 'ls -l' shows whether a file may run: no x, no run."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("3_line")
+text = "'chmod +x repair.sh' makes it runnable, './repair.sh' runs it, then 'commit'."
+
+[sub_resource type="Resource" id="branch"]
+script = ExtResource("2_branch")
+lines = Array[ExtResource("3_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"storage_expert"
+speaker = "disk_expert"
+branches = Array[ExtResource("2_branch")]([SubResource("branch")])

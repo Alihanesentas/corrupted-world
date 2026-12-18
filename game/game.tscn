@@ -15,6 +15,9 @@
 [ext_resource type="PackedScene" path="res://world/lighting/world_lighting.tscn" id="13_lighting"]
 [ext_resource type="PackedScene" path="res://ui/map/map_screen.tscn" id="13_map"]
 [ext_resource type="PackedScene" path="res://npcs/helper/helper.tscn" id="14_helper"]
+[ext_resource type="PackedScene" path="res://npcs/expert/memory_expert.tscn" id="15_memory_expert"]
+[ext_resource type="PackedScene" path="res://npcs/expert/network_expert.tscn" id="16_network_expert"]
+[ext_resource type="PackedScene" path="res://npcs/expert/storage_expert.tscn" id="17_storage_expert"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -29,6 +32,17 @@ world = NodePath("../World")
 [node name="Guide" parent="." instance=ExtResource("11_guide")]
 
 [node name="Helper" parent="." instance=ExtResource("14_helper")]
+
+[node name="Experts" type="Node3D" parent="."]
+
+[node name="MemoryExpert" parent="Experts" instance=ExtResource("15_memory_expert")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -45)
+
+[node name="NetworkExpert" parent="Experts" instance=ExtResource("16_network_expert")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45, 0, 3.5)
+
+[node name="StorageExpert" parent="Experts" instance=ExtResource("17_storage_expert")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, 3.5)
 
 [node name="Objectives" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("12_objectives")

@@ -631,6 +631,18 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 - Testler: `test_objectives.gd`, `test_objective_indicator.gd`, `test_guide.gd`, `test_game_goal.gd`,
   `test_helper_objective.gd`.
 
+## Bölge uzmanları (12.20, x, 18 Ara 2026, kararlar U1a, U2a)
+- `ExpertNPC` (`npcs/expert/expert_npc.tscn`, StaticBody3D, layer npc, `expert` grubu): yerinde durur, oyuncu
+  `face_radius` (8 m) içindeyse ona döner, iş bitene kadar başında amber "!" (`Mark`, 30 m'den uzakta gizli).
+  `Talk` (Interactable, "[E] Talk") + `Talker` (y'nin 6.1 `DialogueTalker`'ı) + kendi `RepairPanel`'i (devre modu).
+- Akış: `intro` diyaloğu biter ve oyuncu hâlâ yakınsa `open_exercise()` paneli `puzzles` ile açar. Çözülmeden
+  kapanırsa sonraki konuşma `retry`, sonra yine panel. Panel `committed` → `is_done`, `Progression.add_xp(xp_reward)`,
+  `Events.expert_finished(region_id)`, panel kapanınca `hint` diyaloğu; sonraki konuşmalar `summary`.
+- Veri: bölge başına bir `*_expert.tscn` (kök `expert_npc.tscn`'den türetilmiş) ve 4 `Dialogue` .tres
+  (`npcs/expert/<bölge>/`). Memory uzmanı `game.tscn/Experts/MemoryExpert`, Memory kapısının hemen içinde
+  (dünya (3.5, 0, -45)); Network uzmanı (45, 0, 3.5, OR), Storage uzmanı (-45, 0, 3.5, XOR). `ObjectiveTracker` uzmanı grupla bulur (dünyanın altında olması gerekmez).
+- Test: `test_logic_expert.gd`.
+
 ## Diyalog (6.1, y, 17 Ara 2026, `y/dialogue`)
 - Veri (`npcs/dialogue/`, Resource): `Dialogue` (`npc_id`, `speaker`, `branches`) → `DialogueBranch` (`condition`,
   `lines`) → `DialogueLine` (`speaker` boşsa diyaloğunki, `text`). `Dialogue.pick_lines()` şartı tutan **ilk** dalı

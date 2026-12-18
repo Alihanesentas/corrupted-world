@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://npcs/expert/expert_npc.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://npcs/expert/memory/intro.tres" id="2_intro"]
+[ext_resource type="Resource" path="res://npcs/expert/memory/retry.tres" id="3_retry"]
+[ext_resource type="Resource" path="res://npcs/expert/memory/hint.tres" id="4_hint"]
+[ext_resource type="Resource" path="res://npcs/expert/memory/summary.tres" id="5_summary"]
+[ext_resource type="Resource" path="res://world/terminal/circuits/logic_not.tres" id="6_not"]
+[ext_resource type="Resource" path="res://world/terminal/circuits/logic_and.tres" id="7_and"]
+[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="8_puzzle"]
+
+[node name="MemoryExpert" instance=ExtResource("1_base")]
+region_id = &"memory"
+display_name = "MEMORY EXPERT"
+intro = ExtResource("2_intro")
+retry = ExtResource("3_retry")
+hint = ExtResource("4_hint")
+summary = ExtResource("5_summary")
+puzzles = Array[ExtResource("8_puzzle")]([ExtResource("6_not"), ExtResource("7_and")])

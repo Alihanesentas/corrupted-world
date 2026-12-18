@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_line.gd" id="3_line"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("3_line")
+text = "One link dead, traffic still flows. That's OR."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("3_line")
+text = "Now the PC. When 'ping core' fails, 'traceroute core' shows the hop that goes nowhere."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("3_line")
+text = "'ip route' lists the routes. Send the core's net through the live gateway with 'ip route replace', then 'commit'."
+
+[sub_resource type="Resource" id="branch"]
+script = ExtResource("2_branch")
+lines = Array[ExtResource("3_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"network_expert"
+speaker = "net_expert"
+branches = Array[ExtResource("2_branch")]([SubResource("branch")])

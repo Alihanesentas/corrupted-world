@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CircuitPuzzle" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="s_puzzle"]
+
+[resource]
+script = ExtResource("s_puzzle")
+chapter = "CHAPTER 06 // REDUNDANT LINKS"
+learned = "Redundant links: traffic flows while link A OR link B is up"
+brief = "Two links to the core, A and B (1 = up).
+Traffic must flow while at least one link is up."
+inputs = PackedStringArray("A", "B")
+slots = Array[Dictionary]([{
+"gates": ["AND", "XOR", "OR", "NOR"],
+"in": ["A", "B"],
+"name": "G1"
+}])
+expected = "0111"
+diagram = "   LINK A ──┐
+            ├──{G1}────── CORE
+   LINK B ──┘"
+hints = PackedStringArray("Only the 0 0 row, both links down, may stop the traffic.", "XOR fails when both links are up. The gate that needs any one input is OR.")

@@ -68,8 +68,8 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.1** Terminal motoru: sahte shell (komut seti: help, man, ls, cd, cat, ps, kill, top, ping, traceroute, route, chmod, ./, sha256sum, grep, sqlite-benzeri `select`, clear, exit; Tab, ↑, "command not found" + öneri), devre paneli modu (`circuit`: sabit kablo, yuvaya kapı seçimi, Test tüm tabloyu dener), `TerminalScenario` ve `CircuitPuzzle` Resource'ları, kademeli ipucu, açıkken oyun durur, terminal sesleri (`make_sfx.gd`). **L** · R: UI, Kod mimarisi · Sahip: x
   > **Durum (18 Ara, x/terminal-engine):** shell bitti: `world/terminal/` (VirtualSystem, TerminalScenario, TerminalGoal, Shell, ShellCompletion, ShellManual, ShellScreen), komutlar ls/cd/pwd/cat/chmod/rm/sha256sum/./sh, ps/top/kill/pkill, ping/traceroute/route/ip route, grep/echo/whoami/hostname, borular, help/man/hint/history/commit (C2 hedef kontrolü, C3 gerçek yazımlar ve hatalar). #90 panelinde `open_shell()` ile açılır (C4), oyunu durdurur, basılan tuş yanar. Testler: `test_shell` 52, `test_shell_panel` 10. Kalan: devre modu ve `CircuitPuzzle` (x/circuit-panel), `select`, terminal sesleri; oyunda terminale bağlama x/repair-chapters'ta.
   > **Devre modu (18 Ara, x/circuit-panel):** `CircuitPuzzle` (sabit kablo, yuva, istenen tablo), `Circuit`, `CircuitScreen`. Panelde `open_circuit()` ya da shell'de `circuit` (hedef `solved:circuit`). ←/→ yuva, ↑/↓ kapı, Enter tüm tabloyu dener, H ipucu. Test: `test_circuit` 17. Kalan: `select`, terminal sesleri.
-- [ ] **12.2** Bölüm 01 · Mantık kapıları — Hub ilk kapı (Guide'ın yanında): tek yuva, NOT / AND, doğruluk tablosu. **S** · Sahip: x (Hub'a yerleşim y'nin onayıyla)
-  > **Durum (18 Ara):** bulmacalar hazır: `world/terminal/circuits/logic_not.tres`, `logic_and.tres`. Oyuna giriş noktası mantık uzmanı (12.20, D4) olacak; Hub kapısı y'nin onayıyla sonra.
+- [x] **12.2** Bölüm 01 · Mantık kapıları — Hub ilk kapı (Guide'ın yanında): tek yuva, NOT / AND, doğruluk tablosu. **S** · Sahip: x (Hub'a yerleşim y'nin onayıyla)
+  > **Durum (18 Ara):** bulmacalar hazır: `world/terminal/circuits/logic_not.tres`, `logic_and.tres`. Oyuna giriş noktası Memory uzmanı (12.20, D4): konuşmadan sonra devre paneli NOT ve AND'i açar. Hub kapısı istenirse y'nin onayıyla sonra.
 - [ ] **12.3** Bölüm 02 · Kapıları zincirleme — Core kapı mantığı: bölge lambaları A, B, C; kapı sadece 111'de açılır, (A ? B) ? C. Core kapısının (1.7) üstüne. **S** · Sahip: x
 - [ ] **12.4** Bölüm 03 · İkili toplama — Storage toplayıcı kilidi: kasa kapısı half adder (2 yuva), sonra full adder (5 yuva); `man adder`. **M** · Sahip: x · y'nin onayı: kasa şalterinin yerine geçer
 - [ ] **12.5** Bölüm 04 · Binary ve hex — Memory bit plakaları: duvarda `0x2A` gibi hedef, yerde bit 7..0 için 8 plaka, değer canlı hex. **M** · R: Fizik · Sahip: ? (y yapar ya da y'nin onayıyla x)
@@ -95,10 +95,17 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
   yapar, `Events.expert_finished` ile tamire geçer; HUD oku ve M haritası aynı hedefi gösterir. Helper `game.tscn`'de oyuncunun
   yanında başlar; oyuncu ~3 sn durunca tracker'ın hedefine önden yürür, geride kalınca bekler, hedef değişince yenisine döner.
   Test: `test_helper_objective` 8, `test_game_goal` 5.
-- [ ] **12.20** Memory uzmanı: mantık kapıları + binary; diyalog (6.1) 3-5 satır, devre panelinde mini alıştırma, bölge kilidi için
+- [x] **12.20** Memory uzmanı: mantık kapıları + binary; diyalog (6.1) 3-5 satır, devre panelinde mini alıştırma, bölge kilidi için
   ipucu. Yer: `game.tscn` marker. **M** · R: AI, Core loop · Sahip: x (diyalog sistemi y'nin, kullanım x'in izniyle)
-- [ ] **12.21** Network uzmanı: ağlar (ping, route) üstüne aynı kalıp. **S** · [K] · Sahip: x
-- [ ] **12.22** Storage uzmanı: dosyalar ve izinler üstüne aynı kalıp. **S** · [K] · Sahip: x
+  > **Durum (18 Ara, x/logic-expert, kararlar U1a, U2a):** `ExpertNPC` + `memory_expert.tscn`, Memory kapısının içinde. 8 m'de oyuncuya döner, "!"
+  gösterir; [E] Talk → 4 satır (bitler, NOT, AND, panel tuşları) → devre paneli (NOT, AND) → 50 XP, `expert_finished`, ipucu (`ps aux`,
+  `kill -9`, `commit`); sonra kısa özet. Çözülmeden kapanırsa bir satırlık tekrar, sonra panel. Test: `test_logic_expert` 12.
+- [x] **12.21** Network uzmanı: ağlar (ping, route) üstüne aynı kalıp. **S** · [K] · Sahip: x
+  > **Durum (18 Ara, x/logic-expert):** `network_expert.tscn` Network kapısının içinde (dünya (45, 0, 3.5)): yedek bağlantı = OR
+  (`network_or.tres`), ipucu `traceroute` ve `ip route replace`.
+- [x] **12.22** Storage uzmanı: dosyalar ve izinler üstüne aynı kalıp. **S** · [K] · Sahip: x
+  > **Durum (18 Ara, x/logic-expert):** `storage_expert.tscn` Storage girişinde (dünya (-45, 0, 3.5)): RAID parity = XOR
+  (`storage_xor.tres`), ipucu `ls -l`, `chmod +x`, `./repair.sh`.
 - [ ] **12.18** Bölüm sesleri: iki takım, aynı 8 rol (`audio/ui_sfx.gd`). Kendi takımımız `audio/sfx/ui/gen/` hazır; Kenney CC0 takımı `audio/sfx/ui/kenney/`'e x ekleyince gelir (CREDITS satırıyla). Oyunda karşılaştırılıp biri seçilir, sonra terminal ve devre paneline bağlanır. **S** · R: Ses/UI · Sahip: x
 
 **Kesme sırası (zaman yetmezse, önce kesilen):** 12.16'da bilgi anahtarlı kilitler ve ilk olaydan sonraki olaylar → 12.15 → 12.14 → 12.13 →

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_line.gd" id="3_line"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("3_line")
+text = "You're the repair process? Good. Down here everything is a bit: 0 or 1, off or on."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("3_line")
+text = "Gates turn bits into decisions. NOT flips a bit. AND gives 1 only when every input is 1."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("3_line")
+text = "My panel has an empty slot. Arrows pick a gate, Enter tests the whole truth table, H gives a hint."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("3_line")
+text = "Get every row right and I'll tell you how to stop what is eating this sector's memory."
+
+[sub_resource type="Resource" id="branch"]
+script = ExtResource("2_branch")
+lines = Array[ExtResource("3_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"memory_expert"
+speaker = "mem_expert"
+branches = Array[ExtResource("2_branch")]([SubResource("branch")])
