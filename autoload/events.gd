@@ -75,3 +75,8 @@ signal objective_changed(objective_id: StringName, text: String, target: Node3D)
 ## Emitter: an ExpertNPC (12.20) once the player has finished its exercise. Listeners:
 ## ObjectiveTracker (the region's goal moves on from the expert to the repair).
 signal expert_finished(region_id: StringName)
+## Emitter: SystemEvents (12.16) when the virus breaks a repaired region again. Listeners:
+## ObjectiveTracker (the event becomes the goal), HUD toast.
+signal system_event_started(region_id: StringName, title: String)
+## Emitter: an EventConsole (12.16) once `commit` fixed the event. Listeners: ObjectiveTracker.
+signal system_event_finished(region_id: StringName)

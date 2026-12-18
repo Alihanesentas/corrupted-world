@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="s_scenario"]
+
+[resource]
+script = ExtResource("s_scenario")
+chapter = "CHAPTER 07 // DISK SPACE"
+learned = "df shows how full a disk is, du finds the folder that takes the space, rm frees it"
+hostname = "storage-node"
+user = "repair"
+home = "/home/repair"
+files = {
+"/home/repair/README": "STORAGE NODE - INCIDENT\n\nThe virus is back. The disk is full and nothing new can be saved.\n1. 'df -h' to see how full the disk is.\n2. 'du -h /var' to find the folder that takes the space.\n3. Delete the virus's files (not the system's), then type 'commit'.\n",
+"/home/repair/notes.txt": "backup every night at 02:00\n",
+"/var/log/syslog": "[14:40:01] storage-node: disk 61% used\n[14:41:12] pid 666 writing to /var/tmp/.cache\n[14:43:55] storage-node: disk 99% used, writes failing\n",
+"/var/lib/db/records.db": "(database)\n",
+"/var/tmp/.cache/core.dump": "(binary)\n",
+"/var/tmp/.cache/swap.bin": "(binary)\n",
+"/var/tmp/session.lock": "1102\n"
+}
+sizes = {
+"/var/lib/db/records.db": 1610612736,
+"/var/log/syslog": 4194304,
+"/var/tmp/.cache/core.dump": 4950000000,
+"/var/tmp/.cache/swap.bin": 1932735283
+}
+disk_size = 8589934592
+goal = PackedStringArray("missing:/var/tmp/.cache/core.dump", "missing:/var/tmp/.cache/swap.bin", "exists:/var/lib/db/records.db")
+hints = PackedStringArray("'df -h' shows the disk at 99%. 'du -h /var' lists each folder under /var with its size.", "/var/tmp/.cache is far bigger than the rest, and the log says the virus wrote it. 'ls -la /var/tmp/.cache' shows what is inside.", "'rm -r /var/tmp/.cache' deletes the folder and its files. Leave /var/lib/db alone: it is the records. Check with 'df -h', then 'commit'.")
+motd = "storage-node  ALERT: DISK FULL  / 99% used, writes failing\nIncident ticket: cat README"

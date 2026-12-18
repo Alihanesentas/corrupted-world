@@ -12,6 +12,9 @@ extends Node
 ## Experts (12.19, decided 18 Dec 2026, x: H2a): a region with an unfinished expert (a node in
 ## the "expert" group with that region_id and is_done false) sends the player to the expert
 ## first, goal id "<region>_expert"; Events.expert_finished moves the goal on to the repair.
+##
+## System events (12.16): an open event (an EventConsole, group "system_event") comes before
+## every goal but the boss fight, goal id "<region>_event". Finishing it moves the goal back.
 
 ## Regions in the order the player is sent to them (x's decision: fixed order).
 @export var region_order: Array[StringName] = [&"memory", &"network", &"storage"]
@@ -21,6 +24,8 @@ extends Node
 @export var repair_text: String = "Repair %s"
 ## Goal text while a region's expert is still waiting; %s is the region's name in capitals.
 @export var expert_text: String = "Talk to the %s expert"
+## Goal text for an open system event: the event's title, then the region in capitals.
+@export var event_text: String = "Fix the %s at the %s terminal"
 @export var core_text: String = "Enter the CORE"
 @export var boss_text: String = "Defeat the VIRUS"
 
@@ -39,6 +44,8 @@ func _ready() -> void:
 	Events.region_repaired.connect(_on_region_repaired)
 	Events.boss_defeated.connect(_on_boss_defeated)
 	Events.expert_finished.connect(_on_expert_finished)
+	Events.system_event_started.connect(_on_system_event)
+	Events.system_event_finished.connect(_on_system_event)
 	# Deferred: the world's nodes (terminals, arena) must be in the tree first.
 	_start.call_deferred()
 
@@ -56,24 +63,30 @@ func refresh() -> void:
 	var id := _next_goal()
 	var text := ""
 	var target: Node3D = null
-	match id:
-		&"":
-			pass
-		&"core":
-			text = core_text
-			target = _arena
-		&"virus":
-			text = boss_text
-			target = _arena.boss if _arena else null
-		_:
-			var expert := _region_expert(id)
-			if expert:
-				text = expert_text % String(id).to_upper()
-				target = expert
-				id = StringName(String(id) + "_expert")
-			else:
-				text = repair_text % String(id).to_upper()
-				target = _region_target(id)
+	var event := _open_event() if id != &"" and id != &"virus" else null
+	if event:
+		id = StringName(String(event.region_id) + "_event")
+		text = event_text % [event.title(), String(event.region_id).to_upper()]
+		target = event
+	else:
+		match id:
+			&"":
+				pass
+			&"core":
+				text = core_text
+				target = _arena
+			&"virus":
+				text = boss_text
+				target = _arena.boss if _arena else null
+			_:
+				var expert := _region_expert(id)
+				if expert:
+					text = expert_text % String(id).to_upper()
+					target = expert
+					id = StringName(String(id) + "_expert")
+				else:
+					text = repair_text % String(id).to_upper()
+					target = _region_target(id)
 	if id == current_id and text == current_text and target == current_target:
 		return
 	current_id = id
@@ -110,6 +123,14 @@ func _region_expert(region: StringName) -> Node3D:
 	for node in get_tree().get_nodes_in_group(&"expert"):
 		if node is Node3D and node.get(&"region_id") == region and not node.get(&"is_done"):
 			return node as Node3D
+	return null
+
+
+## The oldest system event still open, or null.
+func _open_event() -> EventConsole:
+	for node in get_tree().get_nodes_in_group(&"system_event"):
+		if node is EventConsole and not (node as EventConsole).is_done:
+			return node
 	return null
 
 
@@ -152,3 +173,7 @@ func _on_boss_defeated() -> void:
 	_won = true
 	_fighting = false
 	refresh()
+
+
+func _on_system_event(_region_id: StringName, _title: String = "") -> void:
+	refresh.call_deferred()

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SystemEvent" format=3]
+
+[ext_resource type="Script" path="res://world/events/system_event.gd" id="s_event"]
+[ext_resource type="Resource" path="res://world/events/event_network_task.tres" id="t_task"]
+
+[resource]
+script = ExtResource("s_event")
+region_id = &"network"
+title = "PACKET LOSS"
+scenario = ExtResource("t_task")
+bug_count = 2
+xp_reward = 40
