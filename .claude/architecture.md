@@ -362,8 +362,12 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   basınca bir kez: plaka çöker, ışık beyazdan ambere, `barrier.open()`. Sinyaller `revealed`, `pressed`. Kutu
   y'nin `pushable_block.tscn`'i, iten x'in `PropPusher`'ı (4.8); ikisine dokunulmadı.
 - `TrojanTrigger`: sahte dosya (kilitsiz `DataShard`) + `sense` Area3D (2,5 m, mask player; E menzili 1,2 m'den büyük).
-  Oyuncu girince bir kez: dosya kaybolur, prompt kapanır, `triggered(at)` (TrojanSpawn konumu). Trojan (5.6) yokken
-  sadece sinyal; spawner bunu dinleyecek.
+  Oyuncu yaklaşınca dosya ve etkileşim yazısı kaybolur. Sahte dosya görev ilerlemesine sayılmaz.
+  `trojan_spawner.gd` yalnızca kendi `triggered(at)` sinyalini bir kez dinler ve Trojan'ı `TrojanSpawn` konumuna ekler.
+- Trojan (5.6, `enemies/trojan/`): `memory`, `network`, `quarantine`, `dead_link` ve `recycle_bin` bölgelerinde birer tuzak.
+  Disguised → Reveal (0,8 sn) → Chase → Attack. Oyuncuyu kaybedince Return ile yerine döner ve açık bekler.
+  Darbede Hit, ölümde Dead. Can 70, hız 4 m/sn, hasar 15, menzil 1,5 m, saldırı aralığı 1,5 sn.
+  Takedown eşiği %25. Alarm vermez, Bug seslerini kullanır.
 - `SignatureReward`: oda kapısının `Barrier`'ı açılmaya başlayınca (`opening`) bir kez `barrier_group`
   (`recycle_bin_exit`) açılır ve `signature_acquired` çıkar; bayrak `has_signature()`. Integrity +1 (7.2) ve
   boss'taki kullanım (9.3) bu sinyali dinler.

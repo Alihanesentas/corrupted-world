@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/trojan/trojan.gd" id="s_trojan"]
+[ext_resource type="Resource" path="res://enemies/trojan/trojan_data.tres" id="r_data"]
+[ext_resource type="Script" path="res://ai/perception.gd" id="s_perception"]
+[ext_resource type="Script" path="res://ai/navigation.gd" id="s_navigation"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="s_health"]
+[ext_resource type="Script" path="res://components/hurtbox.gd" id="s_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox.gd" id="s_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="s_fsm"]
+[ext_resource type="Script" path="res://enemies/trojan/states/return.gd" id="s_return"]
+[ext_resource type="Script" path="res://enemies/trojan/states/chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://enemies/trojan/states/attack.gd" id="s_attack"]
+[ext_resource type="Script" path="res://enemies/trojan/states/hit.gd" id="s_hit"]
+[ext_resource type="Script" path="res://enemies/trojan/states/dead.gd" id="s_dead"]
+[ext_resource type="Script" path="res://enemies/enemy_health_bar.gd" id="s_health_bar"]
+[ext_resource type="Script" path="res://combat/takedown/takedown_target.gd" id="s_takedown"]
+[ext_resource type="Script" path="res://enemies/trojan/states/disguised.gd" id="s_disguised"]
+[ext_resource type="Script" path="res://enemies/trojan/states/reveal.gd" id="s_reveal"]
+[ext_resource type="Script" path="res://enemies/attack_tell.gd" id="s_tell"]
+[ext_resource type="Material" path="res://world/props/materials/pickup_data.tres" id="cyan"]
+
+[sub_resource type="BoxMesh" id="shell"]
+material = ExtResource("cyan")
+size = Vector3(0.144, 0.289, 0.289)
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.85, 0.01, 0.01, 1)
+emission_enabled = true
+emission = Color(1, 0.01, 0.005, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="SphereMesh" id="eye"]
+material = SubResource("red")
+radius = 0.27
+height = 0.54
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.14, 0.16, 0.2, 1)
+metallic = 0.7
+
+[sub_resource type="TorusMesh" id="rim"]
+material = SubResource("steel")
+inner_radius = 0.21
+outer_radius = 0.35
+rings = 12
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="tooth"]
+material = SubResource("steel")
+size = Vector3(0.16, 0.09, 0.24)
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.4
+height = 1.0
+
+[sub_resource type="CapsuleShape3D" id="hurt_shape"]
+radius = 0.5
+height = 1.1
+
+[sub_resource type="BoxShape3D" id="bite_shape"]
+size = Vector3(1, 0.8, 1.5)
+
+[node name="Trojan" type="CharacterBody3D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 263
+script = ExtResource("s_trojan")
+data = ExtResource("r_data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("body_shape")
+
+[node name="Perception" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+script = ExtResource("s_perception")
+data = ExtResource("r_data")
+
+[node name="EnemyNavigation" type="Node" parent="."]
+script = ExtResource("s_navigation")
+avoidance_radius = 0.5
+agent_height = 1.0
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("s_health")
+max_hp = 70
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
+monitoring = false
+collision_layer = 64
+collision_mask = 16
+script = ExtResource("s_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("hurt_shape")
+
+[node name="AttackHitbox" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("s_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.75)
+shape = SubResource("bite_shape")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("s_fsm")
+initial_state = NodePath("Disguised")
+
+[node name="Return" type="Node" parent="StateMachine"]
+script = ExtResource("s_return")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("s_chase")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("s_attack")
+
+[node name="Hit" type="Node" parent="StateMachine"]
+script = ExtResource("s_hit")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("s_dead")
+
+[node name="EnemyHealthBar" type="Node3D" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("s_health_bar")
+health = NodePath("../HealthComponent")
+head_offset = 2.0
+
+[node name="TakedownTarget" type="Node3D" parent="." node_paths=PackedStringArray("health", "freeze_nodes", "visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("s_takedown")
+health = NodePath("../HealthComponent")
+freeze_nodes = [NodePath("../StateMachine"), NodePath("../EnemyNavigation"), NodePath("../Perception")]
+visual = NodePath("../Model")
+body_size = Vector3(1, 1, 1.1)
+body_color = Color(0.75, 0.12, 0.08, 1)
+
+[node name="Disguised" type="Node" parent="StateMachine"]
+script = ExtResource("s_disguised")
+
+[node name="Reveal" type="Node" parent="StateMachine"]
+script = ExtResource("s_reveal")
+
+[node name="Model" type="Node3D" parent="."]
+position = Vector3(0, 0.62, 0)
+
+[node name="Core" type="MeshInstance3D" parent="Model"]
+mesh = SubResource("eye")
+
+[node name="Rotor" type="MeshInstance3D" parent="Model/Core"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("rim")
+
+[node name="Left" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.39, 0, 0)
+mesh = SubResource("shell")
+
+[node name="Claw" type="MeshInstance3D" parent="Model/Left"]
+position = Vector3(0, -0.09, -0.16)
+mesh = SubResource("tooth")
+
+[node name="Right" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.39, 0, 0)
+mesh = SubResource("shell")
+
+[node name="Claw" type="MeshInstance3D" parent="Model/Right"]
+position = Vector3(0, -0.09, -0.16)
+mesh = SubResource("tooth")
+
+[node name="AttackTell" type="Node3D" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("s_tell")
+model = NodePath("../Model")
+head_offset = 1.8
