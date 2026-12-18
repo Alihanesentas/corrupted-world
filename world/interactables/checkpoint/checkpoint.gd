@@ -7,8 +7,8 @@ extends Area3D
 
 ## Unique in the level; empty = the node's name.
 @export var id: StringName
-## Full HP when touched for the first time (x decides; off by default).
-@export var heal_on_touch: bool = false
+## Full HP every time the player steps in (decided 18 Dec 2026, x: on).
+@export var heal_on_touch: bool = true
 @export var idle_colour: Color = Color(0.45, 0.5, 0.55)
 @export var active_colour: Color = Color(0.35, 1.0, 0.65)
 ## Ring turns per second while active.
@@ -53,11 +53,11 @@ func activate() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not body.is_in_group(&"player") or is_active:
+	if not body.is_in_group(&"player"):
 		return
 	if heal_on_touch:
 		var health := body.get_node_or_null(^"HealthComponent") as HealthComponent
-		if health:
+		if health and not health.is_dead():
 			health.heal(health.max_hp)
 	activate()
 

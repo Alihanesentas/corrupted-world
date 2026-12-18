@@ -6,7 +6,7 @@ Kurulum Aşama 0'da yapılır. Kimin neye sahip olduğu sadece `.claude/tasks.md
 ## Klasör yapısı (repo kökü = Godot projesi)
 ```
 project.godot
-autoload/        events.gd, game_state.gd, region_state.gd, progression.gd
+autoload/        events.gd, game_state.gd, region_state.gd, progression.gd, settings.gd
 components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd,
                  hold_interact.gd
 player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
@@ -46,6 +46,12 @@ docs/            tasarım dokümanları
   `finish_intro()` (intro bitince), `restart_game()`, `go_to_menu()`, `quit_game()`, sahneler `MENU_SCENE`,
   `GAME_SCENE`, `INTRO_SCENE` (yoksa atlanır). Ekranlar `state_changed`'i dinler (PauseMenu PAUSED, VictoryScreen VICTORY); sinyaller
   `state_changed(previous, current)`, `scene_change_started(path)`. Pause sadece PLAYING'den.
+  Koşu istatistikleri (18 Ara, victory ekranı): `play_seconds` (sadece PLAYING, gerçek saniye), `deaths`
+  (`player_died` sayar), `reset_run_stats()` (`start_game`/`restart_game` çağırır), `format_duration(sn)`.
+- `Settings` (`autoload/settings.gd`, 8.3, 18 Ara): ses (bus başına) ve tam ekran, `user://settings.cfg`'ye kaydedilir,
+  açılışta uygulanır. API `get_volume(bus)`, `set_volume(bus, 0..1)`, `is_fullscreen()`, `set_fullscreen(on)`,
+  sinyal `changed`. Sadece değiştirilen değer yazılır (yoksa bus düzeninin varsayılanı geçerli). Testler `path`'i
+  geçici dosyaya çevirir. Menüdeki `VolumeSlider` ve `FullscreenToggle` bunun üstünden çalışır.
 
 - `GameTime` (`autoload/game_time.gd`, 4.7): `Engine.time_scale`'i yavaşlatan tek yer. `request(scale, gerçek_sn) -> id`,
   `cancel(id)`, `clear()`, `is_slowed()`. En yavaş istek kazanır; ölçek ilk istekten önceki hıza göredir, biri arada

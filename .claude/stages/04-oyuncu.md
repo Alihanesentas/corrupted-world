@@ -90,6 +90,9 @@
   > **Varsayılanlar, x'e sorulacak:** bekleme 2,5 sn; checkpoint dokununca can doldursun mu (`heal_on_touch`, şu an kapalı);
   > düşmanlar oyuncu ölünce sıfırlansın mı (şu an olduğu gibi kalıyor); ceza var mı (XP kaybı yok). **"Kayıt noktası" (save)**
   > ayrı iş: kaydetme sistemi yok, 7.x/8.x ile konuşulmalı; checkpoint şimdilik sadece sahne içi.
+  > **Karar (x, 18 Ara 2026), hepsi a:** checkpoint'e her girişte can dolar (`heal_on_touch` varsayılan açık, aktif
+  > checkpoint'e dönünce de); oyuncu ölünce sadece boss sıfırlanır (zaten `BossArena.reset_fight`), diğer düşmanlar
+  > olduğu gibi kalır; game over yok. Test: `test_game_loop_polish.gd`.
 - [x] **4.10** Oyuncu sesleri: adım, kablo, dodge, hasar. **S** · R: Ses · Sahip: x
   > 17 Ara 2026 (x, branch `x/adaptive-music`): kendi synth'imizle üretilmiş sesler (`tools/make_sfx.gd`), `Sfx` autoload
   > (`audio/sfx_director.gd`) + `PlayerSounds`: hafif/ağır vuruş savurması, kablo kırbacı, dodge, adımlar, vuruş/öldürme

@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://ui/theme/terminal_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/menus/controls_list.gd" id="ctl"]
 [ext_resource type="Script" path="res://ui/menus/volume_slider.gd" id="vol"]
+[ext_resource type="Script" path="res://ui/menus/fullscreen_toggle.gd" id="full"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -97,6 +98,12 @@ layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("vol")
 bus_name = &"Music"
+
+[node name="Fullscreen" type="CheckButton" parent="Center/Box/Buttons"]
+layout_mode = 2
+text = "fullscreen"
+alignment = 0
+script = ExtResource("full")
 
 [node name="ControlsPanel" type="VBoxContainer" parent="Center/Box"]
 unique_name_in_owner = true
