@@ -32,6 +32,8 @@
 [ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="s_animator"]
 [ext_resource type="Script" path="res://ai/debug/enemy_debug.gd" id="s_debug"]
 [ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_debug"]
+[ext_resource type="Script" path="res://enemies/attack_tell.gd" id="s_tell"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_ground_tell.gd" id="s_ground_tell"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 1.4
@@ -138,6 +140,15 @@ layer = 14
 script = ExtResource("s_bar")
 boss = NodePath("..")
 theme = ExtResource("t_theme")
+
+[node name="AttackTell" type="Node3D" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("s_tell")
+model = NodePath("../VirusBossModel")
+head_offset = 5.2
+font_size = 44
+
+[node name="GroundTell" type="Node3D" parent="."]
+script = ExtResource("s_ground_tell")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("s_fsm")

@@ -14,6 +14,9 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	_time = 0.0
 	_set_hitbox(false)
 	boss.strike_started.emit()
+	var attack := boss.melee_attack()
+	if attack != null:
+		boss.telegraph(attack.active_start, VirusGroundTell.SWING)
 
 
 func exit() -> void:
@@ -40,3 +43,5 @@ func _set_hitbox(on: bool) -> void:
 	if on != _hitbox_on:
 		_hitbox_on = on
 		boss.hitbox.set_active(on)
+		if on:
+			boss.end_telegraph()

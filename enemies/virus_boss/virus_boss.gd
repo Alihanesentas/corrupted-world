@@ -44,6 +44,8 @@ signal strike_started
 @onready var tactics: VirusTactics = $VirusTactics
 @onready var spawner: VirusSpawner = $VirusSpawner
 @onready var model: Node3D = $VirusBossModel
+@onready var tell: AttackTell = $AttackTell
+@onready var ground_tell: VirusGroundTell = $GroundTell
 
 ## Where the boss waits before the fight and goes back to on a reset.
 var home: Transform3D
@@ -124,14 +126,40 @@ func face(point: Vector3, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), clampf(face_speed * delta, 0.0, 1.0))
 
 
-## Wind-up cue: the model swells over `seconds` and snaps back.
-func telegraph(seconds: float) -> void:
+## Wind-up cue: the model swells over `seconds` and snaps back. An attack (area not empty)
+## also shows the red glow and "!" (AttackTell) and its danger area on the floor (B2a):
+## VirusGroundTell.SWING, LUNGE or RING. end_telegraph() takes them away when the hit comes.
+func telegraph(seconds: float, area: StringName = &"") -> void:
 	if _telegraph != null:
 		_telegraph.kill()
 	model.scale = Vector3.ONE
 	_telegraph = create_tween()
 	_telegraph.tween_property(model, "scale", Vector3.ONE * moves.telegraph_scale, maxf(seconds, 0.05))
 	_telegraph.tween_property(model, "scale", Vector3.ONE, 0.12)
+	if area.is_empty():
+		return
+	tell.start(seconds)
+	match area:
+		VirusGroundTell.SWING:
+			var attack := melee_attack()
+			if attack != null:
+				ground_tell.show_swing(seconds, attack.reach, attack.width)
+		VirusGroundTell.LUNGE:
+			ground_tell.show_lunge(seconds, moves.lunge_distance)
+		VirusGroundTell.RING:
+			ground_tell.show_ring(seconds, pulse_radius())
+
+
+## The hit came out (or the move was cut short): the "!" and the floor area go.
+func end_telegraph() -> void:
+	tell.stop()
+	ground_tell.clear()
+
+
+## Reach of the pulse all around the boss (Repulse, phase shift), in metres.
+func pulse_radius() -> float:
+	var sphere := pulse_hitbox.get_node("CollisionShape3D").get("shape") as SphereShape3D
+	return sphere.radius if sphere != null else 5.0
 
 
 ## A short pulse all around the boss (Repulse, phase shift).

@@ -11,7 +11,7 @@ const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const CORE := "Navigation/Core"
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 33
+const EXPECTED_CHECKS := 41
 
 ## Loaded at run time: compiling them with this script would happen before the Events
 ## autoload exists (same as test_bug.gd).
@@ -56,6 +56,7 @@ func _run() -> void:
 	await _test_summon()
 	await _test_glitch_zones()
 	await _test_counter_moves()
+	await _test_tells()
 
 	Engine.time_scale = 1.0
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
@@ -211,6 +212,36 @@ func _test_counter_moves() -> void:
 	boss.start_fight()
 	await _frames_until(func() -> bool: return player_health.current_hp < hp, 120)
 	_check("learned BLADE up close: Repulse hits", e.states.has(&"Repulse") and player_health.current_hp < hp)
+	_free(e)
+	player_health.reset()
+
+
+## B2: every wind-up shows "!" with the danger area on the floor, and both go away the
+## moment the move lands (the swing's hitbox, the lunge's dash, the ring's pulse).
+func _test_tells() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	player.global_position = boss.global_position + Vector3(0, 0, -3)
+	boss.start_fight()
+	await _frames_until(func() -> bool: return boss.state_machine.get_current_name() == &"Melee", 120)
+	_check("swing wind-up shows the \"!\"", boss.tell.is_showing())
+	_check("swing wind-up marks the arc on the floor", boss.ground_tell.showing() == &"swing")
+	await _frames_until(func() -> bool: return not boss.tell.is_showing(), 120)
+	_check("the floor mark goes with the \"!\" when the swing lands",
+		boss.ground_tell.showing() == &"")
+	boss.state_machine.transition_to(&"Lunge")
+	await _frames(2)
+	_check("lunge wind-up marks a line", boss.ground_tell.showing() == &"lunge")
+	_check("the line is as long as the dash",
+		is_equal_approx(boss.ground_tell.shown_size().y, boss.moves.lunge_distance))
+	boss.state_machine.transition_to(&"Repulse")
+	await _frames(2)
+	_check("repulse wind-up marks the pulse ring", boss.ground_tell.showing() == &"ring")
+	_check("the ring is as wide as the pulse",
+		is_equal_approx(boss.ground_tell.shown_size().x, boss.pulse_radius() * 2.0))
+	boss.reset_fight()
+	await _frames(2)
+	_check("a reset clears every warning", not boss.tell.is_showing() and boss.ground_tell.showing() == &"")
 	_free(e)
 	player_health.reset()
 

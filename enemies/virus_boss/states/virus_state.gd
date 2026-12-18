@@ -18,6 +18,9 @@ func listen(sig: Signal, handler: Callable) -> void:
 
 
 func exit() -> void:
+	# A wind-up cut short (phase shift, stagger, reset) must not leave its warning up.
+	if boss != null:
+		boss.end_telegraph()
 	for c in _connections:
 		var sig: Signal = c[0]
 		if sig.is_connected(c[1]):

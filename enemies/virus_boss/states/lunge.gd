@@ -16,7 +16,7 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	boss.navigation.movement_enabled = false
 	_beat = Beat.WINDUP
 	_time = 0.0
-	boss.telegraph(boss.moves.lunge_windup)
+	boss.telegraph(boss.moves.lunge_windup, VirusGroundTell.LUNGE)
 
 
 func exit() -> void:
@@ -57,6 +57,7 @@ func _start_dash(target: Node3D) -> void:
 		# Stop about at the player instead of running far past.
 		distance = minf(distance, boss.flat_distance_to(boss.habits.lead_point(target.global_position)) + 1.0)
 	_speed = distance / boss.moves.lunge_time
+	boss.end_telegraph()
 	boss.set_swing(boss.moves.lunge_damage, boss.moves.lunge_knockback)
 	boss.hitbox.set_active(true)
 	boss.strike_started.emit()
