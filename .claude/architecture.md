@@ -20,6 +20,7 @@ ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn + world.gd, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
+world/lighting/  game lighting (1.8): world_lighting (.gd/.tscn), region_light.gd, objective_beam.gd, game_environment.tres
 world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
 ui/              hud/, menus/, map/ (harita ekranı, 8.5), world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1), objective_tracker.gd (6.3)
@@ -570,6 +571,20 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   Hepsi 0 iken gizli (maliyet yok). Kan izleri 10 sn, patlama yerde 8 sn yanık izi bırakır, kan yağdırır.
 - `ScreenFlash` (HUD): takedown darbeleri + `player_damaged` (kaybedilen cana göre) + can `low_share` (%30) altındayken
   kalp atışı döngüsü (`player_health_changed`).
+
+## Işık ve ortam (1.8, x, 17 Ara 2026)
+- `WorldLighting` (`world/lighting/world_lighting.tscn`, `game.tscn/Lighting`, `world` = `../World`): y'nin
+  `world.tscn`'ine dokunmaz; `_ready`'de dünyanın `GreyboxPreview/WorldEnvironment` ve `Sun`'ını çıkarır (iki
+  WorldEnvironment çakışır). Test/deneme sahneleri greybox ışığıyla kalır.
+- `Environment` (`game_environment.tres`): koyu arka plan, ortam ışığı 0,18, glow. `Sun`: loş soğuk, sahnedeki tek
+  gölgeli ışık (ortogonal, 40 m). Diğer bütün ışıklar `shadow_enabled = false`.
+- `RegionLight` (`region_light.gd`, OmniLight3D, `Regions/` altında 4 tane): `region_path` (dünyaya göre) üstüne
+  `height` m'ye konur. Bozukken pas kırmızısı, kademeli titreme (`base_energy` × (1 − dip)); `Events.region_repaired`
+  ile `fade_seconds`'ta `calm_color`'a geçer, titreme durur. Core `Events.boss_defeated` ile sakinleşir. Yüklenirken
+  `RegionState.is_repaired` ise anında sakin.
+- `ObjectiveBeam` (`objective_beam.gd`): `Events.objective_changed`'in hedefine gider, hedef yoksa gizlenir. Gölgesiz,
+  ışıksız (unshaded, additive) 30 m silindir + ayağında küçük ışık; yavaş nabız.
+- Test: `tools/tests/test_lighting.gd` (20).
 
 ## Guide NPC ve hedef göstergesi (6.3, x, 17 Ara 2026)
 - `Guide` (`npcs/guide/guide.tscn`, StaticBody3D, layer npc): `game.tscn`'de, `game.gd` onu hub'ın `GuideSpot`'una
