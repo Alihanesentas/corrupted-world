@@ -11,7 +11,7 @@ const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const CORE := "Navigation/Core"
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 41
+const EXPECTED_CHECKS := 47
 
 ## Loaded at run time: compiling them with this script would happen before the Events
 ## autoload exists (same as test_bug.gd).
@@ -57,6 +57,7 @@ func _run() -> void:
 	await _test_glitch_zones()
 	await _test_counter_moves()
 	await _test_tells()
+	await _test_stagger()
 
 	Engine.time_scale = 1.0
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
@@ -242,6 +243,32 @@ func _test_tells() -> void:
 	boss.reset_fight()
 	await _frames(2)
 	_check("a reset clears every warning", not boss.tell.is_showing() and boss.ground_tell.showing() == &"")
+	_free(e)
+	player_health.reset()
+
+
+## B4: 60 damage since the last stagger makes the boss reel for 0.8 s, which drops its
+## wind-up; damage while it reels does not count toward the next one.
+func _test_stagger() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	player.global_position = boss.global_position + Vector3(0, 0, -3)
+	boss.start_fight()
+	await _frames_until(func() -> bool: return boss.state_machine.get_current_name() == &"Melee", 120)
+	boss.health.take_damage(30)
+	_check("30 damage: no stagger yet", boss.state_machine.get_current_name() != &"Stagger"
+		and boss.poise_damage == 30)
+	boss.health.take_damage(30)
+	_check("60 damage: the boss staggers", boss.state_machine.get_current_name() == &"Stagger")
+	_check("the stagger drops the swing's warning", not boss.tell.is_showing()
+		and boss.ground_tell.showing() == &"")
+	boss.health.take_damage(40)
+	_check("damage while staggered does not count", boss.poise_damage == 0)
+	var frames := await _frames_until(
+		func() -> bool: return boss.state_machine.get_current_name() != &"Stagger", 120)
+	_check("back to the fight after about 0.8 s (%d frames)" % frames, frames >= 40 and frames <= 60)
+	boss.reset_fight()
+	_check("a reset clears the stagger count", boss.poise_damage == 0)
 	_free(e)
 	player_health.reset()
 

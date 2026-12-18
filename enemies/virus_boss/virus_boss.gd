@@ -16,6 +16,9 @@ signal defeated
 ## A strike starts (EnemyAnimator plays the Attack clip on it: attack_signal).
 signal strike_started
 
+## States in which hits do not build up a stagger.
+const NO_STAGGER: Array[StringName] = [&"Dormant", &"Shift", &"Stagger", &"Dead"]
+
 ## HP, speeds, the melee swing and senses: enemies/virus_boss/virus_data.tres.
 @export var data: EnemyData
 ## Special moves' timings and strength: enemies/virus_boss/virus_moves.tres.
@@ -52,7 +55,10 @@ var home: Transform3D
 var fight_active: bool = false
 ## Seconds until the next melee swing may start (game time).
 var attack_cooldown_left: float = 0.0
+## Damage taken since the last stagger (B4a); a stagger comes at moves.poise.
+var poise_damage: int = 0
 var _telegraph: Tween
+var _hp_seen: int = 0
 
 
 func _ready() -> void:
@@ -64,6 +70,8 @@ func _ready() -> void:
 	hitbox.set_active(false)
 	pulse_hitbox.set_active(false)
 	health.died.connect(_on_died)
+	health.damaged.connect(_on_damaged)
+	_hp_seen = health.current_hp
 	phases.phase_changed.connect(_on_phase_changed)
 	if start_awake:
 		start_fight.call_deferred()
@@ -97,6 +105,8 @@ func reset_fight() -> void:
 	tactics.reset()
 	spawner.clear()
 	attack_cooldown_left = 0.0
+	poise_damage = 0
+	_hp_seen = health.current_hp
 	state_machine.transition_to(&"Dormant")
 
 
@@ -201,6 +211,21 @@ func _on_phase_changed(phase: int) -> void:
 	habits.phase = phase
 	if fight_active and not health.is_dead():
 		state_machine.transition_to(&"Shift")
+
+
+## Every hit flashes the body (the camera already shakes by the weapon's own shake) and
+## builds up poise damage; at moves.poise the boss staggers (B4a). A phase change from the
+## same hit wins: VirusPhases heard it first and the boss is already in Shift.
+func _on_damaged(current_hp: int, _max_hp: int) -> void:
+	var dealt := _hp_seen - current_hp
+	_hp_seen = current_hp
+	HitFlash.flash(model, moves.hit_flash_color, moves.hit_flash_time)
+	if dealt <= 0 or not fight_active or state_machine.get_current_name() in NO_STAGGER:
+		return
+	poise_damage += dealt
+	if poise_damage >= moves.poise:
+		poise_damage = 0
+		state_machine.transition_to(&"Stagger")
 
 
 func _on_died() -> void:

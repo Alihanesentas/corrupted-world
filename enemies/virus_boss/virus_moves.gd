@@ -35,6 +35,15 @@ extends Resource
 @export var shift_damage: int = 8
 @export var shift_knockback: float = 16.0
 
+@export_group("Stagger")
+## Damage the player has to deal for one stagger (B4a, x 18 Dec 2026).
+@export var poise: int = 60
+## Seconds the boss reels and does nothing.
+@export var stagger_time: float = 0.8
+## The body flashes this colour on every hit that does damage.
+@export var hit_flash_color: Color = Color(1.0, 1.0, 1.0, 0.9)
+@export var hit_flash_time: float = 0.12
+
 @export_group("Telegraph")
 ## How much the model swells during a wind-up.
 @export var telegraph_scale: float = 1.12

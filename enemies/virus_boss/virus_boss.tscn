@@ -34,6 +34,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_debug"]
 [ext_resource type="Script" path="res://enemies/attack_tell.gd" id="s_tell"]
 [ext_resource type="Script" path="res://enemies/virus_boss/virus_ground_tell.gd" id="s_ground_tell"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/stagger.gd" id="s_stagger"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 1.4
@@ -178,6 +179,9 @@ script = ExtResource("s_lunge")
 [node name="Shift" type="Node" parent="StateMachine"]
 script = ExtResource("s_shift")
 
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("s_stagger")
+
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("s_dead")
 
@@ -197,6 +201,7 @@ walk_speed = 0.35
 run_speed = 0.89
 walk_full_speed = 2.0
 run_full_speed = 3.2
+hit_state = &"Stagger"
 attack_state = &"Melee"
 attack_signal = &"strike_started"
 
