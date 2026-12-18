@@ -38,6 +38,31 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 > **Teslim riski:** toplam ~28 boyut puanı (S=1, M=2, L=4), tek kişiyle ~6-7 iş günü. Teslim 22-23 Ara.
 > x'in 8.x, aşama 2 ve 11.x işleriyle birlikte hepsi yetişmeyebilir: sıra ve kesme sırası bu yüzden var.
 
+> **Karar (x, 18 Ara 2026), öğretici terminal, rehber ve oyun süresi (önerilen seçeneklerin hepsi, C/D/E a):**
+> - **C1 tamir:** basılı tutarak tamir (7 sn hold) tamamen kalkar; shell görevini bitirip `commit` yazmak tamiri bitirir.
+> - **C2 doğrulama:** komutlar sanal sistemin durumunu (dosyalar, process'ler, route'lar) değiştirir; görev bu durumu
+>   kontrol eden bir denetleyiciyle biter. Doğru sonuca giden her yol kabul (tek doğru komut dizisi yok).
+> - **C3 komutlar:** her komutun gerçek hayattaki 2-3 yaygın yazımı çalışır (`kill -9 42`, `kill -KILL 42`), hatalar gerçekçi
+>   (`kill: (99) - No such process`).
+> - **C4 görünüm:** shell, y'nin #90 monitör/klavye panelinin içinde çalışır; sahte yazma animasyonunun yerine geçer, basılan
+>   tuş klavyede yanar. (x'in izni: `RepairTerminal`, `HoldInteract` ve #90 paneline x dokunabilir; PR'da ayrıca yazılır.)
+> - **D1 rehber:** Helper yol arkadaşı rehber olur, Guide hub'da tutorial için kalır.
+> - **D2 gösterim:** `ObjectiveTracker`'a "uzman" hedef türü; HUD oku ve M haritası gösterir, Helper önden yürür.
+> - **D3 uzmanlar:** 3 uzman NPC: Memory (mantık kapıları + binary), Network (ağ), Storage (dosya ve izinler). x'in izni:
+>   uzmanlar `game.tscn`'e marker ile konur.
+> - **D4 ders:** y'nin diyalog sistemiyle (6.1) 3-5 satır anlatım, sonra devre panelinde (12.1) mini alıştırma; çözünce
+>   bölgenin kilidi için ipucu verir.
+> - **E1 süre hedefi:** hızlı oyun 15-20 dk, normal oyun 25-30 dk (ölçüm 18 Ara: yürüme ~2 dk, hızlı oyun şu an ~10-12 dk).
+> - **E2 süre nereden:** 3 uzman görevi, ilk 2 sistem olayı (12.16) ve 1 bilgi anahtarlı kilit.
+>
+> **İş sırası (x, 18 Ara 2026):** `x/terminal-engine` (12.1 shell, C2-C4) → `x/repair-chapters` (12.6, 12.7, 12.8 + C1) →
+> `x/circuit-panel` (12.1 devre modu + 12.2) → `x/helper-guide` (12.19) → `x/logic-expert` (12.20, sonra 12.21, 12.22) →
+> `x/system-events` (12.16 + E2) → 12.3, 12.17. Boss (9.5, 9.6) ve dövüş okunurluğu (4.15) araya girer.
+>
+> **Kesme sırası (18 Ara, ilk kesilen önce):** ikinci sistem olayı ve bilgi anahtarlı kilit → Network ve Storage uzmanları
+> (12.21, 12.22) → 12.8 Storage tamiri → 9.6 boss zorluk testi → 4.15'teki karşı vuruş combo'su. **Kesilmez:** shell motoru +
+> Memory bölümü (12.1, 12.6), Helper rehber + bir uzman (12.19, 12.20), boss uyarıları (9.5).
+
 **Sıra = öncelik.** Boyut **S** ≈ 1-2 saat, **M** ≈ yarım gün, **L** ≈ 1 gün+.
 
 - [ ] **12.1** Terminal motoru: sahte shell (komut seti: help, man, ls, cd, cat, ps, kill, top, ping, traceroute, route, chmod, ./, sha256sum, grep, sqlite-benzeri `select`, clear, exit; Tab, ↑, "command not found" + öneri), devre paneli modu (`circuit`: sabit kablo, yuvaya kapı seçimi, Test tüm tabloyu dener), `TerminalScenario` ve `CircuitPuzzle` Resource'ları, kademeli ipucu, açıkken oyun durur, terminal sesleri (`make_sfx.gd`). **L** · R: UI, Kod mimarisi · Sahip: x
@@ -45,7 +70,7 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.3** Bölüm 02 · Kapıları zincirleme — Core kapı mantığı: bölge lambaları A, B, C; kapı sadece 111'de açılır, (A ? B) ? C. Core kapısının (1.7) üstüne. **S** · Sahip: x
 - [ ] **12.4** Bölüm 03 · İkili toplama — Storage toplayıcı kilidi: kasa kapısı half adder (2 yuva), sonra full adder (5 yuva); `man adder`. **M** · Sahip: x · y'nin onayı: kasa şalterinin yerine geçer
 - [ ] **12.5** Bölüm 04 · Binary ve hex — Memory bit plakaları: duvarda `0x2A` gibi hedef, yerde bit 7..0 için 8 plaka, değer canlı hex. **M** · R: Fizik · Sahip: ? (y yapar ya da y'nin onayıyla x)
-- [ ] **12.6** Bölüm 05 · Process'ler (OS) — Memory tamiri: `ps` ile virüs process'ini bul, `kill -9 <pid>`, sonra basılı tutarak tamir. **S** · Sahip: x · y'nin onayı: `RepairTerminal`
+- [ ] **12.6** Bölüm 05 · Process'ler (OS) — Memory tamiri: `ps` ile virüs process'ini bul, `kill -9 <pid>`, sonra `commit` (C1: basılı tutma kalktı). **S** · Sahip: x · y'nin onayı: `RepairTerminal`
 - [ ] **12.7** Bölüm 06 · Ağlar — Network tamiri: `ping` başarısız, `traceroute` ile kopuk hop, `route add`. **M** · Sahip: x · y'nin onayı: `RepairTerminal`
 - [ ] **12.8** Bölüm 07 · Dosya sistemi ve izinler — Storage tamiri (kasa içi): `ls -l`, `cd`, `cat`, `chmod +x repair.sh`, `./repair.sh`. **S** · Sahip: x · y'nin onayı: `RepairTerminal`
 - [ ] **12.9** Bölüm 08 · Hash ve bütünlük (güvenlik) — Geri Dönüşüm Kutusu: 3 gerçek dosyanın `sha256sum`'u imza listesiyle eşleşir, sahte dosyanınki eşleşmez. **S** · Sahip: x · y'nin onayı: oda y'nin
@@ -57,6 +82,12 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.15** Bölüm 14 · Sıralama ve parçalanma — Storage'da bir çıkmazda "defrag": dağınık dosya bloklarını (itilebilir kutu, 4.8 `PropPusher`) sıraya diz. Geri Dönüşüm Kutusu girişindeki kutu değil, başka bir çıkmaz. **M** · R: Fizik · Sahip: x · yer y'nin onayıyla
 - [ ] **12.16** Sistem olayları ve bilgi anahtarlı kilitler: her yeni tamirden sonra en eski tamir edilen bölgede olay (memory leak, paket kaybı, disk dolu), 1-2 düşman geri gelir, ödül XP; bir bölgedeki kilit başka bölümde öğrenilen bilgiyle açılır. **M** · R: Core loop, Level · Sahip: x (düşman doğuşu y ile)
 - [ ] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
+- [ ] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
+  türü, HUD oku ve M haritası. **M** · R: AI, UI · Sahip: x
+- [ ] **12.20** Memory uzmanı: mantık kapıları + binary; diyalog (6.1) 3-5 satır, devre panelinde mini alıştırma, bölge kilidi için
+  ipucu. Yer: `game.tscn` marker. **M** · R: AI, Core loop · Sahip: x (diyalog sistemi y'nin, kullanım x'in izniyle)
+- [ ] **12.21** Network uzmanı: ağlar (ping, route) üstüne aynı kalıp. **S** · [K] · Sahip: x
+- [ ] **12.22** Storage uzmanı: dosyalar ve izinler üstüne aynı kalıp. **S** · [K] · Sahip: x
 - [ ] **12.18** Bölüm sesleri: iki takım, aynı 8 rol (`audio/ui_sfx.gd`). Kendi takımımız `audio/sfx/ui/gen/` hazır; Kenney CC0 takımı `audio/sfx/ui/kenney/`'e x ekleyince gelir (CREDITS satırıyla). Oyunda karşılaştırılıp biri seçilir, sonra terminal ve devre paneline bağlanır. **S** · R: Ses/UI · Sahip: x
 
 **Kesme sırası (zaman yetmezse, önce kesilen):** 12.16'da bilgi anahtarlı kilitler ve ilk olaydan sonraki olaylar → 12.15 → 12.14 → 12.13 →

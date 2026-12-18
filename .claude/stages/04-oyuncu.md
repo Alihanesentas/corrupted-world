@@ -28,6 +28,13 @@
   > Font ligatürleri kapalı (FontVariation `calt/liga` 0). Test: `-- --ascii --inventory`. **Açık:** takılan silah eldeki
   > modeli henüz değiştirmiyor (katana + kablo hep elde); x test edince kutu işaretlenir; [P] değil.
 - [ ] **4.12** Fetch kancası ve format çekici (combo verisi + kendi mekanikleri); bulunma yerleri y ile. **M** · [K] · Sahip: x
+- [ ] **4.15** Dövüş okunurluğu: düşman hazırlıkları, dodge ve perfect dodge hissi, karşı vuruş, vurulma yönü. **M** · R: Görsel, Kontrol · Sahip: x
+  > Karar (x, 18 Ara 2026), önerilen seçeneklerin hepsi (A1-A5 a). Skill efektleri ve denge PR'ı (#96, #97) main'e girince başlar:
+  > 1. **Hazırlık süresi (A1):** Worm 0,45 sn, Bug ve Trojan 0,5 sn.
+  > 2. **Dodge ve saldırı sırası (A2):** dodge bekleme 0,4 sn; `CombatDirector`'da iki düşman saldırısı arası en az 0,5 sn.
+  > 3. **Perfect dodge (A3):** ses, ekranda ASCII "PERFECT" yazısı, kısa renk kayması (chroma).
+  > 4. **Karşı vuruş (A4):** perfect dodge sonrası 2 vuruşluk combo dalı, son vuruş geniş yay. **[K]**
+  > 5. **Vurulunca (A5):** kamera sarsıntısı + ekranda vuruşun geldiği yönü gösteren işaret.
 - [ ] **4.13** Son vuruş kapanışı: combo'nun son vuruşu bir düşmanı öldürür ve yakında başka düşman kalmamışsa yakın çekim + ağır çekim (kill cam). Yarıçap, süre ve yavaşlatma oranı yapılırken x'e sorulur. **S** · R: Görsel · Sahip: x
   > **16 Ara gece (Claude, x yokken; branch `x/kill-cam`, #45'in üstünde):** x uyuduğu için değerler soruldu sayılmadı:
   > **varsayılanlarla yazıldı, x oyunda deneyip seçecek** (hepsi `Player/KillCam` Inspector'unda): yarıçap **10 m**, süre
