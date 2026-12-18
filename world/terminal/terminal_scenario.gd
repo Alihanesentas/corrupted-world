@@ -3,6 +3,10 @@ extends Resource
 ## One terminal's virtual machine (12.1): its files, processes and network, the goal that ends
 ## the task and the hints. A new terminal task is a new .tres, not new code.
 
+## Shown as "CHAPTER NN // TITLE"; with `learned` it gives the victory screen's line (12.17).
+@export var chapter: String = ""
+## What this task teaches, in one line, recorded when `commit` finishes it.
+@export var learned: String = ""
 @export var hostname: String = "memory-node"
 @export var user: String = "repair"
 ## Starting directory (absolute).

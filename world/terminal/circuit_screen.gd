@@ -103,6 +103,7 @@ func run_test() -> void:
 		_message = "TEST FAILED: %d of %d rows wrong." % [wrong, _rows.size()]
 		_refresh()
 		return
+	LearnedLog.add(_puzzles[_step].chapter, _puzzles[_step].learned)
 	if _step + 1 < _puzzles.size():
 		_load(_step + 1)
 		_message = "TEST PASSED. Next circuit."

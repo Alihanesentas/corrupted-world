@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("s_puzzle")
 chapter = "CHAPTER 01 // LOGIC GATES"
+learned = "NOT flips a bit: 0 becomes 1, 1 becomes 0"
 brief = "The door opens when its wire is 1. Sensor A is 1 while the corridor is
 infected. Open the door only when A is 0."
 inputs = PackedStringArray("A")

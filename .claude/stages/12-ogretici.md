@@ -87,7 +87,8 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.14** Bölüm 13 · Deadlock (paralel hesaplama) — Network alt katında iki process birbirini bekler; panelde kilit sırasını değiştirip çöz. **M** · Sahip: x · yer y'nin onayıyla
 - [ ] **12.15** Bölüm 14 · Sıralama ve parçalanma — Storage'da bir çıkmazda "defrag": dağınık dosya bloklarını (itilebilir kutu, 4.8 `PropPusher`) sıraya diz. Geri Dönüşüm Kutusu girişindeki kutu değil, başka bir çıkmaz. **M** · R: Fizik · Sahip: x · yer y'nin onayıyla
 - [ ] **12.16** Sistem olayları ve bilgi anahtarlı kilitler: her yeni tamirden sonra en eski tamir edilen bölgede olay (memory leak, paket kaybı, disk dolu), 1-2 düşman geri gelir, ödül XP; bir bölgedeki kilit başka bölümde öğrenilen bilgiyle açılır. **M** · R: Core loop, Level · Sahip: x (düşman doğuşu y ile)
-- [ ] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
+- [x] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
+  > **Durum (18 Ara, x/victory-learned):** `LearnedLog` (statik, autoload yok): `TerminalScenario` ve `CircuitPuzzle`'da `chapter` + `learned`; shell `commit` ve çözülen devre bölüm satırını ekler, aynı bölüm satırını yeniler. `VictoryScreen` listeyi gösterir, boşsa blok gizli; yeni koşu (`reset_run_stats`) listeyi siler. Test: `test_learned_log` 10.
 - [ ] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
   türü, HUD oku ve M haritası. **M** · R: AI, UI · Sahip: x
 - [ ] **12.20** Memory uzmanı: mantık kapıları + binary; diyalog (6.1) 3-5 satır, devre panelinde mini alıştırma, bölge kilidi için

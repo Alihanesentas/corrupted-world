@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("s_puzzle")
 chapter = "CHAPTER 01 // LOGIC GATES"
+learned = "NOT flips a bit; AND outputs 1 only when every input is 1"
 brief = "Two keys, A and B. The door may open only when both are turned (1).
 One key alone must keep it shut."
 inputs = PackedStringArray("A", "B")

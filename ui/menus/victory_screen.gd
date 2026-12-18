@@ -2,8 +2,8 @@ class_name VictoryScreen
 extends CanvasLayer
 ## Victory screen (8.1, 8.3): appears when GameState enters VICTORY (boss
 ## defeated, decided 10 Dec 2026), stops the game and offers menu or quit.
-## Shows the run's play time and deaths (decided 18 Dec 2026, x). The "learned"
-## block (12.17) stays hidden until something fills it through set_learned().
+## Shows the run's play time and deaths (decided 18 Dec 2026, x) and the "learned" block
+## (12.17): one line per chapter solved this run, from LearnedLog; hidden when there is none.
 
 @export var fade_seconds: float = 1.2
 
@@ -28,6 +28,7 @@ func _on_state_changed(_previous: GameState.Phase, current: GameState.Phase) -> 
 		return
 	visible = true
 	_stats.text = stats_text(GameState.play_seconds, GameState.deaths)
+	set_learned(LearnedLog.lines())
 	get_tree().paused = true
 	_root.modulate.a = 0.0
 	create_tween().set_ignore_time_scale().tween_property(_root, ^"modulate:a", 1.0, fade_seconds)
@@ -38,7 +39,7 @@ static func stats_text(seconds: float, deaths: int) -> String:
 	return "uptime    %s\ncrashes   %d" % [GameState.format_duration(seconds), deaths]
 
 
-## For 12.17: one line per thing the player learned; an empty list hides the block.
+## One line per thing the player learned (12.17); an empty list hides the block.
 func set_learned(lines: PackedStringArray) -> void:
 	_learned_lines.text = "\n".join(lines)
 	_learned.visible = not lines.is_empty()

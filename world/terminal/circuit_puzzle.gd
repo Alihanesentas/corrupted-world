@@ -5,6 +5,9 @@ extends Resource
 
 ## Shown as "CHAPTER NN // TITLE" above the drawing.
 @export var chapter: String = "CHAPTER 01 // LOGIC GATES"
+## What solving it teaches, in one line, for the victory screen (12.17). Puzzles of one chapter
+## share a line: the last solved one's text stays.
+@export var learned: String = ""
 ## What the circuit should do, in plain words (one or two lines).
 @export_multiline var brief: String = ""
 ## Input names, most significant first: the table counts 00, 01, 10, 11 in this order.

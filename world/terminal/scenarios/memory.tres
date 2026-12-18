@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("s_scenario")
+chapter = "CHAPTER 05 // PROCESSES"
+learned = "ps lists running processes; kill sends SIGTERM, kill -9 forces SIGKILL"
 hostname = "memory-node"
 user = "repair"
 home = "/home/repair"

@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("s_scenario")
+chapter = "CHAPTER 07 // FILES AND PERMISSIONS"
+learned = "ls -l shows permissions; chmod +x lets a script run as ./script"
 hostname = "storage-vault"
 user = "repair"
 home = "/home/repair"
