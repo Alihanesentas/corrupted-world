@@ -47,7 +47,7 @@ radius = 5.0
 [sub_resource type="BoxShape3D" id="swing_shape"]
 size = Vector3(4, 2, 3.5)
 
-[node name="VirusBoss" type="CharacterBody3D" groups=["enemy"]]
+[node name="VirusBoss" type="CharacterBody3D" groups=["enemy", "boss"]]
 collision_layer = 4
 collision_mask = 263
 script = ExtResource("s_boss")

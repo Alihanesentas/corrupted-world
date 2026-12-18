@@ -11,7 +11,7 @@ extends SceneTree
 
 const PLAYER_PATH := "res://player/player.tscn"
 const STAND_IN := "extends CharacterBody3D\nvar health: Node\nvar hits := 0\n"
-const EXPECTED_CHECKS := 7
+const EXPECTED_CHECKS := 10
 
 var failures := 0
 var checks := 0
@@ -129,6 +129,23 @@ func _run() -> void:
 	_tap(&"attack_light")
 	await _frames(2)
 	_check("a dead enemy is not picked", assist.target() == null)
+
+	# The boss (group "boss"): picked further out and wider off the aim (B1a: 7 m, 60 deg).
+	dummies[0].health.reset()
+	await _place([[55.0, 6.5]])
+	_tap(&"attack_light")
+	await _frames(2)
+	_check("a normal enemy at 55 deg and 6.5 m is not picked", assist.target() == null)
+	dummies[0].add_to_group(&"boss")
+	await _place([[55.0, 6.5]])
+	_tap(&"attack_light")
+	await _frames(2)
+	_check("the boss at 55 deg and 6.5 m is picked", assist.target() == dummies[0])
+	await _frames(25)
+	var boss_gap: float = Vector2(player.global_position.x - d0.global_position.x,
+			player.global_position.z - d0.global_position.z).length()
+	_check("the push stops at the boss's edge (%.2f m)" % boss_gap, boss_gap > 2.2 and boss_gap < 3.6)
+	dummies[0].remove_from_group(&"boss")
 
 	if checks != EXPECTED_CHECKS:
 		print("FAIL expected %d checks, ran %d" % [EXPECTED_CHECKS, checks])

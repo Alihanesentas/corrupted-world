@@ -25,6 +25,15 @@ extends Area3D
 ## Gaps longer than this are only partly closed, in metres.
 @export var max_gap: float = 2.5
 
+@export_group("Big targets")
+## Enemies in this group (the Virus boss) use the values below (x, 18 Dec 2026: B1a,
+## wider assist for the boss, no hard lock). Empty = no special targets.
+@export var big_group: StringName = &"boss"
+@export var big_range: float = 7.0
+@export_range(0.0, 90.0) var big_angle: float = 60.0
+## The push stops this far from a big target's centre (its body is wide).
+@export var big_stop_distance: float = 2.6
+
 var _near: Array[Node3D] = []
 var _target: Node3D
 var _until_ms: int = 0
@@ -32,7 +41,7 @@ var _until_ms: int = 0
 
 func _ready() -> void:
 	var sphere := SphereShape3D.new()
-	sphere.radius = assist_range
+	sphere.radius = maxf(assist_range, big_range)
 	var shape := CollisionShape3D.new()
 	shape.shape = sphere
 	add_child(shape)
@@ -66,12 +75,14 @@ func pick(aim: Vector3) -> Node3D:
 		var to := enemy.global_position - player.global_position
 		to.y = 0.0
 		var distance := to.length()
-		if distance > assist_range or distance < 0.01:
+		var max_range := range_for(enemy)
+		var max_angle := angle_for(enemy)
+		if distance > max_range or distance < 0.01:
 			continue
 		var angle := rad_to_deg(aim.angle_to(to / distance))
-		if angle > assist_angle:
+		if angle > max_angle:
 			continue
-		var score := angle / maxf(assist_angle, 1.0) + distance_weight * distance / assist_range
+		var score := angle / maxf(max_angle, 1.0) + distance_weight * distance / max_range
 		if score < best_score:
 			best_score = score
 			best = enemy
@@ -92,11 +103,26 @@ func _on_attack_started(attack: AttackData) -> void:
 func _push_in() -> void:
 	var to := _target.global_position - player.global_position
 	to.y = 0.0
-	var gap := minf(to.length() - stop_distance, max_gap)
+	var stop := big_stop_distance if _is_big(_target) else stop_distance
+	var gap := minf(to.length() - stop, max_gap)
 	if gap <= 0.05:
 		return
 	var speed := sqrt(2.0 * player.knockback_friction * gap)
 	player.apply_knockback(to.normalized() * speed)
+
+
+## Pick range for this enemy, in metres.
+func range_for(enemy: Node3D) -> float:
+	return big_range if _is_big(enemy) else assist_range
+
+
+## Pick angle for this enemy, in degrees.
+func angle_for(enemy: Node3D) -> float:
+	return big_angle if _is_big(enemy) else assist_angle
+
+
+func _is_big(enemy: Node3D) -> bool:
+	return not big_group.is_empty() and enemy.is_in_group(big_group)
 
 
 func _is_alive(enemy: Node3D) -> bool:
