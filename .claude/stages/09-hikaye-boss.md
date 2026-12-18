@@ -23,6 +23,25 @@
   > `VirusBar` (CanvasLayer 14): HP, faz, "virus learned: CABLE + dodge LEFT"; F1'de sayaçlar. Antivirus terminali 9.4'te.
   > Testler: `test_virus_boss.gd` (29), `test_virus_habits.gd` (29). Glitch alanı shader'ı (2.4) henüz yok: alan şimdilik yanıp
   > sönen disk.
+- [x] **9.5** Boss adaleti: okunur hazırlıklar, vuruş yardımı, sendeleme, faz faz açılan hareketler. **M** · [P] · R: AI · Sahip: x
+  > Karar (x, 18 Ara 2026), önerilen seçeneklerin hepsi (B1-B5 a):
+  > 1. **Vuruş yardımı (B1):** boss'a 7 m ve 60° içinden kilitlenir, kesin kilit yok; oyuncu gövdenin kenarında durur.
+  > 2. **Uyarı (B2):** her saldırı hazırlığında "!" + kırmızı parıltı (`AttackTell`) ve yerde ASCII tehlike alanı (swing yayı,
+  >    lunge çizgisi, repulse halkası).
+  > 3. **Tahmin (B3):** `lead_point` sadece faz 3'te ve yarı mesafeyle; lunge hazırlığı 0,8 sn.
+  > 4. **Geri bildirim (B4):** her vuruşta parıltı ve sarsıntı; her 60 hasarda 0,8 sn sendeleme (poise).
+  > 5. **Faz öğretir (B5):** faz 1 swing + çağırma, faz 2'ye lunge + glitch eklenir, faz 3'te hepsi; faz 3'te hazırlıklar
+  >    %15 kısa ama 0,5 sn'nin altına inmez.
+  > **Sonuç** (18 Ara 2026, x, branch `x/boss-fairness`, sunum `pres/22-boss-adaleti/`): `AttackAssist` "Big targets" grubu (`boss` grubu, 7 m, 60°, 2,6 m'de
+  > durur). `VirusGroundTell` (yeni): hazırlık süresince dolan yarı saydam alan, hareketin gerçek erimiyle aynı boy (swing
+  > 3,5×4 m, lunge 9 m çizgi, halka r 5). `VirusBoss.telegraph(sn, alan)` / `end_telegraph()`; vuruş çıktığı an ya da state
+  > değişince uyarı kalkar. `VirusHabits.lead_from_phase` 3, `lead_distance` 1,25. `VirusMoves`: `lunge_windup` 0,8, `poise` 60,
+  > `stagger_time` 0,8, `fast_windup_scale` 0,85, `min_windup` 0,5. Yeni state `Stagger` (animatörde Hit klibi); sendelerken
+  > gelen hasar sayılmaz (kilitlenme yok). `VirusTactics.move_from_phase`: Lunge 2, Repulse 3 (glitch zaten faz 2+, çağırma
+  > faz 1-2). Kamera sarsıntısı zaten silahın `shake` değeriyle her vuruşta geliyordu, ek kod yok.
+  > Testler: `test_virus_boss.gd` (52), `test_virus_habits.gd` (33), `test_attack_assist.gd` (10).
+- [ ] **9.6** Boss zorluk testi: iki botla (kusursuz, 0,3 sn geç kaçan) dövüşün kazanılma oranı ve süresi. **S** · R: AI · Sahip: x
+  > Karar (x, 18 Ara 2026, B6 a): headless test; kusursuz bot %100, geç bot %60-80 kazanmalı, dövüş 90-150 sn.
 - [x] **9.4** Boss arenası ve final sekansı → Victory. **M** · R: Level, Core loop · Sahip: x
   > 10 Ara 2026 (x): boss son görev; Core kapısı ana görevler bitince açılır (7.1), boss ölünce oyun biter (Victory).
   > Karar (x, 16 Ara 2026), önerilen seçenekler:

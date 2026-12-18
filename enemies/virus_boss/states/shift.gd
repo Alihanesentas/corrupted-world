@@ -6,6 +6,8 @@ extends VirusCastState
 func begin() -> void:
 	windup = boss.moves.shift_time
 	recover = 0.3
+	area = VirusGroundTell.RING
+	scales = false  # the windup here is how long the boss cannot be hurt
 	boss.hitbox.set_active(false)
 	boss.health.make_invulnerable(boss.moves.shift_time)
 

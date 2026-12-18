@@ -8,7 +8,7 @@ extends SceneTree
 ## Boss classes are only used untyped here: they need autoloads to compile.
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const EXPECTED_CHECKS := 29
+const EXPECTED_CHECKS := 33
 
 var failures := 0
 var checks := 0
@@ -80,8 +80,12 @@ func _test_dodge_sides() -> void:
 	for i in 3:
 		h.note_dodge(&"left")
 	_check("3 left dodges: learned LEFT", h.learned_dodge == &"left")
+	_check("no lead before phase 3", h.lead_point(from) == from)
+	h.phase = 3
 	var lead: Vector3 = h.lead_point(from)
-	_check("aims 2.5 m to the player's left", lead.is_equal_approx(from + Vector3.LEFT * 2.5))
+	_check("phase 3 aims 1.25 m to the player's left", lead.is_equal_approx(from + Vector3.LEFT * 1.25))
+	h.reset()
+	_check("reset goes back to phase 1", h.phase == 1)
 	h.get_parent().free()
 
 
@@ -145,10 +149,12 @@ func _test_tactics() -> void:
 	for i in 6:
 		h.note_weapon(&"data_cable")
 	_check("learned CABLE: Lunge between 4 and 12 m", t.counter_for(8.0) == &"Lunge" and t.counter_for(2.0) == &"")
+	_check("no Lunge in phase 1, Lunge from phase 2", t.counter_for(8.0, 1) == &"" and t.counter_for(8.0, 2) == &"Lunge")
 	h.forget()
 	for i in 6:
 		h.note_weapon(&"kill_blade")
 	_check("learned BLADE: Repulse only up close", t.counter_for(3.0) == &"Repulse" and t.counter_for(8.0) == &"")
+	_check("Repulse only in phase 3", t.counter_for(3.0, 2) == &"" and t.counter_for(3.0, 3) == &"Repulse")
 	h.get_parent().free()
 
 

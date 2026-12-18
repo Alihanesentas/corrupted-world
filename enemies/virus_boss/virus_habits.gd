@@ -38,8 +38,15 @@ const SIDES: Array[StringName] = [&"left", &"right", &"back", &"in"]
 @export var dodge_window: int = 6
 @export var min_dodges: int = 3
 @export_range(0.3, 1.0, 0.05) var dodge_share: float = 0.5
-## Metres the boss leads its aim toward the learned dodge side.
-@export var lead_distance: float = 2.5
+## Metres the boss leads its aim toward the learned dodge side (x 18 Dec 2026, B3a: half
+## of the first 2.5 m, so a good dodge still clears the swing).
+@export var lead_distance: float = 1.25
+## The boss only aims ahead from this phase on; earlier phases swing where the player is,
+## so the first minutes teach the moves before they get tricky.
+@export var lead_from_phase: int = 3
+
+## The boss's phase, set by VirusBoss on every phase change.
+var phase: int = 1
 
 ## Recent weapon ids, oldest first.
 var weapon_log: Array[StringName] = []
@@ -99,6 +106,7 @@ func reset() -> void:
 	dodge_log.clear()
 	learned_weapon = &""
 	learned_dodge = &""
+	phase = 1
 	counts_changed.emit()
 
 
@@ -110,9 +118,10 @@ func count_of(log: Array[StringName], value: StringName) -> int:
 	return log.count(value)
 
 
-## Where to aim instead of `point`: moved toward the side the player usually dodges to.
+## Where to aim instead of `point`: moved toward the side the player usually dodges to,
+## only from lead_from_phase on.
 func lead_point(point: Vector3) -> Vector3:
-	if learned_dodge.is_empty() or boss == null:
+	if learned_dodge.is_empty() or boss == null or phase < lead_from_phase:
 		return point
 	var to_boss := _flat(boss.global_position - point)
 	var right := to_boss.cross(Vector3.UP)

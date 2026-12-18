@@ -32,6 +32,9 @@
 [ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="s_animator"]
 [ext_resource type="Script" path="res://ai/debug/enemy_debug.gd" id="s_debug"]
 [ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_debug"]
+[ext_resource type="Script" path="res://enemies/attack_tell.gd" id="s_tell"]
+[ext_resource type="Script" path="res://enemies/virus_boss/virus_ground_tell.gd" id="s_ground_tell"]
+[ext_resource type="Script" path="res://enemies/virus_boss/states/stagger.gd" id="s_stagger"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 1.4
@@ -47,7 +50,7 @@ radius = 5.0
 [sub_resource type="BoxShape3D" id="swing_shape"]
 size = Vector3(4, 2, 3.5)
 
-[node name="VirusBoss" type="CharacterBody3D" groups=["enemy"]]
+[node name="VirusBoss" type="CharacterBody3D" groups=["enemy", "boss"]]
 collision_layer = 4
 collision_mask = 263
 script = ExtResource("s_boss")
@@ -139,6 +142,15 @@ script = ExtResource("s_bar")
 boss = NodePath("..")
 theme = ExtResource("t_theme")
 
+[node name="AttackTell" type="Node3D" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("s_tell")
+model = NodePath("../VirusBossModel")
+head_offset = 5.2
+font_size = 44
+
+[node name="GroundTell" type="Node3D" parent="."]
+script = ExtResource("s_ground_tell")
+
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("s_fsm")
 initial_state = NodePath("Dormant")
@@ -167,6 +179,9 @@ script = ExtResource("s_lunge")
 [node name="Shift" type="Node" parent="StateMachine"]
 script = ExtResource("s_shift")
 
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("s_stagger")
+
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("s_dead")
 
@@ -186,6 +201,7 @@ walk_speed = 0.35
 run_speed = 0.89
 walk_full_speed = 2.0
 run_full_speed = 3.2
+hit_state = &"Stagger"
 attack_state = &"Melee"
 attack_signal = &"strike_started"
 

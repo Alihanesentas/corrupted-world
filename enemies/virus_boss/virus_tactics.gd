@@ -6,6 +6,8 @@ extends Node
 ##   2. Glitch zones (phase 2+), when its cooldown is over.
 ##   3. A counter move against the learned weapon (VirusHabits), with this phase's chance:
 ##      close-range weapons (blade, hammer) get Repulse, long ones (cable, hook) get Lunge.
+##      Each move opens only in its phase (B5a, x 18 Dec 2026): phase 1 teaches the swing
+##      and the summon, phase 2 adds Lunge and Glitch, phase 3 adds Repulse.
 ##   4. Melee, when the player is in reach and the swing cooldown is over.
 ## Each list below has one value per phase (phase 1 first); 0 cooldown = never in that phase.
 
@@ -30,6 +32,8 @@ extends Node
 	&"kill_blade": &"Repulse", &"format_hammer": &"Repulse",
 	&"data_cable": &"Lunge", &"fetch_hook": &"Lunge",
 }
+## First phase in which each counter move may be used (missing: every phase).
+@export var move_from_phase: Dictionary[StringName, int] = {&"Lunge": 2, &"Repulse": 3}
 ## Repulse only when the player is this close (the pulse's reach).
 @export var repulse_range: float = 5.0
 ## Lunge only between these distances (closer: a swing is enough).
@@ -60,7 +64,7 @@ func next_action(phase: int, distance: float, minions: int, melee_ready: bool) -
 		return &"Summon"
 	if _ready_in_phase(&"Glitch", glitch_cooldown, phase):
 		return &"Glitch"
-	var counter := counter_for(distance)
+	var counter := counter_for(distance, phase)
 	if not counter.is_empty() and _ready_in_phase(&"Counter", counter_cooldown, phase):
 		# A miss on the dice still uses the cooldown, so the chance is per window, not per frame.
 		used(&"Counter", phase)
@@ -71,11 +75,14 @@ func next_action(phase: int, distance: float, minions: int, melee_ready: bool) -
 	return &""
 
 
-## The counter move against the learned weapon if it fits the distance, else empty.
-func counter_for(distance: float) -> StringName:
+## The counter move against the learned weapon if it fits the distance and is open in this
+## phase, else empty.
+func counter_for(distance: float, phase: int = 3) -> StringName:
 	if habits == null or habits.learned_weapon.is_empty():
 		return &""
 	var move: StringName = counter_moves.get(habits.learned_weapon, &"")
+	if phase < move_from_phase.get(move, 1):
+		return &""
 	if move == &"Repulse" and distance > repulse_range:
 		return &""
 	if move == &"Lunge" and (distance < lunge_min or distance > lunge_max):

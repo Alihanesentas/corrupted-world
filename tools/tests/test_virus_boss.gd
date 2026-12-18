@@ -11,7 +11,7 @@ const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const CORE := "Navigation/Core"
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 33
+const EXPECTED_CHECKS := 52
 
 ## Loaded at run time: compiling them with this script would happen before the Events
 ## autoload exists (same as test_bug.gd).
@@ -56,6 +56,9 @@ func _run() -> void:
 	await _test_summon()
 	await _test_glitch_zones()
 	await _test_counter_moves()
+	await _test_tells()
+	await _test_stagger()
+	await _test_last_phase_windups()
 
 	Engine.time_scale = 1.0
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
@@ -190,6 +193,8 @@ func _test_counter_moves() -> void:
 	var e := await _make_boss()
 	var boss: Node3D = e.boss
 	boss.tactics.counter_chance = PackedFloat32Array([1.0, 1.0, 1.0])
+	# Phase gating of the counters has its own check (test_virus_habits); here they are all open.
+	boss.tactics.move_from_phase.clear()
 	for i in 6:
 		boss.habits.note_weapon(&"data_cable")
 	player.global_position = boss.global_position + Vector3(0, 0, -8)
@@ -211,6 +216,81 @@ func _test_counter_moves() -> void:
 	boss.start_fight()
 	await _frames_until(func() -> bool: return player_health.current_hp < hp, 120)
 	_check("learned BLADE up close: Repulse hits", e.states.has(&"Repulse") and player_health.current_hp < hp)
+	_free(e)
+	player_health.reset()
+
+
+## B2: every wind-up shows "!" with the danger area on the floor, and both go away the
+## moment the move lands (the swing's hitbox, the lunge's dash, the ring's pulse).
+func _test_tells() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	player.global_position = boss.global_position + Vector3(0, 0, -3)
+	boss.start_fight()
+	await _frames_until(func() -> bool: return boss.state_machine.get_current_name() == &"Melee", 120)
+	_check("swing wind-up shows the \"!\"", boss.tell.is_showing())
+	_check("swing wind-up marks the arc on the floor", boss.ground_tell.showing() == &"swing")
+	await _frames_until(func() -> bool: return not boss.tell.is_showing(), 120)
+	_check("the floor mark goes with the \"!\" when the swing lands",
+		boss.ground_tell.showing() == &"")
+	boss.state_machine.transition_to(&"Lunge")
+	await _frames(2)
+	_check("lunge wind-up marks a line", boss.ground_tell.showing() == &"lunge")
+	_check("the line is as long as the dash",
+		is_equal_approx(boss.ground_tell.shown_size().y, boss.moves.lunge_distance))
+	boss.state_machine.transition_to(&"Repulse")
+	await _frames(2)
+	_check("repulse wind-up marks the pulse ring", boss.ground_tell.showing() == &"ring")
+	_check("the ring is as wide as the pulse",
+		is_equal_approx(boss.ground_tell.shown_size().x, boss.pulse_radius() * 2.0))
+	boss.reset_fight()
+	await _frames(2)
+	_check("a reset clears every warning", not boss.tell.is_showing() and boss.ground_tell.showing() == &"")
+	_free(e)
+	player_health.reset()
+
+
+## B4: 60 damage since the last stagger makes the boss reel for 0.8 s, which drops its
+## wind-up; damage while it reels does not count toward the next one.
+func _test_stagger() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	player.global_position = boss.global_position + Vector3(0, 0, -3)
+	boss.start_fight()
+	await _frames_until(func() -> bool: return boss.state_machine.get_current_name() == &"Melee", 120)
+	boss.health.take_damage(30)
+	_check("30 damage: no stagger yet", boss.state_machine.get_current_name() != &"Stagger"
+		and boss.poise_damage == 30)
+	boss.health.take_damage(30)
+	_check("60 damage: the boss staggers", boss.state_machine.get_current_name() == &"Stagger")
+	_check("the stagger drops the swing's warning", not boss.tell.is_showing()
+		and boss.ground_tell.showing() == &"")
+	boss.health.take_damage(40)
+	_check("damage while staggered does not count", boss.poise_damage == 0)
+	var frames := await _frames_until(
+		func() -> bool: return boss.state_machine.get_current_name() != &"Stagger", 120)
+	_check("back to the fight after about 0.8 s (%d frames)" % frames, frames >= 40 and frames <= 60)
+	boss.reset_fight()
+	_check("a reset clears the stagger count", boss.poise_damage == 0)
+	_free(e)
+	player_health.reset()
+
+
+## B5: from phase 3 every wind-up is 15 % shorter, but never under 0.5 s.
+func _test_last_phase_windups() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	_check("phase 1 keeps the wind-up", is_equal_approx(boss.windup_time(0.8), 0.8))
+	boss.phases.phase = 3
+	_check("phase 3: 0.8 s becomes 0.68 s", is_equal_approx(boss.windup_time(0.8), 0.68))
+	_check("phase 3: 0.55 s stops at 0.5 s", is_equal_approx(boss.windup_time(0.55), 0.5))
+	_check("phase 3: a 0.4 s wind-up is not made longer", is_equal_approx(boss.windup_time(0.4), 0.4))
+	player.global_position = boss.global_position + Vector3(0, 0, -3)
+	boss.start_fight()
+	await _frames_until(func() -> bool: return boss.state_machine.get_current_name() == &"Melee", 180)
+	var frames := await _frames_until(func() -> bool: return boss.hitbox.is_active(), 120)
+	# 0.7 s × 0.85 = 0.595 s, about 36 frames (phase 1: 42).
+	_check("phase 3 swing comes out after the short wind-up (%d frames)" % frames, frames >= 33 and frames <= 39)
 	_free(e)
 	player_health.reset()
 

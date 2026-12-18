@@ -9,6 +9,8 @@ var _beat: Beat = Beat.WINDUP
 var _time: float = 0.0
 var _dir: Vector3 = Vector3.ZERO
 var _speed: float = 0.0
+## This lunge's wind-up (shorter in the last phase: VirusBoss.windup_time).
+var _windup: float = 0.0
 
 
 func enter(_previous: StringName, _data: Dictionary) -> void:
@@ -16,7 +18,8 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	boss.navigation.movement_enabled = false
 	_beat = Beat.WINDUP
 	_time = 0.0
-	boss.telegraph(boss.moves.lunge_windup)
+	_windup = boss.windup_time(boss.moves.lunge_windup)
+	boss.telegraph(_windup, VirusGroundTell.LUNGE)
 
 
 func exit() -> void:
@@ -34,7 +37,7 @@ func physics_update(delta: float) -> void:
 		Beat.WINDUP:
 			if target != null:
 				boss.face(boss.habits.lead_point(target.global_position), delta)
-			if _time >= boss.moves.lunge_windup:
+			if _time >= _windup:
 				_start_dash(target)
 		Beat.DASH:
 			boss.velocity = _dir * _speed
@@ -57,6 +60,7 @@ func _start_dash(target: Node3D) -> void:
 		# Stop about at the player instead of running far past.
 		distance = minf(distance, boss.flat_distance_to(boss.habits.lead_point(target.global_position)) + 1.0)
 	_speed = distance / boss.moves.lunge_time
+	boss.end_telegraph()
 	boss.set_swing(boss.moves.lunge_damage, boss.moves.lunge_knockback)
 	boss.hitbox.set_active(true)
 	boss.strike_started.emit()

@@ -21,7 +21,8 @@ extends Resource
 
 @export_group("Lunge")
 ## Dash at the player against long-range weapons (cable, hook).
-@export var lunge_windup: float = 0.6
+## 0.8 s (x 18 Dec 2026, B3a): long enough to read the floor line and dodge.
+@export var lunge_windup: float = 0.8
 @export var lunge_distance: float = 9.0
 @export var lunge_time: float = 0.35
 @export var lunge_recover: float = 0.7
@@ -33,6 +34,23 @@ extends Resource
 @export var shift_time: float = 1.6
 @export var shift_damage: int = 8
 @export var shift_knockback: float = 16.0
+
+@export_group("Stagger")
+## Damage the player has to deal for one stagger (B4a, x 18 Dec 2026).
+@export var poise: int = 60
+## Seconds the boss reels and does nothing.
+@export var stagger_time: float = 0.8
+## The body flashes this colour on every hit that does damage.
+@export var hit_flash_color: Color = Color(1.0, 1.0, 1.0, 0.9)
+@export var hit_flash_time: float = 0.12
+
+@export_group("Last phase")
+## From this phase on every attack wind-up is shorter (B5a, x 18 Dec 2026)...
+@export var fast_phase: int = 3
+## ...by this factor...
+@export var fast_windup_scale: float = 0.85
+## ...but never below this many seconds, so it can still be read and dodged.
+@export var min_windup: float = 0.5
 
 @export_group("Telegraph")
 ## How much the model swells during a wind-up.

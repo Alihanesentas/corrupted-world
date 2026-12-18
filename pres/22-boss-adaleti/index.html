@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Boss adaleti: önce göster, sonra vur</title>
+<meta name="claude:search" content="Türkçe ders sunumu: Virus boss dövüşünü adil yapan değişiklikler. Her saldırı hazırlığında ünlem, kırmızı parıltı ve yerde gerçek erimle aynı boyda tehlike alanı (swing yayı, lunge çizgisi, repulse halkası); bossa geniş vuruş yardımı; 60 hasarda bir 0,8 saniye sendeleme; hareketlerin fazlara göre açılması ve faz 3 hazırlıklarının yüzde 15 kısalması. Akış şeması, kod parçaları, ayar tablosu, demo adımları ve olası sorular. Godot, GDScript, oyun yapay zekası.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* VOICE everyday explainer for a course demo, calm and technical
+   IDEA a hard boss must also be readable: show every attack before it lands, reward good play, spread difficulty over phases
+   PICTURE an attack timeline (wind-up, hit, recovery) and top-down danger areas
+   COLOUR fixed night palette shared with decks 01-17, plus magenta for the Virus
+   TYPE system monospace for titles and labels, system sans for body
+   LAYOUT one slide per screen, sideways deck; diagram large on slide 1, stacks on phones */
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166;--virus:#FF40BF}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.bars{display:grid;gap:10px;max-width:820px;margin:8px 0 18px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;border:1px solid var(--line)}
+.track span{display:flex;align-items:center;padding:0 8px;font:13px ui-monospace,Menlo,monospace;color:var(--bg);white-space:nowrap;overflow:hidden}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two">
+<div>
+<h1>Boss adaleti: önce göster, sonra vur</h1>
+<p class="lede">Virus boss zordu ama okunmuyordu. Bu iş, her saldırıdan önce ne geleceğini ekranda gösteriyor, oyuncunun iyi oyununu ödüllendiriyor ve zorluğu fazlara yayıyor.</p>
+<div class="facts">
+<div class="fact"><b>3</b><span>yerde tehlike alanı: yay, çizgi, halka</span></div>
+<div class="fact"><b>60</b><span>hasarda bir 0,8 sn sendeleme</span></div>
+<div class="fact"><b>×0,85</b><span>faz 3 hazırlığı, en az 0,5 sn</span></div>
+</div>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 640 300" role="img" aria-label="Bir saldırının üç anı: hazırlıkta ünlem ve yerde alan, vuruşta alan kalkar, toparlanmada oyuncunun penceresi">
+<rect x="20" y="120" width="250" height="40" fill="none" stroke="var(--hit)" stroke-width="2"/>
+<rect x="20" y="120" width="250" height="40" fill="var(--hit)" opacity=".18" class="pulse"/>
+<text x="145" y="145" text-anchor="middle">hazırlık</text>
+<rect x="270" y="120" width="90" height="40" fill="var(--hit)"/>
+<text x="315" y="145" text-anchor="middle" style="fill:var(--bg)">vuruş</text>
+<rect x="360" y="120" width="250" height="40" fill="none" stroke="var(--node)" stroke-width="2"/>
+<text x="485" y="145" text-anchor="middle">toparlanma</text>
+<text x="145" y="100" text-anchor="middle" style="fill:var(--gold);font-size:30px">!</text>
+<text x="145" y="190" text-anchor="middle" class="sub">"!" + kırmızı parıltı + yerde alan</text>
+<text x="315" y="190" text-anchor="middle" class="sub">uyarı kalkar</text>
+<text x="485" y="190" text-anchor="middle" class="sub">oyuncunun vurma penceresi</text>
+<line x1="20" y1="240" x2="610" y2="240" stroke="var(--line)"/>
+<text x="20" y="270" class="sub">faz 1-2: swing hazırlığı 0,7 sn</text>
+<text x="360" y="270" class="sub">faz 3: 0,595 sn (en az 0,5)</text>
+</svg>
+<figcaption>Her saldırı üç anda oynuyor. Uyarı tam hazırlık boyunca durur, vuruş çıktığı an kalkar.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Problem: zor değil, haksız</h2>
+<div class="half">
+<div>
+<ul>
+<li>Swing'in hiç uyarısı yoktu; model sadece biraz şişiyordu ve ASCII katmanı bunu yutuyordu.</li>
+<li>Boss dodge yönünü öğrenince ilk fazdan itibaren 2,5 m önüne nişan alıyordu: doğru kaçış bile vuruluyordu.</li>
+<li>Lunge 0,6 sn'de çıkıyordu, uzaktan okumaya yetmiyordu.</li>
+<li>Saldırı yardımı normal düşmana göre ayarlıydı (dar açı); 4-5 m'lik bossa yanlamasına vurmak boşa gidiyordu.</li>
+<li>Vuruşların boss üstünde görünür bir karşılığı yoktu.</li>
+</ul>
+</div>
+<div>
+<p class="lede">Hedef: kaybeden oyuncu neden kaybettiğini görsün. Kural: oyuncu her saldırıyı gördüğü anda tepki verebilmeli, iyi oyun boss'u durdurabilmeli.</p>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Uyarı akışı</h2>
+<div class="steps">
+<div class="step"><i>1</i><div>Saldırı state'i başlarken <code>boss.telegraph(süre, alan)</code> çağırır. Alan: <code>SWING</code>, <code>LUNGE</code> ya da <code>RING</code>.</div></div>
+<div class="step"><i>2</i><div><code>AttackTell</code> bossun üstünde "!" ve kırmızı parıltı açar (CanvasLayer etiketi, ASCII katmanı yutmasın diye).</div></div>
+<div class="step"><i>3</i><div><code>VirusGroundTell</code> yerde yarı saydam bir alan çizer; alfa hazırlık boyunca 0,15'ten 0,55'e dolar, titreşir.</div></div>
+<div class="step"><i>4</i><div>Vuruş çıktığı an (hitbox açılır, dash başlar, halka patlar) <code>end_telegraph()</code> ikisini de kaldırır.</div></div>
+<div class="step"><i>5</i><div>Hareket yarıda kesilirse (faz değişimi, sendeleme, sıfırlama) <code>VirusState.exit()</code> yine <code>end_telegraph()</code> çağırır: ekranda asılı uyarı kalmaz.</div></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="two">
+<div>
+<h2>Yerdeki üç alan</h2>
+<p>Alan, hareketin gerçek erimiyle aynı boyda: boyutlar elle yazılmıyor, hareketin kendi verisinden okunuyor.</p>
+<ul>
+<li><b>Swing:</b> <code>AttackData.reach</code> × <code>width</code> (3,5 × 4 m), bossun önünde.</li>
+<li><b>Lunge:</b> <code>VirusMoves.lunge_distance</code> (9 m) uzunluğunda, 3 m genişliğinde çizgi.</li>
+<li><b>Repulse / faz geçişi:</b> <code>PulseHitbox</code> küresinin yarıçapı (5 m) kadar halka.</li>
+</ul>
+</div>
+<figure>
+<svg class="flow" viewBox="0 0 600 260" role="img" aria-label="Üç tehlike alanı tepeden: önde dikdörtgen yay, uzun çizgi, boss çevresinde halka">
+<g transform="translate(100,150)">
+<rect x="-40" y="-90" width="80" height="70" fill="var(--hit)" opacity=".35"/>
+<circle r="16" fill="var(--virus)"/>
+<text y="60" text-anchor="middle">swing</text>
+</g>
+<g transform="translate(300,150)">
+<rect x="-15" y="-130" width="30" height="115" fill="var(--hit)" opacity=".35"/>
+<circle r="16" fill="var(--virus)"/>
+<text y="60" text-anchor="middle">lunge</text>
+</g>
+<g transform="translate(490,130)">
+<circle r="70" fill="var(--hit)" opacity=".3"/>
+<circle r="16" fill="var(--virus)"/>
+<text y="100" text-anchor="middle">repulse</text>
+</g>
+</svg>
+<figcaption>Tepeden görünüm. Pembe daire boss, kırmızı alan vuracağı yer.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="slide">
+<h2>Faz faz açılan hareketler</h2>
+<div class="scroll">
+<table>
+<tr><th>Faz</th><th>Açık hareketler</th><th>Hazırlık</th><th>Nişan</th></tr>
+<tr><td>1 (can %100-66)</td><td>Swing, Bug çağırma</td><td>normal</td><td>oyuncunun durduğu yer</td></tr>
+<tr><td>2 (%66-33)</td><td>+ Lunge, + Glitch alanları</td><td>normal</td><td>oyuncunun durduğu yer</td></tr>
+<tr><td>3 (%33-0)</td><td>+ Repulse; karşı hareket şansı %85 (çağırma kapanır)</td><td>×0,85, en az 0,5 sn</td><td>öğrenilen kaçış yönüne 1,25 m önde</td></tr>
+</table>
+</div>
+<p class="lede" style="margin-top:16px">Faz 1 öğretir, faz 2 çeşitlendirir, faz 3 sınar. Boss yine her şeyi öğreniyor; öğrendiğini kullanmaya faz 3'te başlıyor.</p>
+</section>
+
+<section class="slide">
+<div class="half">
+<div>
+<h2>Sendeleme (poise)</h2>
+<p>Boss her hasarda beyaz parlar. Son sendelemeden beri aldığı hasar 60'a ulaşınca 0,8 sn <code>Stagger</code> state'ine girer: o an hazırladığı saldırı iptal olur, uyarısı kalkar.</p>
+<ul>
+<li>Sendelerken gelen hasar sayılmaz, yani boss kilitlenip sürekli sendeletilemez.</li>
+<li>Faz geçişi (Shift) aynı vuruşla gelirse önce o oynar.</li>
+<li>Kamera sarsıntısı zaten her vuruşta silahın <code>shake</code> değeriyle geliyor; ek kod gerekmedi.</li>
+</ul>
+</div>
+<div>
+<div class="bars">
+<div class="bar"><span>30 hasar</span><div class="track"><span style="width:50%;background:var(--gold)">30 / 60</span></div></div>
+<div class="bar"><span>60 hasar</span><div class="track"><span style="width:100%;background:var(--hit)">sendeleme 0,8 sn</span></div></div>
+<div class="bar"><span>sendelerken</span><div class="track"><span style="width:100%;background:var(--panel);color:var(--dim)">sayılmaz, sonra 0'dan</span></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Önemli kod</h2>
+<div class="half">
+<pre><span class="c"># enemies/virus_boss/virus_boss.gd</span>
+func windup_time(seconds: float) -> float:
+    if phases.phase &lt; moves.fast_phase \
+            or seconds &lt;= moves.min_windup:
+        return seconds
+    return maxf(seconds * moves.fast_windup_scale,
+        moves.min_windup)
+
+func _on_damaged(current_hp, _max_hp):
+    var dealt := _hp_seen - current_hp
+    _hp_seen = current_hp
+    HitFlash.flash(model, moves.hit_flash_color, ...)
+    if dealt &lt;= 0 or not fight_active \
+            or state_machine.get_current_name() in NO_STAGGER:
+        return
+    poise_damage += dealt
+    if poise_damage >= moves.poise:
+        poise_damage = 0
+        state_machine.transition_to(&amp;"Stagger")</pre>
+<pre><span class="c"># enemies/virus_boss/virus_tactics.gd</span>
+@export var move_from_phase := {
+    &amp;"Lunge": 2, &amp;"Repulse": 3}
+
+func counter_for(distance, phase := 3):
+    ...
+    if phase &lt; move_from_phase.get(move, 1):
+        return &amp;""
+
+<span class="c"># player/attack_assist.gd</span>
+func range_for(enemy) -> float:
+    return big_range if _is_big(enemy) \
+        else assist_range</pre>
+</div>
+</section>
+
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2>
+<div class="scroll">
+<table>
+<tr><th>Değer</th><th>Nerede</th><th>Varsayılan</th><th>Etkisi</th></tr>
+<tr><td><code>big_range</code>, <code>big_angle</code></td><td><code>AttackAssist</code></td><td>7 m, 60°</td><td>bossa ne kadar uzaktan ve yandan kilitlenir</td></tr>
+<tr><td><code>big_stop_distance</code></td><td><code>AttackAssist</code></td><td>2,6 m</td><td>oyuncu bossun gövdesine girmez</td></tr>
+<tr><td><code>lead_from_phase</code>, <code>lead_distance</code></td><td><code>VirusHabits</code></td><td>3, 1,25 m</td><td>öğrenilen kaçışa ne zaman ve ne kadar önden nişan</td></tr>
+<tr><td><code>lunge_windup</code></td><td><code>virus_moves.tres</code></td><td>0,8 sn</td><td>lunge çizgisini okuma süresi</td></tr>
+<tr><td><code>poise</code>, <code>stagger_time</code></td><td><code>virus_moves.tres</code></td><td>60, 0,8 sn</td><td>sendeleme sıklığı ve süresi</td></tr>
+<tr><td><code>fast_windup_scale</code>, <code>min_windup</code></td><td><code>virus_moves.tres</code></td><td>0,85, 0,5 sn</td><td>faz 3 hazırlıkları</td></tr>
+<tr><td><code>move_from_phase</code></td><td><code>VirusTactics</code></td><td>Lunge 2, Repulse 3</td><td>karşı hareketlerin açıldığı faz</td></tr>
+<tr><td><code>start_alpha</code>, <code>end_alpha</code>, <code>pulse_rate</code></td><td><code>GroundTell</code></td><td>0,15, 0,55, 6</td><td>yerdeki alanın görünürlüğü</td></tr>
+</table>
+</div>
+</section>
+
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2>
+<ol>
+<li>Core arenasına gir, dövüş başlasın. Bossun yanına git: swing'den önce "!" ve önünde kırmızı alan çıkıyor; alandan çık, vuruş boşa gidiyor.</li>
+<li>Bossa yandan (50° kadar) yaklaşıp vur: saldırı yardımı onu yine yakalıyor ve gövdenin kenarında duruyorsun.</li>
+<li>Arka arkaya vur: boss her vuruşta parlıyor, 60 hasarda sendeliyor ve hazırladığı swing iptal oluyor.</li>
+<li>Kabloyla uzaktan vur, canı %66'nın altına indir: faz 2'de lunge çizgisi yerde 0,8 sn görünüyor.</li>
+<li>F1 açıkken canı %33'ün altına indir: faz 3'te hazırlıkların kısaldığını ve Repulse halkasını göster.</li>
+</ol>
+</section>
+
+<section class="slide">
+<h2>Testler</h2>
+<div class="half">
+<div>
+<ul>
+<li><code>tools/tests/test_virus_boss.gd</code> (52): uyarının açılıp vuruşla kalkması, lunge çizgisi ve halka boyları, 60 hasarda sendeleme, sendelerken sayılmama, 0,8 sn, faz 3 hazırlık matematiği ve gerçek swing'in 36 karede çıkması.</li>
+<li><code>tools/tests/test_virus_habits.gd</code> (33): faz 3'ten önce nişan yok, faz 3'te 1,25 m; Lunge faz 2'den, Repulse faz 3'ten.</li>
+<li><code>tools/tests/test_attack_assist.gd</code> (10): normal düşmana 55°'de kilit yok, bossa var; oyuncu 2,2-3,6 m'de duruyor.</li>
+</ul>
+</div>
+<div>
+<pre>$ godot --headless --path . \
+    --script tools/tests/test_virus_boss.gd
+<span class="pass">PASS swing wind-up marks the arc on the floor</span>
+<span class="pass">PASS the floor mark goes with the "!"</span>
+<span class="pass">PASS 60 damage: the boss staggers</span>
+<span class="pass">PASS damage while staggered does not count</span>
+<span class="pass">PASS phase 3 swing comes out after the
+     short wind-up (36 frames)</span>
+RESULT: OK</pre>
+</div>
+</div>
+</section>
+
+<section class="slide">
+<h2>Hocanın sorabileceği sorular</h2>
+<div class="qa">
+<div><b>Uyarı neden 3D değil de ekran katmanında?</b>"!" ve parıltı ASCII post-process'inden geçince harfe dönüşüp kayboluyordu. Ünlem CanvasLayer'da, yerdeki alan ise 3D'de; alan büyük olduğu için ASCII'de de okunuyor.</div>
+<div><b>Sendeleme bossu kolaylaştırmıyor mu?</b>60 hasar yaklaşık 3-4 vuruş; sendelerken gelen hasar sayılmadığı için arka arkaya kilitlenmiyor. İyi oynayan oyuncuya bir pencere veriyor, kötü oynayana vermiyor.</div>
+<div><b>Faz 3'te hazırlık neden 0,5 sn'nin altına inmiyor?</b>İnsan tepki süresi 0,2-0,3 sn; dodge'un kendisi de zaman alıyor. 0,5 sn'nin altında uyarı görünse bile kaçmak şansa kalıyor.</div>
+<div><b>Swing'in uyarısı vuruş zamanlamasını değiştirdi mi?</b>Hayır: uyarı süresi <code>AttackData.active_start</code>'tan okunuyor, faz 3'te sadece hazırlık kısmı hızlanıyor, vuruşun kendisi aynı.</div>
+<div><b>Öğrenme neden faz 3'e kadar bekliyor?</b>Boss sayıma faz 1'den başlıyor (ekranda "learned" yazıyor), ama nişanı sadece faz 3'te öne kaydırıyor. Oyuncu ilk iki fazda hareketleri öğreniyor, son fazda alışkanlığının cezasını görüyor.</div>
+</div>
+</section>
+
+</main>
+
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 11</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
