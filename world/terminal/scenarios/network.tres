@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="s_scenario"]
+
+[resource]
+script = ExtResource("s_scenario")
+hostname = "network-node"
+user = "repair"
+home = "/home/repair"
+files = {
+"/home/repair/README": "NETWORK NODE - REPAIR TICKET\n\nThe cables are in and the node is up, but it cannot reach the core.\n1. 'ping core' to see if packets get through.\n2. 'traceroute core' to see where they stop.\n3. Send the core's traffic through a router that works, then type 'commit'.\n",
+"/var/log/net.log": "[12:03:10] relay-a (10.0.0.254): link up, forwarding DOWN\n[12:03:11] gateway (10.0.0.1): link up, forwarding ok\n[12:03:11] gateway (10.0.0.1) can reach 10.0.2.0/24\n"
+}
+hosts = {
+"core": "10.0.2.10",
+"core-switch": "10.0.2.1",
+"gateway": "10.0.0.1",
+"relay-a": "10.0.0.254"
+}
+routes = PackedStringArray("10.0.0.0/24 via 10.0.0.1", "10.0.2.0/24 via 10.0.0.254")
+live_gateways = {
+"10.0.0.1": ["10.0.0.0/24", "10.0.2.0/24"]
+}
+hops = {
+"10.0.2.10": ["10.0.0.254 relay-a", "10.0.2.1 core-switch", "10.0.2.10 core"]
+}
+goal = PackedStringArray("reachable:core")
+hints = PackedStringArray("'ping core' fails. 'traceroute core' shows the last router that answered before the * * *.", "'route -n' shows that 10.0.2.0/24 goes via 10.0.0.254 (relay-a), which does not forward. 'cat /var/log/net.log' names a router that does.", "A net can have one route: 'route del -net 10.0.2.0/24', then 'route add -net 10.0.2.0/24 gw 10.0.0.1' (or in one step 'ip route replace 10.0.2.0/24 via 10.0.0.1'). Check with 'ping core', then 'commit'.")
+motd = "network-node  link up  core: UNREACHABLE\nRepair ticket: cat README"

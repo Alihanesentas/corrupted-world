@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://world/interactables/network_pc_case/fan_hum.gd" id="hum"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="area"]
 [ext_resource type="Script" path="res://components/hold_interact.gd" id="hold"]
+[ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="repair_panel"]
+[ext_resource type="Resource" path="res://world/terminal/scenarios/network.tres" id="network_task"]
 
 [sub_resource type="BoxShape3D" id="body"]
 size = Vector3(3.6, 2.6, 1.2)
@@ -173,11 +175,16 @@ theme_override_font_sizes/font_size = 15
 
 [node name="CablePanel" parent="." instance=ExtResource("cable_panel")]
 
-[node name="Repair" type="Node" parent="." node_paths=PackedStringArray("floor_light")]
+[node name="Repair" type="Node" parent="." node_paths=PackedStringArray("floor_light", "shell_panel")]
 script = ExtResource("case")
 region_id = &"network"
+scenario = ExtResource("network_task")
+shell_panel = NodePath("../RepairPanel")
 floor_light = NodePath("../Amber")
 light_energy = 3.0
+
+[node name="RepairPanel" parent="." node_paths=PackedStringArray("terminal") instance=ExtResource("repair_panel")]
+terminal = NodePath("../Repair")
 
 [node name="FanHum" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 1.8, 0.4)

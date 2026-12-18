@@ -11,6 +11,7 @@ signal closed
 ## The shell's `commit` found the terminal's task done (shell mode, 12.1).
 signal committed
 
+## Empty: shell only (a terminal with no hold, like Network's PC case after its cables).
 @export var hold: HoldInteract
 ## Source of the region shown on the screen.
 @export var terminal: RepairTerminal
@@ -51,10 +52,11 @@ func _ready() -> void:
 	visible = false
 	_fill_style = _own_style(_bar, &"fill")
 	_led_style = _own_style(_led, &"panel")
-	hold.started.connect(open)
-	hold.cancelled.connect(close)
-	hold.completed.connect(_on_completed)
-	hold.progress_changed.connect(_on_progress)
+	if hold:
+		hold.started.connect(open)
+		hold.cancelled.connect(close)
+		hold.completed.connect(_on_completed)
+		hold.progress_changed.connect(_on_progress)
 	Events.player_died.connect(_on_player_died)
 	GameState.state_changed.connect(_on_state_changed)
 	_typing.key_typed.connect(_keyboard.tap)
@@ -124,7 +126,7 @@ func close() -> void:
 
 
 func _on_progress(ratio: float) -> void:
-	if not visible:
+	if not visible or hold == null:
 		return
 	_bar.value = ratio
 	_fill_style.bg_color = fill_start.lerp(fill_end, ratio)
@@ -163,13 +165,15 @@ func _show_shell(on: bool) -> void:
 
 
 func _on_player_died() -> void:
-	hold.cancel()
+	if hold:
+		hold.cancel()
 	close()
 
 
 func _on_state_changed(_previous: GameState.Phase, current: GameState.Phase) -> void:
 	if current != GameState.Phase.PLAYING:
-		hold.cancel()
+		if hold:
+			hold.cancel()
 		close()
 
 

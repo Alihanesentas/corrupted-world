@@ -135,14 +135,15 @@ func ip_of(host: String) -> String:
 		return String(scenario.hosts[host])
 	return host if host.is_valid_ip_address() else ""
 
-
+## The route traffic to `ip` takes: the longest matching net, then "default"; among equal
+## matches the newest route wins (a route added to fix a dead one takes over). {} if none.
 ## The route traffic to `ip` takes: the longest matching net, then "default". {} if none.
 func route_for(ip: String) -> Dictionary:
 	var best: Dictionary = {}
 	var best_bits := -1
 	for r in routes:
 		var bits := 0 if r.net == "default" else in_net(ip, r.net)
-		if bits > best_bits:
+		if bits >= 0 and bits >= best_bits:
 			best = r
 			best_bits = bits
 	return best

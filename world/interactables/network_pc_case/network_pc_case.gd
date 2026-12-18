@@ -1,5 +1,7 @@
 extends RepairTerminal
 ## Use the terminal's completion signal and objective type, with three separate holds.
+## With a `scenario` (12.7, C1) the third cable only boots the PC: its shell opens on
+## `shell_panel`, and the routing task's `commit` is what repairs the region.
 
 const CABLES := ["power", "data", "GPU"]
 const CableDisplay := preload("res://world/interactables/network_pc_case/cable_panel.gd")
@@ -18,6 +20,7 @@ var areas: Array[Interactable] = []
 var done: int = 0
 var inserting: bool = false
 var speed: float = 0.0
+var _booted: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +45,8 @@ func _ready() -> void:
 	Events.player_damaged.connect(_damaged)
 	Events.player_died.connect(_cancel_current)
 	GameState.state_changed.connect(_phase_changed)
+	if scenario and shell_panel:
+		shell_panel.committed.connect(repair)
 	_select_next()
 
 
@@ -61,7 +66,7 @@ func _select_next() -> void:
 
 func _focus_changed(on: bool, i: int) -> void:
 	# Replace the generic E prompt with one local display, including blocked steps.
-	if on:
+	if on and done < points.size():
 		areas[i].prompt.hide_prompt()
 	_refresh_display()
 
@@ -103,13 +108,37 @@ func _insert(i: int) -> void:
 	areas[i].enabled = false
 	_select_next()
 	if done == points.size():
+		_cables_done()
+
+
+## All three seated: the PC boots. With a scenario its shell opens after boot_time (the last
+## cable's point reopens it as "[E] Open terminal"); without one the region is repaired at once.
+func _cables_done() -> void:
+	_boot()
+	if not (scenario and shell_panel):
 		repair()
+		return
+	interactable.action_text = shell_action_text
+	interactable.enabled = true
+	interactable.interacted.connect(_on_shell_key)
+	# Let the fans spin up first, so the boot reads before the screen covers the game.
+	await get_tree().create_timer(boot_time).timeout
+	if not is_repaired():
+		shell_panel.open_shell(scenario)
 
 
 func repair() -> void:
 	if done != points.size() or is_repaired():
 		return
 	super.repair()
+	_boot()
+
+
+## Fans spin up, the hum starts and the case light comes on (once).
+func _boot() -> void:
+	if _booted:
+		return
+	_booted = true
 	set_process(true)
 	hum.play()
 	var boot := create_tween().set_parallel()

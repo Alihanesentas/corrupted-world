@@ -11,7 +11,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 44
+const EXPECTED_CHECKS := 47
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
@@ -149,9 +149,22 @@ func _test_pc_case() -> void:
 		ordered = ordered and repair.done == i + 1
 		if i < 2:
 			ordered = ordered and sent.is_empty() and pull.is_locked()
-	_check("only the last seated plug unlocks the switch", ordered and not pull.is_locked())
+	var panel: Node = pc.get_node("RepairPanel")
+	await _seconds(repair.boot_time + 0.1)
+	_check("the third plug boots the PC and opens its shell; nothing repaired yet (12.7)",
+		ordered and panel.is_shell_open() and sent.is_empty() and pull.is_locked() and repair.speed > 0.0)
+	var shell: Shell = (panel.get_node(^"%Shell") as ShellScreen).shell
+	_check("ping core fails, traceroute stops after relay-a, commit is refused",
+		"100% packet loss" in shell.run("ping -c 1 core") and "relay-a" in shell.run("traceroute core")
+		and "rejected" in shell.run("commit") and sent.is_empty())
+	shell.run("route del -net 10.0.2.0/24")
+	shell.run("route add -net 10.0.2.0/24 gw 10.0.0.1")
+	_check("route through the gateway, then commit unlocks the switch", "verified" in shell.run("commit")
+		and not pull.is_locked())
 	_check("region_repaired(network) once, RegionState has the flag, memory not",
 		sent == [&"network"] and region_state.is_repaired(&"network") and not region_state.is_repaired(&"memory"))
+	await create_timer(panel.complete_time + 0.3, true).timeout
+	_check("the shell closes and the game runs again", not panel.visible and not paused)
 	repair.repair()
 	_check("a second repair does nothing", repair.is_repaired() and sent == [&"network"]
 		and not repair.areas[2].interact(actor))

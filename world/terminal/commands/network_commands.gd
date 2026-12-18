@@ -66,7 +66,11 @@ func _trace(name: String, args: PackedStringArray) -> String:
 	if sys.route_for(ip).is_empty():
 		return "connect: Network is unreachable"
 	var lines: PackedStringArray = ["traceroute to %s (%s), 30 hops max, 60 byte packets" % [host, ip]]
-	var path: Array = sys.scenario.hops.get(ip, ["%s %s" % [ip, host]])
+	var path: Array = sys.scenario.hops.get(ip, ["%s %s" % [ip, host]]).duplicate()
+	# The first hop is whichever gateway the routing table picks now, so a fixed route shows.
+	var gw := String(sys.route_for(ip).via)
+	if path.size() > 1 and gw.is_valid_ip_address():
+		path[0] = "%s %s" % [gw, _host_name(gw)]
 	var n := 0
 	for hop: String in path:
 		n += 1
@@ -78,6 +82,13 @@ func _trace(name: String, args: PackedStringArray) -> String:
 		var hop_name := words[1] if words.size() > 1 else words[0]
 		lines.append("%2d  %s (%s)  %.3f ms" % [n, hop_name, words[0], 0.4 + n * 0.3])
 	return "\n".join(lines)
+
+
+func _host_name(ip: String) -> String:
+	for host: String in sys.scenario.hosts:
+		if sys.scenario.hosts[host] == ip:
+			return host
+	return ip
 
 
 func _table() -> String:
@@ -128,6 +139,7 @@ func _route(args: PackedStringArray) -> String:
 
 
 ## ip route [show] | ip route add <net>/<bits> via <ip> | ip route add default via <ip> | del
+## | replace (add, or swap the gateway of a route that exists) | change (only one that exists)
 func _ip(args: PackedStringArray) -> String:
 	if args.is_empty() or args[0] not in ["route", "r", "ro"]:
 		return "Usage: ip route { show | add | del } ..."
@@ -142,7 +154,7 @@ func _ip(args: PackedStringArray) -> String:
 	for i in args.size():
 		if args[i] == "via" and i + 1 < args.size():
 			via = args[i + 1]
-	if verb != "add" and verb != "del":
+	if verb not in ["add", "del", "replace", "change"]:
 		return "Command \"%s\" is unknown, try \"ip route help\"." % verb
 	return _change(verb, net, via, "RTNETLINK")
 
@@ -157,11 +169,20 @@ func _change(verb: String, net: String, via: String, style: String) -> String:
 			if r.net == net:
 				sys.routes.erase(r)
 				return ""
-		return "SIOCDELRT: No such process" if style == "SIOCADDRT" else "RTNETLINK answers: No such process"
+		if style == "SIOCADDRT":
+			return "SIOCDELRT: No such process"
+		return "RTNETLINK answers: No such process"
 	if not via.is_valid_ip_address():
-		return "route: gateway required" if style == "SIOCADDRT" else "Error: an inet address is expected rather than \"%s\"." % via
+		if style == "SIOCADDRT":
+			return "route: gateway required"
+		return "Error: an inet address is expected rather than \"%s\"." % via
 	for r: Dictionary in sys.routes:
 		if r.net == net:
-			return "SIOCADDRT: File exists" if style == "SIOCADDRT" else "RTNETLINK answers: File exists"
+			if verb == "add":
+				return "SIOCADDRT: File exists" if style == "SIOCADDRT" else "RTNETLINK answers: File exists"
+			r.via = via
+			return ""
+	if verb == "change":
+		return "RTNETLINK answers: No such file or directory"
 	sys.routes.append({"net": net, "via": via})
 	return ""
