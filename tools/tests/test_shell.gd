@@ -5,7 +5,7 @@ extends SceneTree
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_shell.gd
 
-const EXPECTED_CHECKS := 52
+const EXPECTED_CHECKS := 53
 
 var checks := 0
 var failures := 0
@@ -124,6 +124,13 @@ func _test_network() -> void:
 	ip.run("ip route add 10.0.3.0/24 via 10.0.0.9")
 	_check(ip.sys.reachable("10.0.3.7") and ip.run("ip route").contains("10.0.3.0/24 via 10.0.0.9"), "ip route add works too")
 	_check(ip.run("route -n").contains("255.255.255.0"), "route -n prints the table with masks")
+	var swap := Shell.new(_scenario())
+	swap.run("ip route add 10.0.3.0/24 via 10.0.0.66")
+	var bad := swap.sys.reachable("10.0.3.7")
+	swap.run("ip route replace 10.0.3.0/24 via 10.0.0.9")
+	_check(not bad and swap.sys.reachable("10.0.3.7") and swap.sys.routes.size() == 2
+		and swap.run("ip route change 10.9.9.0/24 via 10.0.0.9").contains("No such file"),
+		"ip route replace swaps a dead gateway; change needs a route that exists")
 
 
 func _test_shell_features() -> void:
