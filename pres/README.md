@@ -25,3 +25,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 19 | XP, level, stat puanı: üç XP kaynağı, artan eşik, Integrity/Power/Clock, gizli oda ödülleri (7.2) | y | `pres/19-xp-level/index.html` | https://claude.ai/artifact/H7WiNkroTB5UodWnK7FkPZ |
 | 20 | Virus boss: silah ve dodge alışkanlığını öğrenen 3 fazlı boss, Core arenası ve final (9.3 + 9.4) | x | `pres/20-virus-boss/index.html` | https://claude.ai/artifact/TsUFiXbHvd9TVnzdDv8ZD3 |
 | 21 | Diyalog sistemi: veri tabanlı dallar, duruma göre metin, ASCII üstünde terminal paneli (6.1) | y | `pres/21-diyalog/index.html` | https://claude.ai/artifact/FaDQeA6mEhNLk3FZmfonjE |
+| 22 | Boss adaleti: hazırlık uyarıları ve yerde tehlike alanı, bossa vuruş yardımı, 60 hasarda sendeleme, faz faz açılan hareketler (9.5) | x | `pres/22-boss-adaleti/index.html` | https://claude.ai/artifact/LcbyXrh2d25gXtBYW3bo2t |
