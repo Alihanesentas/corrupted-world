@@ -8,7 +8,7 @@ extends SceneTree
 ## Boss classes are only used untyped here: they need autoloads to compile.
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const EXPECTED_CHECKS := 29
+const EXPECTED_CHECKS := 31
 
 var failures := 0
 var checks := 0
@@ -80,8 +80,12 @@ func _test_dodge_sides() -> void:
 	for i in 3:
 		h.note_dodge(&"left")
 	_check("3 left dodges: learned LEFT", h.learned_dodge == &"left")
+	_check("no lead before phase 3", h.lead_point(from) == from)
+	h.phase = 3
 	var lead: Vector3 = h.lead_point(from)
-	_check("aims 2.5 m to the player's left", lead.is_equal_approx(from + Vector3.LEFT * 2.5))
+	_check("phase 3 aims 1.25 m to the player's left", lead.is_equal_approx(from + Vector3.LEFT * 1.25))
+	h.reset()
+	_check("reset goes back to phase 1", h.phase == 1)
 	h.get_parent().free()
 
 

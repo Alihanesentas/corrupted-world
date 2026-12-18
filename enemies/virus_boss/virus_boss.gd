@@ -197,7 +197,8 @@ func _fit_hitbox(attack: AttackData) -> void:
 	hitbox_shape.position.z = -attack.reach * 0.5
 
 
-func _on_phase_changed(_phase: int) -> void:
+func _on_phase_changed(phase: int) -> void:
+	habits.phase = phase
 	if fight_active and not health.is_dead():
 		state_machine.transition_to(&"Shift")
 

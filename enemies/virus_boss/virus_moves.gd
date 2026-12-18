@@ -21,7 +21,8 @@ extends Resource
 
 @export_group("Lunge")
 ## Dash at the player against long-range weapons (cable, hook).
-@export var lunge_windup: float = 0.6
+## 0.8 s (x 18 Dec 2026, B3a): long enough to read the floor line and dodge.
+@export var lunge_windup: float = 0.8
 @export var lunge_distance: float = 9.0
 @export var lunge_time: float = 0.35
 @export var lunge_recover: float = 0.7
