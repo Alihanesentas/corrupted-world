@@ -20,3 +20,4 @@ Every third-party or generated asset gets a row. Required by the rubric (README 
 | glyph_atlas.png | own/generated | CC0 | `tools/make_glyph_atlas.gd` | ASCII shader glyphs, one row per set, sorted by measured ink |
 | Music stems (pad, perc, kick, bass, lead, danger, swell, puzzle, menu, sting) | own/generated | CC0 | `tools/make_music.gd`, `tools/music/synth.gd` | Adaptive techno (`audio/music/`), played by the `Music` autoload |
 | Sound effects and region ambience (`audio/sfx/`: swings, hits, kills, booms, hurt, steps, Bug/Worm calls, region drones) | own/generated | CC0 | `tools/make_sfx.gd`, `tools/music/sfx_voices.gd` | Played by the `Sfx` autoload |
+| Teaching chapter interface sounds, generated set (`audio/sfx/ui/gen/`: key, ok, error, open, close, toggle, ping, glitch) | own/generated | CC0 | `tools/make_ui_sfx.gd`, `tools/music/ui_voices.gd` | Terminal and circuit panel (12.18), played by `audio/ui_sfx.gd` |

@@ -18,9 +18,14 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 >   1 komut yazılan sahte shell (Tab, ↑ geçmiş), devre paneli onun bir modu · 2 tamir terminalinde 7 sn basılı
 >   tutmadan önce kısa shell görevi (y'nin onayıyla) · 4 sistem olayları + bilgi anahtarlı kilitler, isteğe bağlı,
 >   ödül XP · 5 harita genişletmesi yok, bölümler mevcut alanlara · 6 `man`, kademeli ipucu, çözünce tek satır,
->   Victory'de "öğrenilenler" · 7 dış asset yok, terminal sesleri `tools/make_sfx.gd` ile · 8 terminal metni İngilizce.
+>   Victory'de "öğrenilenler" · 7 ~~dış asset yok~~ → **değişti, aşağıda** · 8 terminal metni İngilizce.
 >   - 9 (kapsam) 3'e göre ayarlandı: **bütün bölümler plana girer**; iş aşağıdaki sırayla yapılır, zaman yetmezse
 >     kesme sondan başa doğrudur (12.16 → 12.15 → 12.14 ...). 12.1-12.8 ve 12.17 çekirdek, kesilmez.
+>
+> **Karar değişikliği (x, 17 Ara 2026), 7 Asset:** x "yeni CS bulmacalarında asset çekebilirsin" dedi.
+> 7 artık **b**: bölümlere uyan dış asset serbest. Şartlar: sadece CC0 (ya da OFL gibi projeye uygun açık
+> lisans), sadece kullanılan dosyalar repoya girer, her dosya `assets/CREDITS.md`'de satır alır. Seçilen
+> dosyalar ve ihtiyaç listesi: `docs/learning-design.md` §6. Kendi ürettiğimiz sesler (`make_sfx.gd`) yedek.
 >
 > **"Bölüm" ne demek:** her konunun haritada kendi istasyonu (terminal ya da dünyada düzenek) vardır. Terminal
 > açılınca başlık `CHAPTER NN // TITLE` görünür; `man` sayfası, 1-3 adım, çözünce tek satır özet, XP ve Victory'deki
@@ -52,6 +57,7 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.15** Bölüm 14 · Sıralama ve parçalanma — Storage'da bir çıkmazda "defrag": dağınık dosya bloklarını (itilebilir kutu, 4.8 `PropPusher`) sıraya diz. Geri Dönüşüm Kutusu girişindeki kutu değil, başka bir çıkmaz. **M** · R: Fizik · Sahip: x · yer y'nin onayıyla
 - [ ] **12.16** Sistem olayları ve bilgi anahtarlı kilitler: her yeni tamirden sonra en eski tamir edilen bölgede olay (memory leak, paket kaybı, disk dolu), 1-2 düşman geri gelir, ödül XP; bir bölgedeki kilit başka bölümde öğrenilen bilgiyle açılır. **M** · R: Core loop, Level · Sahip: x (düşman doğuşu y ile)
 - [ ] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
+- [ ] **12.18** Bölüm sesleri: iki takım, aynı 8 rol (`audio/ui_sfx.gd`). Kendi takımımız `audio/sfx/ui/gen/` hazır; Kenney CC0 takımı `audio/sfx/ui/kenney/`'e x ekleyince gelir (CREDITS satırıyla). Oyunda karşılaştırılıp biri seçilir, sonra terminal ve devre paneline bağlanır. **S** · R: Ses/UI · Sahip: x
 
 **Kesme sırası (zaman yetmezse, önce kesilen):** 12.16'da bilgi anahtarlı kilitler ve ilk olaydan sonraki olaylar → 12.15 → 12.14 → 12.13 →
 12.12 → 12.11 → 12.10 → 12.9. 12.1-12.8 ve 12.17 kesilmez.
