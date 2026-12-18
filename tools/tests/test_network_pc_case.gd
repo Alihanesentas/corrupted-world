@@ -4,7 +4,7 @@ extends SceneTree
 const POINTS := ["Power", "Data", "GPU"]
 const TITLES := ["POWER SUPPLY", "DISK INTERFACE", "GRAPHICS CARD"]
 const SUCCESS := ["POWER CONNECTED", "DATA LINK OK", "GPU ONLINE"]
-const EXPECTED := 10 + 3 * 8
+const EXPECTED := 10 + 3 * 8 + 4 * 3
 var checks := 0
 var failures := 0
 var events: Node
@@ -35,19 +35,40 @@ func _press(i: int) -> void:
 	repair.areas[i].interact(actor)
 
 
+## Check every vent at each stage, including those still awaiting repair.
+func _check_overlays(seated: int) -> void:
+	for i in POINTS.size():
+		var point: Node = repair.points[i]
+		var effect: Node2D = point.overlay
+		var expected := i >= seated
+		_check("%d/3 %s overlay visible = %s" % [seated, POINTS[i], expected],
+			effect.kind == i and effect.is_visible_in_tree() == expected
+			and (not expected or (effect.scale.x > 0 and root.get_visible_rect().has_point(effect.position))))
+
+
 func _run() -> void:
 	events = root.get_node("Events")
 	var network := (load("res://world/regions/network.tscn") as PackedScene).instantiate()
 	root.add_child(network)
+	current_scene = network
+	var ascii := (load("res://rendering/ascii/ascii_post.tscn") as PackedScene).instantiate() as Node3D
+	network.add_child(ascii)
+	ascii.show()
 	actor = Node3D.new()
 	root.add_child(actor)
 	var pc: Node3D = network.get_node("Interactions/NetworkPC")
+	var camera := Camera3D.new()
+	network.add_child(camera)
+	camera.look_at_from_position(pc.global_position + Vector3(0, 8, 6),
+		pc.global_position + Vector3.UP * 2.6)
+	camera.make_current()
 	repair = pc.get_node("Repair")
 	display = repair.display
 	events.region_repaired.connect(func(id: StringName) -> void: sent.append(id))
 	await _frames(3)
 	_check("tower placement", pc.position.is_equal_approx(Vector3(0, 3, -1)))
 	_check("three independent points", repair.points.size() == 3 and repair.holds.size() == 3)
+	_check_overlays(0)
 	for i in [1, 2]:
 		_press(i)
 		await _frames(2)
@@ -101,6 +122,7 @@ func _connect_cable(i: int) -> void:
 	_check(label + "completion text", display.visible and display.finished
 		and constants["SUCCESS"][display.index] == SUCCESS[i] and display.fill == 1.0)
 	await _frames(32)
+	_check_overlays(i + 1)
 	_check(label + "fault cleared", not point.faulty and point.beacon.light_energy == 0.0
 		and not point.fault_sign.visible and not point.indicator.emission_enabled
 		and (point.particles == null or (not point.particles.emitting and not point.particles.visible)))
