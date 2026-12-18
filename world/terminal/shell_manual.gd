@@ -10,7 +10,8 @@ const HELP := """Commands:
   kill -9 <pid>        stop a process        ping <host>       is it reachable?
   traceroute <host>    path to a host        route / ip route  routing table
   grep <text> <file>   find lines            sha256sum <file>  file fingerprint
-  rm <file>            delete a file         hint              a nudge
+  rm <file>, rm -r     delete files          hint              a nudge
+  du -h <folder>       what takes the space  df -h             how full the disk is
   commit               finish the repair     circuit           circuit panel (if any)
   clear, exit, man <command>
 Tab completes, Up/Down walk the history, `a | grep b` filters a command's output."""
@@ -30,7 +31,9 @@ const PAGES := {
 	"ip": "ip route - show or change the routing table\n  ip route\n  ip route add 10.0.3.0/24 via 10.0.0.9\n  ip route del 10.0.3.0/24\n  ip route replace 10.0.3.0/24 via 10.0.0.1   (swap the gateway)",
 	"grep": "grep - print lines that match\n  grep text file      grep -i (any case)  -v (lines that do NOT match)  -n (line numbers)\n  grep -E 'a|b' file  extended regular expressions\n  ps aux | grep name  filter another command's output",
 	"sha256sum": "sha256sum - SHA-256 fingerprint of a file\n  Change one byte and the whole fingerprint changes.",
-	"rm": "rm - remove files\n  rm file",
+	"rm": "rm - remove files\n  rm file\n  rm -r folder   the folder and everything in it",
+	"du": "du - disk usage, folder by folder\n  du folder      every subfolder's total in KiB, the folder last\n  du -h folder   human sizes (K, M, G)\n  du -sh folder  only the total\n  du -ah folder  files too",
+	"df": "df - free disk space\n  df -h   size, used, available and Use% of each disk",
 	"commit": "commit - finish the repair\n  Checks the system: if everything is fixed the region is repaired, otherwise it says what is left.",
 	"hint": "hint - one nudge at a time, each more exact than the last",
 }
