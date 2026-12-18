@@ -22,6 +22,7 @@ npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn + world.gd, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
 world/lighting/  game lighting (1.8): world_lighting (.gd/.tscn), region_light.gd, objective_beam.gd, game_environment.tres
 world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
+world/terminal/  öğretici terminal (12.1): shell.gd, virtual_system.gd, terminal_scenario.gd, terminal_goal.gd, commands/
 ui/              hud/, menus/, map/ (harita ekranı, 8.5), world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1), objective_tracker.gd (6.3)
 intro/           intro.tscn
