@@ -56,6 +56,8 @@
   > **x oyunda deneyecek:** tutorial metinleri, el sallama klibi (`Interact`; istenirse `Spell_Simple_Enter`), panel
   > yeri/boyu, okun rengi ve boyu (ASCII filtresinin üstünde, CanvasLayer 5). **Açık:** `GuideWaypoint`'ler bölgelere
   > konmadı (y'nin sahneleri); hedef şimdilik tamir terminali. Kutu x oyunda deneyince işaretlenir.
+  > **Ek karar (x, 18 Ara 2026, D1 a):** Helper oyuncunun yol arkadaşı rehberi olur (12.19): bölgelerdeki uzman NPC'lere
+  > götürür. Guide hub'da tutorial için kalır.
 - [ ] **6.4** Bölge sakinleri: tamir öncesi/sonrası görünüm ve diyalog. **S** · Sahip: y
 - [x] **6.5** Etkileşim prompt'u ("E: Konuş"), world-space. **S** · R: UI · Sahip: y
   > Kararlar (y, 15 Ara): `components/interact_prompt.gd` (`InteractPrompt`, Node3D, prompt noktası). Metin İngilizce
