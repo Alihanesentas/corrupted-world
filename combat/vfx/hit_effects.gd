@@ -26,6 +26,7 @@ func _on_hit(hitbox: Hitbox) -> void:
 	var dead := health != null and health.is_dead()
 	var burst := burst_scene.instantiate() as HitBurst
 	burst.setup(point, target - from, kill_strength if dead else hit_strength)
+	burst.palette = BloodPalette.for_body(hurtbox)
 	_world_parent().add_child(burst)
 
 

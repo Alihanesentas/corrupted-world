@@ -560,6 +560,11 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   parlar ve ezilir (`HitFlash`). Öldürme: model gizlenir, `GlyphShatter` parçaları, `DataExplosion`. Oyuncu vuruşu:
   model kırmızı parlar, az kan. Model/ölçü/renk düşmanın `TakedownTarget`'ından (`visual`, `body_size`, `body_color`).
   Kendi `HitEffects`'i olan gövde (manken) sadece parlar.
+- Kan paleti (2.5, x, 17 Ara 2026): `BloodPalette` (`combat/vfx/blood/blood_palette.gd`, Resource: spray başı/ortası/sonu,
+  leke, parça rengi, damla çarpanı `amount`). `BloodPalette.for_body(node)` gövdenin `data` (`EnemyData.id`) anahtarıyla
+  `combat/vfx/blood/palettes.tres`'ten (`BloodPaletteSet`: `default_palette`, `by_enemy`) seçer; düşman sahnelerine alan
+  eklenmez. Yeni düşman için `palettes.tres`'e bir satır. `HitBurst.palette` (eklemeden önce), `GlyphShatter.blood_color`
+  `CombatChaos`, `TakedownTarget` ve `HitEffects`'te ayarlanır. Test: `test_blood_palette.gd` (12).
 - `HitFlash` (`combat/vfx/hit_flash.gd`, statik): `flash(model, renk, sn)` (mesh'lere ortak `material_overlay`),
   `squash(model, oran, sn)`.
 - `DataExplosion` (`combat/vfx/data_explosion.gd`): flaş, ışık, `Shockwave`, kıvılcım; 0,12 sn açık küre `Hitbox`

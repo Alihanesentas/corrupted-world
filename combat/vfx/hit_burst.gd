@@ -15,17 +15,20 @@ extends Node3D
 
 @export_group("Stains")
 ## Stains per strength point.
-@export var stains_per_hit: int = 4
+@export var stains_per_hit: int = 6
 ## Stains land this far along the spray direction (per strength point).
 @export var stain_spread: float = 1.0
-@export var stain_size: Vector2 = Vector2(0.15, 0.45)
-@export var stain_color: Color = Color(0.55, 0.02, 0.12, 0.9)
+@export var stain_size: Vector2 = Vector2(0.2, 0.6)
+@export var stain_color: Color = Color(0.92, 0.14, 0.13, 0.9)
 ## Seconds a stain stays before it has faded out.
 @export var stain_time: float = 4.0
 ## Collision mask for the floor ray (world = 1).
 @export_flags_3d_physics var floor_mask: int = 1
 
 var _strength: float = 1.0
+## Colours and drop count of the body that bleeds (2.5); set before adding the burst.
+## Null keeps the scene's own colours.
+var palette: BloodPalette
 
 
 ## Call before adding the burst to the level root: places it (world space)
@@ -40,8 +43,13 @@ func setup(point: Vector3, direction: Vector3, strength: float) -> void:
 
 
 func _ready() -> void:
+	var drops := _strength
+	if palette:
+		blood.color_ramp = palette.spray_ramp()
+		stain_color = palette.stain_color
+		drops *= palette.amount
 	sparks.amount = maxi(int(sparks.amount * _strength), 1)
-	blood.amount = maxi(int(blood.amount * _strength), 1)
+	blood.amount = maxi(int(blood.amount * drops), 1)
 	sparks.emitting = true
 	blood.emitting = true
 	_play_flash()

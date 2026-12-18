@@ -19,6 +19,7 @@ Açık kalan sadece y ile konuşulacaklar (D bölümü).
 | 4.7 oyuncu itilmesi | ~0,5 m | `Player` Knockback |
 | 4.9 respawn | 2,5 sn bekleme, 1,5 sn dokunulmazlık; checkpoint can doldurmuyor; düşmanlar sıfırlanmıyor; ceza yok | `GameState.RESPAWN_DELAY`, `PlayerLife`, `Checkpoint.heal_on_touch` |
 | 4.13 kill cam | 16 Ara x: sadece kalabalıkta (8 m'de 3+ düşman) %35 şansla, 0,5 sn %30 hız, 6 sn bekleme, zoom yok | `Player/KillCam` |
+| 2.5 kan | Bug açık kırmızı, Worm mercan ×1,25, Virus pembe-kırmızı ×1,5; vuruş 3,2 / öldürme 7 / patlama 6. Fazla mı, ASCII altında açık kırmızı okunuyor mu? | `combat/vfx/blood/palettes.tres`, `Game/CombatChaos` |
 | 8.2 HUD | İngilizce terminal metinleri ("INTEGRITY", "PROCESS TERMINATED") — Türkçe mi? | `ui/hud/hud.tscn` |
 | 8.3 menü | başlık şimdilik proje adı; ses ayarı kaydedilmiyor | `ui/menus/main_menu.tscn` |
 | 4.8 kutu | 20 kg blok 2,5 m/s, 200 kg 0,5 m/s | `Player/PropPusher` |
