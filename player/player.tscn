@@ -35,6 +35,7 @@
 [ext_resource type="Script" path="res://player/kill_cam.gd" id="31_killcam"]
 [ext_resource type="Script" path="res://player/prop_pusher.gd" id="32_pusher"]
 [ext_resource type="Script" path="res://player/states/takedown.gd" id="33_takedown_state"]
+[ext_resource type="Script" path="res://player/states/hurt.gd" id="hurt_state"]
 [ext_resource type="Script" path="res://player/player_takedown.gd" id="34_takedown"]
 [ext_resource type="Resource" path="res://combat/takedown/shred.tres" id="35_shred"]
 [ext_resource type="Resource" path="res://combat/takedown/impale.tres" id="36_impale"]
@@ -70,7 +71,7 @@ shape = SubResource("body_shape")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("3_health")
-invulnerable_time = 0.5
+invulnerable_time = 0.35
 
 [node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
 collision_layer = 64
@@ -109,6 +110,9 @@ script = ExtResource("29_dead")
 
 [node name="Takedown" type="Node" parent="StateMachine"]
 script = ExtResource("33_takedown_state")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("hurt_state")
 
 [node name="PlayerTakedown" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine")]
 script = ExtResource("34_takedown")

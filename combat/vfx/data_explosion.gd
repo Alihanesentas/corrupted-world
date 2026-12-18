@@ -11,7 +11,7 @@ const SHOCKWAVE := preload("res://combat/vfx/shockwave.tscn")
 ## Blast radius in metres (damage and props).
 @export var radius: float = 4.0
 ## Damage to every enemy in the blast. Low, so a chain needs worn-down enemies.
-@export var damage: int = 12
+@export var damage: int = 8
 @export var knockback: float = 9.0
 ## Impulse for loose props (physics_prop layer).
 @export var prop_impulse: float = 6.0

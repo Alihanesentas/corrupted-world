@@ -8,13 +8,26 @@
 script = ExtResource("s_attack")
 id = &"worm_bite"
 animation = &"Attack"
-damage = 6
+damage = 8
 knockback = 2.0
 reach = 1.2
 width = 0.8
 duration = 0.6
 active_start = 0.25
 active_end = 0.38
+combo_window = 0.0
+
+[sub_resource type="Resource" id="leap"]
+script = ExtResource("s_attack")
+id = &"worm_leap"
+animation = &"Attack"
+damage = 14
+knockback = 5.0
+reach = 2.4
+width = 0.9
+duration = 1.0
+active_start = 0.45
+active_end = 0.65
 combo_window = 0.0
 
 [sub_resource type="Resource" id="stats"]
@@ -28,6 +41,9 @@ display_name = "Worm"
 stats = SubResource("stats")
 attack = SubResource("bite")
 xp_reward = 6
+heavy_attack = SubResource("leap")
+heavy_every = 3
+heavy_lunge_speed = 7.0
 patrol_speed = 1.5
 chase_speed = 3.4
 sight_range = 10.0

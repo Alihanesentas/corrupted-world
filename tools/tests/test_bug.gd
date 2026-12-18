@@ -217,7 +217,8 @@ func _test_patrol_sound_chase_bite_lost() -> void:
 	used = await _frames_until(func() -> bool: return _state(e) == &"Chase", 120)
 	_check("player 6 m ahead: Chase after %.1f s" % _seconds(used), _state(e) == &"Chase" and _seconds(used) < 2.0)
 
-	# Bites at real speed: 10 damage each, at least the cooldown apart.
+	# Bites at real speed: 14 damage each, every third a 25 damage lunge (x, 18 Dec 2026),
+	# at least the cooldown apart.
 	Engine.time_scale = 1.0
 	var hp_before: int = player_health.current_hp
 	var bite_times: Array[float] = []
@@ -230,9 +231,9 @@ func _test_patrol_sound_chase_bite_lost() -> void:
 		return bite_times.size() >= 3, 600)
 	await _frames(40)
 	var lost: int = hp_before - player_health.current_hp
-	_check("bites: 3 Attacks, player lost %d HP" % lost, bite_times.size() >= 3 and lost >= 20 and lost % 10 == 0)
+	_check("bites: 3 Attacks, player lost %d HP" % lost, bite_times.size() >= 3 and lost >= 28 and _sum_of(lost, 14, 25))
 	var gap := bite_times[2] - bite_times[1] if bite_times.size() >= 3 else 0.0
-	_check("bites %.2f s apart (cooldown 1.2 s)" % gap, gap >= 1.15 and gap < 2.0)
+	_check("bites %.2f s apart (cooldown 0.9 s)" % gap, gap >= 0.85 and gap < 2.0)
 
 	# The player vanishes behind walls: search the last seen spot, then back to the route.
 	Engine.time_scale = FAST
@@ -462,3 +463,11 @@ func _settle() -> void:
 		frames += 1
 	for i in 30:
 		await physics_frame
+
+
+## True if `total` is a sum of light bites (`light`) and heavy attacks (`heavy`), x 18 Dec 2026.
+func _sum_of(total: int, light: int, heavy: int) -> bool:
+	for n in range(total / heavy + 1):
+		if (total - n * heavy) % light == 0:
+			return true
+	return false

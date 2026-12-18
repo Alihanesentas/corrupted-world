@@ -95,8 +95,11 @@ func _record(_from: StringName, to: StringName) -> void:
 
 
 func _combat(enemy: Node) -> void:
-	_check("health and damage", enemy.health.max_hp == 70 and enemy.hitbox.damage == 15)
-	_check("speed and reach", enemy.data.chase_speed_scaled() == 4.0 and enemy.data.attack.reach == 1.5)
+	# Deeper regions add StatBlock points (RegionDifficulty, x 18 Dec 2026); Memory adds none.
+	var bonus: Vector3i = RegionDifficulty.bonus_for(enemy)
+	var damage: int = 15 if bonus.y == 0 else enemy.data.stats.scale_damage(15)
+	_check("health and damage", enemy.health.max_hp == 70 + 10 * bonus.x and enemy.hitbox.damage == damage)
+	_check("speed and reach", is_equal_approx(enemy.data.chase_speed_scaled(), 4.0 * (1.0 + 0.05 * bonus.z)) and enemy.data.attack.reach == 1.5)
 	_check("timing", enemy.attack_cooldown == 1.5 and is_equal_approx(enemy.reveal_time, 0.8))
 	_check("takedown", enemy.get_node("TakedownTarget").threshold == 0.25)
 	for i in 120:

@@ -71,20 +71,18 @@ var has_retreated: bool = false
 var combat: CombatMember
 ## Red glow and "!" from the dash until the bite (x, 17 Dec 2026).
 var tell: AttackTell
+## Picks light bite or heavy leap and sizes the hitbox for it (AttackPlan, x 18 Dec 2026).
+var plan: AttackPlan
 
 
 func _ready() -> void:
+	# Deeper regions get a stronger copy of the data (difficulty curve, x 18 Dec 2026).
+	data = RegionDifficulty.data_for(self, data)
 	if data != null:
 		health.max_hp = data.max_hp()
 		health.current_hp = health.max_hp
-		if data.attack != null:
-			hitbox.damage = data.attack_damage()
-			hitbox.knockback = data.attack.knockback
-			# Own copy: the shape resource is shared by every Worm instance.
-			var box := hitbox_shape.shape.duplicate() as BoxShape3D
-			hitbox_shape.shape = box
-			box.size = Vector3(data.attack.width, box.size.y, data.attack.reach)
-			hitbox_shape.position.z = -data.attack.reach * 0.5
+	# Light bite and heavy leap share the one hitbox; the plan sizes it per attack (x, 18 Dec).
+	plan = AttackPlan.new(data, hitbox, hitbox_shape)
 	hitbox.set_active(false)
 	hurtbox.hit.connect(_on_hurt)
 	health.died.connect(_on_died)
@@ -136,8 +134,9 @@ func run_speed() -> float:
 	return data.chase_speed_scaled() if data else 3.4
 
 
+## The attack it throws next: the bite, or every third time the heavy leap.
 func attack() -> AttackData:
-	return data.attack if data else null
+	return plan.current() if plan else null
 
 
 func target() -> Node3D:
@@ -178,6 +177,9 @@ func face(point: Vector3, delta: float) -> void:
 
 func _on_hurt(from: Hitbox) -> void:
 	if health.is_dead():
+		return
+	# Wind-up armor (x, 18 Dec): mid-bite a hit still hurts but does not cancel the bite.
+	if not AttackPlan.staggers(state_machine.get_current_name(), from):
 		return
 	state_machine.transition_to(&"Hit", {"hitbox": from})
 

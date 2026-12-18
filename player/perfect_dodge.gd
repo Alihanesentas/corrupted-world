@@ -5,6 +5,9 @@ extends Node
 ## the player stood. If an enemy hitbox comes out on that spot within perfect_window, the hit
 ## would have landed: the dodge was perfect. The player glows blue and the next hit started
 ## within counter_window deals counter_damage times the damage and pushes harder.
+## Bigger reward (x, 18 Dec 2026), now that enemies have wind-up armor and a heavy attack:
+## a short slow motion, skill cooldowns cut by skill_refund seconds, and the counter hit
+## breaks the enemy's armor (AttackPlan.BREAKS_ARMOR), so it staggers even mid-attack.
 
 ## A dodge was perfect; `hitbox` is the enemy hit that was dodged.
 signal perfect_dodged(hitbox: Hitbox)
@@ -29,6 +32,13 @@ signal counter_started(attack: AttackData)
 @export var counter_knockback: float = 2.0
 ## Hit stop multiplier of the counter hit (it lands heavier).
 @export var counter_hit_stop: float = 2.0
+
+@export_group("Reward")
+## Game speed and real seconds of the slow motion right after a perfect dodge. 0 = none.
+@export var slow_scale: float = 0.25
+@export var slow_time: float = 0.2
+## Seconds taken off every skill that is cooling down.
+@export var skill_refund: float = 1.0
 
 @export_group("Ghost")
 ## Shape of the spot left behind; should match the hurtbox, a little larger is kinder.
@@ -69,7 +79,9 @@ func counter_ready() -> bool:
 	return Time.get_ticks_msec() <= _counter_until_ms
 
 
-func _on_state_changed(_from: StringName, to: StringName) -> void:
+func _on_state_changed(from: StringName, to: StringName) -> void:
+	if from == &"Attack":
+		_set_breaks_armor(false)
 	if to != &"Dodge":
 		return
 	_ghost.global_position = player.global_position
@@ -85,11 +97,27 @@ func _on_ghost_hit(area: Area3D) -> void:
 	_ghost.set_deferred("monitoring", false)
 	_counter_until_ms = Time.get_ticks_msec() + int(counter_window * 1000.0)
 	_flash()
+	if slow_time > 0.0:
+		GameTime.request(slow_scale, slow_time)
+	refund_skills(skill_refund)
 	perfect_dodged.emit(hitbox)
+
+
+## Takes `seconds` off every skill that is cooling down (PlayerSkills is y's node, added to
+## the player by Progression; it drops a cooldown that reaches zero on its next frame).
+func refund_skills(seconds: float) -> void:
+	if seconds <= 0.0 or player == null:
+		return
+	for skills: Node in player.find_children("*", "PlayerSkills", false, false):
+		var left: Dictionary = skills.get("_cooldowns")
+		for id: StringName in left.keys():
+			left[id] = left[id] - seconds
+		skills.set_process(not left.is_empty())
 
 
 ## The hit after a perfect dodge: its hitbox (already set up by PlayerCombat) hits harder.
 func _on_attack_started(attack: AttackData) -> void:
+	_set_breaks_armor(false)
 	if not counter_ready():
 		return
 	_counter_until_ms = -100000  # one counter per perfect dodge
@@ -97,8 +125,17 @@ func _on_attack_started(attack: AttackData) -> void:
 	active.damage = roundi(active.damage * counter_damage)
 	active.knockback *= counter_knockback
 	active.hit_stop = minf(active.hit_stop * counter_hit_stop, 0.3)
+	active.set_meta(AttackPlan.BREAKS_ARMOR, true)
 	_flash()
 	counter_started.emit(attack)
+
+
+## Only the counter hit itself breaks armor: the flag goes off when the next attack starts
+## or the player leaves the Attack state.
+func _set_breaks_armor(on: bool) -> void:
+	for box: Hitbox in [combat.hitbox, combat.cable_hitbox]:
+		if box != null:
+			box.set_meta(AttackPlan.BREAKS_ARMOR, on)
 
 
 func _make_ghost() -> void:

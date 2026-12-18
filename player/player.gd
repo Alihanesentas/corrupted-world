@@ -5,6 +5,10 @@ extends CharacterBody3D
 ## active state calls these helpers every physics frame.
 ## Layer: player (2). Mask: world (1), enemy (3), npc (4), physics_prop (9).
 
+## States a hit may interrupt with the Hurt flinch (x, 18 Dec 2026). Dodge keeps its i-frames,
+## Takedown and Dead are never cut, Jump and Fall keep their air control.
+const FLINCH_FROM: Array[StringName] = [&"Idle", &"Move", &"Attack"]
+
 @export_group("Ground")
 ## Top speed in m/s (docs/level-metrics.md).
 @export var max_speed: float = 4.5
@@ -177,6 +181,9 @@ func clear_knockback() -> void:
 
 func _on_hurt(hitbox: Hitbox) -> void:
 	apply_knockback(hurtbox.knockback_from(hitbox) * knockback_scale)
+	# Flinch (x, 18 Dec 2026): a hit on the ground stops the player for a moment.
+	if state_machine.get_current_name() in FLINCH_FROM and is_on_floor():
+		state_machine.transition_to(&"Hurt")
 
 
 ## Turns the body to dir at once (dodge, attack start).
