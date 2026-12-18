@@ -12,6 +12,7 @@ const HELP := """Commands:
   grep <text> <file>   find lines            sha256sum <file>  file fingerprint
   rm <file>, rm -r     delete files          hint              a nudge
   du -h <folder>       what takes the space  df -h             how full the disk is
+  sqlite3 <db> "<SQL>" read a database       sqlite3 <db> .tables
   commit               finish the repair     circuit           circuit panel (if any)
   clear, exit, man <command>
 Tab completes, Up/Down walk the history, `a | grep b` filters a command's output."""
@@ -34,6 +35,7 @@ const PAGES := {
 	"rm": "rm - remove files\n  rm file\n  rm -r folder   the folder and everything in it",
 	"du": "du - disk usage, folder by folder\n  du folder      every subfolder's total in KiB, the folder last\n  du -h folder   human sizes (K, M, G)\n  du -sh folder  only the total\n  du -ah folder  files too",
 	"df": "df - free disk space\n  df -h   size, used, available and Use% of each disk",
+	"sqlite3": "sqlite3 - read a database\n  sqlite3 db \".tables\"          its tables\n  sqlite3 db \".schema files\"    a table's columns\n  sqlite3 db \"SELECT * FROM files\"\n  ... WHERE owner = 'leakd'   only matching rows (=, !=, <, >, LIKE '%x%')\n  ... ORDER BY size DESC LIMIT 3",
 	"commit": "commit - finish the repair\n  Checks the system: if everything is fixed the region is repaired, otherwise it says what is left.",
 	"hint": "hint - one nudge at a time, each more exact than the last",
 }

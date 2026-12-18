@@ -29,7 +29,8 @@ func _init(scenario: TerminalScenario) -> void:
 	for script: GDScript in [preload("res://world/terminal/commands/file_commands.gd"),
 			preload("res://world/terminal/commands/process_commands.gd"),
 			preload("res://world/terminal/commands/network_commands.gd"),
-			preload("res://world/terminal/commands/disk_commands.gd")]:
+			preload("res://world/terminal/commands/disk_commands.gd"),
+			preload("res://world/terminal/commands/db_commands.gd")]:
 		_groups.append(script.new(sys))
 	_groups.append(_text)
 
