@@ -13,7 +13,7 @@ extends Label
 	PackedStringArray(["heavy attack / right slot", "attack_heavy"]),
 	PackedStringArray(["repair strike", "repair"]),
 	PackedStringArray(["interact", "interact"]),
-	PackedStringArray(["skills", "skill_1", "skill_2", "skill_3"]),
+	PackedStringArray(["skills", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5"]),
 	PackedStringArray(["inventory", "inventory"]),
 	PackedStringArray(["map", "open_map"]),
 	PackedStringArray(["zoom", "zoom_in", "zoom_out"]),

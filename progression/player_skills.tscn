@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://progression/player_skills.gd" id="1_skills"]
 [ext_resource type="Script" path="res://progression/skills/cache_dash.gd" id="2_dash"]
@@ -8,6 +8,10 @@
 [ext_resource type="Resource" path="res://progression/skills/ping.tres" id="6_ping_data"]
 [ext_resource type="Script" path="res://progression/skills/defrag_sweep.gd" id="7_sweep"]
 [ext_resource type="Resource" path="res://progression/skills/defrag_sweep.tres" id="8_sweep_data"]
+[ext_resource type="Script" path="res://progression/skills/firewall.gd" id="9_firewall"]
+[ext_resource type="Resource" path="res://progression/skills/firewall.tres" id="10_firewall_data"]
+[ext_resource type="Script" path="res://progression/skills/kill_nine.gd" id="11_kill"]
+[ext_resource type="Resource" path="res://progression/skills/kill_nine.tres" id="12_kill_data"]
 
 [sub_resource type="SphereShape3D" id="dash_shape"]
 radius = 1.0
@@ -38,6 +42,25 @@ size = Vector3(3, 0.08, 0.08)
 [sub_resource type="StandardMaterial3D" id="sweep_arm_material"]
 shading_mode = 0
 albedo_color = Color(1, 0.75, 0.35, 1)
+
+[sub_resource type="SphereShape3D" id="firewall_shape"]
+radius = 1.8
+
+[sub_resource type="SphereMesh" id="firewall_shell_mesh"]
+radius = 1.8
+height = 3.6
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="firewall_shell_material"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.15, 0.35)
+
+[sub_resource type="SphereShape3D" id="kill_shape"]
+radius = 0.1
 
 [node name="PlayerSkills" type="Node3D"]
 script = ExtResource("1_skills")
@@ -98,3 +121,46 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
 cast_shadow = 0
 mesh = SubResource("sweep_arm_mesh")
 surface_material_override/0 = SubResource("sweep_arm_material")
+
+[node name="Firewall" type="Node3D" parent="."]
+script = ExtResource("9_firewall")
+skill = ExtResource("10_firewall_data")
+
+[node name="Hitbox" type="Area3D" parent="Firewall"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Firewall/Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("firewall_shape")
+
+[node name="Shell" type="MeshInstance3D" parent="Firewall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+mesh = SubResource("firewall_shell_mesh")
+surface_material_override/0 = SubResource("firewall_shell_material")
+
+[node name="KillNine" type="Node3D" parent="."]
+script = ExtResource("11_kill")
+skill = ExtResource("12_kill_data")
+
+[node name="Hitbox" type="Area3D" parent="KillNine"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KillNine/Hitbox"]
+shape = SubResource("kill_shape")
+
+[node name="Tag" type="Label3D" parent="KillNine"]
+cast_shadow = 0
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.25, 0.3, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 48
+outline_size = 8
+text = "kill -9"

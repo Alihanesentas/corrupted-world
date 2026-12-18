@@ -13,8 +13,8 @@ player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil,
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
 progression/     stat_block.gd, skill_data.gd, player_stats.tres, player_stat_link.gd, stat_reward.gd,
-                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd),
-                 screen/ (Tab ekranı 7.5: progression_screen, stat_row, skill_list, point_draft)
+                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd,
+                 firewall.gd, kill_nine.gd), screen/ (Tab ekranı 7.5: progression_screen, stat_row, skill_list, point_draft)
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
@@ -67,6 +67,8 @@ signal noise_emitted(position: Vector3, radius: float, source: Node3D)  # hearin
 signal xp_changed(current: int, to_next: int, level: int)
 signal level_up(new_level: int)
 signal skill_unlocked(skill_id: StringName)
+signal skill_cooldown_started(skill_id: StringName, seconds: float)  # x 17 Ara: PlayerSkills yayar; HUD SkillBar
+signal skill_ready(skill_id: StringName)          # x 17 Ara: PlayerSkills yayar (cooldown bitti); HUD SkillBar
 signal region_repaired(region_id: StringName)   # &"memory", &"network", &"storage"
 signal dialogue_started(npc_id: StringName)
 signal dialogue_finished(npc_id: StringName)
@@ -687,8 +689,32 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 - `DefragSweep`: 3 m silindir Hitbox 0,3 sn (tek dönüş, her hedefe bir kez), 20 hasar Power ile. Dönen kol sadece görsel.
 - Deneme: `progression/skills_test.tscn` (hub, 2 kukla kuzeyde, 2 Bug doğu/batı, HUD; 7/8/9 sadece Memory/Network/
   Storage'ı tamir edilmiş sayar, stat harcamaz; tamir +100 XP de verir). Test: `tools/tests/test_skills.gd`.
-- **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt), HUD'da cooldown göstergesi yok (7.5 Tab ekranı listeler),
-  HUD'un "> new skill" mesajı id gösteriyor (`SkillData.display_name` hazır).
+- **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt). ~~HUD cooldown göstergesi~~ ve ~~"> new skill" mesajında
+  `display_name`~~ x 17 Ara'da yapıldı (aşağıda).
+
+## Skill 4-5 ve HUD skill şeridi (x, 17 Ara 2026, `x/skills-4-5`)
+y'nin yapısına sadece ekleme: `skill_4` (4, gamepad d-pad aşağı) ve `skill_5` (5) input'ları, `PlayerSkills.ACTIONS`
+beş eleman, `Progression.skills`'e iki satır, `player_skills.tscn`'ye iki çocuk.
+- Kilit level ile: `firewall.tres` / `kill_nine.tres`'te `unlock_region` boş, `required_level` 3 / 5 (`SkillData`'nın
+  var olan alanı). `Progression.add_xp` level atlayınca `_announce_level_skills(level)`: bölgesiz ve tam bu level'de
+  açılan skiller için `skill_message_delay` sonra `Events.skill_unlocked` (HUD'da "level up"tan sonra).
+- `SkillEffect.can_run()` (varsayılan true). `PlayerSkills.refusal` en sonda bakar: false ise `&"no_target"`, cooldown
+  başlamaz. Cooldown başlayınca `Events.skill_cooldown_started(id, sn)`, bitince `Events.skill_ready(id)`.
+- `Firewall` (skill 4, 12 sn): 2,5 sn `make_invulnerable`; 1,8 m küre Hitbox her 0,5 sn'de 0,1 sn açılır (her açılış
+  her hedefe bir vuruş), `firewall_hit.tres`: 1 hasar (Power ile **artmaz**), knockback 9. Değen düşman kendi Hit
+  state'iyle itilir, içeri yürüyen 0,5 sn sonra yine itilir. Turuncu yarı saydam küre kabuk (sadece görsel).
+- `KillNine` (skill 5, 25 sn): hurtbox layer'ında (7) 3 m küre sorgusu, oyuncunun kendi hurtbox'u hariç, fare
+  yönünde 90° koni içindeki **en yakın** hurtbox hedef. Hitbox `top_level` ve 0,1 m: hedefin merkezine taşınıp bir kez
+  açılır, yani sadece o vurulur, hasar/knockback/hit stop/`hit_landed` normal yoldan gider. `kill_nine_hit.tres` 40
+  (Power ile). Hedefin canı `max_hp`'nin %30'u ve altındaysa hasar = kalan can (infaz, `executed` true);
+  `VirusBoss` infaz edilmez, sadece normal vuruşu alır. Hedefin üstünde "kill -9" Label3D yükselip söner.
+- `SkillBar` (`ui/hud/skill_bar.tscn/.gd`, HUD'un `Root`'unda ayrı sahne, alt orta): `Progression.skills` sırasıyla
+  5 slot. Kilitli `[4 ----]`, hazır `[4 FIREWALL]`, beklerken `[4 FIREWALL 9.8]`. Açılışta kilitleri bir kez okur, sonra
+  sadece sinyal: `skill_unlocked`, `skill_cooldown_started`, `skill_ready`. Geri sayım kendi `_process`'inde oyun
+  zamanıyla (HUD pause'da durur), `skill_ready` slotu düzeltir. `slot_text(i)` testler için.
+- HUD "> new skill: Firewall [4]" yazar (ad + tuş). Kontroller ekranı skill_4/5'i gösterir.
+- Deneme: `progression/skills_test.tscn`'de K bir level verir (K×2 Firewall, K×4 Kill -9).
+  Test: `tools/tests/test_skills_4_5.gd` (+ `test_skills.gd` slot kontrolü ilk üçe bakar).
 
 ## Tab ekranı (7.5, y, 17 Ara 2026, `y/progression-screen`)
 - `ProgressionScreen` (`progression/screen/progression_screen.tscn`, CanvasLayer 19, `process_mode` Always): `Progression`

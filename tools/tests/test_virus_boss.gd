@@ -11,7 +11,7 @@ const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const CORE := "Navigation/Core"
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 29
+const EXPECTED_CHECKS := 33
 
 ## Loaded at run time: compiling them with this script would happen before the Events
 ## autoload exists (same as test_bug.gd).
@@ -148,6 +148,17 @@ func _test_summon() -> void:
 	_check("phase 1 opens with Summon when it is ready", e.states.has(&"Summon"))
 	await _frames_until(func() -> bool: return boss.spawner.alive_minions() > 0, 200)
 	_check("two Bugs called into the arena", boss.spawner.alive_minions() == 2)
+	# A Bug the player kills is freed while the spawner still lists it (the old typed lambda
+	# errored on it and counted 0, so max_minions never held and the arena filled up).
+	(boss.spawner.minions[0] as Node).free()
+	_check("a freed Bug is not counted, the other one is", boss.spawner.alive_minions() == 1)
+	_check("the freed Bug leaves the list", boss.spawner.minions.size() == 1)
+	var tactics: Node = boss.tactics
+	tactics.cooldowns[&"Summon"] = 0.0
+	_check("below max_minions a ready Summon is picked",
+		tactics.next_action(1, 20.0, tactics.max_minions - 1, false) == &"Summon")
+	_check("with max_minions alive there is no new Summon",
+		tactics.next_action(1, 20.0, tactics.max_minions, false) != &"Summon")
 	boss.reset_fight()
 	await _frames(2)
 	_check("a reset removes the Bugs", boss.spawner.alive_minions() == 0)

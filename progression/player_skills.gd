@@ -1,7 +1,8 @@
 class_name PlayerSkills
 extends Node3D
-## The player's skills (7.3): skill_1/2/3 use Progression.skills[0/1/2] when the skill is
-## unlocked (its region repaired), its cooldown is over and the player is free to act.
+## The player's skills (7.3): skill_1..5 use Progression.skills[0..4] when the skill is
+## unlocked (its region repaired, or for 4 and 5 the player's level), its cooldown is over
+## and the player is free to act.
 ## This node only decides "may it fire" and counts cooldowns; what a skill does is the
 ## SkillEffect child whose `skill` matches (Cache Dash, Ping, Defrag Sweep), run on use.
 ## Progression adds player_skills.tscn as a child of each player, like PlayerStatLink:
@@ -9,13 +10,13 @@ extends Node3D
 
 ## A skill fired; its effect runs now.
 signal skill_used(skill: SkillData)
-## A press did nothing. reason: &"locked", &"cooldown" or &"busy".
+## A press did nothing. reason: &"locked", &"cooldown", &"busy" or &"no_target".
 signal skill_refused(skill: SkillData, reason: StringName)
 ## A cooldown ended (the skill can be used again).
 signal skill_ready(skill: SkillData)
 
 ## Input actions, slot i uses skills[i].
-const ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
+const ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4", &"skill_5"]
 ## Player states that block a skill (mid-swing, takedown, dead).
 const BUSY_STATES: Array[StringName] = [&"Attack", &"Takedown", &"Dead"]
 
@@ -55,6 +56,7 @@ func _process(delta: float) -> void:
 			var skill := _skill_by_id(id)
 			if skill:
 				skill_ready.emit(skill)
+			Events.skill_ready.emit(id)
 	if _cooldowns.is_empty():
 		set_process(false)
 
@@ -68,6 +70,7 @@ func try_use(skill: SkillData) -> bool:
 	if skill.cooldown > 0.0:
 		_cooldowns[skill.id] = skill.cooldown
 		set_process(true)
+		Events.skill_cooldown_started.emit(skill.id, skill.cooldown)
 	skill_used.emit(skill)
 	var effect: SkillEffect = _effects.get(skill.id)
 	if effect:
@@ -83,6 +86,9 @@ func refusal(skill: SkillData) -> StringName:
 		return &"cooldown"
 	if player.health.is_dead() or BUSY_STATES.has(player.state_machine.get_current_name()):
 		return &"busy"
+	var effect: SkillEffect = _effects.get(skill.id)
+	if effect and not effect.can_run():
+		return &"no_target"
 	return &""
 
 

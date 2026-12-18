@@ -8,7 +8,7 @@ extends SceneTree
 ## until Apply; it can be taken back; Apply spends it through Progression for good (max HP of
 ## the real player goes up); closing without Apply drops the draft and the next opening says so;
 ## the same with the keys (move_back / move_right / ui_accept). Level and XP text follow
-## add_xp while open. Skills: one line per skill, locked until the region is repaired, total
+## add_xp while open. Skills: one line per skill, region skills locked until the region is repaired, total
 ## cooldown, a skill with no region shows its level. No engine or script error.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_progression_screen.gd
@@ -197,7 +197,11 @@ func _test_skills() -> void:
 	screen.open()
 	var lines := _skill_lines()
 	_check("one line per skill", lines.size() == progression.skills.size() and lines.size() >= 3)
-	_check("all locked before any repair", lines.all(func(t: String) -> bool: return t.contains("LOCKED: repair")))
+	var region_locked := true
+	for i in lines.size():
+		if progression.skills[i].unlock_region != &"" and not lines[i].contains("LOCKED: repair"):
+			region_locked = false
+	_check("all region skills locked before any repair", region_locked)
 	_check("first line: key, name and total cooldown",
 		lines[0].contains("Cache Dash") and lines[0].contains("cooldown 4s") and lines[0].begins_with("[1]"))
 	screen.close()

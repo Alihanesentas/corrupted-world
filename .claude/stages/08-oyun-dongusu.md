@@ -15,7 +15,7 @@
   > hiçbir şey okunmaz. Envanterdeki tema `ui/theme/terminal_theme.tres`'e taşındı (ortak). Yeni sinyal
   > `player_health_changed` (açılışta da gelir, HUD canı ilk karede bilsin diye). Deneme: `player_test.tscn`.
   > Test: `test_hud.gd` (19 kontrol). **x'e sorulacak:** metinler (Türkçe mi İngilizce mi, "INTEGRITY" adı), konum,
-  > boyut. **Açık:** skill cooldown'ları 7.3 gelince; HUD'un ASCII glif barları yerine görsel bar istenirse kolay değişir.
+  > boyut. **Açık:** ~~skill cooldown'ları 7.3 gelince~~ (x 17 Ara, `x/skills-4-5`: alt ortada 5 slotlu `SkillBar`); HUD'un ASCII glif barları yerine görsel bar istenirse kolay değişir.
 - [ ] **8.3** Menüler: ana menü, pause, ayarlar (ses), game over, victory. Klavye/gamepad ile gezinme. **M** · R: UI, Ses · Sahip: x
   > **16 Ara gece (Claude, `x/menus`):** Ana menü (new process / controls / volume / exit), pause (resume / controls / volume /
   > restart / main menu / exit; Esc), zafer ekranı ("SYSTEM RESTORED", `boss_defeated` ile). Terminal teması ortak.

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://progression/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://progression/skills/kill_nine_hit.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"kill_nine"
+display_name = "Kill -9"
+description = "A heavy strike on the nearest enemy in front. A weakened enemy (under 30 % integrity) is terminated at once; the Virus resists that."
+cooldown = 25.0
+attack = ExtResource("2_hit")
+required_level = 5
