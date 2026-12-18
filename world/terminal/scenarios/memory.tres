@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="s_scenario"]
+
+[resource]
+script = ExtResource("s_scenario")
+hostname = "memory-node"
+user = "repair"
+home = "/home/repair"
+files = {
+"/home/repair/README": "MEMORY NODE - REPAIR TICKET\n\nSomething is eating this node's RAM and it keeps coming back.\n1. Find the program that uses the most memory.\n2. Stop it for good.\n3. Type 'commit' to check the repair.\n",
+"/var/log/memory.log": "[12:01:07] mem 41% used\n[12:01:22] mem 67% used\n[12:01:40] mem 89% used\n[12:01:41] WARN: low memory, pid 1337 allocating fast\n[12:01:55] mem 97% used\n[12:01:56] WARN: sent SIGTERM to pid 1337, it ignored the signal\n"
+}
+processes = Array[Dictionary]([{
+"cmd": "/sbin/init",
+"cpu": 0.0,
+"mem": 0.4,
+"pid": 1,
+"user": "root"
+}, {
+"cmd": "/usr/sbin/sshd",
+"cpu": 0.0,
+"mem": 0.6,
+"pid": 412,
+"user": "root"
+}, {
+"cmd": "/usr/bin/repaird",
+"cpu": 0.3,
+"mem": 1.2,
+"pid": 803,
+"user": "repair"
+}, {
+"cmd": "-bash",
+"cpu": 0.0,
+"mem": 0.3,
+"pid": 1102,
+"user": "repair"
+}, {
+"cmd": "/tmp/.cache/virusd",
+"cpu": 88.5,
+"mem": 93.7,
+"pid": 1337,
+"user": "repair"
+}])
+stubborn = PackedStringArray("virusd")
+goal = PackedStringArray("killed:virusd")
+hints = PackedStringArray("Something is eating the memory. 'ps aux' lists every program with its %MEM; 'top' sorts them by use.", "The second column of 'ps aux' is the PID. 'kill <pid>' asks a program to stop (SIGTERM).", "This one ignores a polite SIGTERM. 'kill -9 1337' sends SIGKILL, which it cannot ignore. Then type 'commit'.")
+motd = "memory-node  RAM 97% used  !! node unstable\nRepair ticket: cat README"

@@ -5,14 +5,14 @@ extends SceneTree
 ## end is pulled (wall piece, walk map door, enemy path); the hidden wall fills the cut in the
 ## south wall until the real player pushes the block in the south-east dead end off the hidden
 ## floor switch and steps on it (then the wall sinks and the player walks on toward the recycle
-## bin); holding the terminal's key for the full 7 s sends region_repaired(storage) once,
+## bin); the terminal's shell task (chmod +x, run, commit) sends region_repaired(storage) once,
 ## and the archive spire stops wobbling after that.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_storage_interactions.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 24
+const EXPECTED_CHECKS := 26
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
@@ -254,29 +254,38 @@ func _test_vault_door() -> void:
 		_reachable(Vector3.ZERO, _terminal_front()) and not area.interact(actor))
 
 
-## Storage's terminal: [E] Hold to repair for 7 s; a full hold sends region_repaired(storage)
+## Storage's terminal (12.8, C1): [E] Open terminal opens the teaching shell; repair.sh will
+## not run until chmod +x, and commit wants it executable and run; then region_repaired(storage)
 ## once, RegionState keeps the flag, a second use does nothing, and the archive spire settles.
 func _test_repair_terminal() -> void:
 	region_state.reset()
 	var terminal: Node3D = world.get_node(INTERACTIONS + "RepairTerminal")
 	var repair: Node = terminal.get_node(^"Repair")
 	var area: Area3D = terminal.get_node(^"Interactable")
+	var panel: Node = terminal.get_node(^"RepairPanel")
 	var spire: Node = world.get_node(STORAGE + "Dress/ArchiveSpire")
-	_check("a repair terminal for storage, prompt [E] Hold to repair, 7 s hold, spire wobbling",
-		repair.region_id == &"storage" and area.action_text == "Hold to repair" and area.enabled
-		and is_equal_approx(repair.hold.hold_time, 7.0) and is_equal_approx(spire._wobble, 1.0))
+	_check("a repair terminal for storage, prompt [E] Open terminal, no hold, spire wobbling",
+		repair.region_id == &"storage" and area.action_text == "Open terminal" and area.enabled
+		and repair.scenario != null and not repair.hold.enabled and is_equal_approx(spire._wobble, 1.0))
 
 	var sent: Array = []
 	var on_repaired := func(id: StringName) -> void: sent.append(id)
 	events.region_repaired.connect(on_repaired)
-	Input.action_press(&"interact")
 	area.interact(actor)
-	await _seconds(repair.hold.hold_time + 0.3)
-	Input.action_release(&"interact")
-	_check("held 7 s: region_repaired(storage) once, RegionState has storage only; reuse does nothing",
-		sent == [&"storage"] and region_state.is_repaired(&"storage")
+	var shell: Shell = (panel.get_node(^"%Shell") as ShellScreen).shell
+	_check("the shell opens", panel.is_shell_open() and shell != null)
+	shell.run("cd /srv/archive/tools")
+	var out := shell.run("./repair.sh")
+	_check("repair.sh without +x: Permission denied, commit refused",
+		"Permission denied" in out and "rejected" in shell.run("commit") and sent.is_empty())
+	shell.run("chmod +x repair.sh")
+	shell.run("./repair.sh")
+	out = shell.run("commit")
+	_check("chmod +x, ./repair.sh, commit: region_repaired(storage) once, RegionState has storage only; reuse does nothing",
+		"verified" in out and sent == [&"storage"] and region_state.is_repaired(&"storage")
 		and not region_state.is_repaired(&"memory") and not region_state.is_repaired(&"network")
 		and not area.enabled and not area.interact(actor) and sent == [&"storage"])
+	await create_timer(panel.complete_time + 0.3, true).timeout
 	events.region_repaired.disconnect(on_repaired)
 
 	await _seconds(spire.settle_seconds + 0.3)

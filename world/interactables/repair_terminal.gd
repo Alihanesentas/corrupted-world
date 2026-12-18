@@ -1,6 +1,7 @@
 class_name RepairTerminal
 extends Node
-## A region's repair terminal (7.1). Holding the key on it for its HoldInteract's hold_time
+## A region's repair terminal (7.1). With a `scenario` (12.6-12.8) the key opens a teaching
+## shell and its `commit` repairs; without one, holding the key for its HoldInteract's hold_time
 ## sends Events.region_repaired (RegionState keeps the flag, the HUD shows it); while held, the
 ## screen and the floor light fill from white toward the region's colour, letting go early
 ## drains them back and nothing happens. It works once: then its Interactable is off and the
@@ -18,6 +19,13 @@ signal repaired
 @export var hold: HoldInteract
 ## Prompt verb while the region is still broken: "[E] Hold to repair".
 @export var action_text: String = "Hold to repair"
+## The teaching task (12.6-12.8, C1). Set: the key opens a shell on `shell_panel` instead of the
+## hold, and the shell's `commit` (the task's goal met) is what repairs the region.
+@export var scenario: TerminalScenario
+## Prompt verb in shell mode: "[E] Open terminal".
+@export var shell_action_text: String = "Open terminal"
+## The screen the shell runs on (the RepairPanel). Needed with a scenario.
+@export var shell_panel: RepairPanel
 ## The screen that glows and changes colour once repaired. Empty: no change.
 @export var screen: MeshInstance3D
 ## Screen material after the repair (the region's colour). Empty: the screen keeps its look.
@@ -47,7 +55,13 @@ var _broken_color: Color = Color.WHITE
 
 func _ready() -> void:
 	interactable.action_text = action_text
-	if hold:
+	if scenario and shell_panel:
+		interactable.action_text = shell_action_text
+		if hold:
+			hold.enabled = false
+		interactable.interacted.connect(_on_shell_key)
+		shell_panel.committed.connect(repair)
+	elif hold:
 		hold.completed.connect(repair)
 		hold.progress_changed.connect(_on_hold_progress)
 	else:
@@ -82,6 +96,11 @@ func repair() -> void:
 
 func _on_interacted(_actor: Node3D) -> void:
 	repair()
+
+
+func _on_shell_key(_actor: Node3D) -> void:
+	if not _repaired:
+		shell_panel.open_shell(scenario)
 
 
 ## The fill while the key is held: screen and floor light from the broken white toward the
