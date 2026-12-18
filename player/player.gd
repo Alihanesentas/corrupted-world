@@ -35,8 +35,8 @@ extends CharacterBody3D
 @export var dodge_duration: float = 0.35
 ## I-frames from the start of the dodge; the tail end stays hittable.
 @export var dodge_iframes: float = 0.25
-## Seconds from the start of one dodge until the next is allowed.
-@export var dodge_cooldown: float = 0.6
+## Seconds from the start of one dodge until the next is allowed (A2, x 18 Dec 2026: 0.6 -> 0.4).
+@export var dodge_cooldown: float = 0.4
 ## Seconds a dodge press is remembered (e.g. pressed just before landing).
 @export var dodge_buffer: float = 0.1
 
