@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://npcs/guide/guide.tscn" id="11_guide"]
 [ext_resource type="Script" path="res://game/objective_tracker.gd" id="12_objectives"]
 [ext_resource type="PackedScene" path="res://world/lighting/world_lighting.tscn" id="13_lighting"]
+[ext_resource type="PackedScene" path="res://ui/map/map_screen.tscn" id="13_map"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -47,3 +48,6 @@ inventory = NodePath("../Player/WeaponInventory")
 [node name="CombatChaos" type="Node" parent="." node_paths=PackedStringArray("camera_rig")]
 script = ExtResource("10_chaos")
 camera_rig = NodePath("../CameraRig")
+
+[node name="MapScreen" parent="." node_paths=PackedStringArray("world") instance=ExtResource("13_map")]
+world = NodePath("../World")

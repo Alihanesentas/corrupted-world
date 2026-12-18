@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://progression/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://progression/skills/firewall_hit.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"firewall"
+display_name = "Firewall"
+description = "A barrier around the body for a moment: no damage gets through and enemies that touch it are pushed back."
+cooldown = 12.0
+attack = ExtResource("2_hit")
+required_level = 3

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TerminalLines" format=3]
+
+[ext_resource type="Script" path="res://world/interactables/repair_panel/terminal_lines.gd" id="s_lines"]
+
+[resource]
+script = ExtResource("s_lines")
+region_id = &"network"
+lines = PackedStringArray("$ ifconfig eth0 down", "$ route flush --all", "  routing table cleared (48 stale entries)", "$ ping -c 3 core.local", "  64 bytes from 10.0.0.1: ttl=64 time=0.4 ms", "  3 packets sent, 3 received, 0% loss", "$ firewall --drop worm.* --log", "  rule 12 added: DROP src=worm.*", "$ ifconfig eth0 up", "  eth0: link up, 1000 Mb/s full duplex", "$ netstat --verify", "  all links restored")

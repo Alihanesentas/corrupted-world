@@ -15,6 +15,12 @@ func run() -> void:
 	pass
 
 
+## False when the effect has nothing to act on now (Kill -9 with no enemy in front), so
+## PlayerSkills refuses the press (&"no_target") and the cooldown does not start.
+func can_run() -> bool:
+	return true
+
+
 ## Writes skill.attack's numbers to `hitbox`. With scale_by_power the damage grows with
 ## the Power stat, like the player's own hits (PlayerStatLink).
 func load_attack(hitbox: Hitbox, scale_by_power: bool = true) -> void:

@@ -1,0 +1,63 @@
+## Aşama 12 — Öğretici CS bölümleri
+
+Bilgisayar bilgisi isteyen ve öğreten bulmacalar ve terminal görevleri. Araştırma, konu eşlemesi ve
+gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.md` → "Teaching puzzles".
+
+> **Karar (x, 17 Ara 2026), bulmaca paketi (7 soru, hepsi önerilen):**
+> 1. Hub ilk kapı, Storage toplayıcı kilidi, Core kapı mantığı, Memory bit plakaları.
+> 2. Ana yolda zorunlu; her bulmacada `man` sayfası ve kademeli ipucu.
+> 3. Yanlış denemede ceza yok: sıfırlanır, 2 yanlıştan sonra daha açık ipucu.
+> 4. Mantık devreleri ekrandaki ASCII terminal panelinde; Memory bitleri dünyada plaka.
+> 5. Kablolar sabit, oyuncu boş yuvaya kapı türü seçer (AND, OR, XOR, NOT, gerekirse NAND).
+> 6. "Test" tüm doğruluk tablosunu dener; hepsi doğruysa açılır.
+> 7. Panel açıkken oyun durur.
+>
+> **Karar (x, 17 Ara 2026), terminal ve CS dersleri (`docs/learning-design.md` §8):**
+> - **3 (x'in seçimi): tablodaki her CS konusu oyunda kendi ayrı bölümünü alır** (12.2-12.15, 14 bölüm).
+> - Diğerleri x'in sözüyle ("diğerleri senin kararın") önerilen seçenek:
+>   1 komut yazılan sahte shell (Tab, ↑ geçmiş), devre paneli onun bir modu · 2 tamir terminalinde 7 sn basılı
+>   tutmadan önce kısa shell görevi (y'nin onayıyla) · 4 sistem olayları + bilgi anahtarlı kilitler, isteğe bağlı,
+>   ödül XP · 5 harita genişletmesi yok, bölümler mevcut alanlara · 6 `man`, kademeli ipucu, çözünce tek satır,
+>   Victory'de "öğrenilenler" · 7 ~~dış asset yok~~ → **değişti, aşağıda** · 8 terminal metni İngilizce.
+>   - 9 (kapsam) 3'e göre ayarlandı: **bütün bölümler plana girer**; iş aşağıdaki sırayla yapılır, zaman yetmezse
+>     kesme sondan başa doğrudur (12.16 → 12.15 → 12.14 ...). 12.1-12.8 ve 12.17 çekirdek, kesilmez.
+>
+> **Karar değişikliği (x, 17 Ara 2026), 7 Asset:** x "yeni CS bulmacalarında asset çekebilirsin" dedi.
+> 7 artık **b**: bölümlere uyan dış asset serbest. Şartlar: sadece CC0 (ya da OFL gibi projeye uygun açık
+> lisans), sadece kullanılan dosyalar repoya girer, her dosya `assets/CREDITS.md`'de satır alır. Seçilen
+> dosyalar ve ihtiyaç listesi: `docs/learning-design.md` §6. Kendi ürettiğimiz sesler (`make_sfx.gd`) yedek.
+>
+> **"Bölüm" ne demek:** her konunun haritada kendi istasyonu (terminal ya da dünyada düzenek) vardır. Terminal
+> açılınca başlık `CHAPTER NN // TITLE` görünür; `man` sayfası, 1-3 adım, çözünce tek satır özet, XP ve Victory'deki
+> "öğrenilenler" listesine bir satır. Bölümler veri (`TerminalScenario` / `CircuitPuzzle` .tres) olarak eklenir;
+> yeni bölüm çoğunlukla kod değil veri işidir. Bölüm sırası serbest: oyuncu bölgeyi istediği sırada gezer.
+>
+> **Sahiplik kuralı:** motor, panel ve veri x'te. y'nin sahnesine (bölgeler, gizli odalar, `RepairTerminal`,
+> `storage_interactions.tscn`) yerleşim y'nin onayıyla: y yerleştirir ya da x'e izin verir.
+>
+> **Teslim riski:** toplam ~28 boyut puanı (S=1, M=2, L=4), tek kişiyle ~6-7 iş günü. Teslim 22-23 Ara.
+> x'in 8.x, aşama 2 ve 11.x işleriyle birlikte hepsi yetişmeyebilir: sıra ve kesme sırası bu yüzden var.
+
+**Sıra = öncelik.** Boyut **S** ≈ 1-2 saat, **M** ≈ yarım gün, **L** ≈ 1 gün+.
+
+- [ ] **12.1** Terminal motoru: sahte shell (komut seti: help, man, ls, cd, cat, ps, kill, top, ping, traceroute, route, chmod, ./, sha256sum, grep, sqlite-benzeri `select`, clear, exit; Tab, ↑, "command not found" + öneri), devre paneli modu (`circuit`: sabit kablo, yuvaya kapı seçimi, Test tüm tabloyu dener), `TerminalScenario` ve `CircuitPuzzle` Resource'ları, kademeli ipucu, açıkken oyun durur, terminal sesleri (`make_sfx.gd`). **L** · R: UI, Kod mimarisi · Sahip: x
+- [ ] **12.2** Bölüm 01 · Mantık kapıları — Hub ilk kapı (Guide'ın yanında): tek yuva, NOT / AND, doğruluk tablosu. **S** · Sahip: x (Hub'a yerleşim y'nin onayıyla)
+- [ ] **12.3** Bölüm 02 · Kapıları zincirleme — Core kapı mantığı: bölge lambaları A, B, C; kapı sadece 111'de açılır, (A ? B) ? C. Core kapısının (1.7) üstüne. **S** · Sahip: x
+- [ ] **12.4** Bölüm 03 · İkili toplama — Storage toplayıcı kilidi: kasa kapısı half adder (2 yuva), sonra full adder (5 yuva); `man adder`. **M** · Sahip: x · y'nin onayı: kasa şalterinin yerine geçer
+- [ ] **12.5** Bölüm 04 · Binary ve hex — Memory bit plakaları: duvarda `0x2A` gibi hedef, yerde bit 7..0 için 8 plaka, değer canlı hex. **M** · R: Fizik · Sahip: ? (y yapar ya da y'nin onayıyla x)
+- [ ] **12.6** Bölüm 05 · Process'ler (OS) — Memory tamiri: `ps` ile virüs process'ini bul, `kill -9 <pid>`, sonra basılı tutarak tamir. **S** · Sahip: x · y'nin onayı: `RepairTerminal`
+- [ ] **12.7** Bölüm 06 · Ağlar — Network tamiri: `ping` başarısız, `traceroute` ile kopuk hop, `route add`. **M** · Sahip: x · y'nin onayı: `RepairTerminal`
+- [ ] **12.8** Bölüm 07 · Dosya sistemi ve izinler — Storage tamiri (kasa içi): `ls -l`, `cd`, `cat`, `chmod +x repair.sh`, `./repair.sh`. **S** · Sahip: x · y'nin onayı: `RepairTerminal`
+- [ ] **12.9** Bölüm 08 · Hash ve bütünlük (güvenlik) — Geri Dönüşüm Kutusu: 3 gerçek dosyanın `sha256sum`'u imza listesiyle eşleşir, sahte dosyanınki eşleşmez. **S** · Sahip: x · y'nin onayı: oda y'nin
+- [ ] **12.10** Bölüm 09 · İkili arama (algoritma) — Storage labirent köşesi: bozuk sektör 0-127 arasında, terminal "higher/lower" der, 7 denemede bulunur (log2 128). **S** · Sahip: x · yer y'nin onayıyla
+- [ ] **12.11** Bölüm 10 · Regex (diller ve otomatlar) — Hub → Core koridorunda log terminali: `grep -E` ile virüsün izini filtrele, sonuç Core'da bir ipucu verir. **S** · Sahip: x · yer y'nin onayıyla
+- [ ] **12.12** Bölüm 11 · Veritabanı (SQL) — Storage arşiv kulesi (`ArchiveSpire`) dibinde terminal: `SELECT ... WHERE` ile virüsün giriş kaydını bul. **M** · Sahip: x
+- [ ] **12.13** Bölüm 12 · Stack ve pointer (veri yapıları) — Memory slab'leri adres etiketi taşır; terminal `*(*0x10)` sorar, oyuncu adresten adrese gider. **M** · Sahip: x · yer y'nin onayıyla
+- [ ] **12.14** Bölüm 13 · Deadlock (paralel hesaplama) — Network alt katında iki process birbirini bekler; panelde kilit sırasını değiştirip çöz. **M** · Sahip: x · yer y'nin onayıyla
+- [ ] **12.15** Bölüm 14 · Sıralama ve parçalanma — Storage'da bir çıkmazda "defrag": dağınık dosya bloklarını (itilebilir kutu, 4.8 `PropPusher`) sıraya diz. Geri Dönüşüm Kutusu girişindeki kutu değil, başka bir çıkmaz. **M** · R: Fizik · Sahip: x · yer y'nin onayıyla
+- [ ] **12.16** Sistem olayları ve bilgi anahtarlı kilitler: her yeni tamirden sonra en eski tamir edilen bölgede olay (memory leak, paket kaybı, disk dolu), 1-2 düşman geri gelir, ödül XP; bir bölgedeki kilit başka bölümde öğrenilen bilgiyle açılır. **M** · R: Core loop, Level · Sahip: x (düşman doğuşu y ile)
+- [ ] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
+- [ ] **12.18** Bölüm sesleri: iki takım, aynı 8 rol (`audio/ui_sfx.gd`). Kendi takımımız `audio/sfx/ui/gen/` hazır; Kenney CC0 takımı `audio/sfx/ui/kenney/`'e x ekleyince gelir (CREDITS satırıyla). Oyunda karşılaştırılıp biri seçilir, sonra terminal ve devre paneline bağlanır. **S** · R: Ses/UI · Sahip: x
+
+**Kesme sırası (zaman yetmezse, önce kesilen):** 12.16'da bilgi anahtarlı kilitler ve ilk olaydan sonraki olaylar → 12.15 → 12.14 → 12.13 →
+12.12 → 12.11 → 12.10 → 12.9. 12.1-12.8 ve 12.17 kesilmez.

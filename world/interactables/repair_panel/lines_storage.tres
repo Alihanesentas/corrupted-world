@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TerminalLines" format=3]
+
+[ext_resource type="Script" path="res://world/interactables/repair_panel/terminal_lines.gd" id="s_lines"]
+
+[resource]
+script = ExtResource("s_lines")
+region_id = &"storage"
+lines = PackedStringArray("$ lsblk --health", "  sda1  512G  bad sectors: 1337", "$ smartctl -t short /dev/sda", "  self-test passed, reallocating", "$ defrag /dev/sda1 --aggressive", "  fragmentation 74% -> 3%", "$ rm -rf /tmp/.recycle/*", "  removed 9001 files", "$ raid --rebuild md0", "  rebuilding md0 ......... 100%", "$ sync && echo ok", "  ok")

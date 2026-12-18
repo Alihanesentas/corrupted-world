@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://world/interactables/switch.tscn" id="p_switch"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
 [ext_resource type="Script" path="res://world/interactables/wall_switch.gd" id="s_wall_switch"]
+[ext_resource type="PackedScene" path="res://world/interactables/access_notice/access_notice.tscn" id="p_notice"]
 
 [sub_resource type="CylinderShape3D" id="reach"]
 height = 2.0
@@ -27,9 +28,12 @@ omni_range = 1.6
 omni_attenuation = 1.0
 shadow_enabled = false
 
-[node name="Pull" type="Node" parent="." node_paths=PackedStringArray("interactable", "lever", "status_light", "floor_light")]
+[node name="Pull" type="Node" parent="." node_paths=PackedStringArray("interactable", "notice", "lever", "status_light", "floor_light")]
 script = ExtResource("s_wall_switch")
 interactable = NodePath("../Interactable")
+notice = NodePath("../AccessNotice")
 lever = NodePath("../Lever")
 status_light = NodePath("../StatusLight")
 floor_light = NodePath("../FloorLight")
+
+[node name="AccessNotice" parent="." instance=ExtResource("p_notice")]

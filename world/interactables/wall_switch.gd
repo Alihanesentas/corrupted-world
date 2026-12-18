@@ -5,15 +5,26 @@ extends Node
 ## a small floor light in front turn from white to blue (the floor is green) and the barrier
 ## opens; then the prompt is off. The floor light makes the small prop readable under the ASCII
 ## filter. Put it under the switch prop, beside its Interactable.
+## With required_region set, the lever stays shut until that region's terminal is repaired
+## (RegionState): a press only shows denied_text on its AccessNotice.
 
 ## The lever was pulled (or started pulled).
 signal pulled
+## Pressed while its region is still broken: nothing moved.
+signal denied
 
 @export var interactable: Interactable
 ## What the lever opens.
 @export var barrier: SlidingBarrier
 ## Prompt verb: "[E] Pull".
 @export var action_text: String = "Pull"
+## Region whose terminal must be repaired first: &"memory", &"network" or &"storage".
+## Empty: the lever always works.
+@export var required_region: StringName = &""
+## Shown for a few seconds when the lever is pressed too early.
+@export_multiline var denied_text: String = "ACCESS DENIED. Repair this region's terminal first. Then this passage will open."
+## Where denied_text shows. Empty: the press is only refused.
+@export var notice: AccessNotice
 
 @export_group("Look")
 ## The lever arm that flips. Empty: no motion.
@@ -64,6 +75,11 @@ func is_pulled() -> bool:
 	return _pulled
 
 
+## Its region is not repaired yet: a press is refused.
+func is_locked() -> bool:
+	return not required_region.is_empty() and not RegionState.is_repaired(required_region)
+
+
 ## Pulls the lever and opens the barrier; does nothing the second time.
 func pull() -> void:
 	if _pulled:
@@ -80,6 +96,11 @@ func pull() -> void:
 
 
 func _on_interacted(_actor: Node3D) -> void:
+	if is_locked():
+		if notice:
+			notice.show_text(denied_text)
+		denied.emit()
+		return
 	pull()
 
 

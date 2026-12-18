@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://enemies/trojan/trojan_trap.tscn" id="p_trojan_trap"]
+
 [ext_resource type="Material" path="res://world/props/materials/memory_floor.tres" id="m_floor"]
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
 [ext_resource type="Material" path="res://world/props/materials/trim_olive.tres" id="m_trim"]
@@ -404,6 +406,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 0, 11.5)
 
 [node name="Pull" parent="Interactions/HiddenWallSwitch" node_paths=PackedStringArray("barrier")]
 barrier = NodePath("../../HiddenWallBarrier")
+required_region = &"memory"
 
 [node name="Pickups" type="Node3D" parent="."]
 
@@ -483,3 +486,8 @@ patrol_points = [NodePath("../PatrolPoints/MemoryBug5A"), NodePath("../PatrolPoi
 [node name="MemoryBug6" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -14)
 patrol_points = [NodePath("../PatrolPoints/MemoryBug6A"), NodePath("../PatrolPoints/MemoryBug6B")]
+
+[node name="MemoryTrojanTrap" parent="." instance=ExtResource("p_trojan_trap")]
+position = Vector3(-18.4, 0, -12)
+enemy_name = &"MemoryTrojan"
+guard_yaw_degrees = -120.0

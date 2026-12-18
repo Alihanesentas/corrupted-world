@@ -1,10 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="m_floor"]
-[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
-[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+[ext_resource type="PackedScene" path="res://world/props/bit_grid.tscn" id="p_bit_grid"]
+[ext_resource type="PackedScene" path="res://world/props/signal_mast.tscn" id="p_signal_mast"]
+[ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_floor_strip"]
+[ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
 [ext_resource type="PackedScene" path="res://world/interactables/data_shard.tscn" id="p_file"]
 [ext_resource type="Script" path="res://world/interactables/trojan_trigger.gd" id="s_trojan"]
+[ext_resource type="Script" path="res://enemies/trojan/trojan_spawner.gd" id="s_trojan_spawner"]
 [ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Script" path="res://world/interactables/signature_reward.gd" id="s_reward"]
@@ -16,6 +18,174 @@
 [ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
 [ext_resource type="Script" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
 [ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
+
+[sub_resource type="StandardMaterial3D" id="m_floor"]
+albedo_color = Color(0.0667, 0.0745, 0.0627, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="m_body"]
+albedo_color = Color(0.1608, 0.1725, 0.1529, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="m_iron"]
+albedo_color = Color(0.2510, 0.2157, 0.1765, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="m_trim"]
+albedo_color = Color(0.4706, 0.3294, 0.1804, 1)
+roughness = 0.84
+emission_enabled = true
+emission = Color(0.4706, 0.3294, 0.1804, 1)
+emission_energy_multiplier = 0.12
+
+[sub_resource type="StandardMaterial3D" id="m_amber"]
+albedo_color = Color(0.7608, 0.5451, 0.2118, 1)
+roughness = 0.84
+emission_enabled = true
+emission = Color(0.7608, 0.5451, 0.2118, 1)
+emission_energy_multiplier = 0.54
+
+[sub_resource type="StandardMaterial3D" id="m_rust"]
+albedo_color = Color(0.6863, 0.2745, 0.1725, 1)
+roughness = 0.84
+emission_enabled = true
+emission = Color(0.6863, 0.2745, 0.1725, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="StandardMaterial3D" id="m_sage"]
+albedo_color = Color(0.5137, 0.6196, 0.3843, 1)
+roughness = 0.84
+emission_enabled = true
+emission = Color(0.5137, 0.6196, 0.3843, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="Curve3D" id="Fault1"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.136, -0.027, -0.017, 0.136, 0.027, 0.017, 2.6, 2.04, -2.55, -0.211, 0.022, -0.037, 0.211, -0.022, 0.037, 3.4, 2.2, -2.45, -0.09, 0.284, -0.022, 0.09, -0.284, 0.022, 3.84, 1.91, -2.33, -0.015, 0.235, -0.002, 0.015, -0.235, 0.002, 3.93, 0.53, -2.32),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Bus2"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.51, 0.122, -0.034, 0.51, -0.122, 0.034, -9, 5.74, -10, -1.02, -0.002, 0, 1.02, 0.002, 0, -6, 5.02, -9.8, -1.02, 0.037, -0.005, 1.02, -0.037, 0.005, -3, 5.75, -10, -1.02, 0, 0, 1.02, 0, 0, 0, 4.8, -9.77, -1.02, -0.054, -0.002, 1.02, 0.054, 0.002, 3, 5.75, -10, -1.02, 0.002, 0, 1.02, -0.002, 0, 6, 5.12, -9.76, -0.51, -0.105, 0.041, 0.51, 0.105, -0.041, 9, 5.74, -10),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Loop3"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.187, 0.214, -0.029, 0.187, -0.214, 0.029, -7, 1.86, 2.4, -0.51, -0.003, 0, 0.51, 0.003, 0, -5.9, 0.6, 2.57, -0.323, -0.218, 0.029, 0.323, 0.218, -0.029, -4, 1.88, 2.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Stack4"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.077, 0.177, 0, 0.077, -0.177, 0, -4, 1.3, 7, -0.17, 0.211, -0.068, 0.17, -0.211, 0.068, -3.55, 0.26, 7, -0.192, -0.01, 0, 0.192, 0.01, 0, -3, 0.06, 7.4, -0.17, -0.197, 0.068, 0.17, 0.197, -0.068, -2.42, 0.32, 7, -0.071, -0.153, 0, 0.071, 0.153, 0, -2, 1.22, 7),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Fault5"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.136, -0.027, -0.017, 0.136, 0.027, 0.017, 2.8200000000000003, 2.04, -2.55, -0.211, 0.022, -0.037, 0.211, -0.022, 0.037, 3.62, 2.2, -2.45, -0.09, 0.235, -0.022, 0.09, -0.235, 0.022, 4.06, 1.91, -2.33, -0.015, 0.185, -0.002, 0.015, -0.185, 0.002, 4.15, 0.8200000000000001, -2.32),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Bus6"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.51, 0.165, -0.034, 0.51, -0.165, 0.034, -9, 5.74, -10, -1.02, -0.002, 0, 1.02, 0.002, 0, -6, 4.77, -9.8, -1.02, 0.036, -0.005, 1.02, -0.036, 0.005, -3, 5.75, -10, -1.02, 0, 0, 1.02, 0, 0, 0, 4.56, -9.77, -1.02, -0.058, -0.002, 1.02, 0.058, 0.002, 3, 5.75, -10, -1.02, 0.002, 0, 1.02, -0.002, 0, 6, 4.9, -9.76, -0.51, -0.143, 0.041, 0.51, 0.143, -0.041, 9, 5.74, -10),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Loop7"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.187, 0.167, -0.029, 0.187, -0.167, 0.029, -6.78, 1.86, 2.4, -0.51, -0.003, 0, 0.51, 0.003, 0, -5.680000000000001, 0.88, 2.57, -0.323, -0.17, 0.029, 0.323, 0.17, -0.029, -3.78, 1.88, 2.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Stack8"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.077, 0.145, -0.037, 0.077, -0.145, 0.037, -4, 1.11, 7, -0.17, 0.179, -0.105, 0.17, -0.179, 0.105, -3.55, 0.26, 7.22, -0.192, -0.01, 0, 0.192, 0.01, 0, -3, 0.06, 7.62, -0.17, -0.162, 0.105, 0.17, 0.162, -0.105, -2.42, 0.32, 7.22, -0.071, -0.117, 0.037, 0.071, 0.117, -0.037, -2, 1.01, 7),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Fault9"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.136, -0.027, -0.017, 0.136, 0.027, 0.017, 3.04, 2.04, -2.55, -0.211, 0.022, -0.037, 0.211, -0.022, 0.037, 3.84, 2.2, -2.45, -0.09, 0.185, -0.022, 0.09, -0.185, 0.022, 4.28, 1.91, -2.33, -0.015, 0.136, -0.002, 0.015, -0.136, 0.002, 4.37, 1.1099999999999999, -2.32),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Bus10"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.51, 0.207, -0.034, 0.51, -0.207, 0.034, -9, 5.74, -10, -1.02, -0.002, 0, 1.02, 0.002, 0, -6, 4.52, -9.8, -1.02, 0.034, -0.005, 1.02, -0.034, 0.005, -3, 5.75, -10, -1.02, 0, 0, 1.02, 0, 0, 0, 4.32, -9.77, -1.02, -0.061, -0.002, 1.02, 0.061, 0.002, 3, 5.75, -10, -1.02, 0.002, 0, 1.02, -0.002, 0, 6, 4.68, -9.76, -0.51, -0.18, 0.041, 0.51, 0.18, -0.041, 9, 5.74, -10),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Loop11"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.187, 0.119, -0.029, 0.187, -0.119, 0.029, -6.56, 1.86, 2.4, -0.51, -0.003, 0, 0.51, 0.003, 0, -5.46, 1.1600000000000001, 2.57, -0.323, -0.122, 0.029, 0.323, 0.122, -0.029, -3.56, 1.88, 2.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Stack12"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.077, 0.112, -0.075, 0.077, -0.112, 0.075, -4, 0.92, 7, -0.17, 0.146, -0.143, 0.17, -0.146, 0.143, -3.55, 0.26, 7.44, -0.192, -0.01, 0, 0.192, 0.01, 0, -3, 0.06, 7.840000000000001, -0.17, -0.126, 0.143, 0.17, 0.126, -0.143, -2.42, 0.32, 7.44, -0.071, -0.082, 0.075, 0.071, 0.082, -0.075, -2, 0.8, 7),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Drop13"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.02, 0.078, -0.027, 0.02, -0.078, 0.027, -9, 2.98, -5, 0, 0.362, -0.036, 0, -0.362, 0.036, -8.88, 2.52, -4.84, 0.02, 0.284, -0.008, -0.02, -0.284, 0.008, -9, 0.85, -4.79),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Drop14"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.02, 0.078, -0.027, 0.02, -0.078, 0.027, -4.6, 2.98, -5, 0, 0.362, -0.036, 0, -0.362, 0.036, -4.4799999999999995, 2.52, -4.84, 0.02, 0.284, -0.008, -0.02, -0.284, 0.008, -4.6, 0.85, -4.79),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Drop15"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.02, 0.078, -0.027, 0.02, -0.078, 0.027, 2.6, 2.98, -5, 0, 0.362, -0.036, 0, -0.362, 0.036, 2.72, 2.52, -4.84, 0.02, 0.284, -0.008, -0.02, -0.284, 0.008, 2.6, 0.85, -4.79),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Drop16"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(-0.02, 0.078, -0.027, 0.02, -0.078, 0.027, 6.4, 2.98, -5, 0, 0.362, -0.036, 0, -0.362, 0.036, 6.5200000000000005, 2.52, -4.84, 0.02, 0.284, -0.008, -0.02, -0.284, 0.008, 6.4, 0.85, -4.79),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
 
 [sub_resource type="CylinderShape3D" id="door_reach"]
 height = 2.6
@@ -44,303 +214,303 @@ collision_layer = 1
 [node name="RoomFloor" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 size = Vector3(21, 0.2, 21)
-material = ExtResource("m_floor")
+material = SubResource("m_floor")
 
 [node name="EntryFloorSouthLeg" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.51, -0.105, -9.5)
 size = Vector3(4, 0.2, 9)
-material = ExtResource("m_floor")
+material = SubResource("m_floor")
 
 [node name="EntryFloorEastLeg" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.255, -0.105, -3.5)
 size = Vector3(10.51, 0.2, 4)
-material = ExtResource("m_floor")
+material = SubResource("m_floor")
 
 [node name="ExitPassageFloor" type="CSGBox3D" parent="Geometry/Floor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -0.105, 4)
 size = Vector3(11, 0.2, 4)
-material = ExtResource("m_floor")
+material = SubResource("m_floor")
 
 [node name="WallNorth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10.25)
 size = Vector3(21, 6, 0.5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
 size = Vector3(21, 0.06, 0.5)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="WallWestHigh" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 3, -7.5)
 size = Vector3(0.5, 6, 5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestHigh"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
 size = Vector3(0.5, 0.06, 5)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="WallWestLow" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 1.5, 4)
 size = Vector3(0.5, 3, 12)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallWestLow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(0.5, 0.06, 12)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="WallEastHigh" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 3, -4.5)
 size = Vector3(0.5, 6, 11)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallEastHigh"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
 size = Vector3(0.5, 0.06, 11)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="WallEastLow" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 1.5, 5.5)
 size = Vector3(0.5, 3, 9)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallEastLow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(0.5, 0.06, 9)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="DoorCut" type="CSGBox3D" parent="Geometry/Walls/WallEastLow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -1.5)
 size = Vector3(1.2, 2.6, 2)
 operation = 2
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="WallSouth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 10.25)
 size = Vector3(21, 3, 0.5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/WallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(21, 0.06, 0.5)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="EntryWallWest" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.26, 1.5, -7.5)
 size = Vector3(0.5, 3, 12)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(0.5, 0.06, 12)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="EntryWallEast" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.76, 1.5, -9.5)
 size = Vector3(0.5, 3, 8)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(0.5, 0.06, 8)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="EntryWallNorth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.755, 1.5, -5.25)
 size = Vector3(6.51, 3, 0.5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(6.51, 0.06, 0.5)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="EntryWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.505, 1.5, -1.75)
 size = Vector3(10.01, 3, 0.5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/EntryWallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(10.01, 0.06, 0.5)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="ExitPassageWallNorth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.5, 2.25)
 size = Vector3(10, 3, 0.5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitPassageWallNorth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(10, 0.06, 0.5)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="ExitPassageWallSouth" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.5, 5.75)
 size = Vector3(10, 3, 0.5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ExitPassageWallSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0)
 size = Vector3(10, 0.06, 0.5)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="ShelfA" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 2)
 size = Vector3(4.42, 2, 0.8)
-material = ExtResource("m_body")
+material = SubResource("m_iron")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ShelfA"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
 size = Vector3(4.42, 0.06, 0.8)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="ShelfB" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1, 5)
 size = Vector3(0.8, 2, 4.42)
-material = ExtResource("m_body")
+material = SubResource("m_iron")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ShelfB"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
 size = Vector3(0.8, 0.06, 4.42)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="ShelfC" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, -2.5)
 size = Vector3(4.42, 2, 0.8)
-material = ExtResource("m_body")
+material = SubResource("m_iron")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Walls/ShelfC"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
 size = Vector3(4.42, 0.06, 0.8)
-material = ExtResource("m_trim")
+material = SubResource("m_rust")
 
 [node name="ServerBox1" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.75, 7)
 size = Vector3(4, 1.5, 2)
-material = ExtResource("m_body")
+material = SubResource("m_iron")
 
 [node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.02)
 size = Vector3(4, 0.1, 0.04)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 1.02)
 size = Vector3(4, 0.1, 0.04)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.7, 0)
 size = Vector3(0.04, 0.1, 2)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBox1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.02, 0.7, 0)
 size = Vector3(0.04, 0.1, 2)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="ServerBox2" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 7)
 size = Vector3(4, 1.5, 2)
-material = ExtResource("m_body")
+material = SubResource("m_iron")
 
 [node name="EdgeTrimNorth" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -1.02)
 size = Vector3(4, 0.1, 0.04)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="EdgeTrimSouth" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 1.02)
 size = Vector3(4, 0.1, 0.04)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.7, 0)
 size = Vector3(0.04, 0.1, 2)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="EdgeTrimEast" type="CSGBox3D" parent="Geometry/Walls/ServerBox2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.02, 0.7, 0)
 size = Vector3(0.04, 0.1, 2)
-material = ExtResource("m_trim")
+material = SubResource("m_amber")
 
 [node name="RampNE" type="CSGBox3D" parent="Geometry/Ramps"]
 transform = Transform3D(1, 0, 0, 0, 0.89443, -0.44721, 0, 0.44721, 0.89443, 8.5, 1.36584, -2.06708)
 size = Vector3(3, 0.3, 6.7082)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="EdgeTrimWest" type="CSGBox3D" parent="Geometry/Ramps/RampNE"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, 0.1, 0)
 size = Vector3(0.04, 0.1, 6.7082)
-material = ExtResource("m_trim")
+material = SubResource("m_sage")
 
 [node name="PlatformNW" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.5, -7.5)
 size = Vector3(6, 3, 5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="PlatformNE" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, -7.5)
 size = Vector3(8, 3, 5)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="BridgeRecycleBin" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.85, -8.3)
 size = Vector3(6.2, 0.3, 3.4)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="BridgeRailSouth" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.5, -6.65)
 size = Vector3(6, 1, 0.1)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/BridgeRailSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 size = Vector3(6, 0.06, 0.1)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="RailNWSouth" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3.5, -5.05)
 size = Vector3(6, 1, 0.1)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNWSouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 size = Vector3(6, 0.06, 0.1)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="RailNWEast" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 3.5, -5.8)
 size = Vector3(0.1, 1, 1.6)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNWEast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 size = Vector3(0.1, 0.06, 1.6)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="RailNESouth" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.5, -5.05)
 size = Vector3(5, 1, 0.1)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNESouth"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 size = Vector3(5, 0.06, 0.1)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="RailNEWest" type="CSGBox3D" parent="Geometry/Platforms"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 3.5, -5.8)
 size = Vector3(0.1, 1, 1.6)
-material = ExtResource("m_body")
+material = SubResource("m_body")
 
 [node name="TopTrim" type="CSGBox3D" parent="Geometry/Platforms/RailNEWest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53, 0)
 size = Vector3(0.1, 0.06, 1.6)
-material = ExtResource("m_trim")
+material = SubResource("m_trim")
 
 [node name="DeletedFile1" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.5)
@@ -407,6 +577,10 @@ script = ExtResource("s_trojan")
 fake_file = NodePath("../FakeFile")
 sense = NodePath("../TrojanSense")
 spawn_point = NodePath("../TrojanSpawn")
+
+[node name="TrojanSpawner" type="Node3D" parent="Interactions" node_paths=PackedStringArray("trigger")]
+script = ExtResource("s_trojan_spawner")
+trigger = NodePath("../TrojanTrigger")
 
 [node name="CorridorExitDoor" parent="Interactions" instance=ExtResource("p_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.25, 0, 4)
@@ -491,3 +665,353 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
 
 [node name="RecycleBinWorm4" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+
+[node name="Dress" type="Node3D" parent="."]
+
+[node name="Banks" type="Node3D" parent="Dress"]
+
+[node name="ShelfA" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(-5, 1, 2.403)
+rotation = Vector3(1.570796, 0, 0)
+size = Vector2(4, 1.5)
+cell = 0.25
+gap = 0.035
+on_ratio = 0.18
+corrupt_ratio = 0.25
+random_seed = 32
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="LidA" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(-5, 2.064, 2)
+rotation = Vector3(0, 0, 0)
+size = Vector2(4, 0.6)
+cell = 0.2
+gap = 0.035
+on_ratio = 0.22
+corrupt_ratio = 0.18
+random_seed = 33
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="ShelfB" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(4.903, 1, 5)
+rotation = Vector3(1.570796, 1.570796, 0)
+size = Vector2(4, 1.5)
+cell = 0.25
+gap = 0.035
+on_ratio = 0.18
+corrupt_ratio = 0.25
+random_seed = 34
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="LidB" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(4.5, 2.064, 5)
+rotation = Vector3(0, 1.570796, 0)
+size = Vector2(4, 0.6)
+cell = 0.2
+gap = 0.035
+on_ratio = 0.22
+corrupt_ratio = 0.18
+random_seed = 35
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="ShelfC" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(1.5, 1, -2.097)
+rotation = Vector3(1.570796, 0, 0)
+size = Vector2(4, 1.5)
+cell = 0.25
+gap = 0.035
+on_ratio = 0.62
+corrupt_ratio = 0.85
+random_seed = 36
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="LidC" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(1.5, 2.064, -2.5)
+rotation = Vector3(0, 0, 0)
+size = Vector2(4, 0.6)
+cell = 0.2
+gap = 0.035
+on_ratio = 0.7
+corrupt_ratio = 0.88
+random_seed = 37
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Cache38" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(-6, 1.505, 7)
+rotation = Vector3(0, 0, 0)
+size = Vector2(3.75, 1.75)
+cell = 0.25
+gap = 0.035
+on_ratio = 0.27
+corrupt_ratio = 0.4
+random_seed = 38
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Cache39" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(0, 1.505, 7)
+rotation = Vector3(0, 0, 0)
+size = Vector2(3.75, 1.75)
+cell = 0.25
+gap = 0.035
+on_ratio = 0.27
+corrupt_ratio = 0.4
+random_seed = 39
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Vault40" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(-7, 1.55, -4.99)
+rotation = Vector3(1.570796, 0, 0)
+size = Vector2(5, 2)
+cell = 0.5
+gap = 0.035
+on_ratio = 0.2
+corrupt_ratio = 0.4
+random_seed = 40
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Vault41" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(5, 1.55, -4.99)
+rotation = Vector3(1.570796, 0, 0)
+size = Vector2(5, 2)
+cell = 0.5
+gap = 0.035
+on_ratio = 0.2
+corrupt_ratio = 0.4
+random_seed = 41
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Archive42" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(-6, 4.55, -9.99)
+rotation = Vector3(1.570796, 0, 0)
+size = Vector2(5, 2)
+cell = 0.5
+gap = 0.035
+on_ratio = 0.23
+corrupt_ratio = 0.54
+random_seed = 42
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Archive43" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(0, 4.55, -9.99)
+rotation = Vector3(1.570796, 0, 0)
+size = Vector2(5, 2)
+cell = 0.5
+gap = 0.035
+on_ratio = 0.23
+corrupt_ratio = 0.54
+random_seed = 43
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Archive44" parent="Dress/Banks" instance=ExtResource("p_bit_grid")]
+position = Vector3(6, 4.55, -9.99)
+rotation = Vector3(1.570796, 0, 0)
+size = Vector2(5, 2)
+cell = 0.5
+gap = 0.035
+on_ratio = 0.23
+corrupt_ratio = 0.54
+random_seed = 44
+off_material = SubResource("m_body")
+on_material = SubResource("m_sage")
+corrupt_material = SubResource("m_rust")
+
+[node name="Traces" type="Node3D" parent="Dress"]
+
+[node name="Trace45" parent="Dress/Traces" instance=ExtResource("p_floor_strip")]
+position = Vector3(-14, 0.002, -4.5)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.56, 1, 1)
+
+[node name="Trace46" parent="Dress/Traces" instance=ExtResource("p_floor_strip")]
+position = Vector3(-9, 0.007, -4.5)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.56, 1, 1)
+
+[node name="Trace47" parent="Dress/Traces" instance=ExtResource("p_floor_strip")]
+position = Vector3(8, 0.007, 4.95)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.56, 1, 1)
+
+[node name="Trace48" parent="Dress/Traces" instance=ExtResource("p_floor_strip")]
+position = Vector3(13, 0.002, 4.95)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.56, 1, 1)
+
+[node name="Trace49" parent="Dress/Traces" instance=ExtResource("p_floor_strip")]
+position = Vector3(18, 0.002, 4.95)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.56, 1, 1)
+
+[node name="Trace50" parent="Dress/Traces" instance=ExtResource("p_floor_strip")]
+position = Vector3(-6, 3.01, -9.35)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.56, 1, 1)
+
+[node name="Trace51" parent="Dress/Traces" instance=ExtResource("p_floor_strip")]
+position = Vector3(5, 3.01, -9.35)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(0.56, 1, 1)
+
+[node name="Relays" type="Node3D" parent="Dress"]
+
+[node name="Stub52" parent="Dress/Relays" instance=ExtResource("p_signal_mast")]
+position = Vector3(-7.45, 1.52, 7)
+lit = false
+ring_count = 1
+mast_height = 2.3
+base_radius = 0.35
+dead_body_material = SubResource("m_iron")
+dead_glow_material = SubResource("m_trim")
+
+[node name="Stub53" parent="Dress/Relays" instance=ExtResource("p_signal_mast")]
+position = Vector3(-4.55, 1.52, 7)
+lit = false
+ring_count = 1
+mast_height = 2
+base_radius = 0.35
+dead_body_material = SubResource("m_iron")
+dead_glow_material = SubResource("m_trim")
+
+[node name="Cables" type="Node3D" parent="Dress"]
+
+[node name="Fault1" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Fault1")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_amber")
+
+[node name="Bus2" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Bus2")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Loop3" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loop3")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_sage")
+
+[node name="Stack4" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Stack4")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Fault5" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Fault5")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_rust")
+
+[node name="Bus6" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Bus6")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_amber")
+
+[node name="Loop7" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loop7")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Stack8" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Stack8")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_amber")
+
+[node name="Fault9" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Fault9")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_amber")
+
+[node name="Bus10" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Bus10")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Loop11" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Loop11")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Stack12" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Stack12")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Drop13" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Drop13")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Drop14" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Drop14")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Drop15" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Drop15")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="Drop16" parent="Dress/Cables" instance=ExtResource("p_cable")]
+curve = SubResource("Drop16")
+radius = 0.048
+line_width = 0.024
+body_material = SubResource("m_body")
+line_material = SubResource("m_trim")
+
+[node name="FaultGlow" type="OmniLight3D" parent="Dress"]
+position = Vector3(1.5, 2.55, -1.95)
+light_color = Color(1, 0.49, 0.16, 1)
+light_energy = 0.65
+omni_range = 3.2

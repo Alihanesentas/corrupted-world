@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://world/interactables/repair_terminal.gd" id="s_repair"]
 [ext_resource type="Script" path="res://components/hold_interact.gd" id="s_hold"]
 [ext_resource type="Material" path="res://world/props/materials/glow_olive.tres" id="m_repaired"]
+[ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="p_panel"]
 
 [sub_resource type="CylinderShape3D" id="reach"]
 height = 2.0
@@ -45,3 +46,7 @@ repaired_energy = 3.0
 floor_light = NodePath("../FloorLight")
 light_energy = 8.0
 light_range = 3.0
+
+[node name="RepairPanel" parent="." node_paths=PackedStringArray("hold", "terminal") instance=ExtResource("p_panel")]
+hold = NodePath("../Hold")
+terminal = NodePath("../Repair")
