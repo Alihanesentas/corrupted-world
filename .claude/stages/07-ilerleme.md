@@ -20,6 +20,13 @@
   > tamir terminalleri (Memory dahil) 7 sn basılı tutulur (`HoldInteract`). Ödül sadece `link_restored` sinyali (7.2/7.6).
   > **Açık kalanlar:** Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
   > 16 Ara 2026 (y): **y'nin kısmı (Memory, Network, Storage, Geri Dönüşüm Kutusu) bitti, Core kapısı x'te.**
+  > 18 Ara 2026 (y): tamir terminali paneli (`y/repair-panel`): E basılı tutulurken ekranın önünde monitör + klavye
+  > (`RepairPanel`, CanvasLayer 18): dolum çubuğu (7 sn), bölgenin satırlarını yazan yeşil ekran, tuş basma + kodla üretilen
+  > tık sesi, panel açıkken Music bus'ı susar. Sadece terminallerde, router'larda yok. Ayrıntı: architecture.md.
+  > 18 Ara 2026 (y): gizli oda cilası (`y/secret-room-polish`): router'larda E basılı tutulurken kablo paneli (`LinkPanel`,
+  > CanvasLayer 18; fiş porta ilerler, 3. sn'de oturur, tık sesi, "CONNECTED" 1 sn, müziğe dokunmaz; router sıraya ancak
+  > panel kapanınca bildirir). Memory ve Network gizli duvar şalterleri bölge tamir edilmeden açılmaz
+  > (`WallSwitch.required_region`, `AccessNotice` CanvasLayer 17'de "ACCESS DENIED..." 3 sn). Storage kasa şalteri serbest.
   > Storage ve Geri Dönüşüm Kutusu: `y/storage-interactions`.
   > Storage (`storage_interactions.tscn`, `storage.tscn`'ye dokunmadan aynı transform'la): kasa kapısı + güneybatıdaki
   > şalter, kasada tamir terminali (7 sn), güney duvarda gizli duvar, güneydoğu çıkmazında fizikle itilen kutu ve altında
@@ -50,7 +57,10 @@
   > Deneme `progression/skills_test.tscn` (7/8/9 bölge açar, 1/2/3 skill, F4), test `test_skills.gd`.
   > Ayrıntı: architecture.md "Skill'ler (7.3)". **x'e bağlı:** skill animasyonları, HUD cooldown göstergesi,
   > "new skill" mesajında `display_name`.
-- [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
+- [x] **7.4** Level-based combo finishers. **S** · [K] · Sahip: y
+  > Blade → Cable unlocks at LV 2 and Cable → Blade at LV 3 (`progression/combo_unlocks.tres`).
+  > Tab shows the equipped buttons and lock status. Unlocks survive respawn and reset on a new game.
+  > Verified in `progression/progression_test.tscn` and `tools/tests/test_combo_unlocks.gd`.
 - [x] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y
   > 17 Ara 2026 (y): **bitti** (`y/progression-screen`). Kararlar (y): klasör `progression/screen/`; ekranı `Progression`
   > autoload'u kurar (level sahnelerine eklenmez); Tab (`open_progression`, zaten vardı) aç/kapa, Esc kapatır, açıkken oyun

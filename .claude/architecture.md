@@ -119,6 +119,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
 | 17 | diyalog paneli (`DialoguePanel`, 6.1) |
+| 18 | tamir terminali paneli (`RepairPanel`, 7.1; her `repair_terminal.tscn` içinde) |
 | 19 | Tab ekranı (`ProgressionScreen`, 7.5; `Progression` autoload'unun çocuğu) |
 | 20 | envanter (4.11) |
 | 22 | harita ekranı (`MapScreen`, 8.5) |
@@ -362,8 +363,12 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   basınca bir kez: plaka çöker, ışık beyazdan ambere, `barrier.open()`. Sinyaller `revealed`, `pressed`. Kutu
   y'nin `pushable_block.tscn`'i, iten x'in `PropPusher`'ı (4.8); ikisine dokunulmadı.
 - `TrojanTrigger`: sahte dosya (kilitsiz `DataShard`) + `sense` Area3D (2,5 m, mask player; E menzili 1,2 m'den büyük).
-  Oyuncu girince bir kez: dosya kaybolur, prompt kapanır, `triggered(at)` (TrojanSpawn konumu). Trojan (5.6) yokken
-  sadece sinyal; spawner bunu dinleyecek.
+  Oyuncu yaklaşınca dosya ve etkileşim yazısı kaybolur. Sahte dosya görev ilerlemesine sayılmaz.
+  `trojan_spawner.gd` yalnızca kendi `triggered(at)` sinyalini bir kez dinler ve Trojan'ı `TrojanSpawn` konumuna ekler.
+- Trojan (5.6, `enemies/trojan/`): `memory`, `network`, `quarantine`, `dead_link` ve `recycle_bin` bölgelerinde birer tuzak.
+  Disguised → Reveal (0,8 sn) → Chase → Attack. Oyuncuyu kaybedince Return ile yerine döner ve açık bekler.
+  Darbede Hit, ölümde Dead. Can 70, hız 4 m/sn, hasar 15, menzil 1,5 m, saldırı aralığı 1,5 sn.
+  Takedown eşiği %25. Alarm vermez, Bug seslerini kullanır.
 - `SignatureReward`: oda kapısının `Barrier`'ı açılmaya başlayınca (`opening`) bir kez `barrier_group`
   (`recycle_bin_exit`) açılır ve `signature_acquired` çıkar; bayrak `has_signature()`. Integrity +1 (7.2) ve
   boss'taki kullanım (9.3) bu sinyali dinler.
@@ -381,6 +386,14 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - Şalter, terminal ve kapılar için yürüme haritası yeniden bake edildi. Kutu (layer 9) bake'e girmez.
 - Test: `test_storage_interactions.gd` (gerçek oyuncu kutuyu `PropPusher` ile iter), `test_recycle_bin_interactions.gd`.
   Bu iki test `Events` kullanan sınıflara tip vermez (`Node`), derleme sırası yüzünden.
+- **Tamir terminali paneli** (`world/interactables/repair_panel/`, 18 Ara 2026): `repair_terminal.tscn` içinde `RepairPanel`
+  (CanvasLayer 18, %85 ekran). `HoldInteract.started` açar; `cancelled`, `Events.player_died` ve PLAYING dışına çıkış
+  (Esc) kapatır, Esc/ölümde `HoldInteract.cancel()` tamiri yarıda bırakır. `completed` → "REPAIR COMPLETE", 1 sn sonra
+  kapanır. Oyun durmaz. Parçalar: 16:10 monitör (StyleBoxFlat çerçeve, `crt_glass.gdshader`: tarama çizgisi, vinyet,
+  parlama), `TypingScreen` (`TerminalLines` .tres, bölge başına; `$ ` satırları tuş tuş, `key_typed`), `KeyboardView`
+  (`KeyboardLayout` ANSI, `_draw` ile etek + başlık, `tap()`), `KeyClick` (kodla üretilen `AudioStreamWAV`, `SFX` bus),
+  `MusicMute` (Music bus'ı 0,2 sn'de kısıp susturur, kapanınca geri; bus layout dosyasına dokunmaz).
+  Router'larda panel yok. Test: `test_repair_panel.gd`.
 
 ## Savaş düzeni (x, 17 Ara 2026)
 - `CombatDirector` (Node, `ai/combat_director.gd`): hedefin (oyuncunun) çocuğu, `CombatDirector.of(hedef)` ilk

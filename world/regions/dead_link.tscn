@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://enemies/trojan/trojan_trap.tscn" id="p_trojan_trap"]
+
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
 [ext_resource type="Material" path="res://world/props/materials/net_floor.tres" id="m_net_floor"]
@@ -990,6 +992,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, -0.6)
 
 [node name="DeadLinkWorm3" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -0.6)
+
+[node name="DeadLinkTrojanTrap" parent="." instance=ExtResource("p_trojan_trap")]
+position = Vector3(7.6, 0, -3.6)
+enemy_name = &"DeadLinkTrojan"
+guard_yaw_degrees = 115.0
 
 [editable path="Dress/DataPath/CorridorWest"]
 

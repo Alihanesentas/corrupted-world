@@ -230,6 +230,8 @@ func _test_hidden_wall() -> void:
 	var opened := [0]
 	barrier.opened.connect(func() -> void: opened[0] += 1)
 
+	# The lever stays shut until its region is repaired (WallSwitch.required_region).
+	events.region_repaired.emit(&"memory")
 	_check("pulling works", area.interact(actor))
 	_check("lever pulled, prompt off, wall sliding", pull.is_pulled() and not area.enabled and not barrier.is_open())
 	await _seconds(barrier.open_time + 0.3)
