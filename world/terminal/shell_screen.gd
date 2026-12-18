@@ -19,6 +19,7 @@ signal committed
 @export_range(20, 500) var scrollback: int = 200
 
 var shell: Shell
+var _scenario: TerminalScenario
 var _lines: PackedStringArray = []
 var _input_text: String = ""
 var _clock: float = 0.0
@@ -34,8 +35,16 @@ func _ready() -> void:
 	resized.connect(_refresh)
 
 
-## Clears the screen and starts a new shell on `scenario`.
+## Starts a shell on `scenario`. The same scenario again picks up where the player left it
+## (files, killed processes, history and screen), so walking away does not undo the work.
 func start(scenario: TerminalScenario) -> void:
+	if shell and scenario == _scenario:
+		_input_text = ""
+		set_process(true)
+		set_process_input(true)
+		_refresh()
+		return
+	_scenario = scenario
 	shell = Shell.new(scenario)
 	shell.cleared.connect(func() -> void: _lines.clear())
 	shell.exited.connect(exited.emit)

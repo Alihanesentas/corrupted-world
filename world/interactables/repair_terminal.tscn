@@ -35,7 +35,7 @@ omni_range = 3.0
 omni_attenuation = 1.0
 shadow_enabled = false
 
-[node name="Repair" type="Node" parent="." node_paths=PackedStringArray("interactable", "hold", "screen", "floor_light")]
+[node name="Repair" type="Node" parent="." node_paths=PackedStringArray("interactable", "hold", "screen", "floor_light", "shell_panel")]
 script = ExtResource("s_repair")
 interactable = NodePath("../Interactable")
 hold = NodePath("../Hold")
@@ -46,6 +46,7 @@ repaired_energy = 3.0
 floor_light = NodePath("../FloorLight")
 light_energy = 8.0
 light_range = 3.0
+shell_panel = NodePath("../RepairPanel")
 
 [node name="RepairPanel" parent="." node_paths=PackedStringArray("hold", "terminal") instance=ExtResource("p_panel")]
 hold = NodePath("../Hold")

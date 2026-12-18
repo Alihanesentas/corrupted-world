@@ -8,7 +8,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 44
+const EXPECTED_CHECKS := 48
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
@@ -151,18 +151,19 @@ func _test_region_flags() -> void:
 	_check("new game clears every flag", region_state.repaired_regions().is_empty())
 
 
-## Memory's repair terminal: "[E] Repair", one use sends region_repaired(memory) once, then the
-## prompt is off and the screen turns olive; start_repaired works for any region.
+## Memory's repair terminal (12.6, C1): "[E] Open terminal" opens the teaching shell on the
+## panel (no hold), commit is refused while virusd runs, a plain kill is ignored, kill -9 and
+## commit send region_repaired(memory) once, then the prompt is off and the screen turns olive;
+## start_repaired works for any region.
 func _test_repair_terminal() -> void:
 	region_state.reset()
 	var terminal: Node3D = world.get_node(MEMORY + "RepairTerminal")
 	var repair: Node = terminal.get_node(^"Repair")
 	var area: Area3D = terminal.get_node(^"Interactable")
-	# The repair, not the key: hold_time 0 acts on the press (the 7 s hold: test_network_interactions).
-	var holds_seven: bool = is_equal_approx(repair.hold.hold_time, 7.0)
-	repair.hold.hold_time = 0.0
-	_check("Memory has a repair terminal for memory, prompt [E] Hold to repair, 7 s hold",
-		repair.region_id == &"memory" and area.action_text == "Hold to repair" and area.enabled and holds_seven)
+	var panel: Node = terminal.get_node(^"RepairPanel")
+	_check("Memory has a repair terminal for memory, prompt [E] Open terminal, no hold",
+		repair.region_id == &"memory" and area.action_text == "Open terminal" and area.enabled
+		and repair.scenario != null and not repair.hold.enabled)
 	var glow: StandardMaterial3D = repair.screen.material_override
 	_check("broken screen glows at screen_energy on its own copy (shared material untouched)",
 		glow != null and is_equal_approx(glow.emission_energy_multiplier, repair.screen_energy)
@@ -175,15 +176,27 @@ func _test_repair_terminal() -> void:
 	var on_repaired := func(id: StringName) -> void: sent.append(id)
 	events.region_repaired.connect(on_repaired)
 
-	_check("using it works", area.interact(actor))
-	_check("region_repaired(memory) once, RegionState has the flag",
-		sent == [&"memory"] and region_state.is_repaired(&"memory"))
+	_check("using it opens the shell and pauses the game",
+		area.interact(actor) and panel.is_shell_open() and paused)
+	var shell: Shell = (panel.get_node(^"%Shell") as ShellScreen).shell
+	var out := shell.run("ps aux")
+	_check("ps aux shows virusd (pid 1337) eating the memory", "1337" in out and "virusd" in out)
+	out = shell.run("commit")
+	_check("commit is refused while virusd runs", "rejected" in out and sent.is_empty())
+	shell.run("kill 1337")
+	_check("a plain kill (SIGTERM) is ignored", shell.sys.has_process("virusd"))
+	shell.run("kill -9 1337")
+	out = shell.run("commit")
+	_check("kill -9 then commit: region_repaired(memory) once, RegionState has the flag",
+		"verified" in out and sent == [&"memory"] and region_state.is_repaired(&"memory"))
 	var lit: StandardMaterial3D = repair.screen.material_override
 	_check("then the prompt is off and the screen glows olive at repaired_energy",
 		not area.enabled and repair.is_repaired() and lit != repair.repaired_material
 		and lit.emission == repair.repaired_material.emission
 		and is_equal_approx(lit.emission_energy_multiplier, repair.repaired_energy))
 	_check("floor light turns olive with the screen", light.light_color == repair.repaired_material.emission)
+	await create_timer(panel.complete_time + 0.3, true).timeout
+	_check("the panel closes by itself and the game runs again", not panel.visible and not paused)
 	_check("a second use does nothing", not area.interact(actor) and sent == [&"memory"])
 
 	var debug_terminal: Node3D = (load(TERMINAL_PATH) as PackedScene).instantiate()
