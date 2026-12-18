@@ -51,8 +51,21 @@
   > Ayrıntı: architecture.md "Skill'ler (7.3)". **x'e bağlı:** skill animasyonları, HUD cooldown göstergesi,
   > "new skill" mesajında `display_name`.
 - [ ] **7.4** Combo açılımları (level'e bağlı). **S** · [K] · Sahip: y
-- [ ] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y
-- [ ] **7.6** Pickup'lar: data (XP), heal. **S** · R: Fizik · Sahip: y
+- [x] **7.5** Progression ekranı (Tab): stat dağıtma, skill listesi. **M** · R: UI · Sahip: y
+  > 17 Ara 2026 (y): **bitti** (`y/progression-screen`). Kararlar (y): klasör `progression/screen/`; ekranı `Progression`
+  > autoload'u kurar (level sahnelerine eklenmez); Tab (`open_progression`, zaten vardı) aç/kapa, Esc kapatır, açıkken oyun
+  > durur; PLAYING dışında, başka bir ekran oyunu durdurmuşken ve oyuncu ölüyken açılmaz. Puan önce taslağa konur, Apply'a
+  > kadar geri alınır, Apply'dan sonra kalıcı; Apply'sız kapatınca taslak silinir ve sonraki açılışta "unsaved" uyarısı.
+  > Skill listesi sadece toplam cooldown gösterir. Sunum yok (7.5 [P] değil). CanvasLayer 19, F2 açıkken okunur.
+  > `project.godot`, `player/`, `ui/`, `game.tscn` değişmedi. Deneme `progression/screen/progression_screen_test.tscn`,
+  > test `test_progression_screen.gd`. Ayrıntı: architecture.md "Tab ekranı (7.5)".
+- [x] **7.6** Pickup'lar: data (XP), heal. **S** · R: Fizik · Sahip: y
+  > 17 Ara 2026 (y): **bitti** (`y/pickups`). Kararlar (y): dokununca alınır (E yok); XP 20, can 25 (sabit); can
+  > doluyken heal alınmaz, yerinde kalır; bir oyun boyunca tek sefer (ölünce geri gelmez); mıknatıs yok.
+  > `PickupItem` + `XpPickup`/`HealPickup`, sahneler `xp_pickup.tscn`/`heal_pickup.tscn` (mevcut görsellerden miras).
+  > y'nin 5 bölgesinde (memory, network, dead_link, quarantine, recycle_bin) bütün marker'lara kondu: 6 XP, 4 heal.
+  > Storage ve Core marker'ları boş (x'in sahneleri). Deneme `world/interactables/pickup_test.tscn`, test
+  > `test_pickups.gd`. Ayrıntı: architecture.md "Pickup'lar (7.6)".
 - [ ] **7.7** Yan görevler: ana yoldan sapınca bulunan isteğe bağlı görevler (ör. kayıp veri toplama, gizli terminal, bir NPC'nin isteği). Ödül XP, skill ya da kestirme. Görev listesi HUD'da. **M** · R: Core loop, Level · Sahip: ?
   > 10 Ara 2026 (x): açık dünya keşfini ödüllendirmek için. Yerleri 1.13 harita tasarımıyla birlikte seçilir.
   > 11 Ara 2026 (y): ilk yan görev yeri karantina odası (`world/regions/quarantine.tscn`): 3 veri parçası, Worm sürüsü alarmı,

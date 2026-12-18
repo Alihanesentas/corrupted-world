@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://world/regions/dead_link.tscn" id="p_dead_link"]
 [ext_resource type="PackedScene" path="res://world/regions/recycle_bin.tscn" id="p_recycle_bin"]
 [ext_resource type="PackedScene" path="res://world/regions/storage_interactions.tscn" id="p_storage_interactions"]
+[ext_resource type="Script" path="res://world/world.gd" id="s_world"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -34,6 +35,7 @@ height = 1.8
 [sub_resource type="BoxMesh" id="unit_box"]
 
 [node name="World" type="Node3D"]
+script = ExtResource("s_world")
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 

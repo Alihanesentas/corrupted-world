@@ -55,8 +55,11 @@ func _run() -> void:
 	_check("memory light over its region", memory.global_position.is_equal_approx(
 		memory_region.global_position + Vector3.UP * memory.get("height")))
 	_check("starts broken rust red", not memory.get("repaired") and memory.light_color.r > memory.light_color.g * 2.0)
+	# Sample by time, not by frame count: headless frames can be a few ms, and one flicker
+	# level may hold up to flicker_max_hold (0.35 s), so 1.5 s always spans at least 4 jumps.
 	var energies := {}
-	for i in 40:
+	var until := Time.get_ticks_msec() + 1500
+	while Time.get_ticks_msec() < until:
 		await process_frame
 		energies[snappedf(memory.light_energy, 0.001)] = true
 	_check("broken light flickers", energies.size() > 2)
