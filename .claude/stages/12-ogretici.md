@@ -70,7 +70,8 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
   > **Devre modu (18 Ara, x/circuit-panel):** `CircuitPuzzle` (sabit kablo, yuva, istenen tablo), `Circuit`, `CircuitScreen`. Panelde `open_circuit()` ya da shell'de `circuit` (hedef `solved:circuit`). ←/→ yuva, ↑/↓ kapı, Enter tüm tabloyu dener, H ipucu. Test: `test_circuit` 17. Kalan: `select`, terminal sesleri.
 - [x] **12.2** Bölüm 01 · Mantık kapıları — Hub ilk kapı (Guide'ın yanında): tek yuva, NOT / AND, doğruluk tablosu. **S** · Sahip: x (Hub'a yerleşim y'nin onayıyla)
   > **Durum (18 Ara):** bulmacalar hazır: `world/terminal/circuits/logic_not.tres`, `logic_and.tres`. Oyuna giriş noktası Memory uzmanı (12.20, D4): konuşmadan sonra devre paneli NOT ve AND'i açar. Hub kapısı istenirse y'nin onayıyla sonra.
-- [ ] **12.3** Bölüm 02 · Kapıları zincirleme — Core kapı mantığı: bölge lambaları A, B, C; kapı sadece 111'de açılır, (A ? B) ? C. Core kapısının (1.7) üstüne. **S** · Sahip: x
+- [x] **12.3** Bölüm 02 · Kapıları zincirleme — Core kapı mantığı: bölge lambaları A, B, C; kapı sadece 111'de açılır, (A ? B) ? C. Core kapısının (1.7) üstüne. **S** · Sahip: x
+  - 18 Ara (x/core-gate-chain): Hub→Core geçidinde kapı, A/B/C lambaları, devre panelinde (A AND B) AND C; bağlanınca ve 111 olunca açılır.
 - [ ] **12.4** Bölüm 03 · İkili toplama — Storage toplayıcı kilidi: kasa kapısı half adder (2 yuva), sonra full adder (5 yuva); `man adder`. **M** · Sahip: x · y'nin onayı: kasa şalterinin yerine geçer
 - [ ] **12.5** Bölüm 04 · Binary ve hex — Memory bit plakaları: duvarda `0x2A` gibi hedef, yerde bit 7..0 için 8 plaka, değer canlı hex. **M** · R: Fizik · Sahip: ? (y yapar ya da y'nin onayıyla x)
 - [x] **12.6** Bölüm 05 · Process'ler (OS) — Memory tamiri: `ps` ile virüs process'ini bul, `kill -9 <pid>`, sonra `commit` (C1: basılı tutma kalktı). **S** · Sahip: x · y'nin onayı: `RepairTerminal`

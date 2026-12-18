@@ -13,6 +13,9 @@ extends Node
 ## the "expert" group with that region_id and is_done false) sends the player to the expert
 ## first, goal id "<region>_expert"; Events.expert_finished moves the goal on to the repair.
 ##
+## Core gate (12.3): with every region repaired, the Core goal first sends the player to wire
+## the gate's circuit, goal id "core_gate"; its `wired` signal moves the goal on.
+##
 ## System events (12.16): an open event (an EventConsole, group "system_event") comes before
 ## every goal but the boss fight, goal id "<region>_event". Finishing it moves the goal back.
 
@@ -26,6 +29,8 @@ extends Node
 @export var expert_text: String = "Talk to the %s expert"
 ## Goal text for an open system event: the event's title, then the region in capitals.
 @export var event_text: String = "Fix the %s at the %s terminal"
+## Core goal while the Core gate's circuit is not wired yet (12.3).
+@export var gate_text: String = "Wire the CORE gate"
 @export var core_text: String = "Enter the CORE"
 @export var boss_text: String = "Defeat the VIRUS"
 
@@ -55,6 +60,9 @@ func _start() -> void:
 	if _arena:
 		_arena.fight_started.connect(_on_fight_started)
 		_arena.fight_reset.connect(_on_fight_reset)
+	for gate in get_tree().get_nodes_in_group(&"core_gate"):
+		if gate.has_signal(&"wired"):
+			gate.wired.connect(refresh)
 	refresh()
 
 
@@ -73,8 +81,14 @@ func refresh() -> void:
 			&"":
 				pass
 			&"core":
-				text = core_text
-				target = _arena
+				var gate := _unwired_gate()
+				if gate:
+					id = &"core_gate"
+					text = gate_text
+					target = gate
+				else:
+					text = core_text
+					target = _arena
 			&"virus":
 				text = boss_text
 				target = _arena.boss if _arena else null
@@ -122,6 +136,14 @@ func _region_target(region: StringName) -> Node3D:
 func _region_expert(region: StringName) -> Node3D:
 	for node in get_tree().get_nodes_in_group(&"expert"):
 		if node is Node3D and node.get(&"region_id") == region and not node.get(&"is_done"):
+			return node as Node3D
+	return null
+
+
+## The Core gate (12.3) while its circuit still needs wiring, or null.
+func _unwired_gate() -> Node3D:
+	for node in get_tree().get_nodes_in_group(&"core_gate"):
+		if node is Node3D and not node.get(&"is_wired"):
 			return node as Node3D
 	return null
 

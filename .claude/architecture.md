@@ -162,6 +162,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 `dead_link_exit` (7.1, ölü bağlantı odasının iki çıkış barrier'ı; `RouterSequence` açar).
 `objective_tracker` (12.19, `ObjectiveTracker` kendini ekler; Helper hedefi buradan okur), `expert` (12.19/12.20: bölge
 uzmanı; `region_id` ve `is_done` taşır, bitmemişse bölgenin ilk hedefi).
+`core_gate` (12.3, `CoreGate` kendini ekler; `is_wired`, `wired` sinyali; ObjectiveTracker Core hedefinden önce okur).
 `system_event` (12.16, `EventConsole` kendini ekler; `region_id`, `is_done`; açık olay boss dövüşü dışında her hedefin önünde).
 `hide_spot` (6.2): level'a konan saklanma noktası `Marker3D`'leri; Helper'ın `HideSpotFinder`'ı bonus verir (zorunlu değil).
 
@@ -840,4 +841,13 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   Storage "DISK FULL" (`df -h`, `du -h`, `rm -r`; `exists:` hedefi kayıt dosyasının silinmemesini ister).
   Shell'e `du`/`df` (`commands/disk_commands.gd`), senaryoya `sizes`/`disk_size`, `rm -r` eklendi.
 - Bilgi anahtarlı kilit (12.16'nın ikinci yarısı) henüz yok; kesme sırasında ilk kesilen.
+
+## Core kapısı (12.3, x, 18 Ara 2026, bölüm 02)
+- `game.tscn/CoreGate` (`world/core_gate/core_gate.tscn`), Hub'ın `CoreGate` marker'ında (0, 0, 15.25), 6 m'lik
+  geçidi kapatır. Üç lamba bölgeleri bit olarak gösterir: A = Memory, B = Network, C = Storage (RegionState).
+- Mantık başta bağlı değil: [E] Wire devre panelini `world/terminal/circuits/core_chain.tres` ile açar (3 giriş,
+  8 satır, iki yuva: G1(A, B), G2(G1, C); doğru cevap AND, AND). Bağlandıktan sonra lambalar 111 olunca kapı
+  `SlidingBarrier` ile yere iner ve düşman yürüme haritasında `HubCoreGate` kapısını açar.
+- ObjectiveTracker: bütün bölgeler tamirliyken kapı bağlı değilse hedef "Wire the CORE gate" (id `core_gate`),
+  sonra "Enter the CORE".
 

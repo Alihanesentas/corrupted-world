@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://world/events/event_console.tscn" id="19_console"]
 [ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="20_bug"]
 [ext_resource type="Script" path="res://world/events/system_event.gd" id="24_ev_script"]
+[ext_resource type="PackedScene" path="res://world/core_gate/core_gate.tscn" id="25_core_gate"]
 [ext_resource type="Resource" path="res://world/events/event_memory.tres" id="21_ev_memory"]
 [ext_resource type="Resource" path="res://world/events/event_network.tres" id="22_ev_network"]
 [ext_resource type="Resource" path="res://world/events/event_storage.tres" id="23_ev_storage"]
@@ -50,6 +51,9 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 45, 0, 3.5)
 
 [node name="StorageExpert" parent="Experts" instance=ExtResource("17_storage_expert")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, 3.5)
+
+[node name="CoreGate" parent="." instance=ExtResource("25_core_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.25)
 
 [node name="Objectives" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("12_objectives")

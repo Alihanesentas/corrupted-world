@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CircuitPuzzle" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="s_puzzle"]
+
+[resource]
+script = ExtResource("s_puzzle")
+chapter = "CHAPTER 02 // CHAINING GATES"
+learned = "a gate's output can feed the next gate: (A AND B) AND C is 1 only when all three are 1"
+brief = "The Core gate has three lamps, one per repaired region.
+It may open only when A, B and C are all 1. A gate takes two wires: chain two."
+inputs = PackedStringArray("A", "B", "C")
+slots = Array[Dictionary]([{
+"gates": ["OR", "XOR", "AND", "NAND"],
+"in": ["A", "B"],
+"name": "G1"
+}, {
+"gates": ["OR", "NOR", "XOR", "AND"],
+"in": ["G1", "C"],
+"name": "G2"
+}])
+expected = "00000001"
+diagram = "   A (MEMORY)  ──┐
+                 ├──{G1}──┐
+   B (NETWORK) ──┘           ├──{G2}────── CORE GATE
+   C (STORAGE) ──────────────┘"
+hints = PackedStringArray("Eight rows now: three inputs give 2 x 2 x 2. Only the last row, 1 1 1, may open the gate.", "G1 should say 'A and B are both 1'. Then G2 should say 'G1 and C are both 1'.", "AND in G1, AND in G2.")
