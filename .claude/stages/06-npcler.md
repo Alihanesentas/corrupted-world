@@ -1,6 +1,15 @@
 ## Aşama 6 — Bizim NPC'ler
 
-- [ ] **6.1** Diyalog sistemi: veri tabanlı (Resource), görev durumuna göre değişen metin, diyalog paneli. **M** · [P] · Sahip: y
+- [x] **6.1** Diyalog sistemi: veri tabanlı (Resource), görev durumuna göre değişen metin, diyalog paneli. **M** · [P] · Sahip: y
+  > Kararlar (y, 17 Ara 2026, `y/dialogue`): veri `Dialogue` → `DialogueBranch` (şart + satırlar) → `DialogueLine`
+  > (konuşan + metin); şartı tutan **ilk dal** seçilir, son dal şartsız yedek. Şart `DialogueCondition` (tamir edilmiş /
+  > edilmemiş bölgeler, üç bölge, en düşük level), durumu sadece o okur. Panel altta ortada, CanvasLayer 17, başlık
+  > `NAME.exe`, daktilo 40 harf/sn: ilk E metni tamamlar, ikinci E sonraki satır, son satırda kapatır. **Hareket
+  > kilitlenmez:** oyuncu `leave_radius` (6 m) dışına çıkınca ya da ölünce konuşma kapanır (Guide gibi). F2: panel 2D
+  > katman, ASCII 3D kare olduğu için glyph'e dönmez; panel sadece `interact`'i yer, `toggle_ascii` geçer.
+  > `DialogueTalker` NPC'nin Interactable'ına bağlanır, `Events.dialogue_started/finished` yayar. Ayrıntı:
+  > architecture.md "Diyalog (6.1)". Deneme `npcs/dialogue/dialogue_test.tscn`, test `test_dialogue.gd`.
+  > Sunum: `pres/21-diyalog`.
 - [ ] **6.2** Helper process (müttefik): Follow → Guide → Hide (tehlikede kaçar) → Assist. Rubrikteki "tehlikeye tepki veren müttefik". **L** · [P] · R: AI · Sahip: x
   > **Karar (x, 15 Ara 2026):** tek Helper, **Memory'de** Bug'ların arasında sıkışmış; bölge temizlenip yanına gidince (E)
   > katılır, oyun sonuna kadar takip eder. **Algılama:** kendi `Perception`'ı (görüş konisi + görüş hattı) + yakındaki

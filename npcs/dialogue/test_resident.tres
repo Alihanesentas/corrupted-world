@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_condition.gd" id="3_condition"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_line.gd" id="4_line"]
+
+[sub_resource type="Resource" id="cond_all"]
+script = ExtResource("3_condition")
+all_regions = true
+
+[sub_resource type="Resource" id="line_all_1"]
+script = ExtResource("4_line")
+text = "Memory, Network, Storage... all three answer my pings again."
+
+[sub_resource type="Resource" id="line_all_2"]
+script = ExtResource("4_line")
+text = "The Core door is open. Whatever is in there, it knows you are coming."
+
+[sub_resource type="Resource" id="branch_all"]
+script = ExtResource("2_branch")
+condition = SubResource("cond_all")
+lines = Array[ExtResource("4_line")]([SubResource("line_all_1"), SubResource("line_all_2")])
+
+[sub_resource type="Resource" id="cond_memory"]
+script = ExtResource("3_condition")
+repaired = Array[StringName]([&"memory"])
+
+[sub_resource type="Resource" id="line_mem_1"]
+script = ExtResource("4_line")
+text = "You fixed the memory sector! I can remember my own address again."
+
+[sub_resource type="Resource" id="line_mem_2"]
+script = ExtResource("4_line")
+speaker = "Kernel"
+text = "MEMORY: 0 corrupted blocks. Next target: NETWORK."
+
+[sub_resource type="Resource" id="branch_memory"]
+script = ExtResource("2_branch")
+condition = SubResource("cond_memory")
+lines = Array[ExtResource("4_line")]([SubResource("line_mem_1"), SubResource("line_mem_2")])
+
+[sub_resource type="Resource" id="line_base_1"]
+script = ExtResource("4_line")
+text = "Oh, a repair process. Good. Nobody has come through here in cycles."
+
+[sub_resource type="Resource" id="line_base_2"]
+script = ExtResource("4_line")
+text = "The memory sector is full of bugs. I keep forgetting what I was doing... and why."
+
+[sub_resource type="Resource" id="line_base_3"]
+script = ExtResource("4_line")
+text = "Fix the terminal in MEMORY and come back. Maybe then I can think straight."
+
+[sub_resource type="Resource" id="branch_base"]
+script = ExtResource("2_branch")
+lines = Array[ExtResource("4_line")]([SubResource("line_base_1"), SubResource("line_base_2"), SubResource("line_base_3")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"test_resident"
+speaker = "Resident"
+branches = Array[ExtResource("2_branch")]([SubResource("branch_all"), SubResource("branch_memory"), SubResource("branch_base")])

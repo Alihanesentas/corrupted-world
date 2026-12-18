@@ -21,4 +21,11 @@ AI kriteri 25 puan: en kritik aşama. Tasarım kararlarını insan verir.
   > 17 Ara 2026 (x, y'den devraldı): `Sfx` autoload'un `EnemySounds` yardımcısı her düşmana çalışırken 3D bir
   > `IdleVoice` (Bug cırıltısı, Worm tıslaması) ekler; fark etme → alert, Attack → bite, Hit → hurt, ölüm → death,
   > Bug ve Worm için ayrı tınılar. Düşman sahneleri değişmedi (`node_added` + kendi sinyalleri).
-- [ ] **5.10** Yerleşim ve zorluk eğrisi: bölgelere göre düşman sayısı ve tipi. **S** · R: Level · Sahip: y
+- [x] **5.10** Yerleşim ve zorluk eğrisi: bölgelere göre düşman sayısı ve tipi. **S** · R: Level · Sahip: y
+  > 17 Ara 2026 (y, `y/enemy-placement`). Kararlar (y): Memory 6 Bug; Network 4 Bug + 4'er Worm'luk iki sürü (güneydoğu ve
+  > kuzeydoğu); karantina 4 Worm (baştan dolaşır, parça alarmı yazılmadı); ölü bağlantı 2 Bug + 3 Worm (üst kat); geri
+  > dönüşüm kutusu 2 Bug + 4 Worm (üst kat). Hub, koridorlar, Storage ve Core'a düşman yok. Can/hasar değişmedi. Checkpoint:
+  > Memory, Network (zemin), ölü bağlantı ve geri dönüşüm kutusu girişleri; karantinada yok, id'ler `*_entry`. Yürüme
+  > haritası oyunda `world/world.gd` ile gelir (sahnede yoksa ekler). Düşman isimleri bölge önekli (`MemoryBug1`...),
+  > F1 etiketleri test sahnelerininkilerle çakışmasın diye. Elle deneme: `game.tscn` (bütün bölgeler). Test:
+  > `tools/tests/test_enemy_placement.gd` (68/68).

@@ -13,12 +13,13 @@ player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil,
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
 progression/     stat_block.gd, skill_data.gd, player_stats.tres, player_stat_link.gd, stat_reward.gd,
-                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd)
+                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd),
+                 screen/ (Tab ekranı 7.5: progression_screen, stat_row, skill_list, point_draft)
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
-world/           world.tscn, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
+world/           world.tscn + world.gd, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
 world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
 ui/              hud/, menus/, map/ (harita ekranı, 8.5), world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1), objective_tracker.gd (6.3)
@@ -113,10 +114,12 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 |---|---|
 | 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
 | 6 | Guide paneli (`GuidePanel`, 6.3) |
-| 10 | ASCII filtresi (`AsciiPost`, 2.x) |
+| 10 | ASCII filtresi (eski `AsciiOverlay`, sadece `ascii_test.tscn`). Oyundaki `AsciiPost` CanvasLayer değil, tam ekran 3D kare: bütün 2D katmanlar onun üstünde kalır |
 | 14 | Virus boss barı (`VirusBar`, 9.3) |
 | 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
+| 17 | diyalog paneli (`DialoguePanel`, 6.1) |
+| 19 | Tab ekranı (`ProgressionScreen`, 7.5; `Progression` autoload'unun çocuğu) |
 | 20 | envanter (4.11) |
 | 22 | harita ekranı (`MapScreen`, 8.5) |
 | 30 | pause / zafer ekranları (8.1) |
@@ -268,6 +271,23 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 - Kafa noktasının altına asılır (F1 `EnemyDebug` etiketi üstüne): ikisi aynı `head_offset`'i kullanır, çakışmaz.
   DebugAI'ye bağlı değildir. Yeni düşman tipine aynı node konur. Metin `AsciiBar.bar_text()` (static) ile.
 
+## Düşman yerleşimi (5.10, y)
+- `World` (`world/world.gd`, `world.tscn` kökü): açılıştan bir kare sonra (`call_deferred`) sahnede `world_navigation`
+  grubu yoksa `world_navigation.tscn`'i kendi çocuğu olarak ekler; `current_scene` yoksa (headless testler, `bake_navmesh.gd`)
+  hiçbir şey eklemez. Böylece `game.tscn`'de harita olur, kendi haritasını taşıyan sahnelerde (bug_test, worm_test,
+  playtest, skills_test) ikinci kopya olmaz. `@export add_walk_map` (açık) kapatır.
+- Bölge sahnelerinde kökte `Enemies`: `PatrolPoints` (Marker3D, her Bug'a A/B), Bug'lar ve `WormSwarm` altında Worm'lar.
+  İsimler bölge önekli ve dünyada tek (`MemoryBug1`, `NetworkWorm5`, `DeadLinkBug2A`...): F1 etiketleri düşman adıyla
+  adlandığı için test sahnelerinin `Bug` / `Worm1`'iyle çakışmasın.
+- Sayılar (zorluk eğrisi): Memory 6 Bug · Network 4 Bug (2 üst kat, 2 zemin) + iki 4'lü sürü (`WormSwarm1` güneydoğu,
+  `WormSwarm2` kuzeydoğu) · karantina 4 Worm sürüsü (baştan dolaşır, parça alarmı yok) · ölü bağlantı 2 Bug + 3 Worm
+  (üst kat) · geri dönüşüm kutusu 2 Bug + 4 Worm (üst kat). Hub, koridorlar, Storage ve Core'a düşman konmaz.
+  Can/hasar değişmedi (Bug 50/10, Worm 20/6, takedown eşiği %25/%40).
+- Checkpoint'ler (`checkpoint.tscn` instance, kökte `CheckpointEntry`): `memory_entry` (güney girişi), `network_entry`
+  (batı girişi, zemin), `dead_link_entry` ve `recycle_bin_entry` (giriş koridorlarında). Karantinada yok.
+- Test: `tools/tests/test_enemy_placement.gd` (sayılar, isimler, her düşman ve devriye noktası haritada ve hub'dan
+  ulaşılabilir, checkpoint id'leri tek).
+
 ## Etkileşim (3.6, 6.5)
 - `Interactable` (`components/interactable.gd`, Area3D): nesnenin **çocuğu**, kendi `CollisionShape3D`'si menzil.
   Layer 8 `interactable`, mask 2 `player` (script `_init`'te koyar), `monitorable = false`. Oyuncuyu `body_entered/exited`
@@ -331,7 +351,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   Network duvarı gibi görünen `HiddenExitDoor` + `HiddenExitBarrier`), `dead_link.tscn/Interactions` (`LinkRouter1-3`,
   `RouterSequence`, `SequenceHint`, `CorridorExitDoor` + `Barrier`, panel yukarı).
 - Router ve kapı gövdeleri yeni engel olduğu için yürüme haritası yeniden bake edildi (`bake_navmesh.gd`).
-- **Not:** `game/game.tscn`'de (x) WorldNavigation yok; oyunda düşman harita kapısı ancak o eklenince açılır.
+- **Not:** `game/game.tscn`'de WorldNavigation yok; oyunda yürüme haritasını `world/world.gd` ekler (bkz. "Düşman yerleşimi (5.10)").
 - **Testler:** world.tscn artık Interactable taşıdığı için testler ve `bake_navmesh.gd` onu `preload` etmez, `load()` eder.
   Deneme: `world/regions/memory_test.tscn`, `network_test.tscn`. Test: `tools/tests/test_memory_interactions.gd`,
   `test_network_interactions.gd` (gerçek 3 ve 7 sn basılı tutma dahil).
@@ -482,7 +502,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 ## Input Map action'ları
 `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `attack_light`,
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
-`zoom_in`, `zoom_out`, `pause`, `open_progression`, `debug_hitboxes` (F3: aktif hitbox'ları
+`zoom_in`, `zoom_out`, `pause`, `open_progression` (Tab: `ProgressionScreen`, 7.5), `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
 `toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `open_map` (M: harita ekranı, 8.5), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
@@ -556,6 +576,30 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   hedef ekrandaysa üstünde `v`, değilse (ya da kameranın arkasındaysa) kenarda hedefe dönen `>`. Ok her karede kamerayı
   izler, sadece hedef varken çalışır.
 - Testler: `test_objectives.gd`, `test_objective_indicator.gd`, `test_guide.gd`, `test_game_goal.gd`.
+
+## Diyalog (6.1, y, 17 Ara 2026, `y/dialogue`)
+- Veri (`npcs/dialogue/`, Resource): `Dialogue` (`npc_id`, `speaker`, `branches`) → `DialogueBranch` (`condition`,
+  `lines`) → `DialogueLine` (`speaker` boşsa diyaloğunki, `text`). `Dialogue.pick_lines()` şartı tutan **ilk** dalı
+  seçer (sıra = öncelik, son dal şartsız yedek); konuşma başında bir kez, ortada değişmez.
+- `DialogueCondition`: `repaired`, `not_repaired` (bölge id'leri), `all_regions`, `min_level`; `is_met()` sadece
+  `RegionState` ve `Progression.level`'ı okur. Panel ve talker oyun durumunu bilmez.
+- `DialogueTalker` (Node): NPC'nin altında `Interactable`'ın (`action_text` "Talk") yanına konur; `interactable` boşsa
+  kardeş "Interactable". `interacted` → `start(actor)`: satırları seçer, paneli ilk konuşmada kendi çocuğu olarak kurar
+  (`panel_scene`), Interactable'ı kapatır (prompt gizlenir), `Events.dialogue_started(npc_id)`, paneli açar. Kapanış:
+  son satır, oyuncu yatayda `leave_radius` (6 m) dışı (0,25 sn'lik Timer), `Events.player_died`, NPC silinmesi
+  (`_exit_tree`); hepsinde `Events.dialogue_finished` bir kez, Interactable geri açılır. Aynı anda tek konuşma (static
+  `_active`). **Hareket kilitlenmez** (Guide gibi). Sinyaller `talk_started`, `talk_finished`.
+- `DialoguePanel` (`dialogue_panel.tscn`, CanvasLayer 17): altta ortada kutu, `terminal_theme.tres`; başlık amber
+  `> NAME.exe`, sayaç `[2/3]`, gövde yeşil 18 pt outline'lı, arka plan 0,92 opak; ipucu `[E] next` / `[E] close`.
+  Daktilo `chars_per_second` (40); `_process` sadece yazarken. `interact`'i `_input`'ta alır ve işlenmiş sayar (aynı basış
+  NPC'yi yeniden başlatmaz): yazıyorsa tamamlar, değilse sonraki satır, son satırda kapatır. API `open(dialogue, lines)`,
+  `close()`, `advance()`, `is_open()`, `is_typing()`, `shown_text()`; sinyaller `closed`, `line_shown(index, count)`.
+- **ASCII (F2):** panel 2D, `AsciiPost` 3D kare, glyph'e dönmez; ASCII durumuna bakmaz, `toggle_ascii`'yi yemez.
+- Yeni konuşan NPC = `.tres` (`Dialogue`) + NPC'de `Interactable` + `DialogueTalker`. `events.gd` değişmedi; Music
+  konuşmayı zaten dinliyor (puzzle katmanı).
+- Deneme: `npcs/dialogue/dialogue_test.tscn` (hub, Resident üç dallı `test_resident.tres`, Readme tabelası
+  `test_sign.tres`, HUD, ASCII; 7/8/9 Memory/Network/Storage'ı tamir edilmiş sayar, F4 ölüm). Test
+  `tools/tests/test_dialogue.gd`.
 
 ## HUD ve arayüz (8.2)
 - Ortak tema: `ui/theme/terminal_theme.tres` (JetBrains Mono, ligatür kapalı, yeşil terminal renkleri). Envanter, HUD ve
@@ -632,6 +676,49 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   Storage'ı tamir edilmiş sayar, stat harcamaz; tamir +100 XP de verir). Test: `tools/tests/test_skills.gd`.
 - **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt), HUD'da cooldown göstergesi yok (7.5 Tab ekranı listeler),
   HUD'un "> new skill" mesajı id gösteriyor (`SkillData.display_name` hazır).
+
+## Tab ekranı (7.5, y, 17 Ara 2026, `y/progression-screen`)
+- `ProgressionScreen` (`progression/screen/progression_screen.tscn`, CanvasLayer 19, `process_mode` Always): `Progression`
+  autoload'u `_ready`'de bir kez çocuk olarak kurar (`screen_scene`); level sahnelerine eklenmez, sahne değişince kalır.
+  Level, XP barı (`AsciiBar.bar_text`), `POINTS`, üç stat satırı (`StatRow`) ve skill listesi (`SkillList`). Kutu stili diyalog
+  paneliyle aynı değerler (sahnede kendi kopyası), tema `terminal_theme.tres`, yazılar 3 px outline'lı.
+- Aç/kapa: `open_progression` (Tab) `_input`'ta (Tab aynı zamanda `ui_focus_next`, GUI önce almasın; butonların
+  `focus_mode` None). Açılınca `get_tree().paused = true` (envanter gibi), açıkken `pause` (Esc) ekranı kapatır ve tuşu yer,
+  `GameState` PAUSED'a geçmez. `can_open()`: `GameState.current == PLAYING`, ağaç durmuyor (pause menüsü, envanter, harita),
+  oyuncu var ve ölü değil. Faz PLAYING'den çıkarsa kendiliğinden gizlenir. API `open() -> bool`, `close()`, `is_open()`;
+  sinyaller `opened`, `closed`, `applied(count)`.
+- Puan: W/S (ya da oklar) satır seçer, D/→ ya da `[+]` taslağa puan koyar, A/← ya da `[-]` geri alır, Enter ya da `[Apply]`
+  `Progression.spend_point()` ile harcar (sonra kalıcı). Taslak `PointDraft` (`point_draft.gd`, RefCounted: `add(stat, unspent)`,
+  `remove`, `count`, `total`, `clear`, `apply(progression)`); `Progression`'a geri alma fonksiyonu eklenmedi. Satır önizlemesi
+  `stats.duplicate()` üstünde, sayılar `StatBlock` formüllerinden. Puan yoksa `[+]` sönük, klavyede `no points left`.
+  Apply'sız kapanış taslağı siler; sonraki açılışta kırmızı `unsaved: n point(s) were not applied...`.
+- `SkillList`: `Progression.skills` sırasıyla `[tuş] isim  cooldown Ns  ready` ya da `LOCKED: repair BÖLGE` (bölgesiz
+  skill için `LOCKED: level N`); kilit `Progression.is_skill_unlocked()`. Sadece toplam cooldown (kalan süre yok).
+  Tuş adları `ControlsList.action_keys()`. Headless testlerde `controls_list` uyarısı görünmüyor; editörde çalıştırınca
+  `controls_list.gd:47` uyarısı çıkabilir.
+- Yenileme sadece sinyalle ve açıkken: `stats.changed`, `Events.xp_changed`, `level_up`, `skill_unlocked`, açılış.
+- **ASCII (F2):** 2D katman, `AsciiPost` 3D kare olduğu için hep üstünde; `toggle_ascii`'yi yemez. Ağaç durduğu için F2
+  ekran açıkken çalışmaz.
+- Deneme `progression/screen/progression_screen_test.tscn` (hub, HUD, ASCII; K +50 XP, 7/8/9 bölge tamiri, F4 ölüm, sol
+  altta oyuncunun gerçek değerleri). Test `tools/tests/test_progression_screen.gd`.
+
+## Pickup'lar (7.6, y, 17 Ara 2026, `y/pickups`)
+- `PickupItem` (`world/interactables/pickup_item.gd`, Area3D, layer 8 interactable, mask 2 player): dokununca alınır,
+  E yok. `body_entered` bir `Player` ise `_apply(player) -> bool`; `true` ise bir kez alınır (`monitoring` kapanır,
+  `collected(player)`, `visual` `vanish_time` (0,25 sn) içinde küçülür, `queue_free`). `false` ise yerinde kalır, bir
+  sonraki girişte yeniden dener (üstünde dururken hasar alınca çıkıp girmek gerekir). `@export amount`.
+- `XpPickup` (`xp_pickup.tscn`, `pickup.tscn` kristalinden miras, `amount` 20): `Progression.add_xp(amount)`, hep alınır.
+- `HealPickup` (`heal_pickup.tscn`, `pickup_heal.tscn` artısından miras, `amount` 25): `player.health.heal(amount)`;
+  can doluysa ya da oyuncu ölüyse alınmaz. Can `max_hp`'yi geçmez.
+- Yeni sinyal yok: HUD XP'yi `xp_changed`/`level_up`'tan, canı `PlayerLife`'ın `player_health_changed`'inden duyar.
+  `events.gd`, `player/`, HUD değişmedi. Yeni tür = `PickupItem` alt sınıfı + görselden miras sahne.
+- Bir oyun boyunca tek sefer: alınan silinir, ölüm sahneyi yeniden yüklemez; yeni oyun yükler, pickup'lar geri gelir.
+- Yerleşim: memory, network, dead_link, quarantine, recycle_bin sahnelerinde kökte `Pickups` düğümü, her
+  `PickupXP*`/`PickupHeal*` marker'ının transform'unda bir pickup (`PickupXP1` → `XpPickup1`); marker'lar yerinde.
+  Toplam 6 XP (120 XP), 4 heal. Storage ve Core marker'ları boş (sahneler x'in).
+- `DataShard` (7.1) ayrı kalır: E ile alınır, `ShardLock`'a sayılır; sadece görseli `pickup.tscn`.
+- Deneme `world/interactables/pickup_test.tscn` (hub, 2 XP + 2 heal, HUD; oyuncu 60 hasarla başlar, K 30 hasar,
+  F4 ölüm). Test `tools/tests/test_pickups.gd`.
 
 ## Veri (Resource) tipleri (3.4)
 Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce `duplicate()`.
