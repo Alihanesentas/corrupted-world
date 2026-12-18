@@ -22,6 +22,12 @@ var respawn_transform: Transform3D
 var has_respawn_point: bool = false
 var checkpoint_id: StringName = &""
 
+## This run's numbers for the victory screen (8.3, decided 18 Dec 2026, x): real
+## seconds spent in PLAYING (pauses, menus and slow motion do not count) and deaths.
+## Zeroed when a new run starts from the menu or by restart.
+var play_seconds: float = 0.0
+var deaths: int = 0
+
 ## Starts in PLAYING so scenes run with F6 work before the menu exists.
 var current: Phase = Phase.PLAYING
 var _phase_before_pause: Phase = Phase.PLAYING
@@ -33,6 +39,11 @@ func _ready() -> void:
 	Events.boss_defeated.connect(_on_boss_defeated)
 	Events.checkpoint_reached.connect(_on_checkpoint_reached)
 	Events.player_died.connect(_on_player_died)
+
+
+func _process(delta: float) -> void:
+	if current == Phase.PLAYING and Engine.time_scale > 0.0:
+		play_seconds += delta / Engine.time_scale
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -74,6 +85,7 @@ func change_scene(path: String, next: Phase) -> bool:
 
 ## Menu "new process": the intro if there is one, otherwise straight into the game.
 func start_game() -> void:
+	reset_run_stats()
 	if ResourceLoader.exists(INTRO_SCENE):
 		change_scene(INTRO_SCENE, Phase.INTRO)
 	else:
@@ -87,6 +99,7 @@ func finish_intro() -> void:
 
 ## Starts the game scene again from the beginning (checkpoints are forgotten).
 func restart_game() -> void:
+	reset_run_stats()
 	change_scene(GAME_SCENE, Phase.PLAYING)
 
 
@@ -96,6 +109,22 @@ func go_to_menu() -> void:
 
 func quit_game() -> void:
 	get_tree().quit()
+
+
+func reset_run_stats() -> void:
+	play_seconds = 0.0
+	deaths = 0
+
+
+## "12:05" (or "1:02:05" past an hour), for the victory screen.
+static func format_duration(seconds: float) -> String:
+	var total := int(seconds)
+	var h := floori(total / 3600.0)
+	var m := floori((total % 3600) / 60.0)
+	var s := total % 60
+	if h > 0:
+		return "%d:%02d:%02d" % [h, m, s]
+	return "%d:%02d" % [m, s]
 
 
 func clear_respawn_point() -> void:
@@ -111,6 +140,7 @@ func _on_checkpoint_reached(id: StringName, spawn: Transform3D) -> void:
 
 ## Decided 11 Dec 2026 (x): no game over; the player comes back after a short wait.
 func _on_player_died() -> void:
+	deaths += 1
 	var scene := get_tree().current_scene
 	await get_tree().create_timer(RESPAWN_DELAY, false, false, true).timeout
 	if get_tree().current_scene == scene:  # not if the level changed meanwhile
