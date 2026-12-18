@@ -27,6 +27,9 @@ extends Resource
 ## Paths owned by root: `ls -l` shows root, `rm` (also `rm -r` on a folder above) refuses them
 ## with "Permission denied", so a careless delete cannot ruin the task.
 @export var protected: PackedStringArray = []
+## Tables `sqlite3` reads: database path -> {table: {"columns": [...], "rows": [[...], ...]}}.
+## The path must also be in `files` (its text is what `cat` shows: binary noise).
+@export var databases: Dictionary = {}
 
 @export_group("Processes")
 ## Each one: {"pid": int, "user": String, "cpu": float, "mem": float, "cmd": String}.
