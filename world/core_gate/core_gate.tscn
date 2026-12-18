@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/core_gate/core_gate.gd" id="1_gate"]
+[ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="2_barrier"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="3_interact"]
+[ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="4_panel"]
+[ext_resource type="Resource" path="res://world/terminal/circuits/core_chain.tres" id="5_puzzle"]
+[ext_resource type="Material" path="res://world/props/materials/core_wall.tres" id="6_body"]
+[ext_resource type="Material" path="res://world/props/materials/core_trace.tres" id="7_trace"]
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(6, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+material = ExtResource("6_body")
+size = Vector3(6, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="gate_stripe"]
+material = ExtResource("7_trace")
+size = Vector3(6, 0.12, 0.56)
+
+[sub_resource type="CylinderShape3D" id="reach"]
+height = 2.0
+radius = 1.8
+
+[node name="CoreGate" type="Node3D"]
+script = ExtResource("1_gate")
+puzzle = ExtResource("5_puzzle")
+
+[node name="Body" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+shape = SubResource("gate_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Body"]
+mesh = SubResource("gate_mesh")
+
+[node name="Stripe" type="MeshInstance3D" parent="Body"]
+mesh = SubResource("gate_stripe")
+
+[node name="Barrier" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("2_barrier")
+body = NodePath("../Body")
+open_offset = Vector3(0, -4.2, 0)
+open_time = 1.6
+nav_door = &"HubCoreGate"
+
+[node name="Wire" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.6)
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_interact")
+action_text = "Wire"
+prompt_height = 1.8
+
+[node name="Reach" type="CollisionShape3D" parent="Wire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Lamps" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -0.4)
+
+[node name="A" type="Label3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+billboard = 1
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 40
+outline_size = 8
+text = "A=0"
+
+[node name="B" type="Label3D" parent="Lamps"]
+billboard = 1
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 40
+outline_size = 8
+text = "B=0"
+
+[node name="C" type="Label3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+billboard = 1
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 40
+outline_size = 8
+text = "C=0"
+
+[node name="Logic" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -0.4)
+billboard = 1
+modulate = Color(1, 0.82, 0.25, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 32
+outline_size = 8
+text = "GATE LOGIC: NOT WIRED"
+
+[node name="RepairPanel" parent="." instance=ExtResource("4_panel")]
