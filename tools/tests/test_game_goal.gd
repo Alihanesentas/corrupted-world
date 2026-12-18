@@ -1,12 +1,12 @@
 extends SceneTree
 ## Headless smoke test for 6.3 in the real game scene (game/game.tscn): the Guide stands on
 ## the hub's GuideSpot facing the player's start, and the HUD shows "Repair MEMORY" with the
-## arrow pointing somewhere.
+## arrow pointing somewhere; the Helper (12.19) starts next to the player, following.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_game_goal.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const EXPECTED_CHECKS := 4
+const EXPECTED_CHECKS := 5
 
 var failures := 0
 var checks := 0
@@ -32,6 +32,11 @@ func _run() -> void:
 	_check("HUD goal: Repair MEMORY", indicator.objective_id == &"memory"
 			and (indicator.get_node("%Goal") as Label).text.contains("Repair MEMORY"))
 	_check("the arrow is up", (indicator.get_node("%Arrow") as Label).visible)
+	var helper: Node3D = game.get_node("Helper")
+	var player: Node3D = game.get_node("Player")
+	_check("the Helper starts next to the player, following",
+			helper.global_position.distance_to(player.global_position) < 3.0
+			and helper.state_machine.get_current_name() == &"Follow")
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures > 0 else 0)
