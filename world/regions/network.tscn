@@ -14,8 +14,7 @@
 [ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_strip"]
 [ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
 [ext_resource type="Material" path="res://world/props/materials/net_cable.tres" id="m_net_cable"]
-[ext_resource type="PackedScene" path="res://world/interactables/repair_terminal.tscn" id="p_repair_terminal"]
-[ext_resource type="Material" path="res://world/props/materials/glow_link_amber.tres" id="m_amber"]
+[ext_resource type="PackedScene" path="res://world/interactables/network_pc_case/network_pc_case.tscn" id="p_network_pc"]
 [ext_resource type="PackedScene" path="res://world/interactables/wall_switch.tscn" id="p_wall_switch"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
@@ -1663,12 +1662,8 @@ line_material = ExtResource("m_trim")
 
 [node name="Interactions" type="Node3D" parent="."]
 
-[node name="RepairTerminal" parent="Interactions" instance=ExtResource("p_repair_terminal")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 3, -1)
-
-[node name="Repair" parent="Interactions/RepairTerminal"]
-region_id = &"network"
-repaired_material = ExtResource("m_amber")
+[node name="NetworkPC" parent="Interactions" instance=ExtResource("p_network_pc")]
+position = Vector3(0, 3, -1)
 
 [node name="HiddenWall" type="AnimatableBody3D" parent="Interactions"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 20.25)
@@ -1698,6 +1693,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 0, 6.6)
 [node name="Pull" parent="Interactions/HiddenWallSwitch" node_paths=PackedStringArray("barrier")]
 barrier = NodePath("../../HiddenWallBarrier")
 required_region = &"network"
+denied_text = "ACCESS DENIED. Repair the computer first. Then this passage will open."
 
 [node name="HiddenExitDoor" type="AnimatableBody3D" parent="Interactions"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 20.25)

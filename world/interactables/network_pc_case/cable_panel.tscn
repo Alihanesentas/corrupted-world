@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/network_pc_case/cable_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://world/interactables/network_pc_case/panel_sound.gd" id="sound"]
+
+[node name="CablePanel" type="CanvasLayer"]
+layer = 18
+
+[node name="Display" type="Control" parent="."]
+visible = false
+anchor_left = 0.075
+anchor_top = 0.075
+anchor_right = 0.925
+anchor_bottom = 0.925
+mouse_filter = 2
+script = ExtResource("panel")
+
+[node name="Sound" type="AudioStreamPlayer" parent="Display"]
+bus = &"SFX"
+script = ExtResource("sound")

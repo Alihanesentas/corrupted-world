@@ -330,7 +330,13 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   sahibi kendi ışığında gösterir.
 - `RepairTerminal` (`repair_terminal.tscn` = `terminal.tscn` + Interactable "[E] Hold to repair" + `Hold` 7 sn):
   doluş bitince `Events.region_repaired(region_id)` bir kez; basılı tutarken ekran ve zemin ışığı (`OmniLight3D`,
-  gölgesiz) beyazdan bölge rengine dolar. Parlaklık/menzil `@export`. Memory ve Network aynı sahneyi kullanır.
+  gölgesiz) beyazdan bölge rengine dolar. Parlaklık/menzil `@export`. Memory ve Storage aynı sahneyi kullanır.
+- Network kasası (`world/interactables/network_pc_case/`): `network_pc_case.tscn` içindeki `Repair` düğümü
+  `network_pc_case.gd` ile `RepairTerminal` sınıfından türer. Hedef oku kasayı gösterir. Güç → Veri → GPU
+  sırasında her kablo için E 3 sn tutulur. Erken bırakınca ilerleme 0,3 sn içinde boşalır. Hasar, ölüm veya
+  Esc aktif işlemi iptal eder. Takılan kablolar korunur. `cable_panel.tscn` her adımın animasyonunu ve sesini,
+  `cable_effects.gd` arıza efektlerini ve kablonun takılmasını yönetir. Son bağlantıda fanlar ve kehribar ışık
+  açılır, `Events.region_repaired(&"network")` bir kez gönderilir.
 - `SlidingBarrier`: `body` (AnimatableBody3D) `open_offset` kadar Tween ile kayar (duvar yere gömülür, kapı paneli kalkar),
   çarpışma gövdeyle gider. Bitince `call_group("world_navigation", "set_door_open", nav_door, true)`: referans yok,
   haritasız sahnede hata yok. Sinyaller `opening`, `opened`. Açık kalır.
@@ -351,7 +357,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   7.6 pickup'larına kadar geçici; alınınca kaybolur, `lock.add_shard()`.
 - Yerleşim: `memory.tscn/Interactions` (terminal, `HiddenWall` + `HiddenWallBarrier`, `HiddenWallSwitch`),
   `quarantine.tscn/Interactions` (`ShortcutDoor` + `Barrier` + `Lock`, `DataShard1-3`),
-  `network.tscn/Interactions` (kule tepesinde terminal, `HiddenWall` + `HiddenWallBarrier`, mavi `HiddenWallSwitch`,
+  `network.tscn/Interactions` (kule tepesinde `NetworkPC`, `HiddenWall` + `HiddenWallBarrier`, mavi `HiddenWallSwitch`,
   Network duvarı gibi görünen `HiddenExitDoor` + `HiddenExitBarrier`), `dead_link.tscn/Interactions` (`LinkRouter1-3`,
   `RouterSequence`, `SequenceHint`, `CorridorExitDoor` + `Barrier`, panel yukarı).
 - Router ve kapı gövdeleri yeni engel olduğu için yürüme haritası yeniden bake edildi (`bake_navmesh.gd`).
