@@ -1,0 +1,185 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/interactables/network_pc_case/cable_panel.tscn" id="cable_panel"]
+
+[ext_resource type="PackedScene" path="res://world/interactables/network_pc_case/pc_case_model.tscn" id="model"]
+[ext_resource type="Script" path="res://world/interactables/network_pc_case/network_pc_case.gd" id="case"]
+[ext_resource type="Script" path="res://world/interactables/network_pc_case/cable_effects.gd" id="cable"]
+[ext_resource type="Script" path="res://world/interactables/network_pc_case/fan_hum.gd" id="hum"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="area"]
+[ext_resource type="Script" path="res://components/hold_interact.gd" id="hold"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(3.6, 2.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="reach"]
+size = Vector3(1.04, 2, 1.25)
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(1, 0.65, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.12, 0.17, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="background"]
+bg_color = Color(0.018, 0.033, 0.055, 0.94)
+border_width_top = 2
+border_color = Color(1, 0.65, 0.15, 1)
+
+[node name="NetworkPC" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Body" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("body")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Points" type="Node3D" parent="."]
+
+[node name="Power" type="Node3D" parent="Points"]
+position = Vector3(-1.12, 0, 0)
+script = ExtResource("cable")
+kind = 0
+
+[node name="Interactable" type="Area3D" parent="Points/Power"]
+position = Vector3(0, 0, 1.24)
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("area")
+
+[node name="Reach" type="CollisionShape3D" parent="Points/Power/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Hold" type="Node" parent="Points/Power" node_paths=PackedStringArray("interactable")]
+script = ExtResource("hold")
+interactable = NodePath("../Interactable")
+enabled = false
+hold_time = 3.0
+release_time = 0.3
+
+[node name="Data" type="Node3D" parent="Points"]
+position = Vector3(0, 0, 0)
+script = ExtResource("cable")
+kind = 1
+
+[node name="Interactable" type="Area3D" parent="Points/Data"]
+position = Vector3(0, 0, 1.24)
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("area")
+
+[node name="Reach" type="CollisionShape3D" parent="Points/Data/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Hold" type="Node" parent="Points/Data" node_paths=PackedStringArray("interactable")]
+script = ExtResource("hold")
+interactable = NodePath("../Interactable")
+enabled = false
+hold_time = 3.0
+release_time = 0.3
+
+[node name="GPU" type="Node3D" parent="Points"]
+position = Vector3(1.12, 0, 0)
+script = ExtResource("cable")
+kind = 2
+
+[node name="Interactable" type="Area3D" parent="Points/GPU"]
+position = Vector3(0, 0, 1.24)
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("area")
+
+[node name="Reach" type="CollisionShape3D" parent="Points/GPU/Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Hold" type="Node" parent="Points/GPU" node_paths=PackedStringArray("interactable")]
+script = ExtResource("hold")
+interactable = NodePath("../Interactable")
+enabled = false
+hold_time = 3.0
+release_time = 0.3
+
+[node name="Amber" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.9, 1.05)
+light_color = Color(1, 0.52, 0.09, 1)
+light_energy = 0.0
+omni_range = 4.2
+
+[node name="Progress" type="CanvasLayer" parent="."]
+layer = 16
+visible = false
+
+[node name="Box" type="Control" parent="Progress"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -195.0
+offset_top = -172.0
+offset_right = 195.0
+offset_bottom = -92.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+
+[node name="Backdrop" type="Panel" parent="Progress/Box"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -18.0
+offset_top = -10.0
+offset_right = 18.0
+offset_bottom = 10.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("background")
+
+[node name="Stack" type="VBoxContainer" parent="Progress/Box"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 7
+
+[node name="Message" type="Label" parent="Progress/Box/Stack"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+
+[node name="Bar" type="ProgressBar" parent="Progress/Box/Stack"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/fill = SubResource("fill")
+theme_override_styles/background = SubResource("track")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Counter" type="Label" parent="Progress/Box/Stack"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.75, 0.34, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="CablePanel" parent="." instance=ExtResource("cable_panel")]
+
+[node name="Repair" type="Node" parent="." node_paths=PackedStringArray("floor_light")]
+script = ExtResource("case")
+region_id = &"network"
+floor_light = NodePath("../Amber")
+light_energy = 3.0
+
+[node name="FanHum" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 1.8, 0.4)
+script = ExtResource("hum")
+bus = &"SFX"
