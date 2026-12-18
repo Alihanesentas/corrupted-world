@@ -5,7 +5,8 @@ extends Node3D
 ## hold_time only sends `pressed`; a RouterSequence lights it or puts every router dark. Dark it
 ## shows white, lit the region's amber, on its symbol, its status band and a small floor light
 ## (readable under the ASCII filter). While the key is held they fill from white toward amber;
-## letting go early drains them back and nothing happens.
+## letting go early drains them back and nothing happens. A LinkPanel shows the cable going in
+## meanwhile.
 
 ## The player held the key long enough (or pressed it, without a HoldInteract).
 signal pressed(router: LinkRouter)
@@ -15,6 +16,9 @@ signal pressed(router: LinkRouter)
 @export var interactable: Interactable
 ## Hold-to-use for the key. Empty: acts on the press.
 @export var hold: HoldInteract
+## The cable panel shown while the key is held. A finished hold waits its complete_time
+## (CONNECTED on screen) before `pressed` goes out. Empty: `pressed` goes out at once.
+@export var panel: LinkPanel
 ## Prompt verb: "[E] Hold to link".
 @export var action_text: String = "Hold to link"
 
@@ -49,7 +53,7 @@ var _symbol_glow: StandardMaterial3D
 func _ready() -> void:
 	interactable.action_text = action_text
 	if hold:
-		hold.completed.connect(_on_used)
+		hold.completed.connect(_on_hold_completed)
 		hold.progress_changed.connect(_on_hold_progress)
 	else:
 		interactable.interacted.connect(_on_used.unbind(1))
@@ -88,6 +92,20 @@ func set_usable(on: bool) -> void:
 
 func _on_used() -> void:
 	pressed.emit(self)
+
+
+## The plug is in: CONNECTED shows on the panel first, then the sequence hears it. The key is
+## off meanwhile, so a second hold cannot start; the sequence's answer (light up or go dark)
+## turns it back on as it should be.
+func _on_hold_completed() -> void:
+	if panel == null or panel.complete_time <= 0.0:
+		_on_used()
+		return
+	hold.enabled = false
+	await get_tree().create_timer(panel.complete_time).timeout
+	_on_used()
+	if not _lit:
+		_show()
 
 
 ## The fill while the key is held: white toward amber, drains back on a cancel.

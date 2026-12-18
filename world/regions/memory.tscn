@@ -404,6 +404,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.5, 0, 11.5)
 
 [node name="Pull" parent="Interactions/HiddenWallSwitch" node_paths=PackedStringArray("barrier")]
 barrier = NodePath("../../HiddenWallBarrier")
+required_region = &"memory"
 
 [node name="Pickups" type="Node3D" parent="."]
 

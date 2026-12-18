@@ -182,6 +182,8 @@ func _test_hidden_wall() -> void:
 	var knob: Node3D = lever.get_node(^"Lever/Knob")
 	var knob_before := knob.global_position
 
+	# The lever stays shut until its region is repaired (WallSwitch.required_region).
+	events.region_repaired.emit(&"network")
 	_check("pulling works, prompt off", area.interact(actor) and not area.enabled and pull.is_pulled())
 	await _seconds(barrier.open_time + 0.3)
 	await _settle()
@@ -239,6 +241,8 @@ func _test_router_sequence() -> void:
 	for each: Node3D in routers.values():
 		holds_three = holds_three and is_equal_approx(each.hold.hold_time, 3.0)
 		each.hold.hold_time = 0.0
+	# A finished hold reaches the sequence only after the panel's CONNECTED time.
+	var link_wait: float = router.panel.complete_time + 0.1
 
 	_check("three routers < > =, prompt [E] Hold to link, 3 s hold, all dark (white symbol and light)",
 		routers.size() == 3 and holds_three and (router.get_node(^"Interactable") as Area3D).action_text == "Hold to link"
@@ -254,20 +258,25 @@ func _test_router_sequence() -> void:
 		and _reachable(room + Vector3(0.0, 0.0, 5.0), routers[&"<"].global_position + Vector3(0.0, 0.0, -1.2)))
 
 	press.call(&">")
+	await _seconds(link_wait)
 	_check("right first (>): it lights amber, plate 1 amber, step 1",
 		lit.call() == [&">"] and sequence.step == 1 and routers[&">"].floor_light.light_color == amber
 		and plate_colors.call() == [amber, dark, dark])
 	_check("the lit router's prompt is off at once, the dark ones keep theirs", prompts_on.call() == [&"<", &"="])
 	_check("pressing a lit router does nothing", not press.call(&">") and lit.call() == [&">"] and sequence.step == 1 and fails[0] == 0)
 	press.call(&"=")
+	await _seconds(link_wait)
 	_check("wrong (=): everything dark, plates white, back to step 0, failed once",
 		lit.call().is_empty() and sequence.step == 0 and fails[0] == 1 and plate_colors.call() == [dark, dark, dark])
 	_check("after the wrong press every prompt is back", prompts_on.call() == [&"<", &">", &"="])
 	press.call(&">")
+	await _seconds(link_wait)
 	press.call(&"<")
+	await _seconds(link_wait)
 	_check("> then <: two lit (their prompts off), no restore yet",
 		lit.call() == [&"<", &">"] and prompts_on.call() == [&"="] and restored[0] == 0)
 	press.call(&"=")
+	await _seconds(link_wait)
 	_check("> < =: link restored once, all three lit, every plate amber",
 		restored[0] == 1 and sequence.is_restored() and lit.call().size() == 3 and plate_colors.call() == [amber, amber, amber])
 	_check("then every prompt stays off and the routers are silent",
@@ -339,7 +348,8 @@ func _test_hold_to_link() -> void:
 
 	Input.action_press(&"interact")
 	area.interact(actor)
-	await _seconds(hold.hold_time + 0.3)
+	# The router reports the press only after its panel's CONNECTED time.
+	await _seconds(hold.hold_time + 0.3 + router.panel.complete_time)
 	Input.action_release(&"interact")
 	await _frames(2)
 	_check("held %.0f s: linked once, the next hold starts empty" % hold.hold_time,

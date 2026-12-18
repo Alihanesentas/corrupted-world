@@ -1695,6 +1695,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 0, 6.6)
 
 [node name="Pull" parent="Interactions/HiddenWallSwitch" node_paths=PackedStringArray("barrier")]
 barrier = NodePath("../../HiddenWallBarrier")
+required_region = &"network"
 
 [node name="HiddenExitDoor" type="AnimatableBody3D" parent="Interactions"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 20.25)
