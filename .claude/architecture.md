@@ -21,7 +21,7 @@ enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn + world.gd, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
 world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
-ui/              hud/, menus/, world_ui/, theme/
+ui/              hud/, menus/, map/ (harita ekranı, 8.5), world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1), objective_tracker.gd (6.3)
 intro/           intro.tscn
 audio/           music_director.gd, music_mix.gd, music_heat.gd, engaged_enemies.gd, music.tscn (Music autoload), sfx_director.gd (Sfx autoload) + player_sounds.gd, enemy_sounds.gd, ambience.gd, music/ ve sfx/ (üretilmiş OGG); bus düzeni: default_bus_layout.tres
@@ -124,6 +124,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | 18 | tamir terminali paneli (`RepairPanel`, 7.1; her `repair_terminal.tscn` içinde) |
 | 19 | Tab ekranı (`ProgressionScreen`, 7.5; `Progression` autoload'unun çocuğu) |
 | 20 | envanter (4.11) |
+| 22 | harita ekranı (`MapScreen`, 8.5) |
 | 30 | pause / zafer ekranları (8.1) |
 | 100 | F1 debug (`DebugAI`, 3.8) |
 
@@ -518,7 +519,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
 `zoom_in`, `zoom_out`, `pause`, `open_progression` (Tab: `ProgressionScreen`, 7.5), `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
-`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
+`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `open_map` (M: harita ekranı, 8.5), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
 Play-test (`game/playtest.tscn`, `DebugSpawner`): `debug_spawn_bug` (F5), `debug_spawn_swarm` (F6), `debug_spawn_helper` (F7),
 `debug_spawn_trapped` (F8: kapana kısılmış Helper + 2 Bug), `debug_guide_point` (F9: Guide hedefi), `debug_clear` (F10).
@@ -531,6 +532,18 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   360 = her yön, spin'ler). `PlayerCombat.start_attack` aktif `Hitbox`'a `arc_degrees` + `arc_origin` (oyuncu) yazar;
   `Hurtbox` `hitbox.reaches(global_position)` false ise hasarı almaz. `arc_origin` boş (düşmanlar, patlama) = sınırsız.
   Kablo: `CableDriver.hit_segments` 7 (yakın öndeki hedefi de vurur).
+
+## Harita ekranı (8.5, x 17 Ara 2026)
+- `ui/map/map_screen.tscn` (`MapScreen`, CanvasLayer 22, `game.tscn`'de en sonda, `world` = `../World`). `open_map` (M) açar/kapatır,
+  Esc kapatır; açıkken oyun durur (envanter gibi), oyun başka bir ekranla durmuşsa açılmaz. Minimap yok.
+- Çizim `MapGrid`'den (`ui/map/map_grid.gd`, saf veri): yürüme haritasının (`world_navmesh.res`) poligonları üstten
+  bir metin ızgarasına basılır. Kapı parçaları (gizli duvarlar) çizilmez. **y bölgeyi değiştirip navmesh'i yeniden
+  hesaplayınca harita kendiliğinden güncellenir**, elle çizim yok.
+- Hücre en yakın alan düğümüne gider (`MapScreen.AREAS`: World/Navigation altındaki `Hub`, `Memory`, `Network`, `Storage`,
+  `Core`, yan odalar; ad, glif, renk, bölge bayrağı, menzil). Yeni bir alan eklenince bu listeye satır eklenir.
+- Gösterilen: oyuncu oku (`^ > v <`, `forward()`), hedef `X` (`Events.objective_changed`), terminaller `T` (`RepairTerminal`),
+  bölge adı + `[OK]`/`[--]` (`RegionState`; tamir edilmemiş bölge koyu). Fog of war, zoom, pan yok (x'in kararı).
+- Test: `tools/tests/test_map_screen.gd`. Ekran görüntüsü: `-- --map` ile açık başlar.
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
