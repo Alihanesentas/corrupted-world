@@ -8,7 +8,7 @@ extends SceneTree
 ## Boss classes are only used untyped here: they need autoloads to compile.
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const EXPECTED_CHECKS := 31
+const EXPECTED_CHECKS := 33
 
 var failures := 0
 var checks := 0
@@ -149,10 +149,12 @@ func _test_tactics() -> void:
 	for i in 6:
 		h.note_weapon(&"data_cable")
 	_check("learned CABLE: Lunge between 4 and 12 m", t.counter_for(8.0) == &"Lunge" and t.counter_for(2.0) == &"")
+	_check("no Lunge in phase 1, Lunge from phase 2", t.counter_for(8.0, 1) == &"" and t.counter_for(8.0, 2) == &"Lunge")
 	h.forget()
 	for i in 6:
 		h.note_weapon(&"kill_blade")
 	_check("learned BLADE: Repulse only up close", t.counter_for(3.0) == &"Repulse" and t.counter_for(8.0) == &"")
+	_check("Repulse only in phase 3", t.counter_for(3.0, 2) == &"" and t.counter_for(3.0, 3) == &"Repulse")
 	h.get_parent().free()
 
 

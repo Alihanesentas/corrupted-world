@@ -11,7 +11,7 @@ const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const CORE := "Navigation/Core"
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 47
+const EXPECTED_CHECKS := 52
 
 ## Loaded at run time: compiling them with this script would happen before the Events
 ## autoload exists (same as test_bug.gd).
@@ -58,6 +58,7 @@ func _run() -> void:
 	await _test_counter_moves()
 	await _test_tells()
 	await _test_stagger()
+	await _test_last_phase_windups()
 
 	Engine.time_scale = 1.0
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
@@ -192,6 +193,8 @@ func _test_counter_moves() -> void:
 	var e := await _make_boss()
 	var boss: Node3D = e.boss
 	boss.tactics.counter_chance = PackedFloat32Array([1.0, 1.0, 1.0])
+	# Phase gating of the counters has its own check (test_virus_habits); here they are all open.
+	boss.tactics.move_from_phase.clear()
 	for i in 6:
 		boss.habits.note_weapon(&"data_cable")
 	player.global_position = boss.global_position + Vector3(0, 0, -8)
@@ -269,6 +272,25 @@ func _test_stagger() -> void:
 	_check("back to the fight after about 0.8 s (%d frames)" % frames, frames >= 40 and frames <= 60)
 	boss.reset_fight()
 	_check("a reset clears the stagger count", boss.poise_damage == 0)
+	_free(e)
+	player_health.reset()
+
+
+## B5: from phase 3 every wind-up is 15 % shorter, but never under 0.5 s.
+func _test_last_phase_windups() -> void:
+	var e := await _make_boss()
+	var boss: Node3D = e.boss
+	_check("phase 1 keeps the wind-up", is_equal_approx(boss.windup_time(0.8), 0.8))
+	boss.phases.phase = 3
+	_check("phase 3: 0.8 s becomes 0.68 s", is_equal_approx(boss.windup_time(0.8), 0.68))
+	_check("phase 3: 0.55 s stops at 0.5 s", is_equal_approx(boss.windup_time(0.55), 0.5))
+	_check("phase 3: a 0.4 s wind-up is not made longer", is_equal_approx(boss.windup_time(0.4), 0.4))
+	player.global_position = boss.global_position + Vector3(0, 0, -3)
+	boss.start_fight()
+	await _frames_until(func() -> bool: return boss.state_machine.get_current_name() == &"Melee", 180)
+	var frames := await _frames_until(func() -> bool: return boss.hitbox.is_active(), 120)
+	# 0.7 s × 0.85 = 0.595 s, about 36 frames (phase 1: 42).
+	_check("phase 3 swing comes out after the short wind-up (%d frames)" % frames, frames >= 33 and frames <= 39)
 	_free(e)
 	player_health.reset()
 

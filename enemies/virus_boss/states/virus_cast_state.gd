@@ -8,6 +8,8 @@ var windup: float = 0.8
 var recover: float = 0.5
 ## Floor area shown during the wind-up (VirusGroundTell kinds); empty = no attack warning.
 var area: StringName = &""
+## The wind-up gets shorter in the last phase (VirusBoss.windup_time); Shift turns it off.
+var scales: bool = true
 var _time: float = 0.0
 var _acted: bool = false
 
@@ -17,7 +19,10 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	_time = 0.0
 	_acted = false
 	area = &""
+	scales = true
 	begin()
+	if scales:
+		windup = boss.windup_time(windup)
 	boss.telegraph(windup, area)
 
 

@@ -44,6 +44,14 @@ extends Resource
 @export var hit_flash_color: Color = Color(1.0, 1.0, 1.0, 0.9)
 @export var hit_flash_time: float = 0.12
 
+@export_group("Last phase")
+## From this phase on every attack wind-up is shorter (B5a, x 18 Dec 2026)...
+@export var fast_phase: int = 3
+## ...by this factor...
+@export var fast_windup_scale: float = 0.85
+## ...but never below this many seconds, so it can still be read and dodged.
+@export var min_windup: float = 0.5
+
 @export_group("Telegraph")
 ## How much the model swells during a wind-up.
 @export var telegraph_scale: float = 1.12

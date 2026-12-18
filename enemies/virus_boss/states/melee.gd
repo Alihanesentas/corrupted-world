@@ -6,6 +6,8 @@ extends VirusState
 
 var _time: float = 0.0
 var _hitbox_on: bool = false
+## Clip seconds per real second during the wind-up: above 1 when the last phase shortens it.
+var _windup_speed: float = 1.0
 
 
 func enter(_previous: StringName, _data: Dictionary) -> void:
@@ -15,8 +17,11 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	_set_hitbox(false)
 	boss.strike_started.emit()
 	var attack := boss.melee_attack()
+	_windup_speed = 1.0
 	if attack != null:
-		boss.telegraph(attack.active_start, VirusGroundTell.SWING)
+		var windup := boss.windup_time(attack.active_start)
+		_windup_speed = attack.active_start / maxf(windup, 0.01)
+		boss.telegraph(windup, VirusGroundTell.SWING)
 
 
 func exit() -> void:
@@ -29,7 +34,8 @@ func physics_update(delta: float) -> void:
 	if attack == null:
 		request(&"Chase")
 		return
-	_time += delta
+	# The wind-up plays faster when the last phase shortens it; the swing itself does not.
+	_time += delta * (_windup_speed if _time < attack.active_start else 1.0)
 	var target := boss.target()
 	# Aim only during the wind-up; once it swings, the direction is fixed (dodgeable).
 	if target != null and _time < attack.active_start:

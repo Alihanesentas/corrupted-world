@@ -160,6 +160,15 @@ func telegraph(seconds: float, area: StringName = &"") -> void:
 			ground_tell.show_ring(seconds, pulse_radius())
 
 
+## How long a wind-up of `seconds` lasts in the current phase: moves.fast_windup_scale
+## shorter from moves.fast_phase on, but never under moves.min_windup (B5a). A wind-up that
+## is already shorter than that stays as it is.
+func windup_time(seconds: float) -> float:
+	if phases.phase < moves.fast_phase or seconds <= moves.min_windup:
+		return seconds
+	return maxf(seconds * moves.fast_windup_scale, moves.min_windup)
+
+
 ## The hit came out (or the move was cut short): the "!" and the floor area go.
 func end_telegraph() -> void:
 	tell.stop()
