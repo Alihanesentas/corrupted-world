@@ -57,6 +57,14 @@
   > Deneme `progression/skills_test.tscn` (7/8/9 bölge açar, 1/2/3 skill, F4), test `test_skills.gd`.
   > Ayrıntı: architecture.md "Skill'ler (7.3)". **x'e bağlı:** skill animasyonları, HUD cooldown göstergesi,
   > "new skill" mesajında `display_name`.
+  > **Karar (x, 17 Ara 2026):** skill sayısı 5'e çıkar (tuş 1-5); y'nin 1-3'ü aynen kalır, y'nin dosyalarına sadece
+  > ekleme yapılır. Skill 4 **Firewall**: 2,5 sn bariyer, hasar alınmaz, değen düşman itilir. Skill 5 **Kill -9**:
+  > fare yönünde öndeki en yakın tek düşmana ağır vuruş (40, Power ile), canı %30 ve altındaysa anında ölür, boss
+  > infaz edilmez. Açılma level ile: Firewall level 3, Kill -9 level 5. Kaynak sadece cooldown: 12 / 25 sn (enerji barı
+  > yok). Hedefleme fare yönü; hedef yoksa basış reddedilir, cooldown başlamaz. HUD'da altta 5 slotlu ASCII şerit
+  > (kilitli `[4 ----]`, bekleyen süresiyle), "new skill" mesajı ad + tuş yazar.
+  > 17 Ara 2026 (x): **4-5 ve HUD şeridi bitti** (`x/skills-4-5`). Ayrıntı: architecture.md "Skill 4-5 ve HUD skill şeridi".
+  > Açık: skill animasyonları (hepsi sadece efekt).
 - [x] **7.4** Level-based combo finishers. **S** · [K] · Sahip: y
   > Blade → Cable unlocks at LV 2 and Cable → Blade at LV 3 (`progression/combo_unlocks.tres`).
   > Tab shows the equipped buttons and lock status. Unlocks survive respawn and reset on a new game.
@@ -84,3 +92,5 @@
   > sırası, ipucu kuzey duvarında, ödül Clock +1 + XP. Akış `docs/design.md` → "Hidden room: dead link". Sahip hâlâ atanmadı.
   > 11 Ara 2026 (y): üçüncü yan görev yeri Geri Dönüşüm Kutusu (`world/regions/recycle_bin.tscn`): Bug + 2-3 Worm + Trojan,
   > 4 dosyadan biri sahte (köşede Trojan), ödül Integrity +1 + imza. Akış `docs/design.md` → "Hidden room: recycle bin". Sahip hâlâ atanmadı.
+
+> 17 Ara 2026 (x): öğretici bulmacalar ve CS bölümleri ayrı aşamaya taşındı: `stages/12-ogretici.md`.

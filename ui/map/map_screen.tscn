@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/map/map_screen.gd" id="1_map"]
+[ext_resource type="Theme" path="res://ui/theme/terminal_theme.tres" id="2_theme"]
+
+[node name="MapScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 22
+script = ExtResource("1_map")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.02, 0.01, 0.95)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/Center"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Root/Center/Column"]
+layout_mode = 2
+text = "SYSTEM MAP"
+horizontal_alignment = 1
+
+[node name="MapText" type="RichTextLabel" parent="Root/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="Goal" type="Label" parent="Root/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Legend" type="Label" parent="Root/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+modulate = Color(0.7, 0.75, 0.72, 1)

@@ -13,15 +13,16 @@ player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil,
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
 progression/     stat_block.gd, skill_data.gd, player_stats.tres, player_stat_link.gd, stat_reward.gd,
-                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd),
-                 screen/ (Tab ekranı 7.5: progression_screen, stat_row, skill_list, point_draft)
+                 player_skills.tscn/.gd, skill_effect.gd, skills/ (*.tres veri + cache_dash.gd, ping.gd, defrag_sweep.gd,
+                 firewall.gd, kill_nine.gd), screen/ (Tab ekranı 7.5: progression_screen, stat_row, skill_list, point_draft)
 rendering/       ascii/ascii.gdshader, vfx/
 ai/              perception.gd, navigation.gd, alert_bus.gd
 enemies/         enemy_data.gd, bug/, worm/, trojan/, virus_boss/
 npcs/            helper/, guide/, residents/, dialogue/
 world/           world.tscn + world.gd, regions/ (one scene per region + corridors, greybox/), interactables/, props/ (decor pieces + materials/)
+world/lighting/  game lighting (1.8): world_lighting (.gd/.tscn), region_light.gd, objective_beam.gd, game_environment.tres
 world/arena/     Core boss fight (9.4): boss_arena.gd, arena_gate.gd, antivirus_terminal (.gd/.tscn)
-ui/              hud/, menus/, world_ui/, theme/
+ui/              hud/, menus/, map/ (harita ekranı, 8.5), world_ui/, theme/
 game/            game.tscn (oynanan sahne: dünya + oyuncu + kamera + ASCII + HUD + menüler, 8.1), objective_tracker.gd (6.3)
 intro/           intro.tscn
 audio/           music_director.gd, music_mix.gd, music_heat.gd, engaged_enemies.gd, music.tscn (Music autoload), sfx_director.gd (Sfx autoload) + player_sounds.gd, enemy_sounds.gd, ambience.gd, music/ ve sfx/ (üretilmiş OGG); bus düzeni: default_bus_layout.tres
@@ -67,6 +68,8 @@ signal noise_emitted(position: Vector3, radius: float, source: Node3D)  # hearin
 signal xp_changed(current: int, to_next: int, level: int)
 signal level_up(new_level: int)
 signal skill_unlocked(skill_id: StringName)
+signal skill_cooldown_started(skill_id: StringName, seconds: float)  # x 17 Ara: PlayerSkills yayar; HUD SkillBar
+signal skill_ready(skill_id: StringName)          # x 17 Ara: PlayerSkills yayar (cooldown bitti); HUD SkillBar
 signal region_repaired(region_id: StringName)   # &"memory", &"network", &"storage"
 signal dialogue_started(npc_id: StringName)
 signal dialogue_finished(npc_id: StringName)
@@ -123,6 +126,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | 18 | tamir terminali paneli (`RepairPanel`, 7.1; her `repair_terminal.tscn` içinde) |
 | 19 | Tab ekranı (`ProgressionScreen`, 7.5; `Progression` autoload'unun çocuğu) |
 | 20 | envanter (4.11) |
+| 22 | harita ekranı (`MapScreen`, 8.5) |
 | 30 | pause / zafer ekranları (8.1) |
 | 100 | F1 debug (`DebugAI`, 3.8) |
 
@@ -530,7 +534,7 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 `attack_heavy`, `dodge`, `repair`, `interact`, `skill_1`, `skill_2`, `skill_3`,
 `zoom_in`, `zoom_out`, `pause`, `open_progression` (Tab: `ProgressionScreen`, 7.5), `debug_hitboxes` (F3: aktif hitbox'ları
 kırmızı çizer, `HitboxDebugView`; her `Hitbox` kendine ekler).
-`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
+`toggle_ascii` (F2), `inventory` (I: envanter ekranı, 4.11), `open_map` (M: harita ekranı, 8.5), `debug_kill` (F4: sadece test sahneleri dinler, oyuncuyu öldürür),
 `debug_ai` (F1: AI debug görünümü, `DebugAI`, 3.8).
 Play-test (`game/playtest.tscn`, `DebugSpawner`): `debug_spawn_bug` (F5), `debug_spawn_swarm` (F6), `debug_spawn_helper` (F7),
 `debug_spawn_trapped` (F8: kapana kısılmış Helper + 2 Bug), `debug_guide_point` (F9: Guide hedefi), `debug_clear` (F10).
@@ -543,6 +547,18 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   360 = her yön, spin'ler). `PlayerCombat.start_attack` aktif `Hitbox`'a `arc_degrees` + `arc_origin` (oyuncu) yazar;
   `Hurtbox` `hitbox.reaches(global_position)` false ise hasarı almaz. `arc_origin` boş (düşmanlar, patlama) = sınırsız.
   Kablo: `CableDriver.hit_segments` 7 (yakın öndeki hedefi de vurur).
+
+## Harita ekranı (8.5, x 17 Ara 2026)
+- `ui/map/map_screen.tscn` (`MapScreen`, CanvasLayer 22, `game.tscn`'de en sonda, `world` = `../World`). `open_map` (M) açar/kapatır,
+  Esc kapatır; açıkken oyun durur (envanter gibi), oyun başka bir ekranla durmuşsa açılmaz. Minimap yok.
+- Çizim `MapGrid`'den (`ui/map/map_grid.gd`, saf veri): yürüme haritasının (`world_navmesh.res`) poligonları üstten
+  bir metin ızgarasına basılır. Kapı parçaları (gizli duvarlar) çizilmez. **y bölgeyi değiştirip navmesh'i yeniden
+  hesaplayınca harita kendiliğinden güncellenir**, elle çizim yok.
+- Hücre en yakın alan düğümüne gider (`MapScreen.AREAS`: World/Navigation altındaki `Hub`, `Memory`, `Network`, `Storage`,
+  `Core`, yan odalar; ad, glif, renk, bölge bayrağı, menzil). Yeni bir alan eklenince bu listeye satır eklenir.
+- Gösterilen: oyuncu oku (`^ > v <`, `forward()`), hedef `X` (`Events.objective_changed`), terminaller `T` (`RepairTerminal`),
+  bölge adı + `[OK]`/`[--]` (`RegionState`; tamir edilmemiş bölge koyu). Fog of war, zoom, pan yok (x'in kararı).
+- Test: `tools/tests/test_map_screen.gd`. Ekran görüntüsü: `-- --map` ile açık başlar.
 
 ## Envanter (4.11)
 - `WeaponInventory` (Node, `player/weapon_inventory.gd`, oyuncunun altında): `catalogue` (tüm silahlar, sırayla),
@@ -558,6 +574,11 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   parlar ve ezilir (`HitFlash`). Öldürme: model gizlenir, `GlyphShatter` parçaları, `DataExplosion`. Oyuncu vuruşu:
   model kırmızı parlar, az kan. Model/ölçü/renk düşmanın `TakedownTarget`'ından (`visual`, `body_size`, `body_color`).
   Kendi `HitEffects`'i olan gövde (manken) sadece parlar.
+- Kan paleti (2.5, x, 17 Ara 2026): `BloodPalette` (`combat/vfx/blood/blood_palette.gd`, Resource: spray başı/ortası/sonu,
+  leke, parça rengi, damla çarpanı `amount`). `BloodPalette.for_body(node)` gövdenin `data` (`EnemyData.id`) anahtarıyla
+  `combat/vfx/blood/palettes.tres`'ten (`BloodPaletteSet`: `default_palette`, `by_enemy`) seçer; düşman sahnelerine alan
+  eklenmez. Yeni düşman için `palettes.tres`'e bir satır. `HitBurst.palette` (eklemeden önce), `GlyphShatter.blood_color`
+  `CombatChaos`, `TakedownTarget` ve `HitEffects`'te ayarlanır. Test: `test_blood_palette.gd` (12).
 - `HitFlash` (`combat/vfx/hit_flash.gd`, statik): `flash(model, renk, sn)` (mesh'lere ortak `material_overlay`),
   `squash(model, oran, sn)`.
 - `DataExplosion` (`combat/vfx/data_explosion.gd`): flaş, ışık, `Shockwave`, kıvılcım; 0,12 sn açık küre `Hitbox`
@@ -569,6 +590,20 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   Hepsi 0 iken gizli (maliyet yok). Kan izleri 10 sn, patlama yerde 8 sn yanık izi bırakır, kan yağdırır.
 - `ScreenFlash` (HUD): takedown darbeleri + `player_damaged` (kaybedilen cana göre) + can `low_share` (%30) altındayken
   kalp atışı döngüsü (`player_health_changed`).
+
+## Işık ve ortam (1.8, x, 17 Ara 2026)
+- `WorldLighting` (`world/lighting/world_lighting.tscn`, `game.tscn/Lighting`, `world` = `../World`): y'nin
+  `world.tscn`'ine dokunmaz; `_ready`'de dünyanın `GreyboxPreview/WorldEnvironment` ve `Sun`'ını çıkarır (iki
+  WorldEnvironment çakışır). Test/deneme sahneleri greybox ışığıyla kalır.
+- `Environment` (`game_environment.tres`): koyu arka plan, ortam ışığı 0,18, glow. `Sun`: loş soğuk, sahnedeki tek
+  gölgeli ışık (ortogonal, 40 m). Diğer bütün ışıklar `shadow_enabled = false`.
+- `RegionLight` (`region_light.gd`, OmniLight3D, `Regions/` altında 4 tane): `region_path` (dünyaya göre) üstüne
+  `height` m'ye konur. Bozukken pas kırmızısı, kademeli titreme (`base_energy` × (1 − dip)); `Events.region_repaired`
+  ile `fade_seconds`'ta `calm_color`'a geçer, titreme durur. Core `Events.boss_defeated` ile sakinleşir. Yüklenirken
+  `RegionState.is_repaired` ise anında sakin.
+- `ObjectiveBeam` (`objective_beam.gd`): `Events.objective_changed`'in hedefine gider, hedef yoksa gizlenir. Gölgesiz,
+  ışıksız (unshaded, additive) 30 m silindir + ayağında küçük ışık; yavaş nabız.
+- Test: `tools/tests/test_lighting.gd` (20).
 
 ## Guide NPC ve hedef göstergesi (6.3, x, 17 Ara 2026)
 - `Guide` (`npcs/guide/guide.tscn`, StaticBody3D, layer npc): `game.tscn`'de, `game.gd` onu hub'ın `GuideSpot`'una
@@ -688,8 +723,32 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
 - `DefragSweep`: 3 m silindir Hitbox 0,3 sn (tek dönüş, her hedefe bir kez), 20 hasar Power ile. Dönen kol sadece görsel.
 - Deneme: `progression/skills_test.tscn` (hub, 2 kukla kuzeyde, 2 Bug doğu/batı, HUD; 7/8/9 sadece Memory/Network/
   Storage'ı tamir edilmiş sayar, stat harcamaz; tamir +100 XP de verir). Test: `tools/tests/test_skills.gd`.
-- **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt), HUD'da cooldown göstergesi yok (7.5 Tab ekranı listeler),
-  HUD'un "> new skill" mesajı id gösteriyor (`SkillData.display_name` hazır).
+- **x'e bağlı olanlar:** skill animasyonu yok (sadece efekt). ~~HUD cooldown göstergesi~~ ve ~~"> new skill" mesajında
+  `display_name`~~ x 17 Ara'da yapıldı (aşağıda).
+
+## Skill 4-5 ve HUD skill şeridi (x, 17 Ara 2026, `x/skills-4-5`)
+y'nin yapısına sadece ekleme: `skill_4` (4, gamepad d-pad aşağı) ve `skill_5` (5) input'ları, `PlayerSkills.ACTIONS`
+beş eleman, `Progression.skills`'e iki satır, `player_skills.tscn`'ye iki çocuk.
+- Kilit level ile: `firewall.tres` / `kill_nine.tres`'te `unlock_region` boş, `required_level` 3 / 5 (`SkillData`'nın
+  var olan alanı). `Progression.add_xp` level atlayınca `_announce_level_skills(level)`: bölgesiz ve tam bu level'de
+  açılan skiller için `skill_message_delay` sonra `Events.skill_unlocked` (HUD'da "level up"tan sonra).
+- `SkillEffect.can_run()` (varsayılan true). `PlayerSkills.refusal` en sonda bakar: false ise `&"no_target"`, cooldown
+  başlamaz. Cooldown başlayınca `Events.skill_cooldown_started(id, sn)`, bitince `Events.skill_ready(id)`.
+- `Firewall` (skill 4, 12 sn): 2,5 sn `make_invulnerable`; 1,8 m küre Hitbox her 0,5 sn'de 0,1 sn açılır (her açılış
+  her hedefe bir vuruş), `firewall_hit.tres`: 1 hasar (Power ile **artmaz**), knockback 9. Değen düşman kendi Hit
+  state'iyle itilir, içeri yürüyen 0,5 sn sonra yine itilir. Turuncu yarı saydam küre kabuk (sadece görsel).
+- `KillNine` (skill 5, 25 sn): hurtbox layer'ında (7) 3 m küre sorgusu, oyuncunun kendi hurtbox'u hariç, fare
+  yönünde 90° koni içindeki **en yakın** hurtbox hedef. Hitbox `top_level` ve 0,1 m: hedefin merkezine taşınıp bir kez
+  açılır, yani sadece o vurulur, hasar/knockback/hit stop/`hit_landed` normal yoldan gider. `kill_nine_hit.tres` 40
+  (Power ile). Hedefin canı `max_hp`'nin %30'u ve altındaysa hasar = kalan can (infaz, `executed` true);
+  `VirusBoss` infaz edilmez, sadece normal vuruşu alır. Hedefin üstünde "kill -9" Label3D yükselip söner.
+- `SkillBar` (`ui/hud/skill_bar.tscn/.gd`, HUD'un `Root`'unda ayrı sahne, alt orta): `Progression.skills` sırasıyla
+  5 slot. Kilitli `[4 ----]`, hazır `[4 FIREWALL]`, beklerken `[4 FIREWALL 9.8]`. Açılışta kilitleri bir kez okur, sonra
+  sadece sinyal: `skill_unlocked`, `skill_cooldown_started`, `skill_ready`. Geri sayım kendi `_process`'inde oyun
+  zamanıyla (HUD pause'da durur), `skill_ready` slotu düzeltir. `slot_text(i)` testler için.
+- HUD "> new skill: Firewall [4]" yazar (ad + tuş). Kontroller ekranı skill_4/5'i gösterir.
+- Deneme: `progression/skills_test.tscn`'de K bir level verir (K×2 Firewall, K×4 Kill -9).
+  Test: `tools/tests/test_skills_4_5.gd` (+ `test_skills.gd` slot kontrolü ilk üçe bakar).
 
 ## Tab ekranı (7.5, y, 17 Ara 2026, `y/progression-screen`)
 - `ProgressionScreen` (`progression/screen/progression_screen.tscn`, CanvasLayer 19, `process_mode` Always): `Progression`

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ui/hud/impact_fx.gd" id="7_impact"]
 [ext_resource type="Shader" path="res://ui/hud/impact_fx.gdshader" id="8_impact_shader"]
 [ext_resource type="PackedScene" path="res://ui/hud/objective_indicator.tscn" id="9_objective"]
+[ext_resource type="PackedScene" path="res://ui/hud/skill_bar.tscn" id="10_skill_bar"]
 
 [sub_resource type="ShaderMaterial" id="impact_material"]
 shader = ExtResource("8_impact_shader")
@@ -98,6 +99,9 @@ colour = Color(0.55, 0.8, 1, 1)
 low_ratio = 0.0
 
 [node name="ObjectiveIndicator" parent="Root" instance=ExtResource("9_objective")]
+layout_mode = 1
+
+[node name="SkillBar" parent="Root" instance=ExtResource("10_skill_bar")]
 layout_mode = 1
 
 [node name="Toast" type="Label" parent="Root"]

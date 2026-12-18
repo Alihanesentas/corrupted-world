@@ -1,7 +1,7 @@
 class_name GlyphShatter
 extends Node3D
 ## A body breaking apart (takedown kill, 4.14): box chunks with real physics
-## fly out along the blow and bounce on the floor, half of them blood red, and
+## fly out along the blow and bounce on the floor, most of them blood red, and
 ## a pool of blood spreads where it stood. The ASCII pass draws the chunks as
 ## glyphs. Frees itself when the pool has faded.
 
@@ -16,14 +16,14 @@ extends Node3D
 ## Seconds before the chunks shrink away.
 @export var piece_time: float = 3.0
 @export var body_color: Color = Color(0.85, 0.3, 0.35)
-@export var blood_color: Color = Color(0.6, 0.02, 0.1)
+@export var blood_color: Color = Color(0.96, 0.22, 0.2)
 ## Share of chunks that are blood instead of body.
-@export_range(0.0, 1.0) var blood_share: float = 0.5
+@export_range(0.0, 1.0) var blood_share: float = 0.65
 ## Collision mask of the chunks and the floor ray (world = 1).
 @export_flags_3d_physics var floor_mask: int = 1
 
 @export_group("Pool")
-@export var pool_radius: float = 1.1
+@export var pool_radius: float = 1.5
 ## Seconds the pool takes to spread, stays, and fades.
 @export var pool_grow: float = 1.2
 @export var pool_time: float = 12.0

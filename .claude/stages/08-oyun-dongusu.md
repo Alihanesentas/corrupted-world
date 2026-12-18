@@ -15,7 +15,7 @@
   > hiçbir şey okunmaz. Envanterdeki tema `ui/theme/terminal_theme.tres`'e taşındı (ortak). Yeni sinyal
   > `player_health_changed` (açılışta da gelir, HUD canı ilk karede bilsin diye). Deneme: `player_test.tscn`.
   > Test: `test_hud.gd` (19 kontrol). **x'e sorulacak:** metinler (Türkçe mi İngilizce mi, "INTEGRITY" adı), konum,
-  > boyut. **Açık:** skill cooldown'ları 7.3 gelince; HUD'un ASCII glif barları yerine görsel bar istenirse kolay değişir.
+  > boyut. **Açık:** ~~skill cooldown'ları 7.3 gelince~~ (x 17 Ara, `x/skills-4-5`: alt ortada 5 slotlu `SkillBar`); HUD'un ASCII glif barları yerine görsel bar istenirse kolay değişir.
 - [ ] **8.3** Menüler: ana menü, pause, ayarlar (ses), game over, victory. Klavye/gamepad ile gezinme. **M** · R: UI, Ses · Sahip: x
   > **16 Ara gece (Claude, `x/menus`):** Ana menü (new process / controls / volume / exit), pause (resume / controls / volume /
   > restart / main menu / exit; Esc), zafer ekranı ("SYSTEM RESTORED", `boss_defeated` ile). Terminal teması ortak.
@@ -24,3 +24,11 @@
 - [ ] **8.4** Kontroller ekranı. **S** · R: Kontrol · Sahip: x
   > **16 Ara gece (Claude, `x/menus`):** `ControlsList` menü ve pause'da: satırlar Input Map'ten okunur (tuş değişince ekran
   > kendiliğinden doğru). Gamepad tuşları henüz listelenmiyor (map'te gamepad yok).
+- [ ] **8.5** Harita ekranı: M ile açılan tam ekran ASCII harita, minimap yok. **S** · R: UI, Level · Sahip: x
+  > **Karar (x, 17 Ara 2026):** önerilen 7 seçeneğin hepsi a. Görünüm yürüme haritasından (navmesh) otomatik çizilen,
+  > bölge renkli ASCII ızgara (dünya değişince kendiliğinden güncel). Gösterilen: oyuncu konumu ve yönü, mevcut hedef,
+  > bölge adları ve tamir durumu, terminaller. Fog of war yok, harita baştan açık. Açıkken oyun durur. Zoom/pan yok,
+  > bütün level tek ekran. M aç/kapa, Esc kapatır; pause menüsü veya envanter açıkken açılmaz. Sunum yok.
+  > **17 Ara (Claude, branch `x/map-screen`):** Yapıldı. `ui/map/map_grid.gd` (`MapGrid`), `ui/map/map_screen.tscn/.gd`
+  > (`MapScreen`), `open_map` (M), Kontroller ekranına "map" satırı. Test: `test_map_screen.gd` (21 kontrol).
+  > **x'e sorulacak:** Godot'da görünüm (renkler, yazı boyutu, glifler). x test edince kutu işaretlenir.

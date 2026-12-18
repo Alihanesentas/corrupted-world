@@ -68,7 +68,14 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > glif seti, kahverengi bölgeden ayrılsın diye), amber izli; bozukken yalpalayarak döner, okuma kolu plakalar arasında arar;
   > `Events.region_repaired(&"storage")` gelince plakalar 2,5 sn'de düzelir. Gövde: kaide kutusu + yığın silindiri + kol direği.
   > Duvar üst şeritleri 8 cm orta çizgiye indi (Memory'deki gibi; tam genişlik çok parlıyordu). Test: `test_archive_spire.gd` (6).
-  > **Açık:** vault çerçevesi, gizli duvar ipucu, dağınık prop'lar.
+  > **Karar (x, 17 Ara 2026):** kalan üç parçanın üçü de yapılsın: vault çerçevesi, gizli duvar ipucu, dağınık prop'lar.
+  > **17 Ara (Claude, `x/storage-finish`): Yapıldı**, x'in oyunda denemesi bekleniyor. `Dress/VaultFrame`: kasa kapısına
+  > disk kapağı gibi çerçeve (gümüş plaka malzemesi, iki dikme + lento, amber şerit, 4 cıvata; 2 m geçiş boş). `Dress/HiddenWallHint`:
+  > zeminde güneyden gizli duvarın kesiğine giden, duvara yaklaştıkça büyüyen 6 sönük amber çizgi (`storage_hint.tres`,
+  > ışıma `sector_on` ile `glow_amber` arası). `Dress/Clutter`: 3 devrilmiş raf, 7 düşmüş plaka, 5 kutu; raflara 1 m'den,
+  > marker'lara 1,3 m'den uzak, kasa odası boş. Hepsi sadece MeshInstance3D, gölge yok, çarpışma yok (NavMesh değişmez).
+  > Test `test_storage_dress.gd` (12). **x oyunda deneyecek:** çerçeve ASCII altında kapıyı belli ediyor mu, ipucu fazla mı
+  > belirgin, prop'lar labirenti kalabalık gösteriyor mu. Sonra 1.7 kutusu işaretlenir (Core zaten bitti).
   > **Core bitti** (16 Ara 2026, x, branch `x/virus-boss`, 9.4 ile birlikte). Kimlik "sistemin hasta kalbi": duvar ve sütunlar koyu
   > pas (`core_wall`, ASCII `core` seti), zemin `core_floor`, tepe şeritleri `trim_rust`. Landmark yerde: `Dress/CoreHeart`
   > (`world/props/core_heart.gd`): 4 segmentli halka (r 2,6 / 5,4 / 9,6 / 13,2) + duvara uzanan 8 iz, işlemci çekirdeği gibi;
@@ -77,6 +84,15 @@ Sıra: 1.1 → (1.2, 1.3) → 1.4 · 1.5 → 1.6 → (1.11, 1.12) → **1.13** �
   > checkpoint 9.4'te. Test: `test_boss_arena.gd`. **Görsel kontrol yapılmadı** (sadece headless test): filtre altında halka
   > parlaklığı x'in Godot kontrolünde bakılmalı.
 - [ ] **1.8** Işık ve ortam: `WorldEnvironment`, bölge ışıkları, oyuncuyu yönlendiren ışıklar, gölge ayarları (performans). **M** · R: Level · Sahip: x
+  > **Karar (x, 17 Ara 2026):** 1) Genel hava karanlık: düşük ortam ışığı, tek loş soğuk güneş, parlaklığı emissive
+  > malzemeler verir. 2) Her bölgede tek renkli dolgu ışığı: bozukken titreyen sönük kırmızı, tamirden sonra 2 sn'de
+  > bölgenin sakin rengine geçer (`art-direction.md` aksanları). 3) O anki hedefin üstünde dikey ışık sütunu, hedef
+  > değişince taşınır. 4) Gölge sadece güneşte, düşük kalite, 40 m. Işıklar y'nin `world.tscn`'ine dokunmadan ayrı
+  > sahnede (`world/lighting/`), `game.tscn`'e eklenir. Claude varsayımı: Core'un ışığı boss ölünce sakinleşir.
+  > **17 Ara (Claude, `x/lighting`): Yapıldı**, x'in oyunda denemesi bekleniyor. `WorldLighting` sahnesi (çevre, güneş,
+  > 4 `RegionLight`, `ObjectiveBeam`), `game.tscn/Lighting`. Test `test_lighting.gd` (20). **x oyunda deneyecek:** ASCII
+  > altında karanlık fazla mı, bölge ışığı titremesi ve tamir sonrası 2 sn geçiş, ışık sütunu uzaktan okunuyor mu, M1
+  > fps. Değerler `docs/pending-decisions.md` B'de. Kutu x denedikten sonra işaretlenir.
 - [x] **1.9** Collision ve layer ataması (statik dünya = layer 1). **S** · R: Fizik · Sahip: y
   > Sonuç (11 Ara 2026): 9 bölgede de çarpışma ve katmanlar doğru. Her sahnede tek çarpışan kök `Geometry` (layer 1), kapalı çarpışma yok, Marker3D'ler `Markers` altında, çarpışma eklemiyor. `project.godot` katman adları `architecture.md` ile aynı. Rampa/köprü ağızlarında `EdgeTrim` basamağı hesapla arandı (betik `e23c93d` öncesindeki 4 hatayı da buluyor): basamak yok, sahnelere dokunulmadı. Yürüme testinde takılma yok.
   > Hata Ayıklayıcı: `walk_camera.gd` SHADOWED_VARIABLE_BASE_CLASS uyarısı düzeltildi (`size` → `view_size`). `autoload/events.gd` UNUSED_SIGNAL uyarıları (11 adet, x'in dosyası) x'e bildirildi; sinyaller kullanılınca kaybolur.

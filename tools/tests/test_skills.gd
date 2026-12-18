@@ -76,7 +76,7 @@ func _run() -> void:
 		_finish()
 		return
 	var ids: Array = skills.skills.map(func(s: SkillData) -> StringName: return s.id)
-	_check("slots: cache_dash, ping, defrag_sweep", ids == [&"cache_dash", &"ping", &"defrag_sweep"])
+	_check("slots 1-3: cache_dash, ping, defrag_sweep", ids.slice(0, 3) == [&"cache_dash", &"ping", &"defrag_sweep"])
 	var dash: SkillData = skills.skills[0]
 	var ping: SkillData = skills.skills[1]
 	var sweep: SkillData = skills.skills[2]

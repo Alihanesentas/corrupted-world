@@ -229,6 +229,7 @@ func _bleed(strength: float, from: Vector3) -> void:
 	var burst := burst_scene.instantiate() as HitBurst
 	burst.setup(global_position, global_position - from, strength)
 	burst.stain_time = stain_time
+	burst.palette = BloodPalette.for_body(self)
 	_world_parent().add_child(burst)
 
 
@@ -236,6 +237,7 @@ func _shatter(from: Vector3) -> void:
 	var centre := visual.global_position if visual else global_position
 	var shatter := GlyphShatter.new()
 	shatter.setup(centre, body_size, global_position - from, shatter_pieces, body_color)
+	shatter.blood_color = BloodPalette.for_body(self).chunk_color
 	_world_parent().add_child(shatter)
 	if visual:
 		visual.visible = false
