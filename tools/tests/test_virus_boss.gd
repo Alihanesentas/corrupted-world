@@ -11,7 +11,7 @@ const WORLD_PATH := "res://world/world.tscn"
 const NAV := preload("res://world/navigation/world_navigation.tscn")
 const CORE := "Navigation/Core"
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 52
+const EXPECTED_CHECKS := 54
 
 ## Loaded at run time: compiling them with this script would happen before the Events
 ## autoload exists (same as test_bug.gd).
@@ -146,11 +146,22 @@ func _test_summon() -> void:
 	var boss: Node3D = e.boss
 	player.global_position = _core_pos(Vector3(0, 0, -6))
 	boss.tactics.cooldowns[&"Summon"] = 0.0
+	# The fight calls one Bug by default (B6); two here so the freed-Bug count is checked.
+	boss.spawner.summon_count = 2
 	boss.start_fight()
 	await _frames(3)
 	_check("phase 1 opens with Summon when it is ready", e.states.has(&"Summon"))
 	await _frames_until(func() -> bool: return boss.spawner.alive_minions() > 0, 200)
 	_check("two Bugs called into the arena", boss.spawner.alive_minions() == 2)
+	# B6: a boss-fight Bug bites softer, and finishing it with a takedown heals the player.
+	var bug: Node = boss.spawner.minions[0]
+	_check("a summoned Bug bites for minion_bite_damage",
+		(bug.get_node("AttackHitbox") as Hitbox).damage == boss.spawner.minion_bite_damage)
+	player_health.current_hp = 100
+	bug.get_node("TakedownTarget").executed.emit()
+	_check("a takedown on a summoned Bug heals the player",
+		player_health.current_hp == 100 + boss.spawner.takedown_heal)
+	player_health.reset()
 	# A Bug the player kills is freed while the spawner still lists it (the old typed lambda
 	# errored on it and counted 0, so max_minions never held and the arena filled up).
 	(boss.spawner.minions[0] as Node).free()
@@ -330,6 +341,7 @@ func _make_player() -> void:
 	shape.position.y = 0.9
 	player.add_child(shape)
 	player_health = health_script.new()
+	player_health.name = "HealthComponent"
 	player_health.max_hp = 500
 	player_health.invulnerable_time = 0.5
 	player.add_child(player_health)
