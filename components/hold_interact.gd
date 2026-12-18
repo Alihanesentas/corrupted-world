@@ -7,6 +7,8 @@ extends Node
 ## No HUD: the owner shows the fill on the object itself (progress_changed).
 ## Put it beside the Interactable and act on `completed` instead of `interacted`.
 
+## The key went down and a fill began (not sent with hold_time 0).
+signal started
 ## Fill from 0 to 1, every frame it changes.
 signal progress_changed(ratio: float)
 ## The key was held for hold_time (or pressed, with hold_time 0).
@@ -44,6 +46,7 @@ func _on_interacted(_actor: Node3D) -> void:
 		return
 	_holding = true
 	set_process(true)
+	started.emit()
 
 
 func _on_focus_changed(focused: bool) -> void:
@@ -67,6 +70,11 @@ func _process(delta: float) -> void:
 	_set_ratio(ratio - delta / release_time if release_time > 0.0 else 0.0)
 	if ratio <= 0.0:
 		set_process(false)
+
+
+## Stops a running fill from outside (pause, death): same as letting go early.
+func cancel() -> void:
+	_cancel()
 
 
 func _cancel() -> void:

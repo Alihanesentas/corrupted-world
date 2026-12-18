@@ -1,0 +1,361 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/repair_panel/repair_panel.gd" id="s_panel"]
+[ext_resource type="Script" path="res://world/interactables/repair_panel/music_mute.gd" id="s_mute"]
+[ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_mono"]
+[ext_resource type="Script" path="res://world/interactables/repair_panel/typing_screen.gd" id="s_typing"]
+[ext_resource type="Script" path="res://world/interactables/repair_panel/terminal_lines.gd" id="s_lines"]
+[ext_resource type="Resource" path="res://world/interactables/repair_panel/lines_memory.tres" id="l_memory"]
+[ext_resource type="Resource" path="res://world/interactables/repair_panel/lines_network.tres" id="l_network"]
+[ext_resource type="Resource" path="res://world/interactables/repair_panel/lines_storage.tres" id="l_storage"]
+[ext_resource type="Script" path="res://world/interactables/repair_panel/keyboard_view.gd" id="s_keyboard"]
+[ext_resource type="Script" path="res://world/interactables/repair_panel/key_click.gd" id="s_click"]
+[ext_resource type="Shader" path="res://world/interactables/repair_panel/crt_glass.gdshader" id="sh_glass"]
+
+[sub_resource type="ShaderMaterial" id="glass"]
+shader = ExtResource("sh_glass")
+
+[sub_resource type="StyleBoxFlat" id="keyboard_case"]
+bg_color = Color(0.09, 0.098, 0.094, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.17, 0.18, 0.175, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="bezel"]
+bg_color = Color(0.105, 0.115, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.2, 0.215, 0.205, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="Gradient" id="shine_gradient"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 0.09, 1, 1, 1, 0, 0, 0, 0, 0.15)
+
+[sub_resource type="GradientTexture2D" id="shine"]
+gradient = SubResource("shine_gradient")
+width = 8
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="recess"]
+bg_color = Color(0.02, 0.025, 0.022, 1)
+border_width_left = 2
+border_width_top = 3
+border_width_right = 2
+border_width_bottom = 1
+border_color = Color(0.04, 0.045, 0.042, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="led"]
+bg_color = Color(0.4, 1, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.4, 1, 0.45, 0.5)
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="neck"]
+bg_color = Color(0.085, 0.092, 0.088, 1)
+border_width_left = 1
+border_width_right = 1
+border_color = Color(0.15, 0.16, 0.155, 1)
+
+[sub_resource type="StyleBoxFlat" id="foot"]
+bg_color = Color(0.12, 0.13, 0.125, 1)
+border_width_top = 1
+border_color = Color(0.22, 0.235, 0.225, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="bar_bg"]
+bg_color = Color(0.03, 0.07, 0.04, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.45, 0.25, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.92, 0.95, 0.9, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="RepairPanel" type="CanvasLayer"]
+layer = 18
+script = ExtResource("s_panel")
+region_lines = Array[ExtResource("s_lines")]([ExtResource("l_memory"), ExtResource("l_network"), ExtResource("l_storage")])
+
+[node name="MusicMute" type="Node" parent="."]
+script = ExtResource("s_mute")
+
+[node name="KeyClick" type="Node" parent="."]
+script = ExtResource("s_click")
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 3
+anchor_left = 0.075
+anchor_top = 0.075
+anchor_right = 0.925
+anchor_bottom = 0.925
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Stack" type="VBoxContainer" parent="Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Monitor" type="Control" parent="Frame/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.5
+mouse_filter = 2
+
+[node name="Neck" type="Panel" parent="Frame/Stack/Monitor"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -28.0
+offset_top = -20.0
+offset_right = 28.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("neck")
+
+[node name="Foot" type="Panel" parent="Frame/Stack/Monitor"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -6.0
+offset_right = 90.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("foot")
+
+[node name="Box" type="AspectRatioContainer" parent="Frame/Stack/Monitor"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+ratio = 1.6
+alignment_vertical = 2
+
+[node name="Bezel" type="Panel" parent="Frame/Stack/Monitor/Box"]
+clip_children = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("bezel")
+
+[node name="Recess" type="Panel" parent="Frame/Stack/Monitor/Box/Bezel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("recess")
+
+[node name="Screen" type="ColorRect" parent="Frame/Stack/Monitor/Box/Bezel/Recess"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.06, 0.035, 1)
+
+[node name="Content" type="VBoxContainer" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Status" type="Label" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+theme_override_fonts/font = ExtResource("f_mono")
+theme_override_font_sizes/font_size = 16
+text = "REPAIRING MEMORY"
+
+[node name="Bar" type="ProgressBar" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_bg")
+theme_override_styles/fill = SubResource("bar_fill")
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="Time" type="Label" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+theme_override_fonts/font = ExtResource("f_mono")
+theme_override_font_sizes/font_size = 16
+text = "0.0 / 7.0 s"
+
+[node name="Rule" type="ColorRect" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen/Content"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.25, 0.6, 0.32, 0.5)
+
+[node name="Code" type="Label" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.45, 1, 0.55, 1)
+theme_override_fonts/font = ExtResource("f_mono")
+theme_override_colors/font_shadow_color = Color(0.3, 1, 0.45, 0.3)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 4
+theme_override_font_sizes/font_size = 15
+clip_text = true
+script = ExtResource("s_typing")
+
+[node name="Glass" type="ColorRect" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen"]
+material = SubResource("glass")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shine" type="TextureRect" parent="Frame/Stack/Monitor/Box/Bezel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("shine")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Logo" type="Label" parent="Frame/Stack/Monitor/Box/Bezel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_top = -22.0
+offset_right = 60.0
+offset_bottom = -6.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.36, 0.38, 0.37, 1)
+theme_override_fonts/font = ExtResource("f_mono")
+theme_override_font_sizes/font_size = 11
+text = "S Y S - R E P A I R"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Led" type="Panel" parent="Frame/Stack/Monitor/Box/Bezel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -17.0
+offset_right = -23.0
+offset_bottom = -10.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("led")
+
+[node name="Keyboard" type="Control" parent="Frame/Stack" node_paths=PackedStringArray("width_from")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("s_keyboard")
+width_from = NodePath("../Monitor/Box/Bezel")
+font = ExtResource("f_mono")
+case_style = SubResource("keyboard_case")
