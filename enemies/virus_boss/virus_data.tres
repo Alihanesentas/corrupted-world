@@ -6,13 +6,13 @@
 
 [sub_resource type="Resource" id="stats"]
 script = ExtResource("s_stats")
-base_hp = 600
+base_hp = 1000
 
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("s_attack")
 id = &"virus_swing"
 animation = &"Attack"
-damage = 20
+damage = 7
 knockback = 7.0
 reach = 3.5
 width = 4.0

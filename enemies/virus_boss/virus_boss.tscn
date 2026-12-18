@@ -84,7 +84,7 @@ agent_height = 4.4
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("s_health")
-max_hp = 600
+max_hp = 1000
 
 [node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health", "habits")]
 collision_layer = 64
