@@ -119,6 +119,7 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
 | 17 | diyalog paneli (`DialoguePanel`, 6.1) |
+| 18 | tamir terminali paneli (`RepairPanel`, 7.1; her `repair_terminal.tscn` içinde) |
 | 19 | Tab ekranı (`ProgressionScreen`, 7.5; `Progression` autoload'unun çocuğu) |
 | 20 | envanter (4.11) |
 | 30 | pause / zafer ekranları (8.1) |
@@ -380,6 +381,14 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - Şalter, terminal ve kapılar için yürüme haritası yeniden bake edildi. Kutu (layer 9) bake'e girmez.
 - Test: `test_storage_interactions.gd` (gerçek oyuncu kutuyu `PropPusher` ile iter), `test_recycle_bin_interactions.gd`.
   Bu iki test `Events` kullanan sınıflara tip vermez (`Node`), derleme sırası yüzünden.
+- **Tamir terminali paneli** (`world/interactables/repair_panel/`, 18 Ara 2026): `repair_terminal.tscn` içinde `RepairPanel`
+  (CanvasLayer 18, %85 ekran). `HoldInteract.started` açar; `cancelled`, `Events.player_died` ve PLAYING dışına çıkış
+  (Esc) kapatır, Esc/ölümde `HoldInteract.cancel()` tamiri yarıda bırakır. `completed` → "REPAIR COMPLETE", 1 sn sonra
+  kapanır. Oyun durmaz. Parçalar: 16:10 monitör (StyleBoxFlat çerçeve, `crt_glass.gdshader`: tarama çizgisi, vinyet,
+  parlama), `TypingScreen` (`TerminalLines` .tres, bölge başına; `$ ` satırları tuş tuş, `key_typed`), `KeyboardView`
+  (`KeyboardLayout` ANSI, `_draw` ile etek + başlık, `tap()`), `KeyClick` (kodla üretilen `AudioStreamWAV`, `SFX` bus),
+  `MusicMute` (Music bus'ı 0,2 sn'de kısıp susturur, kapanınca geri; bus layout dosyasına dokunmaz).
+  Router'larda panel yok. Test: `test_repair_panel.gd`.
 
 ## Savaş düzeni (x, 17 Ara 2026)
 - `CombatDirector` (Node, `ai/combat_director.gd`): hedefin (oyuncunun) çocuğu, `CombatDirector.of(hedef)` ilk

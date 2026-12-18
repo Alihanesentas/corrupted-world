@@ -20,6 +20,9 @@
   > tamir terminalleri (Memory dahil) 7 sn basılı tutulur (`HoldInteract`). Ödül sadece `link_restored` sinyali (7.2/7.6).
   > **Açık kalanlar:** Storage terminali ve Geri Dönüşüm Kutusu; Core kapısı (x, `RegionState`'i okuyacak).
   > 16 Ara 2026 (y): **y'nin kısmı (Memory, Network, Storage, Geri Dönüşüm Kutusu) bitti, Core kapısı x'te.**
+  > 18 Ara 2026 (y): tamir terminali paneli (`y/repair-panel`): E basılı tutulurken ekranın önünde monitör + klavye
+  > (`RepairPanel`, CanvasLayer 18): dolum çubuğu (7 sn), bölgenin satırlarını yazan yeşil ekran, tuş basma + kodla üretilen
+  > tık sesi, panel açıkken Music bus'ı susar. Sadece terminallerde, router'larda yok. Ayrıntı: architecture.md.
   > Storage ve Geri Dönüşüm Kutusu: `y/storage-interactions`.
   > Storage (`storage_interactions.tscn`, `storage.tscn`'ye dokunmadan aynı transform'la): kasa kapısı + güneybatıdaki
   > şalter, kasada tamir terminali (7 sn), güney duvarda gizli duvar, güneydoğu çıkmazında fizikle itilen kutu ve altında

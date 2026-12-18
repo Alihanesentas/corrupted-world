@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TerminalLines" format=3]
+
+[ext_resource type="Script" path="res://world/interactables/repair_panel/terminal_lines.gd" id="s_lines"]
+
+[resource]
+script = ExtResource("s_lines")
+region_id = &"memory"
+lines = PackedStringArray("$ mount /dev/mem0 --readonly", "  mem0: 4096 pages, 312 corrupt", "$ fsck.mem -y /dev/mem0", "  scanning heap ......... done", "  leak at 0x7ffd3a10 (orphan block)", "$ gc --compact --free-orphans", "  freed 1.2 GiB, 0 dangling pointers", "$ patch --sector 0x3F -i stack.diff", "  hunk 1/3 OK  hunk 2/3 OK  hunk 3/3 OK", "$ verify --checksum mem0", "  crc32 a91f04e2 == a91f04e2")
