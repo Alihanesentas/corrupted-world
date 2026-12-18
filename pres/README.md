@@ -26,3 +26,6 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 20 | Virus boss: silah ve dodge alışkanlığını öğrenen 3 fazlı boss, Core arenası ve final (9.3 + 9.4) | x | `pres/20-virus-boss/index.html` | https://claude.ai/artifact/TsUFiXbHvd9TVnzdDv8ZD3 |
 | 21 | Diyalog sistemi: veri tabanlı dallar, duruma göre metin, ASCII üstünde terminal paneli (6.1) | y | `pres/21-diyalog/index.html` | https://claude.ai/artifact/FaDQeA6mEhNLk3FZmfonjE |
 | 22 | Boss adaleti: hazırlık uyarıları ve yerde tehlike alanı, bossa vuruş yardımı, 60 hasarda sendeleme, faz faz açılan hareketler (9.5) | x | `pres/22-boss-adaleti/index.html` | https://claude.ai/artifact/LcbyXrh2d25gXtBYW3bo2t |
+| 23 | Trojan: sahte dosya, pusu ve takip (5.6) | y | `pres/23-trojan/index.html` | yok |
+| 24 | Network kasası: sıralı kablo tamiri ve üç panel (7.1) | y | `pres/24-network-kasasi/index.html` | yok |
+| 25 | Bölgeyle açılan yetenekler: Cache Dash, Ping ve Defrag Sweep (7.3) | y | `pres/25-skiller/index.html` | yok |
