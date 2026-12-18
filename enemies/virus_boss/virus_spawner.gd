@@ -32,8 +32,11 @@ func _ready() -> void:
 		_rng.seed = rng_seed
 
 
+## Live minions. Drops the ones the player killed: a freed Bug stays in the list until here.
 func alive_minions() -> int:
-	minions = minions.filter(func(m: Node3D) -> bool: return is_instance_valid(m) and not m.is_queued_for_deletion())
+	for i in range(minions.size() - 1, -1, -1):
+		if not _is_alive(minions[i]):
+			minions.remove_at(i)
 	return minions.size()
 
 
@@ -70,11 +73,17 @@ func cast_zones(aim: Vector3, around: Vector3) -> void:
 
 ## Removes every minion and zone (reset fight, boss dead).
 func clear() -> void:
-	for node: Node3D in minions + zones:
-		if is_instance_valid(node):
+	# Untyped on purpose: a freed node cannot be put in a Node3D variable.
+	for node: Variant in minions + zones:
+		if _is_alive(node):
 			node.queue_free()
 	minions.clear()
 	zones.clear()
+
+
+## Untyped on purpose: a typed Node3D parameter errors on a freed instance ("Object to Object").
+static func _is_alive(node: Variant) -> bool:
+	return is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
 
 
 ## A called minion does not wander first: it runs to where the player is now.
