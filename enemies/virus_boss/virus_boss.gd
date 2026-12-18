@@ -17,6 +17,8 @@ signal defeated
 signal strike_started
 
 ## States in which hits do not build up a stagger.
+## States that hit the player: each one waits for a turn on the player's CombatDirector.
+const STRIKES: Array[StringName] = [&"Melee", &"Lunge", &"Repulse", &"Glitch"]
 const NO_STAGGER: Array[StringName] = [&"Dormant", &"Shift", &"Stagger", &"Dead"]
 
 ## HP, speeds, the melee swing and senses: enemies/virus_boss/virus_data.tres.
@@ -59,6 +61,8 @@ var attack_cooldown_left: float = 0.0
 var poise_damage: int = 0
 var _telegraph: Tween
 var _hp_seen: int = 0
+## The player's CombatDirector while the fight runs: the boss and its Bugs share its turns.
+var director: CombatDirector
 
 
 func _ready() -> void:
@@ -73,6 +77,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	_hp_seen = health.current_hp
 	phases.phase_changed.connect(_on_phase_changed)
+	state_machine.state_changed.connect(_on_state_changed)
 	if start_awake:
 		start_fight.call_deferred()
 
@@ -89,6 +94,9 @@ func start_fight() -> void:
 	var t := target()
 	if t != null:
 		habits.watch_player(t)
+		director = CombatDirector.of(t)
+		if director != null:
+			director.one_queue(moves.turn_gap)
 	fight_started.emit()
 
 
@@ -97,6 +105,7 @@ func reset_fight() -> void:
 	if health.is_dead():
 		return
 	fight_active = false
+	_end_queue()
 	global_transform = home
 	velocity = Vector3.ZERO
 	health.reset()
@@ -116,6 +125,17 @@ func chase_speed() -> float:
 
 func melee_attack() -> AttackData:
 	return data.attack if data else null
+
+
+## True when the boss may start an attack now: no Bug is biting and the gap after the last
+## attack has run. While it waits, the Bugs may not take the next turn before it.
+func may_strike() -> bool:
+	if director == null or not is_instance_valid(director):
+		return true
+	if director.has_turn(self):
+		return true
+	director.ask_priority(self)
+	return director.can_attack(self)
 
 
 func target() -> Node3D:
@@ -239,5 +259,23 @@ func _on_damaged(current_hp: int, _max_hp: int) -> void:
 
 func _on_died() -> void:
 	fight_active = false
+	_end_queue()
 	spawner.clear()
 	state_machine.transition_to(&"Dead")
+
+
+## A strike takes the turn as it starts and gives it back as it ends (Stagger and Shift too).
+func _on_state_changed(from: StringName, to: StringName) -> void:
+	if director == null or not is_instance_valid(director):
+		return
+	if to in STRIKES:
+		director.try_take_attack(self)
+	elif from in STRIKES:
+		director.release_attack(self)
+
+
+func _end_queue() -> void:
+	if director != null and is_instance_valid(director):
+		director.release_attack(self)
+		director.end_queue()
+	director = null

@@ -7,6 +7,9 @@ extends Node
 ## - Ring: members without a turn wait on one shared ring of ring_radius around the target,
 ##   spread out at equal angles. The ring slowly turns (they circle the target) and now and
 ##   then one member steps in and back (a feint).
+## - One queue (x, 18 Dec 2026, B6): a boss fight sets one_queue() so the boss and its
+##   minions attack one at a time, the next turn waiting attack_gap after the last one ended,
+##   and a member that asks for priority (the boss) goes before the others.
 ## Lives as a child of its target; enemies find it with CombatDirector.of(target).
 
 const NODE_NAME := &"CombatDirector"
@@ -16,6 +19,8 @@ const NODE_NAME := &"CombatDirector"
 @export_range(1, 8) var max_attackers: int = 4
 ## Seconds between two turns starting.
 @export_range(0.0, 2.0, 0.05) var attack_gap: float = 0.35
+## The gap also runs from the end of each turn (one_queue: no hit right after another).
+@export var gap_after_turn: bool = false
 
 @export_group("Ring")
 ## Distance from the target where waiting members stand, in metres.
@@ -52,6 +57,11 @@ var _gap_left: float = 0.0
 var _turn: float = 0.0
 var _orbit_dir: float = 1.0
 var _flip_left: float = 0.0
+## The member waiting for the next turn ahead of the others, and the frame it last asked.
+var _priority: Node3D
+var _priority_frame: int = -10
+## Turn settings from before one_queue(), for end_queue().
+var _saved_turns: Array = []
 
 
 ## The director of `who`'s fight, made on first use (a target without one gets a default).
@@ -135,7 +145,36 @@ func is_feinting(member: Node3D) -> bool:
 func can_attack(member: Node3D) -> bool:
 	if _attackers.has(member):
 		return true
+	if _is_priority_waiting() and member != _priority:
+		return false
 	return _attackers.size() < max_attackers and _gap_left <= 0.0
+
+
+## The member wants the next turn before the others. Ask every frame while waiting:
+## a member that stops asking (it left, or attacked) lets the others go again.
+func ask_priority(member: Node3D) -> void:
+	_priority = member
+	_priority_frame = Engine.get_physics_frames()
+
+
+## One attacker at a time, `gap` seconds between the end of a turn and the next (boss fights).
+func one_queue(gap: float) -> void:
+	if _saved_turns.is_empty():
+		_saved_turns = [max_attackers, attack_gap, gap_after_turn]
+	max_attackers = 1
+	attack_gap = gap
+	gap_after_turn = true
+
+
+## Back to the turn settings from before one_queue().
+func end_queue() -> void:
+	if _saved_turns.is_empty():
+		return
+	max_attackers = _saved_turns[0]
+	attack_gap = _saved_turns[1]
+	gap_after_turn = _saved_turns[2]
+	_saved_turns = []
+	_priority = null
 
 
 ## Takes a turn if one is free. The member keeps it until release_attack (or leave).
@@ -147,10 +186,14 @@ func try_take_attack(member: Node3D) -> bool:
 	_attackers.append(member)
 	_gap_left = attack_gap
 	_feinting.erase(member)
+	if member == _priority:
+		_priority = null
 	return true
 
 
 func release_attack(member: Node3D) -> void:
+	if _attackers.has(member) and gap_after_turn:
+		_gap_left = attack_gap
 	_attackers.erase(member)
 
 
@@ -216,3 +259,8 @@ func _forget_freed() -> void:
 func _bearing(point: Vector3) -> float:
 	var to := point - target.global_position
 	return atan2(to.x, to.z)
+
+
+func _is_priority_waiting() -> bool:
+	return _priority != null and is_instance_valid(_priority) \
+			and Engine.get_physics_frames() - _priority_frame <= 1

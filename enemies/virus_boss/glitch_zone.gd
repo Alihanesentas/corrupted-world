@@ -10,7 +10,7 @@ extends Node3D
 @export var tick: float = 0.5
 ## Seconds the hitbox stays on in each tick.
 @export var pulse_time: float = 0.1
-@export var damage: int = 6
+@export var damage: int = 4
 @export var warn_colour: Color = Color(1.0, 0.2, 0.75, 0.35)
 @export var active_colour: Color = Color(1.0, 0.15, 0.6, 0.9)
 

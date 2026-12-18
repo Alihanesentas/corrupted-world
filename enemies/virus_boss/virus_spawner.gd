@@ -9,7 +9,12 @@ extends Node
 @export_group("Summon")
 ## The minion (y's Bug). Only used here, never changed.
 @export var minion_scene: PackedScene
-@export var summon_count: int = 2
+## One Bug per call (B6, x 18 Dec 2026: two Bugs and the boss together left no room to dodge).
+@export var summon_count: int = 1
+## Damage of a called Bug's bite (its own data says 10; the boss's Bugs bite softer, B6).
+@export var minion_bite_damage: int = 5
+## HP the player gets back for finishing a called Bug with a takedown (B6).
+@export var takedown_heal: int = 15
 ## Metres from the boss where minions appear (on the walk map).
 @export var summon_radius: float = 5.0
 
@@ -52,7 +57,27 @@ func summon(target: Node3D) -> void:
 		boss.get_parent().add_child(minion)
 		minion.global_position = _on_walk_map(spot)
 		minions.append(minion)
+		_soften(minion, target)
 		_send_at.call_deferred(minion, target)
+
+
+## The boss's Bugs: a softer bite, and a takedown on one heals the player. The Bug scene
+## stays y's and unchanged: only this instance's hitbox and signals are touched.
+func _soften(minion: Node3D, target: Node3D) -> void:
+	var bite := minion.get_node_or_null("AttackHitbox") as Hitbox
+	if bite != null:
+		bite.damage = minion_bite_damage
+	var takedown := minion.get_node_or_null("TakedownTarget") as TakedownTarget
+	if takedown != null and target != null:
+		takedown.executed.connect(_heal.bind(target))
+
+
+func _heal(target: Node3D) -> void:
+	if not is_instance_valid(target):
+		return
+	var health := target.get_node_or_null("HealthComponent") as HealthComponent
+	if health != null and not health.is_dead():
+		health.heal(takedown_heal)
 
 
 ## Glitch zones: the first at aim (where the player will be), the rest scattered around it.

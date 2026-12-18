@@ -52,6 +52,11 @@ extends Resource
 ## ...but never below this many seconds, so it can still be read and dodged.
 @export var min_windup: float = 0.5
 
+@export_group("Turns")
+## Seconds between the end of one attack and the start of the next, boss and minions
+## together (B6, x 18 Dec 2026: one queue on the player's CombatDirector).
+@export var turn_gap: float = 0.5
+
 @export_group("Telegraph")
 ## How much the model swells during a wind-up.
 @export var telegraph_scale: float = 1.12

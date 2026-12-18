@@ -104,11 +104,14 @@ func _run() -> void:
 	_check("ends in Idle without input", _state() == &"Idle")
 	_check("leaves at most run speed", _flat(player.velocity).length() <= player.max_speed + 0.01)
 
-	# Cooldown: a press right after the dodge (< 0.6 s from its start) does nothing.
+	# Cooldown: a press inside dodge_cooldown from the last dodge's start does nothing.
+	# The cooldown (0.4 s) now ends just after the dodge (0.35 s), so the test pins the
+	# start time instead of racing the real clock.
+	player._last_dodge_ms = Time.get_ticks_msec()
 	_tap(&"dodge")
-	await _frames(2)
+	await _frames(1)
 	_check("cooldown blocks an immediate second dodge", _state() != &"Dodge")
-	await _frames(20)
+	player._last_dodge_ms = Time.get_ticks_msec() - int(player.dodge_cooldown * 1000.0) - 1
 	_tap(&"dodge")
 	await _frames(1)
 	_check("dodge works again after the cooldown", _state() == &"Dodge")
@@ -156,7 +159,7 @@ func _run() -> void:
 	await _frames(1)
 	_check("first air dodge in a long fall", _state() == &"Dodge")
 	await _until_dodge_ends()
-	await _frames(25)  # past the 0.6 s cooldown, still falling
+	await _frames(25)  # past the dodge cooldown, still falling
 	_tap(&"dodge")
 	var saw_second := false
 	for i in 5:
