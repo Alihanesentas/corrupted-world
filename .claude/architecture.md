@@ -115,8 +115,9 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
 | 6 | Guide paneli (`GuidePanel`, 6.3) |
 | 10 | ASCII filtresi (eski `AsciiOverlay`, sadece `ascii_test.tscn`). Oyundaki `AsciiPost` CanvasLayer değil, tam ekran 3D kare: bütün 2D katmanlar onun üstünde kalır |
+| 13 | skill ekran flaşı (`SkillFlash`, x 18 Ara 2026; Firewall, Kill -9) |
 | 14 | Virus boss barı (`VirusBar`, 9.3) |
-| 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
+| 15 | düşman can barı (`EnemyHealthBar`, 5.8); saldırı uyarısı "!" (`AttackTell`); Ping etiketi (`ScreenTag`) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
 | 17 | diyalog paneli (`DialoguePanel`, 6.1) |
 | 18 | tamir terminali paneli (`RepairPanel`, 7.1; her `repair_terminal.tscn` içinde) |
@@ -491,6 +492,19 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   `Music.duck(db, sn)`: büyük anlarda (Sfx: öldürme, patlama) karışımı kısa süre kısar.
 - Headless'ta (testler, check.sh) çalma başlatılmaz (dummy sürücü playback'leri bırakmıyor, çıkışta leak), mantık çalışır.
   Test: `tools/tests/test_music.gd`.
+
+## Skill efektleri (x, 18 Ara 2026, `x/skill-fx`)
+- `SkillFx` (`combat/vfx/skill_fx.gd`, `game.tscn`'de `CombatChaos`'un yanında, `camera_rig`): y'nin skill dosyalarına
+  dokunmaz, sadece dinler. `PlayerSkills.skill_used` (`node_added` ile bulur, Progression geç ekliyor) → skill'in sesi,
+  sarsıntısı, ekran efekti; `Events.hit_landed`'de hitbox bir `SkillEffect`'in altındaysa (`SkillFx.skill_of`) o skill'in
+  vuruş efekti. Skill id'sine göre: `cache_dash` hız çizgisi izi (`GlyphTrail`) + parça saçılması; `ping` iki sonar halkası,
+  bulduğu her düşmanda "!" (`ScreenTag`); `defrag_sweep` altın zemin dalgası, her vuruşta parça + ek 0,1 sn hitstop;
+  `firewall` / `kill_nine` (PR #85) ekran flaşı (`SkillFlash`, katman 13) + 0,25 sn %30 yavaşlama, Kill -9 hedefte büyük
+  kırmızı saçılma. Bilinmeyen id: ek efekt yok. Bütün değerler `SkillFx`'in export'larında.
+- Yardımcılar (`combat/vfx/`, kendini kurar ve siler): `GlyphBurst` (kan/leke yok, ASCII'de glif saçılması),
+  `GlyphTrail`, `SkillFlash`, `ScreenTag` (2D etiket, `AttackTell` gibi ASCII'nin üstünde).
+- Sesler `skill_dash`, `skill_ping`, `skill_sweep`, `skill_wall`, `skill_kill` (`sfx_voices.gd`, `make_sfx.gd`).
+- Test: `tools/tests/test_skill_fx.gd`.
 
 ## Ses efektleri (4.10, 5.9, 10.3; x, 17 Ara 2026)
 - Dosyalar kendi synth'imizle: `tools/make_sfx.gd` (+ `tools/music/sfx_voices.gd`), `audio/sfx/<ad>.ogg` ya da varyantlı
