@@ -40,8 +40,16 @@
   > gelen hasar sayılmaz (kilitlenme yok). `VirusTactics.move_from_phase`: Lunge 2, Repulse 3 (glitch zaten faz 2+, çağırma
   > faz 1-2). Kamera sarsıntısı zaten silahın `shake` değeriyle her vuruşta geliyordu, ek kod yok.
   > Testler: `test_virus_boss.gd` (52), `test_virus_habits.gd` (33), `test_attack_assist.gd` (10).
-- [ ] **9.6** Boss zorluk testi: iki botla (kusursuz, 0,3 sn geç kaçan) dövüşün kazanılma oranı ve süresi. **S** · R: AI · Sahip: x
+- [x] **9.6** Boss zorluk testi: iki botla (kusursuz, 0,3 sn geç kaçan) dövüşün kazanılma oranı ve süresi. **S** · R: AI · Sahip: x
   > Karar (x, 18 Ara 2026, B6 a): headless test; kusursuz bot %100, geç bot %60-80 kazanmalı, dövüş 90-150 sn.
+  > İlk ölçüm: iki bot da 0/6 (iki Bug + boss, 0,6 sn dodge beklemesinden sık saldırıyordu).
+  > Karar (x, 18 Ara 2026, "hepsini yap"): 1) boss ve Bug'lar `CombatDirector`'da tek saldırı sırasını paylaşır,
+  > saldırılar arası en az 0,5 sn (`one_queue`), dodge beklemesi 0,4 sn; 2) boss dövüşünde tek Bug, ısırığı 5;
+  > 3) Bug'ı takedown ile bitirmek 15 can verir. Geç bot uyarı çıktıktan 0,3 sn sonra kaçar (tepki botu).
+  > **Sonuç** (18 Ara 2026, x, branch `x/boss-difficulty-test`): `tools/tests/test_boss_difficulty.gd`. Üçü birlikte
+  > boss'u kusursuz oyuna kolay yaptı, geç bota hâlâ zordu; sayılar testle ayarlandı: boss canı 1000, vuruş 7,
+  > glitch tik 4. Üç koşu: kusursuz 4/4, geç bot 12-15/20, kazanılan dövüş ortancası 97-103 sn. Test, gerçek
+  > milisaniyeyle süren vuruş duraksamasını kapatır (yoksa sonuç makine yüküne göre oynuyordu).
 - [x] **9.4** Boss arenası ve final sekansı → Victory. **M** · R: Level, Core loop · Sahip: x
   > 10 Ara 2026 (x): boss son görev; Core kapısı ana görevler bitince açılır (7.1), boss ölünce oyun biter (Victory).
   > Karar (x, 16 Ara 2026), önerilen seçenekler:

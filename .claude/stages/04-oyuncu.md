@@ -32,6 +32,7 @@
   > Karar (x, 18 Ara 2026), önerilen seçeneklerin hepsi (A1-A5 a). Skill efektleri ve denge PR'ı (#96, #97) main'e girince başlar:
   > 1. **Hazırlık süresi (A1):** Worm 0,45 sn, Bug ve Trojan 0,5 sn.
   > 2. **Dodge ve saldırı sırası (A2):** dodge bekleme 0,4 sn; `CombatDirector`'da iki düşman saldırısı arası en az 0,5 sn.
+  >    18 Ara 2026: dodge beklemesi 0,4 ve boss dövüşündeki ortak sıra (0,5 sn) 9.6 ile yapıldı; genel düşman sırası A dalında.
   > 3. **Perfect dodge (A3):** ses, ekranda ASCII "PERFECT" yazısı, kısa renk kayması (chroma).
   > 4. **Karşı vuruş (A4):** perfect dodge sonrası 2 vuruşluk combo dalı, son vuruş geniş yay. **[K]**
   > 5. **Vurulunca (A5):** kamera sarsıntısı + ekranda vuruşun geldiği yönü gösteren işaret.
