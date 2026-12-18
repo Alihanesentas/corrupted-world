@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="s_scenario"]
+
+[resource]
+script = ExtResource("s_scenario")
+hostname = "storage-vault"
+user = "repair"
+home = "/home/repair"
+files = {
+"/home/repair/README": "STORAGE VAULT - REPAIR TICKET\n\nThe archive index is corrupt, so the spire spins out of true.\nThe fix script is somewhere under /srv/archive.\n1. Find it and read it first (never run what you have not read).\n2. It will not run yet: check its permissions with 'ls -l'.\n3. Make it executable, run it, then type 'commit'.\n",
+"/srv/archive/blocks/0001.blk": "4a 41 52 56 49 53 ...\n",
+"/srv/archive/blocks/0002.blk": "?? ?? ?? ?? ?? ?? ...\n",
+"/srv/archive/index.db": "CORRUPT: header checksum mismatch\n",
+"/srv/archive/tools/repair.sh": "#!/bin/sh\n# Rebuilds the archive index from the blocks.\necho \"Rebuilding archive index...\"\nscan /srv/archive/blocks\nwrite /srv/archive/index.db\n",
+"/var/log/archive.log": "[03:12:44] index.db: header checksum mismatch\n[03:12:44] spire: platter 3 out of true\n[03:12:45] hint for operator: /srv/archive/tools/repair.sh rebuilds the index\n"
+}
+scripts = {
+"/srv/archive/tools/repair.sh": "Rebuilding archive index...\nblocks 0001-0002 scanned\nindex.db written, checksum ok"
+}
+goal = PackedStringArray("exec:/srv/archive/tools/repair.sh", "ran:/srv/archive/tools/repair.sh")
+hints = PackedStringArray("The README says the fix is under /srv/archive. 'cd /srv/archive' and 'ls' to look around.", "'cat tools/repair.sh' to read it, then 'ls -l tools': without an x in rwx the file cannot run.", "'chmod +x tools/repair.sh', then './tools/repair.sh', then 'commit'.")
+motd = "storage-vault  archive index CORRUPT  !! spire unstable\nRepair ticket: cat README"
