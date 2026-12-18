@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("s_scenario")
+chapter = "CHAPTER 06 // NETWORKS"
+learned = "ping tests a host, traceroute finds the broken hop, routes pick the gateway"
 hostname = "network-node"
 user = "repair"
 home = "/home/repair"

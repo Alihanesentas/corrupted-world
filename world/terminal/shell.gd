@@ -129,6 +129,7 @@ func _commit() -> String:
 	if committed_once:
 		return "commit: nothing to commit, working tree clean"
 	committed_once = true
+	LearnedLog.add(sys.scenario.chapter, sys.scenario.learned)
 	committed.emit()
 	return "[%s %s] repair verified\n commit: system restored" % [sys.scenario.hostname,
 		String(sys.scenario.hostname).sha256_text().substr(0, 7)]
