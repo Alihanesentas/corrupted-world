@@ -48,8 +48,9 @@ func _ls_line(path: String, shown: String) -> String:
 	if not sys.is_file(path):
 		return "drwxr-xr-x 2 %s %s %5d Dec 18 09:00 %s" % [sys.scenario.user, sys.scenario.user, 4096, shown]
 	var f: Dictionary = sys.files[path]
-	return "-%s 1 %s %s %5s Dec 18 09:00 %s" % [VirtualSystem.mode_text(int(f.mode)), sys.scenario.user,
-		sys.scenario.user, str(sys.size_of(path)), shown]
+	var owner := "root" if path in sys.scenario.protected else sys.scenario.user
+	return "-%s 1 %s %s %5s Dec 18 09:00 %s" % [VirtualSystem.mode_text(int(f.mode)), owner, owner,
+		str(sys.size_of(path)), shown]
 
 
 func _cd(args: PackedStringArray) -> String:
@@ -132,15 +133,25 @@ func _rm(args: PackedStringArray) -> String:
 	for a: String in parsed[1]:
 		var path := sys.resolve(a)
 		if sys.is_file(path):
-			sys.files.erase(path)
+			out.append_array(_remove([path]))
 		elif sys.is_dir(path) and ("r" in parsed[0] or "R" in parsed[0]):
-			for file in sys.files_under(path):
-				sys.files.erase(file)
+			out.append_array(_remove(sys.files_under(path)))
 		elif sys.is_dir(path):
 			out.append("rm: cannot remove '%s': Is a directory" % a)
 		else:
 			out.append("rm: cannot remove '%s': No such file or directory" % a)
 	return "\n".join(out)
+
+
+## Deletes the files it may; a protected (root) file stays and gets rm's error.
+func _remove(paths: PackedStringArray) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	for path in paths:
+		if path in sys.scenario.protected:
+			errors.append("rm: cannot remove '%s': Permission denied" % path)
+		else:
+			sys.files.erase(path)
+	return errors
 
 
 func _sha(args: PackedStringArray) -> String:

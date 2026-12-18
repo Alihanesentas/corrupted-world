@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test for the system events' shell tasks (12.16) and the disk commands they need:
 ## df -h shows the full disk, du -h finds the folder that takes it, rm -r frees it, and
-## deleting the records ("exists:" goal) blocks the commit. The memory leak and the packet loss
+## root's records survive a careless rm -r (Permission denied). The memory leak and the packet loss
 ## tasks are solved with real commands; a half fix says what is left.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_event_tasks.gd
@@ -52,9 +52,10 @@ func _test_disk() -> void:
 
 func _test_records_kept() -> void:
 	var sh := _shell("storage")
-	sh.run("rm -r /var")
-	var out := sh.run("commit")
-	_check("deleting the records blocks the commit", out.contains("records.db was deleted"))
+	var out := sh.run("rm -r /var")
+	_check("rm -r /var: root's records stay (Permission denied), the virus files go",
+		out.contains("records.db': Permission denied") and sh.sys.is_file("/var/lib/db/records.db")
+		and not sh.sys.is_file("/var/tmp/.cache/core.dump"))
 
 
 func _test_memory() -> void:

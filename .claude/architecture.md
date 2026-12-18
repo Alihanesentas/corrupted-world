@@ -838,7 +838,7 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   değişiklik yok). Tamir edilmiş terminalin kendi [E]'si kapalı olduğu için aynı ekran "admin konsolu" olur.
   Storage terminali y'nin `StorageInteractions` katmanında: marker'lar bölge adlı düğümden (`Storage/Markers`) bulunur.
 - Görevler: Memory "MEMORY LEAK" (`top`, `kill`), Network "PACKET LOSS" (default route, `route`/`ip route`),
-  Storage "DISK FULL" (`df -h`, `du -h`, `rm -r`; `exists:` hedefi kayıt dosyasının silinmemesini ister).
+  Storage "DISK FULL" (`df -h`, `du -h`, `rm -r`; `protected` yolları root sahipli, `rm` onları "Permission denied" ile reddeder).
   Shell'e `du`/`df` (`commands/disk_commands.gd`), senaryoya `sizes`/`disk_size`, `rm -r` eklendi.
 - Bilgi anahtarlı kilit (12.16'nın ikinci yarısı) henüz yok; kesme sırasında ilk kesilen.
 

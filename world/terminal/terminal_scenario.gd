@@ -24,6 +24,9 @@ extends Resource
 @export var sizes: Dictionary = {}
 ## The disk's size in bytes for `df` (0: df finds no disk).
 @export var disk_size: int = 0
+## Paths owned by root: `ls -l` shows root, `rm` (also `rm -r` on a folder above) refuses them
+## with "Permission denied", so a careless delete cannot ruin the task.
+@export var protected: PackedStringArray = []
 
 @export_group("Processes")
 ## Each one: {"pid": int, "user": String, "cpu": float, "mem": float, "cmd": String}.
@@ -48,7 +51,7 @@ extends Resource
 @export_group("Task")
 ## Every condition must hold for `commit` to finish the task (any order of commands works):
 ## "killed:<process name>", "reachable:<host or ip>", "ran:<script path>", "exec:<path>",
-## "missing:<path>", "exists:<path>" (must not be deleted), "solved:circuit".
+## "missing:<path>", "solved:circuit".
 @export var goal: PackedStringArray = []
 ## Shown one at a time by `hint`, from vague to exact.
 @export var hints: PackedStringArray = []
