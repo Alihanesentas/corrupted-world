@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
 [ext_resource type="PackedScene" path="res://world/interactables/data_shard.tscn" id="p_file"]
 [ext_resource type="Script" path="res://world/interactables/trojan_trigger.gd" id="s_trojan"]
+[ext_resource type="Script" path="res://enemies/trojan/trojan_spawner.gd" id="s_trojan_spawner"]
 [ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Script" path="res://world/interactables/signature_reward.gd" id="s_reward"]
@@ -576,6 +577,10 @@ script = ExtResource("s_trojan")
 fake_file = NodePath("../FakeFile")
 sense = NodePath("../TrojanSense")
 spawn_point = NodePath("../TrojanSpawn")
+
+[node name="TrojanSpawner" type="Node3D" parent="Interactions" node_paths=PackedStringArray("trigger")]
+script = ExtResource("s_trojan_spawner")
+trigger = NodePath("../TrojanTrigger")
 
 [node name="CorridorExitDoor" parent="Interactions" instance=ExtResource("p_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.25, 0, 4)

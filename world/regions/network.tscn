@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://enemies/trojan/trojan_trap.tscn" id="p_trojan_trap"]
+
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
 [ext_resource type="Material" path="res://world/props/materials/trim_teal.tres" id="m_trim"]
 [ext_resource type="Material" path="res://world/props/materials/net_floor.tres" id="m_net_floor"]
@@ -1804,6 +1806,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
 
 [node name="NetworkWorm8" parent="Enemies/WormSwarm2" instance=ExtResource("p_worm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+
+[node name="NetworkTrojanTrap" parent="." instance=ExtResource("p_trojan_trap")]
+position = Vector3(-9, 0, 18.4)
+enemy_name = &"NetworkTrojan"
+guard_yaw_degrees = -25.0
 
 [editable path="Dress/DataPaths/StripNorth"]
 
