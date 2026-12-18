@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://npcs/expert/expert_npc.gd" id="1_expert"]
+[ext_resource type="PackedScene" path="res://npcs/expert/expert_model.tscn" id="2_model"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="3_interact"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_talker.gd" id="4_talker"]
+[ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="5_panel"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CylinderShape3D" id="reach"]
+height = 2.0
+radius = 2.2
+
+[node name="Expert" type="StaticBody3D" groups=["npc"]]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_expert")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body")
+
+[node name="ExpertModel" parent="." instance=ExtResource("2_model")]
+
+[node name="Talk" type="Area3D" parent="."]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_interact")
+action_text = "Talk"
+prompt_height = 2.1
+
+[node name="Reach" type="CollisionShape3D" parent="Talk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Talker" type="Node" parent="." node_paths=PackedStringArray("interactable")]
+script = ExtResource("4_talker")
+interactable = NodePath("../Talk")
+
+[node name="Mark" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.82, 0.25, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 72
+outline_size = 10
+text = "!"
+visibility_range_end = 30.0
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+billboard = 1
+modulate = Color(1, 0.86, 0.55, 1)
+outline_modulate = Color(0, 0, 0, 1)
+font_size = 28
+outline_size = 6
+text = "EXPERT"
+
+[node name="RepairPanel" parent="." instance=ExtResource("5_panel")]

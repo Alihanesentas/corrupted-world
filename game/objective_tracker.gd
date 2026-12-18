@@ -104,11 +104,13 @@ func _region_target(region: StringName) -> Node3D:
 	return terminal as Node3D
 
 
-## The region's expert the player has not finished with yet, or null.
+## The region's expert the player has not finished with yet, or null. Found by group, not under
+## world: experts stand in game.tscn next to the world (12.20).
 func _region_expert(region: StringName) -> Node3D:
-	return _find_first(func(n: Node) -> bool:
-		return n is Node3D and n.is_in_group(&"expert") and n.get(&"region_id") == region \
-			and not n.get(&"is_done")) as Node3D
+	for node in get_tree().get_nodes_in_group(&"expert"):
+		if node is Node3D and node.get(&"region_id") == region and not node.get(&"is_done"):
+			return node as Node3D
+	return null
 
 
 ## First node under the world (depth first) that passes test, or null.

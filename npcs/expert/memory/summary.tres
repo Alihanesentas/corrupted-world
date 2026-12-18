@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Dialogue" format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_line.gd" id="3_line"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("3_line")
+text = "NOT flips, AND needs all ones. And 'kill -9' for the process that will not listen."
+
+[sub_resource type="Resource" id="branch"]
+script = ExtResource("2_branch")
+lines = Array[ExtResource("3_line")]([SubResource("line_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"memory_expert"
+speaker = "mem_expert"
+branches = Array[ExtResource("2_branch")]([SubResource("branch")])
