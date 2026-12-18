@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://world/interactables/repair_panel/key_click.gd" id="s_click"]
 [ext_resource type="Shader" path="res://world/interactables/repair_panel/crt_glass.gdshader" id="sh_glass"]
 [ext_resource type="Script" path="res://world/terminal/shell_screen.gd" id="s_shell"]
+[ext_resource type="Script" path="res://world/terminal/circuit_screen.gd" id="s_circuit"]
 
 [sub_resource type="ShaderMaterial" id="glass"]
 shader = ExtResource("sh_glass")
@@ -309,6 +310,21 @@ theme_override_constants/shadow_offset_y = 0
 theme_override_constants/shadow_outline_size = 4
 theme_override_font_sizes/font_size = 15
 script = ExtResource("s_shell")
+
+[node name="Circuit" type="Label" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_override_fonts/font = ExtResource("f_mono")
+theme_override_colors/font_shadow_color = Color(1, 0.7, 0.2, 0.3)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 4
+theme_override_font_sizes/font_size = 15
+script = ExtResource("s_circuit")
 
 [node name="Glass" type="ColorRect" parent="Frame/Stack/Monitor/Box/Bezel/Recess/Screen"]
 material = SubResource("glass")

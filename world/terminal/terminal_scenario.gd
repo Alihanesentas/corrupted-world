@@ -33,10 +33,13 @@ extends Resource
 ## Target IP -> the hops on the way to it, "<ip> <name>" each, the last one the target.
 @export var hops: Dictionary = {}
 
+@export_group("Circuit")
+## Puzzles the `circuit` command opens on the circuit panel, solved one after another.
+@export var circuit: Array[CircuitPuzzle] = []
 @export_group("Task")
 ## Every condition must hold for `commit` to finish the task (any order of commands works):
 ## "killed:<process name>", "reachable:<host or ip>", "ran:<script path>", "exec:<path>",
-## "missing:<path>".
+## "missing:<path>", "solved:circuit".
 @export var goal: PackedStringArray = []
 ## Shown one at a time by `hint`, from vague to exact.
 @export var hints: PackedStringArray = []

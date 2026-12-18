@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CircuitPuzzle" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="s_puzzle"]
+
+[resource]
+script = ExtResource("s_puzzle")
+chapter = "CHAPTER 01 // LOGIC GATES"
+brief = "The door opens when its wire is 1. Sensor A is 1 while the corridor is
+infected. Open the door only when A is 0."
+inputs = PackedStringArray("A")
+slots = Array[Dictionary]([{
+"gates": ["AND", "OR", "NOT"],
+"in": ["A"],
+"name": "G1"
+}])
+expected = "10"
+diagram = "   A ──────{G1}────── DOOR"
+hints = PackedStringArray("The door must do the opposite of A: 0 in, 1 out.", "A gate with one input that flips it is NOT.")
