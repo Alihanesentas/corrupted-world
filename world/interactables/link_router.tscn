@@ -7,6 +7,7 @@
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
 [ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_glow"]
 [ext_resource type="FontFile" path="res://assets/fonts/JetBrainsMono-Regular.ttf" id="f_mono"]
+[ext_resource type="PackedScene" path="res://world/interactables/link_panel/link_panel.tscn" id="p_panel"]
 
 [sub_resource type="BoxMesh" id="body_mesh"]
 size = Vector3(0.8, 1.2, 0.8)
@@ -34,10 +35,11 @@ size = Vector3(0.8, 1.2, 0.8)
 height = 2.0
 radius = 1.4
 
-[node name="LinkRouter" type="Node3D" node_paths=PackedStringArray("interactable", "hold", "symbol_mesh", "status_light", "floor_light")]
+[node name="LinkRouter" type="Node3D" node_paths=PackedStringArray("interactable", "hold", "panel", "symbol_mesh", "status_light", "floor_light")]
 script = ExtResource("s_router")
 interactable = NodePath("Interactable")
 hold = NodePath("Hold")
+panel = NodePath("LinkPanel")
 symbol_mesh = NodePath("Symbol")
 status_light = NodePath("Body/Band")
 floor_light = NodePath("FloorLight")
@@ -100,3 +102,6 @@ shape = SubResource("reach")
 script = ExtResource("s_hold")
 interactable = NodePath("../Interactable")
 hold_time = 3.0
+
+[node name="LinkPanel" parent="." node_paths=PackedStringArray("hold") instance=ExtResource("p_panel")]
+hold = NodePath("../Hold")

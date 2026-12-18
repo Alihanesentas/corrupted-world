@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="4_rig"]
 [ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="5_ascii"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
+[ext_resource type="PackedScene" path="res://ui/menus/inventory_screen.tscn" id="7_inventory"]
+[ext_resource type="Script" path="res://progression/combo_readout.gd" id="8_combo"]
 
 [node name="ProgressionScreenTest" type="Node3D" node_paths=PackedStringArray("player", "info")]
 script = ExtResource("1_test")
@@ -23,8 +25,26 @@ target = NodePath("../Player")
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]
 
+[node name="InventoryScreen" parent="." node_paths=PackedStringArray("inventory") instance=ExtResource("7_inventory")]
+inventory = NodePath("../Player/WeaponInventory")
+
 [node name="InfoLayer" type="CanvasLayer" parent="."]
 layer = 6
+
+[node name="Combo" type="Label" parent="InfoLayer" node_paths=PackedStringArray("player")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -126.0
+offset_right = 724.0
+offset_bottom = -72.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+script = ExtResource("8_combo")
+player = NodePath("../../Player")
 
 [node name="Info" type="Label" parent="InfoLayer"]
 anchors_preset = 2

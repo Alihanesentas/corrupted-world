@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ComboUnlocks" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/combo_unlocks.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+blade_to_cable = 2
+cable_to_blade = 3
