@@ -2,6 +2,7 @@ class_name LevelComboTracker
 extends ComboTracker
 ## Keep normal chains and early switches. A locked finisher has no replacement hit.
 
+@warning_ignore("unused_signal") # Emitted by ComboInputGuard and observed by ComboReadout.
 signal finisher_blocked
 
 

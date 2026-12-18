@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless test for the Network part of 7.1 on the real map: Network's repair terminal (and the
+## Headless test for the Network part of 7.1 on the real map: Network's PC case (and the
 ## terminals' 7 s hold to repair), and the
 ## hidden wall to the dead link room with its switch (wall, walk map door, enemy path), and the
 ## room's routers linked in order (RouterSequence) with the hint plates on its wall, and the
@@ -54,7 +54,7 @@ func _run() -> void:
 	await _settle()
 
 	await _test_hold_to_repair()
-	await _test_repair_terminal()
+	await _test_pc_case()
 	await _test_hidden_wall()
 	await _test_hold_to_link()
 	_test_exits_closed()
@@ -122,39 +122,39 @@ func _reachable(from: Vector3, to: Vector3) -> bool:
 	return not path.is_empty() and path[path.size() - 1].distance_to(goal) < 1.0
 
 
-## Network's repair terminal on the centre tower: [E] Repair, faces the open top, sends
-## region_repaired(network) once, then the screen and the floor light turn amber.
-func _test_repair_terminal() -> void:
+## Complete the real tower case. The dedicated case test covers hold timing.
+func _test_pc_case() -> void:
 	region_state.reset()
-	var terminal: Node3D = world.get_node(NETWORK + "RepairTerminal")
-	var repair: Node = terminal.get_node(^"Repair")
-	var area: Area3D = terminal.get_node(^"Interactable")
-	var light: OmniLight3D = repair.floor_light
-	# The repair, not the key: hold_time 0 acts on the press (the 7 s hold has its own test).
-	var holds_seven: bool = is_equal_approx(repair.hold.hold_time, 7.0)
-	repair.hold.hold_time = 0.0
-	_check("Network has a repair terminal for network, prompt [E] Hold to repair, 7 s hold",
-		repair.region_id == &"network" and area.action_text == "Hold to repair" and area.enabled and holds_seven)
-	# The tower top is 8 x 8 m around the region centre at y 3; the pool must stay on it.
-	var center: Vector3 = (world.get_node(^"Navigation/Network") as Node3D).global_position
-	var flat := Vector2(light.global_position.x - center.x, light.global_position.z - center.z)
-	_check("faces the open tower top; the floor light (white) stays on the tower",
-		terminal.global_basis.z.dot(Vector3.LEFT) > 0.99 and light.light_color != repair.repaired_material.emission
-		and absf(flat.x) + light.omni_range < 4.0 + 0.5 and absf(flat.y) + light.omni_range < 4.0 + 0.5)
-	_check("players reach the terminal from the ground", _reachable(center + Vector3(-15.0, 0.0, 0.0),
-		terminal.global_position + terminal.global_basis.z * 1.2))
-	var sent: Array = []
+	var pc: Node3D = world.get_node(NETWORK + "NetworkPC")
+	var repair: Node = pc.get_node("Repair")
+	var pull: Node = world.get_node(NETWORK + "HiddenWallSwitch/Pull")
+	_check("Network PC replaces the terminal and remains an objective target",
+		not world.has_node(NETWORK + "RepairTerminal") and repair.region_id == &"network"
+		and is_instance_of(repair, load("res://world/interactables/repair_terminal.gd")))
+	_check("the locked switch directs players to the computer", pull.is_locked()
+		and pull.denied_text == "ACCESS DENIED. Repair the computer first. Then this passage will open.")
+	var center: Vector3 = world.get_node("Navigation/Network").global_position
+	var reachable := true
+	for area: Area3D in repair.areas:
+		reachable = reachable and _reachable(center + Vector3.LEFT * 15, area.global_position)
+	_check("all three cable points reachable from the ground", reachable and repair.areas.size() == 3)
+	var sent: Array[StringName] = []
 	var on_repaired := func(id: StringName) -> void: sent.append(id)
 	events.region_repaired.connect(on_repaired)
-
-	_check("using it works", area.interact(actor))
+	var ordered := true
+	for i in 3:
+		repair.holds[i].hold_time = 0.0
+		repair.areas[i].interact(actor)
+		await _seconds(0.65)
+		ordered = ordered and repair.done == i + 1
+		if i < 2:
+			ordered = ordered and sent.is_empty() and pull.is_locked()
+	_check("only the last seated plug unlocks the switch", ordered and not pull.is_locked())
 	_check("region_repaired(network) once, RegionState has the flag, memory not",
 		sent == [&"network"] and region_state.is_repaired(&"network") and not region_state.is_repaired(&"memory"))
-	var lit: StandardMaterial3D = repair.screen.material_override
-	_check("then the prompt is off, screen and floor light amber; a second use does nothing",
-		not area.enabled and lit.emission == repair.repaired_material.emission
-		and light.light_color == repair.repaired_material.emission
-		and not area.interact(actor) and sent == [&"network"])
+	repair.repair()
+	_check("a second repair does nothing", repair.is_repaired() and sent == [&"network"]
+		and not repair.areas[2].interact(actor))
 	events.region_repaired.disconnect(on_repaired)
 
 
@@ -433,7 +433,7 @@ func _test_respawn_keeps_everything() -> void:
 		and (nav.get_node(^"Doors/DeadLinkReturnPassage") as NavigationRegion3D).enabled)
 
 
-## Hold to repair on a terminal of its own (the scene Memory and Network share), real 7 s: a
+## Hold to repair on a terminal of its own (the scene Memory and Storage share), real 7 s: a
 ## short press does nothing; letting go half way cancels and the screen and light drain back to
 ## white; holding the full time repairs once (region_repaired once). RegionState is cleared after.
 func _test_hold_to_repair() -> void:
