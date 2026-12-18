@@ -21,9 +21,18 @@
   > restart / main menu / exit; Esc), zafer ekranı ("SYSTEM RESTORED", `boss_defeated` ile). Terminal teması ortak.
   > Ses: Master bus kaydırıcısı (`VolumeSlider`; kaydedilmiyor). Klavye/gamepad: Godot focus (panel açılınca ilk buton seçili).
   > Game over ekranı yok (karar). **x'e sorulacak:** metinler/başlık (şimdilik proje adı), ayarların kaydedilmesi.
+  > **Karar (x, 18 Ara 2026), hepsi a:** intro y'nin (9.2), dokunulmadı; game over yok kalır; ses + tam ekran kaydedilir,
+  > tam ekran ayarı eklenir; victory'de süre ve ölüm sayısı, 12.17 "öğrenilenler" için boş blok.
+  > **18 Ara (Claude, branch `x/game-loop-polish`):** `Settings` autoload (`user://settings.cfg`), `VolumeSlider` onun
+  > üstünden kaydeder, ana menü ve pause'a `fullscreen` (`FullscreenToggle`). Victory: `%Stats` ("uptime 12:34 / crashes 3",
+  > `GameState.play_seconds`/`deaths`), `%Learned` bloğu gizli, 12.17 `VictoryScreen.set_learned(lines)` ile doldurur.
+  > Test: `test_game_loop_polish.gd` (35 kontrol).
 - [ ] **8.4** Kontroller ekranı. **S** · R: Kontrol · Sahip: x
   > **16 Ara gece (Claude, `x/menus`):** `ControlsList` menü ve pause'da: satırlar Input Map'ten okunur (tuş değişince ekran
   > kendiliğinden doğru). Gamepad tuşları henüz listelenmiyor (map'te gamepad yok).
+  > **18 Ara (x kararı a, `x/game-loop-polish`):** başlık satırı + klavye ve gamepad sütunları yan yana (`pad_keys`, Xbox
+  > adları; tek çubuğun 4 yönü "L stick"). "skills / stats" (Tab) satırı eklendi. Prompt'lar yine sadece klavye
+  > (`action_keys`).
 - [ ] **8.5** Harita ekranı: M ile açılan tam ekran ASCII harita, minimap yok. **S** · R: UI, Level · Sahip: x
   > **Karar (x, 17 Ara 2026):** önerilen 7 seçeneğin hepsi a. Görünüm yürüme haritasından (navmesh) otomatik çizilen,
   > bölge renkli ASCII ızgara (dünya değişince kendiliğinden güncel). Gösterilen: oyuncu konumu ve yönü, mevcut hedef,
