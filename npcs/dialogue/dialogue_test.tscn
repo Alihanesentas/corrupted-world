@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://world/world.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="5_ascii"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="7_interactable"]
+[ext_resource type="Script" path="res://npcs/dialogue/dialogue_talker.gd" id="8_talker"]
+[ext_resource type="Resource" path="res://npcs/dialogue/test_resident.tres" id="9_resident"]
+[ext_resource type="Resource" path="res://npcs/dialogue/test_sign.tres" id="10_sign"]
+
+[sub_resource type="StandardMaterial3D" id="resident_mat"]
+albedo_color = Color(0.35, 0.75, 0.9, 1)
+
+[sub_resource type="CapsuleMesh" id="resident_mesh"]
+material = SubResource("resident_mat")
+radius = 0.35
+height = 1.7
+
+[sub_resource type="CapsuleShape3D" id="resident_shape"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="sign_mat"]
+albedo_color = Color(0.85, 0.7, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="sign_board"]
+material = SubResource("sign_mat")
+size = Vector3(1, 0.6, 0.12)
+
+[sub_resource type="BoxMesh" id="sign_post"]
+material = SubResource("sign_mat")
+size = Vector3(0.12, 1.2, 0.12)
+
+[sub_resource type="BoxShape3D" id="sign_shape"]
+size = Vector3(1, 1.8, 0.2)
+
+[sub_resource type="CylinderShape3D" id="reach"]
+height = 2.0
+radius = 1.6
+
+[node name="DialogueTest" type="Node3D" node_paths=PackedStringArray("player", "npcs", "ascii", "info")]
+script = ExtResource("1_test")
+player = NodePath("Player")
+npcs = NodePath("Npcs")
+ascii = NodePath("AsciiPost")
+info = NodePath("InfoLayer/Info")
+
+[node name="World" parent="." instance=ExtResource("2_world")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_rig")]
+target = NodePath("../Player")
+
+[node name="AsciiPost" parent="." instance=ExtResource("5_ascii")]
+visible = false
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]
+
+[node name="Npcs" type="Node3D" parent="."]
+
+[node name="Resident" type="StaticBody3D" parent="Npcs"]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Body" type="MeshInstance3D" parent="Npcs/Resident"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("resident_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Npcs/Resident"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("resident_shape")
+
+[node name="Interactable" type="Area3D" parent="Npcs/Resident"]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("7_interactable")
+action_text = "Talk"
+prompt_height = 2.1
+
+[node name="Reach" type="CollisionShape3D" parent="Npcs/Resident/Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Talker" type="Node" parent="Npcs/Resident"]
+script = ExtResource("8_talker")
+dialogue = ExtResource("9_resident")
+
+[node name="Sign" type="StaticBody3D" parent="Npcs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Post" type="MeshInstance3D" parent="Npcs/Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("sign_post")
+
+[node name="Board" type="MeshInstance3D" parent="Npcs/Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+mesh = SubResource("sign_board")
+
+[node name="Shape" type="CollisionShape3D" parent="Npcs/Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("sign_shape")
+
+[node name="Interactable" type="Area3D" parent="Npcs/Sign"]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("7_interactable")
+action_text = "Read"
+prompt_height = 2.0
+
+[node name="Reach" type="CollisionShape3D" parent="Npcs/Sign/Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Talker" type="Node" parent="Npcs/Sign"]
+script = ExtResource("8_talker")
+dialogue = ExtResource("10_sign")
+
+[node name="InfoLayer" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Info" type="Label" parent="InfoLayer"]
+offset_left = 24.0
+offset_top = 90.0
+offset_right = 900.0
+offset_bottom = 160.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15

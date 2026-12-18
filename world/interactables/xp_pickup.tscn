@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/interactables/pickup.tscn" id="p_visual"]
+[ext_resource type="Script" path="res://world/interactables/xp_pickup.gd" id="s_xp"]
+
+[node name="XpPickup" node_paths=PackedStringArray("visual") instance=ExtResource("p_visual")]
+script = ExtResource("s_xp")
+amount = 20
+visual = NodePath("Visual")

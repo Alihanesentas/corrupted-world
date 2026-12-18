@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://progression/screen/progression_screen.gd" id="1_screen"]
+[ext_resource type="Theme" path="res://ui/theme/terminal_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://progression/screen/stat_row.tscn" id="3_row"]
+[ext_resource type="Script" path="res://progression/screen/skill_list.gd" id="4_skills"]
+
+[sub_resource type="StyleBoxFlat" id="box_style"]
+bg_color = Color(0.02, 0.05, 0.03, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.92, 0.74, 0.85)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxLine" id="rule_style"]
+color = Color(0.72, 0.92, 0.74, 0.45)
+thickness = 1
+
+[node name="ProgressionScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 19
+visible = false
+script = ExtResource("1_screen")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Box" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -250.0
+offset_right = 380.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("box_style")
+
+[node name="Lines" type="VBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Top" type="HBoxContainer" parent="Box/Lines"]
+layout_mode = 2
+
+[node name="Header" type="Label" parent="Box/Lines/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "> SYSTEM.status"
+
+[node name="Points" type="Label" parent="Box/Lines/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "POINTS 0"
+
+[node name="Rule" type="HSeparator" parent="Box/Lines"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("rule_style")
+
+[node name="Level" type="Label" parent="Box/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.92, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "LV 1"
+
+[node name="Xp" type="Label" parent="Box/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.92, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "XP [..........] 0/50"
+
+[node name="Rule2" type="HSeparator" parent="Box/Lines"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("rule_style")
+
+[node name="StatsTitle" type="Label" parent="Box/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.7, 0.52, 1)
+theme_override_font_sizes/font_size = 14
+text = "STATS"
+
+[node name="IntegrityRow" parent="Box/Lines" instance=ExtResource("3_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PowerRow" parent="Box/Lines" instance=ExtResource("3_row")]
+unique_name_in_owner = true
+layout_mode = 2
+stat = 1
+stat_name = "POWER"
+
+[node name="ClockRow" parent="Box/Lines" instance=ExtResource("3_row")]
+unique_name_in_owner = true
+layout_mode = 2
+stat = 2
+stat_name = "CLOCK"
+
+[node name="Rule3" type="HSeparator" parent="Box/Lines"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("rule_style")
+
+[node name="SkillsTitle" type="Label" parent="Box/Lines"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.7, 0.52, 1)
+theme_override_font_sizes/font_size = 14
+text = "SKILLS"
+
+[node name="Skills" type="VBoxContainer" parent="Box/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 2
+script = ExtResource("4_skills")
+
+[node name="Rule4" type="HSeparator" parent="Box/Lines"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("rule_style")
+
+[node name="Warning" type="Label" parent="Box/Lines"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "unsaved"
+
+[node name="Bottom" type="HBoxContainer" parent="Box/Lines"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Box/Lines/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = "[W/S] select  [A/D] -/+  [Enter] apply  [Tab] close"
+
+[node name="Apply" type="Button" parent="Box/Lines/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "[Apply]"
