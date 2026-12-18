@@ -88,6 +88,7 @@ signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; Camer
 signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
 signal explosion_happened(position: Vector3, size: float)  # x 17 Ara: DataExplosion yayar; ImpactFx, müzik
 signal objective_changed(objective_id: StringName, text: String, target: Node3D)  # 6.3: ObjectiveTracker yayar; HUD ObjectiveIndicator
+signal expert_finished(region_id: StringName)     # 12.19: uzman (ExpertNPC, 12.20) alıştırma bitince yayar; ObjectiveTracker
 ```
 `player_damaged` / `player_died`'ı `PlayerLife` yayar (oyuncunun HealthComponent'inden).
 
@@ -157,6 +158,8 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 `player`, `enemy`, `npc`, `interactable`, `enemy_alarm` (5.3, `EnemyAlarm` kendini ekler), `world_navigation`
 (7.1, yürüme haritası kendini ekler), `door_barrier` (7.1, `SlidingBarrier` gövdesini ekler; navmesh bake'i onu yok sayar).
 `dead_link_exit` (7.1, ölü bağlantı odasının iki çıkış barrier'ı; `RouterSequence` açar).
+`objective_tracker` (12.19, `ObjectiveTracker` kendini ekler; Helper hedefi buradan okur), `expert` (12.19/12.20: bölge
+uzmanı; `region_id` ve `is_done` taşır, bitmemişse bölgenin ilk hedefi).
 `hide_spot` (6.2): level'a konan saklanma noktası `Marker3D`'leri; Helper'ın `HideSpotFinder`'ı bonus verir (zorunlu değil).
 
 ## Ortak component'ler (Aşama 3)
@@ -617,13 +620,16 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   6.1 diyalog sistemi gelince panel değişebilir, runner ve veri kalır.
 - `ObjectiveTracker` (`game/objective_tracker.gd`, `game.tscn/Objectives`): hedef sırası sabit (`region_order`:
   memory → network → storage), sonra `core` (hedef `BossArena`), dövüşte `virus` (hedef boss), boss ölünce boş.
-  Bölge hedefi: o bölgenin `GuideWaypoint`'i, yoksa `RepairTerminal`'in gövdesi. Sadece sinyalle değişir
-  (`Events.region_repaired`, `BossArena.fight_started/fight_reset`, `Events.boss_defeated`) ve
-  `Events.objective_changed` yayar.
+  Bölge hedefi: bitmemiş uzmanı varsa uzman (id `<bölge>_expert`, "Talk to the MEMORY expert"), yoksa o bölgenin
+  `GuideWaypoint`'i, yoksa `RepairTerminal`'in gövdesi. Sadece sinyalle değişir (`Events.region_repaired`,
+  `Events.expert_finished`, `BossArena.fight_started/fight_reset`, `Events.boss_defeated`) ve `Events.objective_changed`
+  yayar. Helper'ın Guide durumu (12.19) bu hedefe götürür, hedef değişince yenisine döner; tracker yoksa (test haritası)
+  en yakın açık `GuideWaypoint`'e. Helper `game.tscn`'de oyuncunun yanında başlar.
 - `ObjectiveIndicator` (`ui/hud/objective_indicator.tscn`, HUD'un içinde): sağ üstte `OBJECTIVE / > Repair MEMORY  42 m`;
   hedef ekrandaysa üstünde `v`, değilse (ya da kameranın arkasındaysa) kenarda hedefe dönen `>`. Ok her karede kamerayı
   izler, sadece hedef varken çalışır.
-- Testler: `test_objectives.gd`, `test_objective_indicator.gd`, `test_guide.gd`, `test_game_goal.gd`.
+- Testler: `test_objectives.gd`, `test_objective_indicator.gd`, `test_guide.gd`, `test_game_goal.gd`,
+  `test_helper_objective.gd`.
 
 ## Diyalog (6.1, y, 17 Ara 2026, `y/dialogue`)
 - Veri (`npcs/dialogue/`, Resource): `Dialogue` (`npc_id`, `speaker`, `branches`) → `DialogueBranch` (`condition`,

@@ -43,6 +43,31 @@ func _ready() -> void:
 		state_machine.initial_state = $StateMachine/Trapped
 
 
+## Where the current goal is (ObjectiveTracker.current_target), or null with no tracker or no
+## goal. The Guide state leads the player here (12.19).
+func goal_target() -> Node3D:
+	var tracker := _tracker()
+	if tracker == null:
+		return null
+	var target: Node3D = tracker.get(&"current_target")
+	return target if is_instance_valid(target) else null
+
+
+## The current goal's text ("Talk to the MEMORY expert"), "" with none.
+func goal_text() -> String:
+	var tracker := _tracker()
+	return String(tracker.get(&"current_text")) if tracker else ""
+
+
+## Is there an ObjectiveTracker to follow? Without one (test maps) it leads to GuideWaypoints.
+func has_tracker() -> bool:
+	return _tracker() != null
+
+
+func _tracker() -> Node:
+	return get_tree().get_first_node_in_group(&"objective_tracker")
+
+
 ## Flat distance to the player (height ignored, so ramps do not count).
 func distance_to_player() -> float:
 	if player == null:

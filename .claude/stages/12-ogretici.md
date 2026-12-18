@@ -89,8 +89,12 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 - [ ] **12.16** Sistem olayları ve bilgi anahtarlı kilitler: her yeni tamirden sonra en eski tamir edilen bölgede olay (memory leak, paket kaybı, disk dolu), 1-2 düşman geri gelir, ödül XP; bir bölgedeki kilit başka bölümde öğrenilen bilgiyle açılır. **M** · R: Core loop, Level · Sahip: x (düşman doğuşu y ile)
 - [x] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
   > **Durum (18 Ara, x/victory-learned):** `LearnedLog` (statik, autoload yok): `TerminalScenario` ve `CircuitPuzzle`'da `chapter` + `learned`; shell `commit` ve çözülen devre bölüm satırını ekler, aynı bölüm satırını yeniler. `VictoryScreen` listeyi gösterir, boşsa blok gizli; yeni koşu (`reset_run_stats`) listeyi siler. Test: `test_learned_log` 10.
-- [ ] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
+- [x] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
   türü, HUD oku ve M haritası. **M** · R: AI, UI · Sahip: x
+  > **Durum (18 Ara, x/helper-guide, kararlar H1a, H2a):** `ObjectiveTracker` bitmemiş uzmanı (`expert` grubu) bölgenin ilk hedefi
+  yapar, `Events.expert_finished` ile tamire geçer; HUD oku ve M haritası aynı hedefi gösterir. Helper `game.tscn`'de oyuncunun
+  yanında başlar; oyuncu ~3 sn durunca tracker'ın hedefine önden yürür, geride kalınca bekler, hedef değişince yenisine döner.
+  Test: `test_helper_objective` 8, `test_game_goal` 5.
 - [ ] **12.20** Memory uzmanı: mantık kapıları + binary; diyalog (6.1) 3-5 satır, devre panelinde mini alıştırma, bölge kilidi için
   ipucu. Yer: `game.tscn` marker. **M** · R: AI, Core loop · Sahip: x (diyalog sistemi y'nin, kullanım x'in izniyle)
 - [ ] **12.21** Network uzmanı: ağlar (ping, route) üstüne aynı kalıp. **S** · [K] · Sahip: x

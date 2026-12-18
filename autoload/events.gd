@@ -72,3 +72,6 @@ signal explosion_happened(position: Vector3, size: float)
 ## region repaired, Core fight, boss down); target = where the goal is (null = nowhere to
 ## point, text "" = no goal). Listeners: HUD ObjectiveIndicator.
 signal objective_changed(objective_id: StringName, text: String, target: Node3D)
+## Emitter: an ExpertNPC (12.20) once the player has finished its exercise. Listeners:
+## ObjectiveTracker (the region's goal moves on from the expert to the repair).
+signal expert_finished(region_id: StringName)
