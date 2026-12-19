@@ -131,7 +131,8 @@ func add_trauma(amount: float) -> void:
 func _shake(real_delta: float) -> void:
 	trauma = maxf(trauma - shake_decay * real_delta, 0.0)
 	_shake_time += real_delta * shake_frequency
-	var amount := trauma * trauma
+	# The player's screen shake setting (8.3) scales the whole shake; 0 = none.
+	var amount := trauma * trauma * Settings.get_shake()
 	camera.h_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(_shake_time, 0.0)
 	camera.v_offset = shake_max_offset * amount * _shake_noise.get_noise_2d(0.0, _shake_time)
 	camera.rotation.z = deg_to_rad(shake_max_roll) * amount * _shake_noise.get_noise_2d(_shake_time, 100.0)
