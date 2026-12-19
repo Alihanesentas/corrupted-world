@@ -23,7 +23,9 @@ func enter(previous: StringName, _data: Dictionary) -> void:
 
 
 func physics_update(delta: float) -> void:
-	if _target == null or not is_instance_valid(_target):
+	# The tracker drops a dead or forgotten target while its body is still there, and takes
+	# a new one when the player hits another enemy: either way this shot is off.
+	if not is_instance_valid(_target) or helper.assist.target != _target:
 		_go_back()
 		return
 	turn_toward(helper.assist.aim_point(), aim_turn_speed, delta)
