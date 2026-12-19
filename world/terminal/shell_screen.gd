@@ -171,6 +171,26 @@ func _refresh() -> void:
 	var all := _lines.duplicate()
 	all.append(shell.prompt() + _input_text + (cursor if _cursor_on else " "))
 	text = "\n".join(all)
-	var fit := maxi(int(size.y / maxf(get_line_height(), 1.0)), 1)
+	var fit := maxi(int(_room() / maxf(get_line_height(), 1.0)), 1)
 	max_lines_visible = fit
 	lines_skipped = maxi(get_line_count() - fit, 0)
+
+
+## Height the screen really has: what the parent box leaves after its other rows. The label's
+## own size would grow with the text (a Label asks for room for every line), so the newest
+## lines would slide below the monitor instead of the old ones scrolling away.
+func _room() -> float:
+	var box := get_parent() as BoxContainer
+	if box == null:
+		return size.y
+	var used := 0.0
+	var rows := 0
+	for child in box.get_children():
+		var c := child as Control
+		if c == null or not c.visible:
+			continue
+		rows += 1
+		if c != self:
+			used += c.size.y
+	var gap := float(box.get_theme_constant(&"separation")) * maxf(rows - 1, 0)
+	return maxf(box.size.y - used - gap, get_line_height())
