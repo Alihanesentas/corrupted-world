@@ -1,5 +1,12 @@
 extends SceneTree
-## Run with --fixed-fps 60 for deterministic hold, drain and panel timing.
+## Needs --fixed-fps 60 for deterministic hold, drain and panel timing, so it runs itself
+## again with it (x 19 Dec 2026, same as test_boss_difficulty); a plain run works too:
+##   "$GODOT" --headless --path . --script tools/tests/test_network_pc_case.gd
+## Since 12.7 (C1) the third cable only boots the PC: the region is repaired by the shell's
+## commit, and the GPU point reopens as "[E] Open terminal".
+
+const SELF := "res://tools/tests/test_network_pc_case.gd"
+const CHILD_ARG := "--fixed-fps-child"
 
 const POINTS := ["Power", "Data", "GPU"]
 const TITLES := ["POWER SUPPLY", "DISK INTERFACE", "GRAPHICS CARD"]
@@ -15,7 +22,24 @@ var sent: Array[StringName] = []
 
 
 func _init() -> void:
-	_run.call_deferred()
+	if CHILD_ARG not in OS.get_cmdline_user_args():
+		_run_child.call_deferred()
+	else:
+		_run.call_deferred()
+
+
+## Runs this test again with --fixed-fps 60 and passes its output and exit code on.
+func _run_child() -> void:
+	var output: Array = []
+	var args := ["--headless", "--fixed-fps", "60", "--path",
+		ProjectSettings.globalize_path("res://"), "--script", SELF, "--", CHILD_ARG]
+	var code := OS.execute(OS.get_executable_path(), args, output, true)
+	for chunk: String in output:
+		for line in chunk.split("\n"):
+			if line.begins_with("PASS") or line.begins_with("FAIL") or line.contains("passed") \
+					or line.contains("SCRIPT ERROR"):
+				print(line)
+	quit(code)
 
 
 func _check(label: String, ok: bool) -> void:
@@ -126,11 +150,15 @@ func _connect_cable(i: int) -> void:
 	_check(label + "fault cleared", not point.faulty and point.beacon.light_energy == 0.0
 		and not point.fault_sign.visible and not point.indicator.emission_enabled
 		and (point.particles == null or (not point.particles.emitting and not point.particles.visible)))
-	_check(label + "event timing", repair.done == i + 1
-		and (sent == [&"network"] if i == 2 else sent.is_empty()))
+	# The cables never repair the region themselves now: the shell's commit does (12.7).
+	_check(label + "event timing", repair.done == i + 1 and sent.is_empty())
 	_check(label + "success stays on screen", display.visible and is_equal_approx(display.success_time, 1.0))
 	await _frames(32)
-	_check(label + "panel closed and cable disabled", not display.visible and not repair.areas[i].enabled)
+	var last := i == POINTS.size() - 1
+	_check(label + ("panel closed, point reopens as the terminal" if last
+		else "panel closed and cable disabled"), not display.visible
+		and (repair.areas[i].enabled == last)
+		and (not last or repair.interactable.action_text == repair.shell_action_text))
 	if i == 0:
 		_press(2)
 		await _frames(2)
