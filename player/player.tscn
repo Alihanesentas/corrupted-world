@@ -42,6 +42,7 @@
 [ext_resource type="Resource" path="res://combat/takedown/execute.tres" id="37_execute"]
 [ext_resource type="Resource" path="res://combat/takedown/cleave.tres" id="38_cleave"]
 [ext_resource type="Script" path="res://player/attack_assist.gd" id="39_assist"]
+[ext_resource type="Script" path="res://player/repair_strike.gd" id="40_repair_strike"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -233,3 +234,9 @@ script = ExtResource("26_inventory")
 combat = NodePath("../PlayerCombat")
 catalogue = Array[ExtResource("2_weapon_data_script")]([ExtResource("17_cable"), ExtResource("16_blade"), ExtResource("27_hook"), ExtResource("28_hammer")])
 owned = Array[ExtResource("2_weapon_data_script")]([ExtResource("17_cable"), ExtResource("16_blade")])
+
+[node name="RepairStrike" type="Node3D" parent="." node_paths=PackedStringArray("player", "combat", "state_machine")]
+script = ExtResource("40_repair_strike")
+player = NodePath("..")
+combat = NodePath("../PlayerCombat")
+state_machine = NodePath("../StateMachine")
