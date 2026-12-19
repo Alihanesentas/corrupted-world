@@ -894,3 +894,16 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - ObjectiveTracker: bütün bölgeler tamirliyken kapı bağlı değilse hedef "Wire the CORE gate" (id `core_gate`),
   sonra "Enter the CORE".
 
+
+## Devre kurma ve Storage kasa kilidi (12.4, x, 19 Ara 2026, bölüm 03)
+- `BuildPuzzle extends CircuitPuzzle` (`world/terminal/build_puzzle.gd`): çizim ve yuva yok; `outputs`, her çıkışın
+  hedef sütunu `targets` ({"S": "0110"}), `gate_count`, izinli kapılar `allowed`. `BuildCircuit` (RefCounted)
+  kurulan devreyi tutar: alanlar soldan sağa G1 türü, G1 a, G1 b, G2 ..., sonra her çıkışın kaynağı. Bir tel girişten
+  ya da önceki kapıdan gelir (döngü yok); NOT yalnız ilk teli kullanır.
+- `CircuitScreen` puzzle BuildPuzzle ise `build` ile çalışır: ←/→ alan, ↑/↓ değer, Enter boş alanları adlarıyla
+  söyler ya da tabloyu bütün çıkışlarla test eder. Paneli ve LearnedLog'u değişmedi.
+- `CircuitLock` (`world/terminal/circuit_lock.gd`): `puzzles`, `switch` (WallSwitch), `panel` (RepairPanel).
+  Çözülene kadar şalterin istemi "Wire the lock"; y'nin `WallSwitch`'ine `circuit_lock` export'u eklendi, basınca
+  çekmek yerine `open_lock()`. Panel `committed` → çözüldü, `closed` → `switch.pull()`.
+- Storage: `storage_interactions.tscn/VaultSwitch` altında `CircuitLock` + kendi `RepairPanel`'i; bulmacalar
+  `circuits/storage_half_adder.tres` (2 kapı) ve `storage_full_adder.tres` (5 kapı, 3 giriş). `man adder`.

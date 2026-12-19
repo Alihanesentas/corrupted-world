@@ -40,6 +40,7 @@ const PAGES := {
 	"export": "export - set a variable\n  export NAME=value   later $NAME reads value\n  export              list them",
 	"tee": "tee - print and write a file at once\n  cmd | tee out.txt     shows the output and saves it\n  cmd | tee -a out.txt  adds to the end",
 	"circuit": "circuit - open this node's circuit panel\n  Left/Right pick a gate slot, Up/Down change its gate, Enter tests\n  every row of the truth table, H shows a hint, Esc goes back.\n  AND: 1 only if both are 1   OR: 1 if any is 1   NOT: flips its one input\n  NAND, NOR, XNOR: the opposite of AND, OR, XOR   XOR: 1 if they differ",
+	"adder": "adder - add bits with gates (the Storage vault lock)\n  half adder: S = A XOR B, C = A AND B   (1 + 1 = 10: S 0, carry 1)\n  full adder: two half adders: S = (A XOR B) XOR Ci\n    Co = (A AND B) OR ((A XOR B) AND Ci)\n  Chain full adders, each Co into the next Ci, to add whole bytes.\n  Build mode: Left/Right pick a part (gate, wire, output), Up/Down change it.",
 	"ls": "ls - list folder contents\n  ls        names\n  ls -l     long form: permissions, owner, size, name\n  ls -a     include hidden files\n  -rwxr-xr-x: owner can read, write, execute; others read and execute.",
 	"cd": "cd - change the working folder\n  cd /path   absolute     cd name   relative\n  cd ..      one up       cd ~      home      cd -   back to the previous one",
 	"cat": "cat - print files\n  cat notes.txt",

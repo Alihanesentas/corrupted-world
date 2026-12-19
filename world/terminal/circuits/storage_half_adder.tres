@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPuzzle" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/build_puzzle.gd" id="s_build"]
+
+[resource]
+script = ExtResource("s_build")
+outputs = PackedStringArray("S", "C")
+targets = {
+"C": "0001",
+"S": "0110"
+}
+gate_count = 2
+allowed = PackedStringArray("AND", "OR", "XOR", "NAND", "NOR")
+chapter = "CHAPTER 03 // BINARY ADDITION"
+learned = "A half adder adds two bits: the sum S is A XOR B, the carry C is A AND B"
+brief = "The vault lock counts in binary. Wire two gates so that
+S is the sum bit and C the carry of A + B (1 + 1 = 10)."
+inputs = PackedStringArray("A", "B")
+hints = PackedStringArray("Write out A + B for all four rows. 1 + 1 is 2, which is 10 in binary: S = 0, C = 1.", "S is 1 when exactly one input is 1. C is 1 only when both are.", "G1 = XOR(A, B) feeds S, G2 = AND(A, B) feeds C.")
