@@ -209,3 +209,73 @@ func drone(seed: int, seconds: float, root_hz: float, air_hz: float, blips: int)
 		for j in int(0.08 * rate):
 			out[start + j] += (1.0 if fmod(f * j / rate, 1.0) < 0.5 else -1.0) * 0.15 * (1.0 - float(j) / (0.08 * rate))
 	return out
+
+
+## Skill sounds (x, 18 Dec 2026: skills must feel big). Each one stacks the voices above.
+
+## Cache Dash: a heavy rush of air with a bit-crushed zip on top (data moving fast).
+func skill_dash(seed: int) -> PackedFloat32Array:
+	_rng.seed = seed
+	var out := _buf(0.5)
+	_noise_band(out, 600.0, 4200.0, 0.5, func(k: float) -> float: return sin(PI * k) * exp(-k * 1.5), 1.3)
+	var phase := 0.0
+	for i in out.size():
+		var t := float(i) / rate
+		phase = fmod(phase + lerpf(300.0, 2400.0, minf(t / 0.3, 1.0)) / rate, 1.0)
+		out[i] += (1.0 if phase < 0.5 else -1.0) * 0.18 * exp(-t * 6.0)
+	_crush(out, 4)
+	return out
+
+
+## Ping: a sonar blip, a clean high sine with two fading echoes.
+func skill_ping(seed: int) -> PackedFloat32Array:
+	_rng.seed = seed
+	var out := _buf(1.0)
+	var f := _rng.randf_range(1500.0, 1700.0)
+	for echo in 3:
+		var start := echo * 0.22
+		var gain := pow(0.45, echo)
+		for i in range(int(start * rate), out.size()):
+			var t := float(i) / rate - start
+			out[i] += sin(TAU * f * t) * exp(-t * 14.0) * gain * minf(t * 400.0, 1.0)
+	return out
+
+
+## Defrag Sweep: a long heavy whoosh that ends in a deep thump and crackle.
+func skill_sweep(seed: int) -> PackedFloat32Array:
+	_rng.seed = seed
+	var out := whoosh(seed, true)
+	out.resize(int(0.7 * rate))
+	var hit := _buf(0.7)
+	_thump(hit, 170.0, 40.0, 14.0, 7.0, 1.0)
+	_noise_band(hit, 2600.0, 400.0, 0.3, func(k: float) -> float: return exp(-k * 8.0), 1.0)
+	for i in out.size():
+		out[i] += hit[i]
+	_crush(out, 3)
+	return out
+
+
+## Firewall: a rising electric hum that crackles as the shell closes.
+func skill_wall(seed: int) -> PackedFloat32Array:
+	_rng.seed = seed
+	var out := _buf(0.8)
+	for i in out.size():
+		var t := float(i) / rate
+		var f := lerpf(90.0, 220.0, minf(t / 0.25, 1.0))
+		out[i] = (sin(TAU * f * t) + 0.5 * sin(TAU * f * 2.01 * t)) * 0.5 * minf(t * 30.0, 1.0) * exp(-t * 2.5)
+	_noise_band(out, 5000.0, 1500.0, 0.3, func(k: float) -> float: return 0.6 * exp(-k * 3.0), 0.8)
+	_crush(out, 5)
+	return out
+
+
+## Kill -9: a hard metallic slash over a sub drop and a burst of glitch.
+func skill_kill(seed: int) -> PackedFloat32Array:
+	_rng.seed = seed
+	var out := slash(seed)
+	out.resize(int(0.9 * rate))
+	var low := _buf(0.9)
+	_thump(low, 120.0, 30.0, 5.0, 4.0, 1.2)
+	var glitch := glitch_hit(seed + 1)
+	for i in out.size():
+		out[i] += low[i] + (glitch[i] * 0.6 if i < glitch.size() else 0.0)
+	return out

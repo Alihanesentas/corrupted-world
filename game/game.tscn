@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://combat/vfx/combat_chaos.gd" id="10_chaos"]
 [ext_resource type="PackedScene" path="res://npcs/guide/guide.tscn" id="11_guide"]
 [ext_resource type="Script" path="res://game/objective_tracker.gd" id="12_objectives"]
+[ext_resource type="Script" path="res://combat/vfx/skill_fx.gd" id="13_skill_fx"]
 [ext_resource type="PackedScene" path="res://world/lighting/world_lighting.tscn" id="13_lighting"]
 [ext_resource type="PackedScene" path="res://ui/map/map_screen.tscn" id="13_map"]
 [ext_resource type="PackedScene" path="res://npcs/helper/helper.tscn" id="14_helper"]
@@ -82,6 +83,10 @@ inventory = NodePath("../Player/WeaponInventory")
 
 [node name="CombatChaos" type="Node" parent="." node_paths=PackedStringArray("camera_rig")]
 script = ExtResource("10_chaos")
+camera_rig = NodePath("../CameraRig")
+
+[node name="SkillFx" type="Node" parent="." node_paths=PackedStringArray("camera_rig")]
+script = ExtResource("13_skill_fx")
 camera_rig = NodePath("../CameraRig")
 
 [node name="MapScreen" parent="." node_paths=PackedStringArray("world") instance=ExtResource("13_map")]
