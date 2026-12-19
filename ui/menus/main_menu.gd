@@ -19,6 +19,15 @@ func _ready() -> void:
 	%Quit.pressed.connect(GameState.quit_game)
 	_show_controls(false)
 	_add_continue()
+	_add_linux_setup()
+
+
+## The real Linux line (Docker check and install) sits above the buttons.
+func _add_linux_setup() -> void:
+	var panel := LinuxSetupPanel.new()
+	panel.name = "LinuxSetup"
+	_buttons.get_parent().add_child(panel)
+	_buttons.get_parent().move_child(panel, _buttons.get_index())
 
 
 func _unhandled_input(event: InputEvent) -> void:
