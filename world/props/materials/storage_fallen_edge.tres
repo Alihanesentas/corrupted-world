@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://rendering/cutout/world_cutout.gdshader" id="1_cutout"]
+
+[resource]
+resource_name = "storage_fallen_edge"
+shader = ExtResource("1_cutout")
+shader_parameter/albedo_color = Color(0.88, 0.595, 0.22, 1)
+shader_parameter/roughness_value = 0.82
+shader_parameter/emission_color = Color(1, 0.68, 0.225, 1)
+shader_parameter/emission_energy = 0.93
