@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://world/terminal/circuits/network_or.tres" id="6_puzzle"]
 [ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="7_script"]
 
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="9_bug"]
+
 [node name="NetworkExpert" instance=ExtResource("1_base")]
 region_id = &"network"
 display_name = "NETWORK EXPERT"
@@ -16,3 +18,11 @@ retry = ExtResource("3_retry")
 hint = ExtResource("4_hint")
 summary = ExtResource("5_summary")
 puzzles = Array[ExtResource("7_script")]([ExtResource("6_puzzle")])
+shard_lines = PackedStringArray("[net] 'ping core': 100% packet loss", "[net] 'traceroute core' stops after one hop: * * *", "[net] 'route -n' / 'ip route' list where each net is sent")
+quest_line = "Three shards of my route logs. The Bugs won't hand them over."
+quest_done_line = "That's my log. 'traceroute' and 'ip route' are your tools. Now the panel."
+command_card = &"network_cmd"
+command_text = "'traceroute core' shows the dead hop; 'ip route' lists the routes"
+target_card = &"network_target"
+target_text = "'ip route replace <net> via <live gateway>' sends the net through a router that forwards"
+bug_scene = ExtResource("9_bug")

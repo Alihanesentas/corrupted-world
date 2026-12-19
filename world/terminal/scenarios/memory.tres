@@ -47,4 +47,6 @@ processes = Array[Dictionary]([{
 stubborn = PackedStringArray("virusd")
 goal = PackedStringArray("killed:virusd")
 hints = PackedStringArray("Something is eating the memory. 'ps aux' lists every program with its %MEM; 'top' sorts them by use.", "The second column of 'ps aux' is the PID. 'kill <pid>' asks a program to stop (SIGTERM).", "This one ignores a polite SIGTERM. 'kill -9 1337' sends SIGKILL, which it cannot ignore. Then type 'commit'.")
+clue_ids = PackedStringArray("memory_cmd", "memory_cmd", "memory_target")
+clue_source = "the MEMORY EXPERT"
 motd = "memory-node  RAM 97% used  !! node unstable\nRepair ticket: cat README"

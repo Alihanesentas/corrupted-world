@@ -894,3 +894,10 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - ObjectiveTracker: bütün bölgeler tamirliyken kapı bağlı değilse hedef "Wire the CORE gate" (id `core_gate`),
   sonra "Enter the CORE".
 
+
+## İpucu kartları ve bölge görevleri (x, 19 Ara 2026, 1a/2a/3a)
+- `ClueBook` (statik, `GameState` yeni oyunda temizler): bulunan kartlar. `TerminalScenario.clue_ids` her `hint`'i bir
+  karta bağlar; kart yoksa `hint` "Ask the MEMORY EXPERT" der (`clue_source`). `help` ve `man` hep açık.
+- `ExpertNPC` fazları: INTRO → QUEST (3 `QuestShard`, her birinin yanında bir Bug) → EXERCISE → DONE. Parçalar bitince
+  `command_card`, devre çözülünce `target_card`. Sinyaller: `Events.shard_collected`, `Events.clue_found` (HUD toast).
+- `ObjectiveTracker`: parçalar dışarıdayken hedef "Collect data shards (n/3) for the X expert", ok en yakın parçaya.

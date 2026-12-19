@@ -98,6 +98,10 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 > kartı (`ClueBook`) açar; kart yoksa `hint` kimin bildiğini söyler. 2c: her bölgeye ayrı küçük görev. 3a: ipucu parça
 > parça (önce komut, sonra bayrak/hedef), oyuncu `man` ile birleştirir. 4a: `help` ve `man` açık kalır. Görevlerin
 > kapsamı ve git gibi kayıt (commit, push, PR, merge) için kararlar soruldu.
+> **Karar (x, 19 Ara 2026, hepsi a):** her bölgede uzman tek görev verir: Bug'ların koruduğu 3 veri parçası
+> (`QuestShard`, `ShardQuest`, bölgenin BugSpawn işaretlerinde). Parçalar komut kartını (`<bölge>_cmd`), devre
+> bulmacası hedef kartını (`<bölge>_target`) açar; tamir terminalinin `hint`'i bunlara bağlı. Kayıt: checkpoint
+> `git commit`, çıkış `git push`, Continue ve Saves ekranı; tamir PR açar, uzman onaylar; düşmanlar sıfırlanır.
 
 - [x] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
   türü, HUD oku ve M haritası. **M** · R: AI, UI · Sahip: x

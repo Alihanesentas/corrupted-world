@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://world/terminal/circuits/logic_and.tres" id="7_and"]
 [ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="8_puzzle"]
 
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="9_bug"]
+
 [node name="MemoryExpert" instance=ExtResource("1_base")]
 region_id = &"memory"
 display_name = "MEMORY EXPERT"
@@ -17,3 +19,11 @@ retry = ExtResource("3_retry")
 hint = ExtResource("4_hint")
 summary = ExtResource("5_summary")
 puzzles = Array[ExtResource("8_puzzle")]([ExtResource("6_not"), ExtResource("7_and")])
+shard_lines = PackedStringArray("[mem] 03:12 RAM 97%: one process holds almost all of it", "[mem] 03:13 'ps aux' lists processes, %MEM shows who eats memory", "[mem] 03:14 'top' sorts them; the PID is the number to aim at")
+quest_line = "Three data shards, Bugs on each. Bring them and we talk gates."
+quest_done_line = "My notes. They point at 'ps aux'. Now the panel: get every row right."
+command_card = &"memory_cmd"
+command_text = "'ps aux' lists the processes; the one eating memory has the highest %MEM"
+target_card = &"memory_target"
+target_text = "'kill -9 <pid>' stops a process that ignores a polite 'kill'"
+bug_scene = ExtResource("9_bug")

@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://world/terminal/circuits/storage_xor.tres" id="6_puzzle"]
 [ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="7_script"]
 
+[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="9_bug"]
+
 [node name="StorageExpert" instance=ExtResource("1_base")]
 region_id = &"storage"
 display_name = "STORAGE EXPERT"
@@ -16,3 +18,11 @@ retry = ExtResource("3_retry")
 hint = ExtResource("4_hint")
 summary = ExtResource("5_summary")
 puzzles = Array[ExtResource("7_script")]([ExtResource("6_puzzle")])
+shard_lines = PackedStringArray("[vault] index.db: header checksum mismatch", "[vault] the fix script lives under /srv/archive/tools", "[vault] 'ls -l' shows rwx: no x, no run")
+quest_line = "Three index shards out there, each with a Bug on it."
+quest_done_line = "The index again. 'ls -l' tells you if a file may run. Now the parity gate."
+command_card = &"storage_cmd"
+command_text = "'ls -l' shows the permissions; without an x the script cannot run"
+target_card = &"storage_target"
+target_text = "'chmod +x repair.sh' makes it runnable, './repair.sh' runs it"
+bug_scene = ExtResource("9_bug")
