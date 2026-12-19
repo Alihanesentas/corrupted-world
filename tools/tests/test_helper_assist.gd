@@ -3,13 +3,14 @@ extends SceneTree
 ## player and a real Bug whose AI is switched off (so it stands still). Checks: only the
 ## player's hits pick the target; the Helper aims, fires a LagBolt and the Bug lags; the
 ## cooldown holds a second shot back; a wall blocks the shot; a bolt fired into a wall
-## fizzles; an enemy coming close while it aims sends it to Hide without a shot.
+## fizzles; a target that dies while it aims sends it back without a shot; an enemy coming
+## close while it aims sends it to Hide without a shot.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_helper_assist.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 12
+const EXPECTED_CHECKS := 13
 
 ## Loaded at run time: they name autoloads (Events), which do not exist yet when this
 ## script is compiled (architecture.md, tests).
@@ -57,6 +58,7 @@ func _run() -> void:
 	await _test_cooldown()
 	await _test_wall()
 	await _test_bolt_into_wall()
+	await _test_target_lost_while_aiming()
 	await _test_danger_while_aiming()
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
@@ -112,6 +114,23 @@ func _test_bolt_into_wall() -> void:
 	_check("a bolt into a wall fizzles: no lag", result == [null] and _effect() == null)
 	wall.queue_free()
 	await _wait(0.2)
+
+
+## The tracker drops a dead target while its body still lies there (a valid node).
+func _test_target_lost_while_aiming() -> void:
+	helper.assist._cooldown_left = 0.0
+	_player_hits_bug()
+	var seen := false
+	for i in 30:
+		await physics_frame
+		if _state() == &"Assist":
+			seen = true
+			break
+	helper.assist._forget()
+	for i in 5:
+		await physics_frame
+	_check("target lost while aiming: back to Follow, no shot",
+			seen and _state() == &"Follow" and helper.assist.is_ready())
 
 
 func _test_danger_while_aiming() -> void:
