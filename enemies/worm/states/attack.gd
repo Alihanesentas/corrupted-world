@@ -4,19 +4,22 @@ extends WormState
 ## Back to Surround afterwards. A dash that takes longer than lunge_time is given up. The turn
 ## is always handed back on exit, whatever ends the state (a hit, death, a search).
 ## The dash and wind-up show the AttackTell (x, 17 Dec 2026) until the hitbox opens.
+## Every third attack is the heavy leap (AttackPlan, x 18 Dec 2026): orange "!!", it stops
+## further out, winds up longer and jumps at the target when the hitbox opens. Dodge it.
 
 var _time: float = 0.0
 var _biting: bool = false
 var _hitbox_on: bool = false
+var _attack: AttackData
 
 
 func enter(_previous: StringName, _data: Dictionary) -> void:
 	_time = 0.0
 	_biting = false
 	_set_hitbox(false)
-	var attack := worm.attack()
-	if attack != null:
-		worm.tell.start(worm.lunge_time * 0.5 + attack.active_start)
+	_attack = worm.plan.begin() if worm.plan else null
+	if _attack != null:
+		worm.tell.start(worm.lunge_time * 0.5 + _attack.active_start, worm.plan.is_heavy())
 
 
 func exit() -> void:
@@ -25,10 +28,12 @@ func exit() -> void:
 	worm.tell.stop()
 	worm.navigation.stop()
 	swarm.ring.release_attack(worm)
+	if worm.plan and _biting:
+		worm.plan.finish()
 
 
 func physics_update(delta: float) -> void:
-	var attack := worm.attack()
+	var attack := _attack
 	var target := worm.target()
 	if attack == null or target == null:
 		request(&"Surround")
@@ -66,3 +71,4 @@ func _set_hitbox(on: bool) -> void:
 		worm.hitbox.set_active(on)
 		if on:
 			worm.tell.stop()
+			worm.navigation.apply_knockback(worm.plan.lunge_impulse(worm))

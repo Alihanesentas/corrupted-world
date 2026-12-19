@@ -276,12 +276,13 @@ func _test_fight_retreat_and_lose() -> void:
 		return false, _frames_for(8.0))
 	_check("never more than one biting at a time (most %d)" % most[0], most[0] == 1)
 	_check("takes turns: %d bites by %d Worms in 8 s" % [bites[0], biters.size()], bites[0] >= 3 and biters.size() >= 2)
-	_check("the bites hurt (player HP %d -> %d)" % [hp_before, player_health.current_hp], player_health.current_hp < hp_before and (hp_before - player_health.current_hp) % 6 == 0)
+	_check("the bites hurt (player HP %d -> %d)" % [hp_before, player_health.current_hp], player_health.current_hp < hp_before and _sum_of(hp_before - player_health.current_hp, 8, 14))
 
 	Engine.time_scale = FAST
 	var w2: Node3D = e.worms[1]
 	w2.health.take_damage(15)
-	used = await _frames_until(func() -> bool: return _state(w2) == &"Retreat", 20)
+	# Up to a whole heavy leap (dash + 1 s) may finish first: armor keeps it biting (x, 18 Dec).
+	used = await _frames_until(func() -> bool: return _state(w2) == &"Retreat", _frames_for(2.5))
 	_check("Worm2 at 5/20 HP: Retreat", _state(w2) == &"Retreat")
 	used = await _frames_until(func() -> bool: return _flat(w2.global_position, home) < 1.5, _frames_for(6.0))
 	_check("runs home (%.1f s)" % _seconds(used), _flat(w2.global_position, home) < 1.5)
@@ -524,3 +525,11 @@ func _settle() -> void:
 		frames += 1
 	for i in 30:
 		await physics_frame
+
+
+## True if `total` is a sum of light bites (`light`) and heavy attacks (`heavy`), x 18 Dec 2026.
+func _sum_of(total: int, light: int, heavy: int) -> bool:
+	for n in range(total / heavy + 1):
+		if (total - n * heavy) % light == 0:
+			return true
+	return false

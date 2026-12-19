@@ -30,3 +30,7 @@ AI kriteri 25 puan: en kritik aşama. Tasarım kararlarını insan verir.
   > haritası oyunda `world/world.gd` ile gelir (sahnede yoksa ekler). Düşman isimleri bölge önekli (`MemoryBug1`...),
   > F1 etiketleri test sahnelerininkilerle çakışmasın diye. Elle deneme: `game.tscn` (bütün bölgeler). Test:
   > `tools/tests/test_enemy_placement.gd` (68/68).
+  > 18 Ara 2026 (x, `x/combat-balance`, x'in "hepsi a" kararı): zorluk eğrisi veriyle. Memory aynı; Quarantine +1,
+  > Network +2 Integrity; ölü bağlantı +2 Integrity +1 Power; geri dönüşüm kutusu +3 Integrity +2 Power +1 Clock
+  > (`ai/region_difficulty.gd`). Bug ve Worm'a ağır saldırı (her üçüncü, turuncu "!!", sadece dodge kaçırır), saldırı
+  > zırhı (saldırırken vuruş saldırıyı kesmez, karşı saldırı keser). Ayrıntı `architecture.md` "Dövüş dengesi".

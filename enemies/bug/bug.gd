@@ -29,8 +29,8 @@ extends CharacterBody3D
 @export var reach_check_interval: float = 2.0
 
 @export_group("Attack")
-## Seconds between the start of two bites (y, 14 Dec).
-@export var attack_cooldown: float = 1.2
+## Seconds between the start of two bites (y, 14 Dec; 1.2 -> 0.9, x 18 Dec: more pressure).
+@export var attack_cooldown: float = 0.9
 ## Speed while circling on the ring near its place (x, 17 Dec 2026); far away it runs.
 @export var circle_speed: float = 2.2
 ## Closer than this to its ring place it circles instead of running.
@@ -73,23 +73,20 @@ var attack_cooldown_left: float = 0.0
 var combat: CombatMember
 ## Red glow and "!" during the bite's wind-up (x, 17 Dec 2026).
 var tell: AttackTell
+## Picks light bite or heavy lunge and sizes the hitbox for it (AttackPlan, x 18 Dec 2026).
+var plan: AttackPlan
 
 
 func _ready() -> void:
 	# Deferred: a spawner usually adds the Bug first and moves it into place right after.
 	_remember_home.call_deferred()
+	# Deeper regions get a stronger copy of the data (difficulty curve, x 18 Dec 2026).
+	data = RegionDifficulty.data_for(self, data)
 	if data != null:
 		health.max_hp = data.max_hp()
 		health.current_hp = health.max_hp
-		if data.attack != null:
-			hitbox.damage = data.attack_damage()
-			hitbox.knockback = data.attack.knockback
-			# The bite box runs from the body's centre forward (-Z) to the reach.
-			# Own copy: the shape resource is shared by every Bug instance.
-			var box := hitbox_shape.shape.duplicate() as BoxShape3D
-			hitbox_shape.shape = box
-			box.size = Vector3(data.attack.width, box.size.y, data.attack.reach)
-			hitbox_shape.position.z = -data.attack.reach * 0.5
+	# Light bite and heavy lunge share the one hitbox; the plan sizes it per attack (x, 18 Dec).
+	plan = AttackPlan.new(data, hitbox, hitbox_shape)
 	hitbox.set_active(false)
 	_add_combat_parts()
 	hurtbox.hit.connect(_on_hurt)
@@ -127,8 +124,9 @@ func chase_speed() -> float:
 	return data.chase_speed_scaled() if data else 3.8
 
 
+## The attack it throws next: the bite, or every third time the heavy lunge.
 func attack() -> AttackData:
-	return data.attack if data else null
+	return plan.current() if plan else null
 
 
 func target() -> Node3D:
@@ -189,6 +187,9 @@ func turn_to_yaw(yaw: float, delta: float) -> void:
 
 func _on_hurt(from: Hitbox) -> void:
 	if health.is_dead():
+		return
+	# Wind-up armor (x, 18 Dec): mid-bite a hit still hurts but does not cancel the bite.
+	if not AttackPlan.staggers(state_machine.get_current_name(), from):
 		return
 	state_machine.transition_to(&"Hit", {"hitbox": from})
 

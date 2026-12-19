@@ -23,6 +23,13 @@ const KEEP_OVERLAY_META := &"hit_flash_overlay"
 @export var glow_color: Color = Color(1.0, 0.1, 0.05, 0.85)
 ## Glow pulses per second while it builds up.
 @export var pulse_rate: float = 9.0
+@export_group("Heavy")
+## A heavy attack (only a dodge escapes it, x 18 Dec 2026) shows this text and colour instead.
+@export var heavy_text: String = "!!"
+@export var heavy_color: Color = Color(1.0, 0.55, 0.05)
+@export var heavy_glow_color: Color = Color(1.0, 0.45, 0.0, 0.95)
+
+var _glow: Color
 
 var _layer: CanvasLayer
 var _label: Label
@@ -44,8 +51,12 @@ func _ready() -> void:
 
 
 ## Shows the tell for a wind-up of `seconds`; the glow builds up until the hit.
-func start(seconds: float) -> void:
+## `heavy` switches to the orange "!!" of an attack that only a dodge escapes.
+func start(seconds: float, heavy: bool = false) -> void:
 	_time = 0.0
+	_glow = heavy_glow_color if heavy else glow_color
+	_label.text = heavy_text if heavy else text
+	_label.label_settings.font_color = heavy_color if heavy else color
 	_length = maxf(seconds, 0.05)
 	if _meshes.is_empty() and model != null:
 		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -81,7 +92,7 @@ func _process(delta: float) -> void:
 func _update() -> void:
 	var build := clampf(_time / _length, 0.0, 1.0)
 	var pulse := 0.6 + 0.4 * sin(_time * TAU * pulse_rate)
-	_material.albedo_color = Color(glow_color, glow_color.a * lerpf(0.35, 1.0, build) * pulse)
+	_material.albedo_color = Color(_glow, _glow.a * lerpf(0.35, 1.0, build) * pulse)
 	_label.scale = Vector2.ONE * lerpf(0.8, 1.3, build)
 	var camera := get_viewport().get_camera_3d()
 	var on_screen := camera != null and not camera.is_position_behind(global_position)

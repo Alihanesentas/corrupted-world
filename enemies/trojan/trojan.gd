@@ -26,6 +26,8 @@ var guard_yaw: float = PI / 4.0
 
 
 func _ready() -> void:
+	# Deeper regions get a stronger copy of the data (difficulty curve, x 18 Dec 2026).
+	data = RegionDifficulty.data_for(self, data)
 	health.max_hp = data.max_hp()
 	health.current_hp = health.max_hp
 	hitbox.damage = data.attack_damage()
@@ -41,7 +43,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_hit(source: Hitbox) -> void:
-	if not health.is_dead():
+	# Wind-up armor (x, 18 Dec): mid-bite a hit still hurts but neither pushes nor cancels it.
+	if not health.is_dead() and AttackPlan.staggers(state_machine.get_current_name(), source):
 		navigation.apply_knockback(hurtbox.knockback_from(source))
 		state_machine.transition_to(&"Hit")
 

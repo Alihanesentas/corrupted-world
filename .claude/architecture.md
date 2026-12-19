@@ -695,7 +695,28 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   kalır. O sürede bir düşman hitbox'ı oraya çıkarsa (kaçmasaydın vurulacaktın) kaçış kusursuzdur: oyuncu mavi parlar,
   `perfect_dodged(hitbox)` sinyali, `counter_window` (0,9 sn) içinde başlayan sonraki vuruş karşı saldırı
   (`PlayerCombat.attack_started`'a ertelenmiş bağlı, `PlayerStatLink`'in yazdığı son hasar × `counter_damage` 2, itme × 2, hit stop × 2, tek sefer;
-  `counter_started`). Ağır çekim yok (x kararı). Test: `tools/tests/test_perfect_dodge.gd` (9/9).
+  `counter_started`). Test: `tools/tests/test_perfect_dodge.gd` (10/10).
+  18 Ara 2026 (x, `x/combat-balance`): ödül büyüdü. Kusursuz kaçışta 0,2 sn ağır çekim (`GameTime.request(0.25, 0.2)`),
+  soğuyan her skill'den 1 sn düşülür (`refund_skills`, y'nin `PlayerSkills._cooldowns`'una dışarıdan yazar), karşı
+  vuruşun hitbox'ına `AttackPlan.BREAKS_ARMOR` meta'sı konur (sonraki saldırıda ya da Attack'tan çıkınca kalkar).
+
+## Dövüş dengesi (x, 18 Ara 2026, `x/combat-balance`)
+- **Ağır saldırı:** `EnemyData.heavy_attack` (+ `heavy_every` 3, `heavy_lunge_speed`). `AttackPlan` (RefCounted,
+  `ai/attack_plan.gd`) sıradaki saldırıyı seçer (iki hafif, bir ağır), düşmanın tek hitbox'ına o saldırının hasar,
+  itme ve kutu boyunu yazar. Attack state'leri `plan.begin()` / `plan.finish()` çağırır; ağırda `AttackTell.start(t, true)`
+  turuncu "!!" gösterir, hitbox açılınca `lunge_impulse` ile ileri atılır. Bug: ısırık 14, hamle 25 (0,6 sn tell, 2,6 m).
+  Worm: ısırık 8, sıçrama 14 (2,4 m). Sadece dodge kaçırır.
+- **Saldırı zırhı:** düşman Attack state'indeyken vuruş hasar/kan/flaş verir ama saldırıyı kesmez
+  (`AttackPlan.staggers(state, hitbox)`; Bug, Worm, Trojan `_on_hurt`). `breaks_armor` meta'lı vuruş (karşı saldırı) keser.
+- **Oyuncu:** i-frame 0,5 → 0,35 sn; Idle/Move/Attack'ta yerdeyken vurulunca `Hurt` state (`player/states/hurt.gd`, 0,2 sn,
+  girdi yok, saldırı kesilir; `Player.FLINCH_FROM`).
+- **Sayılar:** Bug `attack_cooldown` 1,2 → 0,9; `DataExplosion.damage` 12 → 8.
+- **Bölge eğrisi:** `RegionDifficulty.data_for(enemy, data)` (`ai/region_difficulty.gd`), Bug/Worm/Trojan `_ready`'de.
+  Atadaki bölge düğümünün adına göre StatBlock'a puan ekleyen kopya: Memory 0; Quarantine +1 Integrity; Network +2;
+  DeadLink +2 Integrity +1 Power; RecycleBin +3 Integrity +2 Power +1 Clock. `.tres` paylaşılan hâliyle kalır.
+- y'nin dosyalarına dokunuldu (x'in onayıyla, "hepsi a"): `bug.gd`, `bug/states/attack.gd`, `worm.gd`,
+  `worm/states/attack.gd`, `trojan.gd`, `bug_data.tres`, `worm_data.tres`, testleri `test_bug/worm/trojan`.
+  Test: `tools/tests/test_combat_balance.gd` (22/22).
 ## İlerleme: XP, level, stat (7.2, y, 17 Ara 2026, `y/xp-level`)
 - `Progression` (autoload): XP kaynakları `Events.enemy_killed` (düşmanın `xp_reward`), `Events.region_repaired`
   (`region_xp` = 100, her bölge bir kez, `region_xp_delay` 1,5 sn sonra: HUD tek satır, önce "repaired" sonra
