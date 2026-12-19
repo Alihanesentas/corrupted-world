@@ -5,7 +5,7 @@ extends SceneTree
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_shell_panel.gd
 
-const EXPECTED_CHECKS := 10
+const EXPECTED_CHECKS := 11
 const TERMINAL := "res://world/interactables/repair_terminal.tscn"
 
 var checks := 0
@@ -37,11 +37,12 @@ func _run() -> void:
 	screen.type_text("ls")
 	screen.submit()
 	_check(keys[0] == "ls\n", "every typed key and Enter reach the keyboard")
-	_check(not (keyboard.get("_since") as Dictionary).is_empty(), "the drawn keyboard lights the keys")
+	_check(not keyboard.visible, "the shell shows the terminal screen alone, no drawn keyboard")
 	_check(screen.screen_lines()[-1] == "repair.sh", "Enter runs the line and prints its output")
 	screen.type_text("chmod +x rep")
 	screen.complete()
 	_check(screen.current_line() == "chmod +x repair.sh ", "Tab completes on the screen")
+	await _check_scroll(screen)
 
 	var done := [false]
 	panel.committed.connect(func() -> void: done[0] = true)
@@ -72,6 +73,27 @@ func _run() -> void:
 		print("FAIL expected %d checks, ran %d" % [EXPECTED_CHECKS, checks])
 		failures += 1
 	quit(1 if failures > 0 else 0)
+
+
+## Many lines: the old ones scroll away and the prompt line stays on the monitor.
+func _check_scroll(screen: ShellScreen) -> void:
+	var typed := screen.current_line()
+	for i in 3:
+		screen.submit()
+	screen.type_text("seq")
+	for i in 40:
+		screen.submit()
+		screen.type_text("echo line %d" % i)
+	await process_frame
+	await process_frame
+	var box := screen.get_parent() as Control
+	var bottom := screen.position.y + screen.size.y
+	_check(screen.lines_skipped > 0 and bottom <= box.size.y + 1.0,
+		"old lines scroll away, the newest stay on the screen (%d skipped, bottom %d of %d)"
+		% [screen.lines_skipped, bottom, box.size.y])
+	screen.stop()
+	screen.start(screen.shell.sys.scenario)
+	screen.type_text(typed)
 
 
 func _check(ok: bool, what: String) -> void:
