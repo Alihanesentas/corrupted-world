@@ -48,7 +48,7 @@ func _ls_line(path: String, shown: String) -> String:
 	if not sys.is_file(path):
 		return "drwxr-xr-x 2 %s %s %5d Dec 18 09:00 %s" % [sys.scenario.user, sys.scenario.user, 4096, shown]
 	var f: Dictionary = sys.files[path]
-	var owner := "root" if path in sys.scenario.protected else sys.scenario.user
+	var owner := "root" if sys.is_root_owned(path) else sys.scenario.user
 	return "-%s 1 %s %s %5s Dec 18 09:00 %s" % [VirtualSystem.mode_text(int(f.mode)), owner, owner,
 		str(sys.size_of(path)), shown]
 
@@ -69,7 +69,7 @@ func _cd(args: PackedStringArray) -> String:
 
 func _cat(args: PackedStringArray) -> String:
 	if args.is_empty():
-		return ""
+		return stdin
 	var out: PackedStringArray = []
 	for a in args:
 		var path := sys.resolve(a)
@@ -147,7 +147,7 @@ func _rm(args: PackedStringArray) -> String:
 func _remove(paths: PackedStringArray) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	for path in paths:
-		if path in sys.scenario.protected:
+		if sys.is_root_owned(path):
 			errors.append("rm: cannot remove '%s': Permission denied" % path)
 		else:
 			sys.files.erase(path)

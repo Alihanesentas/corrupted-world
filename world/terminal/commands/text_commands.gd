@@ -2,9 +2,6 @@ extends TerminalCommands
 ## Text (12.11 logs, pipes): grep [-i] [-v] [-n] [-E] pattern [file...], echo, whoami, hostname.
 ## grep also reads what the command before a pipe printed (`ps aux | grep virus`).
 
-## Text the command before a "|" printed; the Shell sets it, grep reads it when no file is named.
-var stdin: String = ""
-
 
 func handles() -> PackedStringArray:
 	return ["grep", "echo", "whoami", "hostname"]

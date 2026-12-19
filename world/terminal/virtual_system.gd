@@ -6,6 +6,13 @@ extends RefCounted
 
 const MODE_FILE := 420  # 0644
 const MODE_EXEC := 493  # 0755
+## Folders every node has, even with nothing in them (the Linux layout the player expects).
+const ROOT_DIRS: PackedStringArray = ["/bin", "/dev", "/etc", "/home", "/proc", "/tmp", "/usr",
+	"/usr/bin", "/var"]
+## Files under these belong to root: `ls -l` shows root, `rm` and `>` are refused.
+const SYSTEM_PREFIXES: PackedStringArray = ["/bin/", "/dev/", "/etc/", "/proc/", "/usr/"]
+## Total memory /proc/meminfo reports, in kB (4 GiB).
+const MEM_TOTAL_KB := 4194304
 
 var scenario: TerminalScenario
 var cwd: String
@@ -15,6 +22,8 @@ var files: Dictionary = {}
 var processes: Array[Dictionary] = []
 ## {"net": String (a.b.c.d/bits or "default"), "via": String}.
 var routes: Array[Dictionary] = []
+## Folders that exist even when empty (`mkdir`, the standard layout).
+var dirs: PackedStringArray = []
 ## Scripts that ran to the end.
 var ran: PackedStringArray = []
 ## The scenario's circuit passed its test on the circuit panel ("solved:circuit").
@@ -34,6 +43,62 @@ func _init(from: TerminalScenario) -> void:
 		var r := parse_route(line)
 		if not r.is_empty():
 			routes.append(r)
+	dirs = ROOT_DIRS.duplicate()
+	dirs.append(from.home)
+	_add_system_file("/etc/hostname", from.hostname + "\n")
+	_add_system_file("/etc/os-release", "NAME=\"Corrupted Linux\"\nVERSION=\"6.6 (System of a Down)\"\n"
+		+ "ID=corrupted\nPRETTY_NAME=\"Corrupted Linux 6.6\"\n")
+	_add_system_file("/etc/passwd", "root:x:0:0:root:/root:/bin/bash\n%s:x:1000:1000::%s:/bin/bash\n"
+		% [from.user, from.home])
+	var hosts := "127.0.0.1\tlocalhost\n"
+	for host: String in from.hosts:
+		hosts += "%s\t%s\n" % [from.hosts[host], host]
+	_add_system_file("/etc/hosts", hosts)
+	refresh_proc()
+
+
+## Puts the command names in /usr/bin (and the shells in /bin), so `ls /usr/bin` and
+## `which` show what the node can run.
+func install_commands(names: PackedStringArray) -> void:
+	for name in names:
+		_add_system_file("/usr/bin/" + name, "\u007fELF (binary)\n", MODE_EXEC)
+	for shell_name in ["bash", "sh"]:
+		_add_system_file("/bin/" + shell_name, "\u007fELF (binary)\n", MODE_EXEC)
+
+
+## Rebuilds /proc from the process list: one folder per PID with status and cmdline, plus
+## meminfo and uptime. Called before each command, so a killed process is gone from it.
+func refresh_proc() -> void:
+	for path: String in files.keys():
+		if path.begins_with("/proc/"):
+			files.erase(path)
+	var used := 0.0
+	for p in processes:
+		var pid := int(p.pid)
+		var kb := int(float(p.get("mem", 0.0)) / 100.0 * MEM_TOTAL_KB)
+		used += kb
+		_add_system_file("/proc/%d/cmdline" % pid, String(p.cmd) + "\n")
+		_add_system_file("/proc/%d/status" % pid, "Name:\t%s\nState:\tS (sleeping)\nPid:\t%d\n"
+			% [String(p.cmd).get_file(), pid] + "Uid:\t%s\nVmRSS:\t%d kB\n"
+			% [("0" if String(p.get("user", "")) == "root" else "1000"), kb])
+	_add_system_file("/proc/meminfo", "MemTotal:  %8d kB\nMemFree:   %8d kB\n"
+		% [MEM_TOTAL_KB, maxi(0, MEM_TOTAL_KB - int(used))])
+	_add_system_file("/proc/uptime", "86412.07 170233.51\n")
+
+
+func _add_system_file(path: String, content: String, mode: int = MODE_FILE) -> void:
+	if not files.has(path):
+		files[path] = {"content": content, "mode": mode}
+
+
+## Root's files: the standard system folders and the scenario's `protected` list.
+func is_root_owned(path: String) -> bool:
+	if path in scenario.protected:
+		return true
+	for prefix in SYSTEM_PREFIXES:
+		if path.begins_with(prefix):
+			return true
+	return false
 
 
 # --- Paths and files ---------------------------------------------------------------------
@@ -100,7 +165,7 @@ static func human_size(bytes: int) -> String:
 
 
 func is_dir(path: String) -> bool:
-	if path == "/":
+	if path == "/" or path in dirs:
 		return true
 	var prefix := path.trim_suffix("/") + "/"
 	for f: String in files:
@@ -112,7 +177,7 @@ func is_dir(path: String) -> bool:
 ## Names directly inside a folder, folders first marked with a trailing "/".
 func list_dir(path: String) -> PackedStringArray:
 	var prefix := "/" if path == "/" else path + "/"
-	var dirs: PackedStringArray = []
+	var folders: PackedStringArray = []
 	var plain: PackedStringArray = []
 	for f: String in files:
 		if not f.begins_with(prefix):
@@ -121,13 +186,18 @@ func list_dir(path: String) -> PackedStringArray:
 		var slash := rest.find("/")
 		if slash >= 0:
 			var d := rest.substr(0, slash) + "/"
-			if d not in dirs:
-				dirs.append(d)
+			if d not in folders:
+				folders.append(d)
 		else:
 			plain.append(rest)
-	dirs.sort()
+	for d in dirs:
+		if d.begins_with(prefix) and not d.substr(prefix.length()).contains("/"):
+			var shown := d.substr(prefix.length()) + "/"
+			if shown not in folders:
+				folders.append(shown)
+	folders.sort()
 	plain.sort()
-	return dirs + plain
+	return folders + plain
 
 
 func is_executable(path: String) -> bool:
