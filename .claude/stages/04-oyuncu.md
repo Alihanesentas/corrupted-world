@@ -61,7 +61,7 @@
   > o can boyunca geri gelmez. **x oyunda deneyecek:** kliplerin görüntüsü, süreler, 1 sn pencere, %25 eşik. Test:
   > `test_takedown.gd` (48 kontrol). Deneme: `player_test.tscn` mankenleri.
 - [ ] **4.6** Repair strike: düşmana ekstra hasar, terminali tamir eder. **S** · Sahip: x
-- [ ] **4.7** Game feel: hitstop, kamera sarsıntısı, knockback. **M** · R: Görsel · Sahip: x
+- [x] **4.7** Game feel: hitstop, kamera sarsıntısı, knockback. **M** · R: Görsel · Sahip: x
   > **15-16 Ara gece (Claude, x yokken; branch `x/game-feel`, PR #43'ün üstünde):** Yapıldı, **değerler varsayılan, x oyunda
   > deneyip ayarlayacak** (hepsi Inspector'da). Akış: `Hurtbox` hasar geçince `Events.hit_landed(hitbox, hurtbox, killed)`
   > yayar → `GameTime` (yeni autoload) hitstop verir, `CameraRig` sarsılır. Değerler vuruş verisinde: `AttackData` Feel
@@ -73,12 +73,17 @@
   > Test: `tools/tests/test_game_feel.gd` (20 kontrol). Yan düzeltme: oyuncu sahnesini `preload` eden testler `Events`
   > yüzünden derlenemiyordu → `load()`'a çevrildi (bkz. architecture.md, GameTime). **x'e sorulacak:** hitstop çok mu/az mı,
   > sarsıntı ASCII'de rahatsız ediyor mu (glifler kayıyor), düşman da vurulunca geri itilsin mi (şu an var, 5.x'te y'nin).
-- [ ] **4.8** Etkileşim: `interact` ile terminal/NPC, `RigidBody3D` kutuları itme. **S** · R: Fizik · Sahip: x
+- [x] **4.8** Etkileşim: `interact` ile terminal/NPC, `RigidBody3D` kutuları itme. **S** · R: Fizik · Sahip: x
   > **16 Ara gece (Claude, branch `x/push-boxes`, #48'in üstünde):** **Kutu itme yapıldı**, `interact` kısmı y'nin 3.6
   > `Interactable`'ını bekliyor. `PropPusher` (oyuncunun altında, StateMachine'den sonra): oyuncu bir `RigidBody3D`'ye
   > doğru yürürken (girdi yönü ile çarpışma normali ≥ 0,3) kutunun o yöndeki hızını hedefe tamamlayan merkez impulsu verir
   > (devrilmez, kayar). Hedef hız = 2,5 m/s × 40 kg / kütle (en çok 2,5): 20 kg'lık blok 2,5 m/s, 200 kg'lık 0,5 m/s.
   > Deneme: `player_test.tscn` (başlangıcın arkasında y'nin bloğu). Test: `test_prop_pusher.gd` (7 kontrol).
+  > **19 Ara (x'in kararları, hepsi a; branch `x/hit-physics`):** 4.7 ve 4.8 kapandı. Ek olarak: vuruşlar fizik objelerini
+  > iter (`HitImpulse`, ayrı bileşen; bitiriş `Shockwave`'i ve data patlaması da), dünyaya 10 hafif hurda kutusu
+  > (`scrap_crates.tscn`, `world.tscn`'e x'in izniyle tek satır), menülerde "shake" kaydırıcısı (0-100 %, kaydedilir).
+  > Interact kısmı y'nin 3.6 `Interactable`'ıyla çalışıyor (terminaller, Guide "Talk", Helper "Free").
+  > Test: `test_hit_physics.gd` (12 kontrol). Hitstop/sarsıntı değerleri oyunda denenince ayarlanacak (Inspector).
 - [ ] **4.9** Ölüm, checkpoint ve respawn. **S** · R: Core loop · Sahip: x
   > Karar (x, 11 Ara 2026): oyuncu ölünce game over yok, son checkpoint'ten ya da son kayıt (save) noktasından devam eder. `GameState` `Events.player_died`'ı burada dinler.
   > **16 Ara gece (Claude, x yokken; branch `x/death-respawn`, #44'ün üstünde):** Yapıldı. `PlayerLife` component'i

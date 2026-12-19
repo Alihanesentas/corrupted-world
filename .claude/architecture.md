@@ -52,6 +52,8 @@ docs/            tasarım dokümanları
   açılışta uygulanır. API `get_volume(bus)`, `set_volume(bus, 0..1)`, `is_fullscreen()`, `set_fullscreen(on)`,
   sinyal `changed`. Sadece değiştirilen değer yazılır (yoksa bus düzeninin varsayılanı geçerli). Testler `path`'i
   geçici dosyaya çevirir. Menüdeki `VolumeSlider` ve `FullscreenToggle` bunun üstünden çalışır.
+  Ekran sarsıntısı (19 Ara, x): `get_shake()`/`set_shake(0..1)` (`video/shake`, varsayılan 1), menüde `ShakeSlider`;
+  `CameraRig._shake` sarsıntıyı bununla çarpar (0 = hiç).
 
 - `GameTime` (`autoload/game_time.gd`, 4.7): `Engine.time_scale`'i yavaşlatan tek yer. `request(scale, gerçek_sn) -> id`,
   `cancel(id)`, `clear()`, `is_slowed()`. En yavaş istek kazanır; ölçek ilk istekten önceki hıza göredir, biri arada
@@ -385,6 +387,12 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   (1 m) uzaklaşınca plaka, halka ve zemin ışığı görünür, kalıcı. Plakanın `Trigger`'ı (mask sadece player) oyuncu
   basınca bir kez: plaka çöker, ışık beyazdan ambere, `barrier.open()`. Sinyaller `revealed`, `pressed`. Kutu
   y'nin `pushable_block.tscn`'i, iten x'in `PropPusher`'ı (4.8); ikisine dokunulmadı.
+- Vuruş fiziği (4.7/4.8 eki, 19 Ara, x): `HitImpulse` (`world/props/hit_impulse.gd`, Area3D, layer yok, mask 5+6) bir
+  `RigidBody3D`'nin çocuğu olur; açılan `Hitbox` onu hitbox'tan uzağa iter (`knockback × 3` N·s, %45 yukarı, biraz dönme),
+  `Hitbox.reaches` ile tek taraflı vuruşu sayar, hasar/hitstop/XP yok. `Shockwave` (bitiriş halkası) ve `DataExplosion`
+  `physics_prop` (9) katmanındaki gövdeleri kendisi fırlatır. `scrap_crate.tscn` (4 kg, 0,6 m) + `scrap_crates.tscn`
+  (10 kutu: Hub, Memory, Network, Storage), `world.tscn` kökünde `ScrapCrates` (Navigation dışında; navmesh sadece
+  layer 1'i okur). Test: `test_hit_physics.gd`.
 - `TrojanTrigger`: sahte dosya (kilitsiz `DataShard`) + `sense` Area3D (2,5 m, mask player; E menzili 1,2 m'den büyük).
   Oyuncu yaklaşınca dosya ve etkileşim yazısı kaybolur. Sahte dosya görev ilerlemesine sayılmaz.
   `trojan_spawner.gd` yalnızca kendi `triggered(at)` sinyalini bir kez dinler ve Trojan'ı `TrojanSpawn` konumuna ekler.
