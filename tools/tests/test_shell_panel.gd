@@ -5,7 +5,7 @@ extends SceneTree
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_shell_panel.gd
 
-const EXPECTED_CHECKS := 11
+const EXPECTED_CHECKS := 16
 const TERMINAL := "res://world/interactables/repair_terminal.tscn"
 
 var checks := 0
@@ -91,9 +91,41 @@ func _check_scroll(screen: ShellScreen) -> void:
 	_check(screen.lines_skipped > 0 and bottom <= box.size.y + 1.0,
 		"old lines scroll away, the newest stay on the screen (%d skipped, bottom %d of %d)"
 		% [screen.lines_skipped, bottom, box.size.y])
+	_check_scroll_back(screen)
 	screen.stop()
 	screen.start(screen.shell.sys.scenario)
 	screen.type_text(typed)
+
+
+## Trackpad, wheel and Page keys, sent through the viewport like real input.
+func _check_scroll_back(screen: ShellScreen) -> void:
+	screen.scroll_back(0.0)  # refresh: the layout settled after the last typed line
+	var newest := screen.lines_skipped
+	for i in 12:
+		_pan(-0.25)
+	_check(screen.lines_skipped == newest - 6, "small trackpad pans add up and show older lines")
+	for i in 10:
+		_pan(0.5)
+	_check(screen.lines_skipped == newest, "panning down returns to the newest line and stops there")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	root.push_input(wheel)
+	_check(screen.lines_skipped == newest - screen.wheel_lines, "the mouse wheel scrolls back")
+	screen.type_text("x")
+	_check(screen.lines_skipped == newest, "typing jumps back to the prompt")
+	var page := InputEventKey.new()
+	page.keycode = KEY_PAGEUP
+	page.pressed = true
+	for i in 50:
+		root.push_input(page)
+	_check(screen.lines_skipped == 0, "Page Up stops at the oldest line")
+
+
+func _pan(delta_y: float) -> void:
+	var pan := InputEventPanGesture.new()
+	pan.delta = Vector2(0.0, delta_y)
+	root.push_input(pan)
 
 
 func _check(ok: bool, what: String) -> void:

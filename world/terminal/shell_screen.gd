@@ -22,6 +22,10 @@ signal circuit_requested(puzzles: Array[CircuitPuzzle])
 @export_range(0.1, 2.0, 0.05) var cursor_blink: float = 0.5
 ## Lines kept above the prompt; older ones are dropped.
 @export_range(20, 500) var scrollback: int = 200
+## Lines one mouse wheel notch scrolls.
+@export_range(1, 10) var wheel_lines: int = 3
+## Lines per unit of trackpad pan. A swipe is many small pans, so fractions add up.
+@export_range(0.5, 10.0, 0.5) var pan_lines: float = 2.0
 
 ## The last UiSfx role a command played (TerminalSounds), for tests; &"" for none.
 var last_sound: StringName = &""
@@ -39,6 +43,8 @@ var _lines: PackedStringArray = []
 var _input_text: String = ""
 var _clock: float = 0.0
 var _cursor_on: bool = true
+## Visual lines the view stands above the newest one; 0 follows the output.
+var _scroll: float = 0.0
 
 
 func _ready() -> void:
@@ -126,6 +132,11 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var lines := _scroll_amount(event)
+	if lines != 0.0:
+		get_viewport().set_input_as_handled()
+		scroll_back(lines)
+		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed:
 		return
@@ -148,6 +159,30 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	_wake_cursor()
+
+
+## Lines `event` scrolls back (negative: towards the newest), or 0 when it is no scroll.
+## macOS sends a trackpad swipe as a pan gesture, not as wheel buttons.
+func _scroll_amount(event: InputEvent) -> float:
+	var pan := event as InputEventPanGesture
+	if pan:
+		return -pan.delta.y * pan_lines
+	var click := event as InputEventMouseButton
+	if click and click.pressed:
+		match click.button_index:
+			MOUSE_BUTTON_WHEEL_UP: return wheel_lines
+			MOUSE_BUTTON_WHEEL_DOWN: return -wheel_lines
+	if event.is_action_pressed("ui_page_up", true):
+		return maxi(max_lines_visible - 1, 1)
+	if event.is_action_pressed("ui_page_down", true):
+		return -maxi(max_lines_visible - 1, 1)
+	return 0.0
+
+
+## Moves the view `lines` up into the older output; typing jumps back to the prompt.
+func scroll_back(lines: float) -> void:
+	_scroll += lines
+	_refresh()
 
 
 ## Adds characters to the line being typed, one key each.
@@ -294,10 +329,12 @@ func screen_lines() -> PackedStringArray:
 func _wake_cursor() -> void:
 	_cursor_on = true
 	_clock = 0.0
+	_scroll = 0.0
 	_refresh()
 
 
-## Shows the newest lines: the label wraps long lines, so whole visual lines are skipped.
+## Shows the newest lines, or older ones after scroll_back(): the label wraps long lines, so
+## whole visual lines are skipped.
 func _refresh() -> void:
 	if shell == null:
 		return
@@ -307,7 +344,9 @@ func _refresh() -> void:
 	text = "\n".join(all)
 	var fit := maxi(int(_room() / maxf(get_line_height(), 1.0)), 1)
 	max_lines_visible = fit
-	lines_skipped = maxi(get_line_count() - fit, 0)
+	var newest := maxi(get_line_count() - fit, 0)
+	_scroll = clampf(_scroll, 0.0, newest)
+	lines_skipped = newest - int(_scroll)
 
 
 ## Height the screen really has: what the parent box leaves after its other rows. The label's
