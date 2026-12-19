@@ -28,4 +28,6 @@ hops = {
 }
 goal = PackedStringArray("reachable:core")
 hints = PackedStringArray("'ping core' fails. 'traceroute core' shows the last router that answered before the * * *.", "'route -n' shows that 10.0.2.0/24 goes via 10.0.0.254 (relay-a), which does not forward. 'cat /var/log/net.log' names a router that does.", "A net can have one route: 'route del -net 10.0.2.0/24', then 'route add -net 10.0.2.0/24 gw 10.0.0.1' (or in one step 'ip route replace 10.0.2.0/24 via 10.0.0.1'). Check with 'ping core', then 'commit'.")
+clue_ids = PackedStringArray("network_cmd", "network_cmd", "network_target")
+clue_source = "the NETWORK EXPERT"
 motd = "network-node  link up  core: UNREACHABLE\nRepair ticket: cat README"

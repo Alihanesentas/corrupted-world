@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="20_bug"]
 [ext_resource type="Script" path="res://world/events/system_event.gd" id="24_ev_script"]
 [ext_resource type="PackedScene" path="res://world/core_gate/core_gate.tscn" id="25_core_gate"]
+[ext_resource type="Script" path="res://save/save_controller.gd" id="26_save"]
 [ext_resource type="Resource" path="res://world/events/event_memory.tres" id="21_ev_memory"]
 [ext_resource type="Resource" path="res://world/events/event_network.tres" id="22_ev_network"]
 [ext_resource type="Resource" path="res://world/events/event_storage.tres" id="23_ev_storage"]
@@ -91,3 +92,7 @@ camera_rig = NodePath("../CameraRig")
 
 [node name="MapScreen" parent="." node_paths=PackedStringArray("world") instance=ExtResource("13_map")]
 world = NodePath("../World")
+
+[node name="SaveController" type="Node" parent="." node_paths=PackedStringArray("system_events")]
+script = ExtResource("26_save")
+system_events = NodePath("../SystemEvents")

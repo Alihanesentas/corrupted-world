@@ -27,6 +27,8 @@ extends Node
 @export var repair_text: String = "Repair %s"
 ## Goal text while a region's expert is still waiting; %s is the region's name in capitals.
 @export var expert_text: String = "Talk to the %s expert"
+## Goal text while an expert's data shards are out: found, total, region.
+@export var shard_text: String = "Collect data shards (%d/%d) for the %s expert"
 ## Goal text for an open system event: the event's title, then the region in capitals.
 @export var event_text: String = "Fix the %s at the %s terminal"
 ## Core goal while the Core gate's circuit is not wired yet (12.3).
@@ -49,6 +51,8 @@ func _ready() -> void:
 	Events.region_repaired.connect(_on_region_repaired)
 	Events.boss_defeated.connect(_on_boss_defeated)
 	Events.expert_finished.connect(_on_expert_finished)
+	Events.shard_collected.connect(func(_r: StringName, _c: int, _t: int, _l: String) -> void:
+		refresh.call_deferred())
 	Events.system_event_started.connect(_on_system_event)
 	Events.system_event_finished.connect(_on_system_event)
 	# Deferred: the world's nodes (terminals, arena) must be in the tree first.
@@ -94,7 +98,14 @@ func refresh() -> void:
 				target = _arena.boss if _arena else null
 			_:
 				var expert := _region_expert(id)
-				if expert:
+				var shard: Node3D = expert.call(&"quest_target") \
+					if expert and expert.has_method(&"quest_target") else null
+				if shard:
+					var q: ShardQuest = expert.get(&"quest")
+					text = shard_text % [q.count, q.total, String(id).to_upper()]
+					target = shard
+					id = StringName(String(id) + "_shards")
+				elif expert:
 					text = expert_text % String(id).to_upper()
 					target = expert
 					id = StringName(String(id) + "_expert")

@@ -3,7 +3,8 @@ extends Label
 ## The circuit panel on a terminal's screen (12.1): the puzzle's drawing with its gate slots,
 ## ←/→ picks a slot, ↑/↓ changes its gate, Enter tests every row of the truth table, H shows
 ## the next hint, Esc leaves. A list of puzzles is solved one after another; `solved` goes out
-## after the last. Works while the game is paused, like the shell.
+## after the last. Works while the game is paused, like the shell. A BuildPuzzle has no
+## drawing: the player sets each gate's type and wires and each output's source (BuildCircuit).
 
 ## One pressed key for the drawn keyboard ("\n" for Enter).
 signal key_typed(key: String)
@@ -14,6 +15,8 @@ signal solved
 ## The last UiSfx role played: toggle on a gate change, error or ok on a test.
 var last_sound: StringName = &""
 var circuit: Circuit
+## Set instead of `circuit` while the current puzzle is a BuildPuzzle.
+var build: BuildCircuit
 var slot_index: int = 0
 var _puzzles: Array[CircuitPuzzle] = []
 var _step: int = 0
@@ -72,7 +75,8 @@ func _input(event: InputEvent) -> void:
 func select(dir: int) -> void:
 	if is_finished():
 		return
-	slot_index = posmod(slot_index + dir, circuit.puzzle.slots.size())
+	var count := build.fields().size() if build != null else circuit.puzzle.slots.size()
+	slot_index = posmod(slot_index + dir, count)
 	_refresh()
 
 
@@ -80,7 +84,10 @@ func select(dir: int) -> void:
 func change(dir: int) -> void:
 	if is_finished():
 		return
-	circuit.cycle(slot_index, dir)
+	if build != null:
+		build.cycle(slot_index, dir)
+	else:
+		circuit.cycle(slot_index, dir)
 	last_sound = TerminalSounds.play(&"toggle")
 	_rows.clear()
 	_message = ""
@@ -92,13 +99,13 @@ func run_test() -> void:
 	key_typed.emit("\n")
 	if is_finished():
 		return
-	var empty := circuit.empty_slots()
+	var empty := build.empty_fields() if build != null else circuit.empty_slots()
 	if not empty.is_empty():
-		_message = "TEST: slot %s is empty. Pick a gate with ↑/↓." % ", ".join(empty)
+		_message = "TEST: %s is empty. Set it with ↑/↓." % ", ".join(empty)
 		last_sound = TerminalSounds.play(&"error")
 		_refresh()
 		return
-	_rows = circuit.test()
+	_rows = build.test() if build != null else circuit.test()
 	var wrong := 0
 	for row in _rows:
 		if not row.ok:
@@ -125,7 +132,7 @@ func run_test() -> void:
 func hint() -> void:
 	if is_finished():
 		return
-	var hints := circuit.puzzle.hints
+	var hints := _puzzles[_step].hints
 	if hints.is_empty():
 		_message = "No hints for this one."
 	else:
@@ -140,7 +147,9 @@ func screen_lines() -> PackedStringArray:
 
 func _load(step: int) -> void:
 	_step = step
-	circuit = Circuit.new(_puzzles[step])
+	var p := _puzzles[step]
+	build = BuildCircuit.new(p) if p is BuildPuzzle else null
+	circuit = null if p is BuildPuzzle else Circuit.new(p)
 	slot_index = 0
 	_rows.clear()
 	_message = ""
@@ -149,9 +158,9 @@ func _load(step: int) -> void:
 
 
 func _refresh() -> void:
-	if circuit == null:
+	if circuit == null and build == null:
 		return
-	var p := circuit.puzzle
+	var p := _puzzles[mini(_step, _puzzles.size() - 1)]
 	var lines: PackedStringArray = [p.chapter]
 	if _puzzles.size() > 1:
 		lines[0] += "   (%d/%d)" % [mini(_step + 1, _puzzles.size()), _puzzles.size()]
@@ -159,6 +168,9 @@ func _refresh() -> void:
 	if p.brief != "":
 		lines.append_array(p.brief.split("\n"))
 		lines.append("")
+	if build != null:
+		_refresh_build(lines)
+		return
 	var drawing := p.diagram
 	for i in p.slots.size():
 		var slot_name := String(p.slots[i].name)
@@ -180,4 +192,43 @@ func _refresh() -> void:
 	if _message != "":
 		lines.append(_message)
 	lines.append("←/→ slot   ↑/↓ gate   Enter test   H hint   Esc exit")
+	text = "\n".join(lines)
+
+
+## The build view: one line per gate, the outputs' wiring, then the table with every output.
+func _refresh_build(lines: PackedStringArray) -> void:
+	var p: BuildPuzzle = build.puzzle
+	var fields := build.fields()
+	var cells: Array[String] = []
+	for i in fields.size():
+		var shown := build.get_field(fields[i])
+		shown = shown if shown != "" else "?"
+		if fields[i][1] == "type":
+			shown = shown.rpad(4)
+		var mark := "«%s»" if i == slot_index and not is_finished() else " %s "
+		cells.append(mark % shown)
+	for g in p.gate_count:
+		var at := g * 3
+		var wires := "(%s,%s)" % [cells[at + 1], cells[at + 2]]
+		if build.gates[BuildCircuit.gate_name(g)].type == "NOT":
+			wires = "(%s)" % cells[at + 1]
+		lines.append("  %s =%s%s" % [BuildCircuit.gate_name(g), cells[at], wires])
+	var outs: PackedStringArray = []
+	for o in p.outputs.size():
+		outs.append("%s <-%s" % [p.outputs[o], cells[p.gate_count * 3 + o]])
+	lines.append("  " + "    ".join(outs))
+	lines.append("")
+	if not _rows.is_empty():
+		var names := "".join(p.outputs)
+		lines.append(" ".join(p.inputs) + " | " + names.rpad(4) + " WANT")
+		for row in _rows:
+			var bits: PackedStringArray = []
+			for c: String in row.inputs:
+				bits.append(c)
+			lines.append("%s | %s %s %s" % [" ".join(bits),
+				String(row.got).rpad(4), String(row.want).rpad(4), "ok" if row.ok else "XX"])
+		lines.append("")
+	if _message != "":
+		lines.append(_message)
+	lines.append("←/→ part   ↑/↓ change   Enter test   H hint   Esc exit")
 	text = "\n".join(lines)

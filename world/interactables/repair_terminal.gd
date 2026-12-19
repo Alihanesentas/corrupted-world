@@ -48,6 +48,10 @@ signal repaired
 @export var start_repaired: bool = false
 
 var _repaired: bool = false
+## A shell commit waits for the region's expert to approve its PR (x 19 Dec 2026, decision a).
+var pr_open: bool = false
+var _pr_number: int = 0
+static var _next_pr: int = 1
 ## The screen's own glowing copy, filled toward repaired_material while the key is held.
 var _screen_glow: StandardMaterial3D
 var _broken_color: Color = Color.WHITE
@@ -60,7 +64,7 @@ func _ready() -> void:
 		if hold:
 			hold.enabled = false
 		interactable.interacted.connect(_on_shell_key)
-		shell_panel.committed.connect(repair)
+		shell_panel.committed.connect(_on_shell_committed)
 	elif hold:
 		hold.completed.connect(repair)
 		hold.progress_changed.connect(_on_hold_progress)
@@ -96,6 +100,44 @@ func repair() -> void:
 
 func _on_interacted(_actor: Node3D) -> void:
 	repair()
+
+
+## The shell's `commit` opens a repair PR (x 19 Dec 2026, decision a). The region's expert is
+## the reviewer: with its task done the PR merges at once and the region is repaired; while
+## it is not, the PR waits and merges the moment the expert finishes (Events.expert_finished).
+func _on_shell_committed() -> void:
+	if _repaired or pr_open:
+		return
+	_pr_number = _next_pr
+	_next_pr += 1
+	var reviewer := _reviewer()
+	if reviewer == null:
+		repair()
+		return
+	pr_open = true
+	Events.repair_pr_opened.emit(region_id, "PR #%d repair-%s opened: waiting for the %s's review"
+		% [_pr_number, region_id, String(reviewer.get(&"display_name"))])
+	if not Events.expert_finished.is_connected(_on_expert_finished):
+		Events.expert_finished.connect(_on_expert_finished)
+
+
+func _on_expert_finished(region: StringName) -> void:
+	if region != region_id or not pr_open:
+		return
+	pr_open = false
+	Events.repair_pr_opened.emit(region_id, "PR #%d repair-%s approved and merged"
+		% [_pr_number, region_id])
+	repair()
+
+
+## The region's expert while its task is not done (it reviews the PR), else null.
+func _reviewer() -> Node:
+	if not is_inside_tree():
+		return null
+	for e in get_tree().get_nodes_in_group(&"expert"):
+		if e.get(&"region_id") == region_id and not e.get(&"is_done"):
+			return e
+	return null
 
 
 func _on_shell_key(_actor: Node3D) -> void:

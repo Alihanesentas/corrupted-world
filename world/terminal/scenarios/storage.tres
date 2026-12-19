@@ -22,4 +22,6 @@ scripts = {
 }
 goal = PackedStringArray("exec:/srv/archive/tools/repair.sh", "ran:/srv/archive/tools/repair.sh")
 hints = PackedStringArray("The README says the fix is under /srv/archive. 'cd /srv/archive' and 'ls' to look around.", "'cat tools/repair.sh' to read it, then 'ls -l tools': without an x in rwx the file cannot run.", "'chmod +x tools/repair.sh', then './tools/repair.sh', then 'commit'.")
+clue_ids = PackedStringArray("storage_cmd", "storage_cmd", "storage_target")
+clue_source = "the STORAGE EXPERT"
 motd = "storage-vault  archive index CORRUPT  !! spire unstable\nRepair ticket: cat README"

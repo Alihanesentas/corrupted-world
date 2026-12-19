@@ -8,6 +8,7 @@ extends SceneTree
 
 const Synth := preload("res://tools/music/synth.gd")
 const Voices := preload("res://tools/music/ui_voices.gd")
+const Master := preload("res://tools/music/sfx_master.gd")
 const RATE := 44100
 const OUT_DIR := "res://audio/sfx/ui/gen/"
 const QUALITY := 3
@@ -23,6 +24,10 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var sounds := _shots()
 	for name: String in sounds:
+		# Darker and lower like the game's other sounds (x 19 Dec 2026); keys stay dry.
+		var dry: bool = name.begins_with("key") or name.begins_with("toggle")
+		sounds[name] = Master.process(sounds[name], RATE, {"pitch": 0.85, "lowpass": 3500.0}
+			if dry else {"pitch": 0.85, "lowpass": 3800.0, "room": [0.12, 0.3]})
 		Synth.normalize(sounds[name], 0.8)
 		var wav := wav_dir.path_join(name + ".wav")
 		var ogg := ProjectSettings.globalize_path(OUT_DIR + name + ".ogg")
