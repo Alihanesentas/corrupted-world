@@ -18,7 +18,7 @@ text = "Parity is 1 when an odd number of bits are 1. With two bits: exactly one
 
 [sub_resource type="Resource" id="line_4"]
 script = ExtResource("3_line")
-text = "Wire my panel's parity gate and I'll tell you how to run the vault's repair script."
+text = "The vault's index is in three data shards now, guarded by Bugs. Bring them, wire my parity gate, and I'll tell you how to run the repair script."
 
 [sub_resource type="Resource" id="branch"]
 script = ExtResource("2_branch")

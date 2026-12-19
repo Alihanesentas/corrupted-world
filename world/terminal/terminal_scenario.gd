@@ -58,6 +58,11 @@ extends Resource
 @export var goal: PackedStringArray = []
 ## Shown one at a time by `hint`, from vague to exact.
 @export var hints: PackedStringArray = []
+## The clue card (ClueBook id) each hint needs, in the same order as `hints`. Empty: every hint
+## is open, as before. A hint whose card is missing stays hidden until an NPC task gives it.
+@export var clue_ids: PackedStringArray = []
+## Who knows the missing hints, for `hint` to point at ("the MEMORY EXPERT").
+@export var clue_source: String = ""
 ## Command -> manual text, on top of the built-in pages.
 @export var man_pages: Dictionary = {}
 ## First lines on the screen.

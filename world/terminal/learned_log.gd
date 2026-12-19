@@ -42,3 +42,14 @@ static func short_title(chapter: String) -> String:
 	if title.begins_with("CHAPTER "):
 		title = title.substr(8).replace(" // ", " ")
 	return title
+
+
+## For the save (SaveState): the chapters in order with their lines.
+static func to_dict() -> Dictionary:
+	return {"chapters": Array(_chapters), "lines": _lines.duplicate()}
+
+
+static func from_dict(data: Dictionary) -> void:
+	clear()
+	for chapter: Variant in data.get("chapters", []):
+		add(String(chapter), String((data.get("lines", {}) as Dictionary).get(chapter, "")))

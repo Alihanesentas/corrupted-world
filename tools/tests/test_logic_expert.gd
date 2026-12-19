@@ -1,16 +1,18 @@
 extends SceneTree
-## Headless test for the Memory expert (12.20, x 18 Dec 2026: U1a, U2a): it is in the "expert"
-## group with "!" up, turns to a player within 8 m, [E] Talk runs the intro and then opens the
-## circuit panel; closing the panel unsolved leaves a retry talk that opens it again; solving
-## NOT and AND gives 50 XP, sends Events.expert_finished(memory), drops the "!", tells the hint
-## once the panel closes and from then on only the summary. The Network (OR, 12.21) and Storage
-## (XOR, 12.22) experts finish the same way with their own circuit.
+## Headless test for the Memory expert (12.20, x 18 Dec 2026: U1a, U2a): it is in the
+## "expert" group with "!" up, turns to a player within 8 m, [E] Talk runs the intro and
+## sends the player for 3 data shards (each Bug-guarded); bringing them gives the command
+## clue card, and the next talk opens the circuit panel; closing the panel unsolved leaves
+## a retry talk that opens it again; solving NOT and AND gives 50 XP and the target clue
+## card, sends Events.expert_finished(memory), drops the "!", tells the hint once the panel
+## closes and from then on only the summary. The Network (OR, 12.21) and Storage (XOR,
+## 12.22) experts finish the same way with their own circuit.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_logic_expert.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check before the last one; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 14
+const EXPECTED_CHECKS := 16
 const EXPERT := "res://npcs/expert/memory_expert.tscn"
 
 ## Untyped: they name autoloads (Events, Progression, GameState), which do not exist yet when
@@ -51,10 +53,27 @@ func _run() -> void:
 
 
 func _test_intro() -> void:
+	ClueBook.clear()
 	expert.talk.interact(player)
-	_check("[E] Talk starts the intro", expert.talker.is_talking() and expert.talker.dialogue == expert.intro)
+	_check("[E] Talk starts the intro",
+		expert.talker.is_talking() and expert.talker.dialogue == expert.intro)
 	await _finish_talk()
-	_check("after the intro the circuit panel opens and pauses the game",
+	var quest = expert.quest
+	_check("after the intro: the region task, 3 shards each with a Bug, no panel yet",
+		expert.phase == expert.Phase.QUEST and quest.total == 3 and quest.bugs.size() == 3
+		and not expert.panel.visible and not expert.mark.visible)
+	var lines := []
+	root.get_node("Events").shard_collected.connect(
+		func(_r: StringName, c: int, _t: int, line: String) -> void: if c > 0: lines.append(line))
+	for shard in quest.shards.duplicate():
+		shard.collect()
+	await _frames(2)
+	_check("3 shards: their log lines, the command card, the '!' back",
+		lines.size() == 3 and ClueBook.has(&"memory_cmd") and not ClueBook.has(&"memory_target")
+		and expert.phase == expert.Phase.EXERCISE and expert.mark.visible)
+	expert.talk.interact(player)
+	await _finish_talk()
+	_check("the next talk opens the circuit panel and pauses the game",
 		expert.panel.is_circuit_open() and paused and expert.phase == expert.Phase.EXERCISE)
 
 
@@ -80,7 +99,8 @@ func _test_solve(progression) -> void:
 	await _frames(2)
 	_check("solving sends expert_finished(memory) once and drops the '!'",
 		expert.is_done and finished == [&"memory"] and not expert.mark.visible)
-	_check("solving gives XP", progression.xp + progression.level * 1000 > xp_before)
+	_check("solving gives XP and the target card",
+		progression.xp + progression.level * 1000 > xp_before and ClueBook.has(&"memory_target"))
 	await create_timer(expert.panel.complete_time + 0.2, true).timeout
 	await _frames(2)
 	_check("the panel closes, then the hint starts",

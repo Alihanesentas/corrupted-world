@@ -71,6 +71,7 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
   > **Sesler (18 Ara, x/terminal-sounds):** `TerminalSounds` sonuçlara ses bağlar (UiSfx gen takımı): shell hatası ve reddedilen commit `error`, doğrulanan commit `ok`, cevap alan ping `ping`, düz çıktı sessiz; devrede kapı değişimi `toggle`, başarısız test `error`, geçen test `ok`; panel shell/devre açılış-kapanışında `open`/`close`. Tuş tıkları zaten klavyede. Test: `test_terminal_sounds` 9.
   > **sqlite3 (18 Ara, x/sqlite-select):** `sqlite3 <db> "SELECT ..."` (`db_commands.gd`): SELECT sütunlar FROM tablo, tek WHERE (=, !=, <, >, LIKE %), ORDER BY (DESC), LIMIT; `.tables`, `.schema`; liste modu `a|b`. Tablolar `TerminalScenario.databases`'ten. Disk dolu olayında `records.db` bir yazma günlüğü tutar (pid 666'nın dosyaları), isteğe bağlı kontrol. Test: `test_sqlite` 10. 12.1'in shell kısmında kalan iş yok.
   > **Gerçek Linux gibi shell (19 Ara, x/real-shell, kullanıcı: "Shell gerçek Shell olsun linux olsun"):** `ShellParser`: `;`, `&&`, `||`, `>`, `>>`, tırnaklar (tek tırnak düz, çift tırnak değişken açar), `~`, `$VAR`, `${VAR}`, `$?`, `*`/`?` glob. `export`, `env`, `unset`, `true`, `false`. Linux düzeni: `/bin`, `/etc` (hostname, hosts, passwd, os-release), `/proc` (PID klasörleri, meminfo; her komuttan önce yenilenir), `/usr/bin` (komutlar), `/tmp`; sistem dosyaları root'un. `coreutils_commands.gd`: head, tail, wc, sort, uniq, find, mkdir, touch, cp, mv, tee, which, uname, date, basename, dirname, less, more. Çıkış durumu hata yazısından okunur (`Shell.failed`). Test: `test_real_shell` 19.
+  > **Gömülü gerçek Linux (19 Ara, x/linux-backend, kullanıcı yol a'yı seçti):** Docker varsa Memory ve Storage tamiri gerçek Alpine container'da açılır, `commit` gerçek makineyi kontrol eder; yoksa simüle shell. Ayrıntı: architecture.md "Gerçek Linux terminali". Test: `test_linux_backend` 12. Docker otomatik kurulumu için karar bekleniyor.
 - [x] **12.2** Bölüm 01 · Mantık kapıları — Hub ilk kapı (Guide'ın yanında): tek yuva, NOT / AND, doğruluk tablosu. **S** · Sahip: x (Hub'a yerleşim y'nin onayıyla)
   > **Durum (18 Ara):** bulmacalar hazır: `world/terminal/circuits/logic_not.tres`, `logic_and.tres`. Oyuna giriş noktası Memory uzmanı (12.20, D4): konuşmadan sonra devre paneli NOT ve AND'i açar. Hub kapısı istenirse y'nin onayıyla sonra.
 - [x] **12.3** Bölüm 02 · Kapıları zincirleme — Core kapı mantığı: bölge lambaları A, B, C; kapı sadece 111'de açılır, (A ? B) ? C. Core kapısının (1.7) üstüne. **S** · Sahip: x
@@ -95,6 +96,16 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
   - 18 Ara (x/system-events): sistem olayları bitti (Memory leak, paket kaybı, disk dolu; en çok 2; `du`/`df`). Kalan: bilgi anahtarlı kilit.
 - [x] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
   > **Durum (18 Ara, x/victory-learned):** `LearnedLog` (statik, autoload yok): `TerminalScenario` ve `CircuitPuzzle`'da `chapter` + `learned`; shell `commit` ve çözülen devre bölüm satırını ekler, aynı bölüm satırını yeniler. `VictoryScreen` listeyi gösterir, boşsa blok gizli; yeni koşu (`reset_run_stats`) listeyi siler. Test: `test_learned_log` 10.
+> **Karar (x, 19 Ara 2026): ipucunu NPC'ler verir.** 1a: shell'de `hint` boş başlar, her NPC görevi bir ipucu
+> kartı (`ClueBook`) açar; kart yoksa `hint` kimin bildiğini söyler. 2c: her bölgeye ayrı küçük görev. 3a: ipucu parça
+> parça (önce komut, sonra bayrak/hedef), oyuncu `man` ile birleştirir. 4a: `help` ve `man` açık kalır. Görevlerin
+> kapsamı ve git gibi kayıt (commit, push, PR, merge) için kararlar soruldu.
+> **Karar (x, 19 Ara 2026, hepsi a):** her bölgede uzman tek görev verir: Bug'ların koruduğu 3 veri parçası
+> (`QuestShard`, `ShardQuest`, bölgenin BugSpawn işaretlerinde). Parçalar komut kartını (`<bölge>_cmd`), devre
+> bulmacası hedef kartını (`<bölge>_target`) açar; tamir terminalinin `hint`'i bunlara bağlı. Kayıt: checkpoint
+> `git commit`, çıkış `git push`, Continue ve Saves ekranı; tamir PR açar, uzman onaylar; düşmanlar sıfırlanır.
+> **Kayıt yapıldı (19 Ara, x/git-save):** `SaveRepo`, `SaveController`, Continue, Saves, tamir PR'ı. Test: `test_git_save` 11.
+
 - [x] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
   türü, HUD oku ve M haritası. **M** · R: AI, UI · Sahip: x
   > **Durum (18 Ara, x/helper-guide, kararlar H1a, H2a):** `ObjectiveTracker` bitmemiş uzmanı (`expert` grubu) bölgenin ilk hedefi

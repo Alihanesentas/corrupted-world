@@ -21,6 +21,9 @@ var _death_tween: Tween
 
 func _ready() -> void:
 	_xp.visible = false
+	var hint := StatsHint.new()
+	hint.name = "StatsHint"
+	_xp.get_parent().add_child(hint)
 	_toast.visible = false
 	_death.visible = false
 	Events.player_health_changed.connect(_health.set_value)
@@ -35,6 +38,11 @@ func _ready() -> void:
 	Events.takedown_started.connect(_on_takedown_started)
 	Events.system_event_started.connect(_on_system_event_started)
 	Events.system_event_finished.connect(_on_system_event_finished)
+	Events.shard_collected.connect(_on_shard_collected)
+	Events.clue_found.connect(_on_clue_found)
+	Events.save_committed.connect(func(text: String) -> void: show_message("> " + text))
+	Events.repair_pr_opened.connect(func(_r: StringName, text: String) -> void:
+		show_message("> " + text))
 
 
 ## Shows one line in the middle of the screen, then fades it.
@@ -85,7 +93,7 @@ func _on_xp_changed(current: int, to_next: int, level: int) -> void:
 
 
 func _on_level_up(new_level: int) -> void:
-	show_message("> level up: v%d.0" % new_level)
+	show_message("> level up: v%d.0  [%s] spend the point" % [new_level, StatsHint.key_name()])
 
 
 func _on_region_repaired(region_id: StringName) -> void:
@@ -111,3 +119,13 @@ func _on_system_event_started(region_id: StringName, title: String) -> void:
 
 func _on_system_event_finished(region_id: StringName) -> void:
 	show_message("> %s stable again" % String(region_id).to_upper())
+
+
+func _on_shard_collected(_region: StringName, count: int, total: int, line: String) -> void:
+	if count == 0:
+		return
+	show_message("> shard %d/%d: %s" % [count, total, line])
+
+
+func _on_clue_found(_id: StringName, text: String) -> void:
+	show_message("> CLUE: %s" % text)

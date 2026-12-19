@@ -18,7 +18,7 @@ text = "My panel has an empty slot. Arrows pick a gate, Enter tests the whole tr
 
 [sub_resource type="Resource" id="line_4"]
 script = ExtResource("3_line")
-text = "Get every row right and I'll tell you how to stop what is eating this sector's memory."
+text = "The virus scattered my notes as data shards and Bugs guard them. Bring me all three, then my panel, then I'll tell you how to stop what eats this memory."
 
 [sub_resource type="Resource" id="branch"]
 script = ExtResource("2_branch")
