@@ -3,8 +3,8 @@ extends Node
 ## Applies the player's StatBlock to the player body (7.2), without changes to player/:
 ## Integrity -> HealthComponent.max_hp, Clock -> Player.max_speed, Power -> the hit's
 ## damage, right after PlayerCombat.attack_started (the combat code has just written the
-## attack's base damage to the hitbox; the hit lands later). Clock does not touch attack
-## speed yet (needs a change in PlayerCombat, x).
+## attack's base damage to the hitbox; the hit lands later). Clock also speeds up hits
+## (PlayerCombat.attack_speed, x 19 Dec 2026), and the perks (PerkBook) scale all three.
 ## Progression adds one as a child of each player that enters the tree, so it goes away
 ## with that player and its signal links with it.
 
@@ -35,7 +35,8 @@ func apply() -> void:
 	elif gain < 0:
 		health.current_hp = mini(health.current_hp, health.max_hp)
 		Events.player_health_changed.emit(health.current_hp, health.max_hp)
-	player.max_speed = _base_speed * stats.speed_multiplier()
+	player.max_speed = _base_speed * stats.speed_multiplier() * PerkBook.move_speed()
+	player.combat.attack_speed = stats.speed_multiplier() * PerkBook.attack_speed()
 
 
 func _on_attack_started(attack: AttackData) -> void:
@@ -43,4 +44,5 @@ func _on_attack_started(attack: AttackData) -> void:
 	var box: Hitbox = player.combat.cable_hitbox \
 		if attack.cable_move != AttackData.CableMove.NONE else player.combat.hitbox
 	if box:
-		box.damage = stats.scale_damage(attack.damage)
+		var perk := PerkBook.damage_scale(player.combat.tracker.step, randf())
+		box.damage = maxi(roundi(stats.scale_damage(attack.damage) * perk), 1)

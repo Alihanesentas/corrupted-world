@@ -9,6 +9,9 @@ extends CharacterBody3D
 ## Takedown and Dead are never cut, Jump and Fall keep their air control.
 const FLINCH_FROM: Array[StringName] = [&"Idle", &"Move", &"Attack"]
 
+## A dodge started (perks: Overclock).
+signal dodged
+
 @export_group("Ground")
 ## Top speed in m/s (docs/level-metrics.md).
 @export var max_speed: float = 4.5
@@ -163,6 +166,7 @@ func can_dodge() -> bool:
 
 ## Uses up the buffered press, starts the cooldown and the i-frames.
 func start_dodge() -> void:
+	dodged.emit()
 	_dodge_pressed_ms = -100000
 	_last_dodge_ms = Time.get_ticks_msec()
 	if not is_on_floor():

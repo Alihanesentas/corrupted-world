@@ -44,6 +44,8 @@ var current: AttackData = null
 ## Play speed of the current hit (above 1 after a dodge). Everything that
 ## times a hit (Attack state, cable, trail, effects, animator) scales by it.
 var time_scale: float = 1.0
+## Multiplies every hit's speed: Clock points and the Pipelining perk (PlayerStatLink sets it).
+var attack_speed: float = 1.0
 
 var _press_slot: int = -1
 var _press_ms: int = -100000
@@ -108,7 +110,7 @@ func start_attack(slot: int) -> AttackData:
 	current = attack
 	_press_slot = -1
 	var after_dodge := Time.get_ticks_msec() <= _dodge_bonus_until_ms
-	time_scale = dodge_attack_speed if after_dodge else 1.0
+	time_scale = (dodge_attack_speed if after_dodge else 1.0) * attack_speed
 	_dodge_bonus_until_ms = -100000  # the bonus is for one hit
 	var active := _hitbox_for(attack)
 	active.damage = attack.damage

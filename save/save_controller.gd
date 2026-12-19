@@ -63,6 +63,7 @@ func capture() -> Dictionary:
 		"stats": [Progression.stats.integrity, Progression.stats.power, Progression.stats.clock],
 		"learned": LearnedLog.to_dict(),
 		"clues": Array(ClueBook.ids()),
+		"perks": Array(PerkBook.ids()),
 		"experts": experts,
 		"events": (Array(system_events.get(&"started")) if system_events else []).map(
 			func(r: StringName) -> String: return String(r)),
@@ -81,6 +82,7 @@ func apply(state: Dictionary) -> void:
 			started.append(StringName(str(r)))
 		system_events.set(&"started", started)
 	ClueBook.restore(state.get("clues", []))
+	PerkBook.restore(state.get("perks", []))
 	LearnedLog.from_dict(state.get("learned", {}))
 	var experts: Dictionary = state.get("experts", {})
 	for e in get_tree().get_nodes_in_group(&"expert"):

@@ -127,6 +127,7 @@ func reset_run_stats() -> void:
 	deaths = 0
 	LearnedLog.clear()
 	ClueBook.clear()
+	PerkBook.clear()
 
 
 ## "12:05" (or "1:02:05" past an hour), for the victory screen.

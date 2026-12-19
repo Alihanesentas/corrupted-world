@@ -68,9 +68,9 @@ func try_use(skill: SkillData) -> bool:
 		skill_refused.emit(skill, reason)
 		return false
 	if skill.cooldown > 0.0:
-		_cooldowns[skill.id] = skill.cooldown
+		_cooldowns[skill.id] = skill.cooldown * PerkBook.cooldown_scale()
 		set_process(true)
-		Events.skill_cooldown_started.emit(skill.id, skill.cooldown)
+		Events.skill_cooldown_started.emit(skill.id, _cooldowns[skill.id])
 	skill_used.emit(skill)
 	var effect: SkillEffect = _effects.get(skill.id)
 	if effect:

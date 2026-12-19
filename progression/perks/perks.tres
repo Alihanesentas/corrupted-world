@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="PerkSet" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://progression/perks/perk_data.gd" id="s_perk"]
+[ext_resource type="Script" path="res://progression/perks/perk_set.gd" id="s_set"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("s_perk")
+id = &"checksum"
+display_name = "Checksum"
+branch = 0
+tier = 1
+text = "Each kill restores 4 HP."
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("s_perk")
+id = &"redundancy"
+display_name = "Redundancy"
+branch = 0
+tier = 2
+text = "Once per life, a fatal hit leaves you at 1 HP."
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("s_perk")
+id = &"hardened_kernel"
+display_name = "Hardened Kernel"
+branch = 0
+tier = 3
+text = "Take 15% less damage."
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("s_perk")
+id = &"buffer_overflow"
+display_name = "Buffer Overflow"
+branch = 1
+tier = 1
+text = "15% of hits crit for x1.75 damage."
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("s_perk")
+id = &"escalation"
+display_name = "Escalation"
+branch = 1
+tier = 2
+text = "+8% damage for each hit deeper into a combo."
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("s_perk")
+id = &"kill_switch"
+display_name = "Kill Switch"
+branch = 1
+tier = 3
+text = "Takedowns open earlier (+8% HP)."
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("s_perk")
+id = &"overclock"
+display_name = "Overclock"
+branch = 2
+tier = 1
+text = "Move 25% faster for 1.5 s after a dodge."
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("s_perk")
+id = &"cache_hit"
+display_name = "Cache Hit"
+branch = 2
+tier = 2
+text = "Skill cooldowns are 20% shorter."
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("s_perk")
+id = &"pipelining"
+display_name = "Pipelining"
+branch = 2
+tier = 3
+text = "Attacks play 12% faster."
+
+[resource]
+script = ExtResource("s_set")
+perks = Array[ExtResource("s_perk")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8")])

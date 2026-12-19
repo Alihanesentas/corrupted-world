@@ -77,6 +77,7 @@
   > Skill listesi sadece toplam cooldown gösterir. Sunum yok (7.5 [P] değil). CanvasLayer 19, F2 açıkken okunur.
   > `project.godot`, `player/`, `ui/`, `game.tscn` değişmedi. Deneme `progression/screen/progression_screen_test.tscn`,
   > test `test_progression_screen.gd`. Ayrıntı: architecture.md "Tab ekranı (7.5)".
+  > 19 Ara 2026 (x, kararlar hepsi a, y'nin dosyalarına sadece ekleme): perkler (her 2 level'da 3 seçenek, 9 perk), level 10 tavanı, Clock saldırı hızı, Power takedown eşiği, level parıltısı ve kılıç izi. Tab ekranında PERKS bölümü (1-2-3 ile seçim). Ayrıntı: architecture.md "Karakter gelişimi". Test: `test_perks` 17.
 - [x] **7.6** Pickup'lar: data (XP), heal. **S** · R: Fizik · Sahip: y
   > 17 Ara 2026 (y): **bitti** (`y/pickups`). Kararlar (y): dokununca alınır (E yok); XP 20, can 25 (sabit); can
   > doluyken heal alınmaz, yerinde kalır; bir oyun boyunca tek sefer (ölünce geri gelmez); mıknatıs yok.
