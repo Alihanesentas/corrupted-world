@@ -894,3 +894,17 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - ObjectiveTracker: bütün bölgeler tamirliyken kapı bağlı değilse hedef "Wire the CORE gate" (id `core_gate`),
   sonra "Enter the CORE".
 
+
+## Gerçek Linux terminali (x, 19 Ara 2026, yol a)
+- Terminal ekranı iki arka uçla çalışır: yerleşik simüle shell (`Shell`, her makinede) ve gerçek Linux
+  (`world/terminal/linux/`). Docker çalışıyorsa ve senaryo bir container'a sığıyorsa (`DockerLinux.can_run`:
+  route, devre, sahte boyut, veritabanı yok; hedefler `killed/missing/exec/ran/solved`) gerçek Linux açılır.
+- `DockerLinux.up(scenario)`: düğüm başına bir `alpine:3.20` container (`corrupted-<hostname>`, `--init`),
+  root kurulum betiği (kullanıcı, dosyalar ve modları, `protected` root'un, sahte süreçler o kullanıcıyla,
+  inatçı olanlar SIGTERM'i yok sayar). Betik base64 ile gider (OS.execute tırnakları bozuyor).
+- `LinuxSession`: `OS.execute_with_pipe` ile `docker exec -i -u <user> ... sh`; her satırdan sonra
+  `__CW_END__<status>:<cwd>` işareti, ekran prompt'u buradan kurar.
+- `hint`, `man`, `commit`, `circuit`, `clear`, `exit` oyunun kalır; `commit` hedefleri gerçek makinede
+  test eder (`DockerLinux.check_line`). İpuçlarındaki sahte PID'ler gerçekleriyle değişir.
+- Headless çalışmada (testler) kapalı; `CORRUPTED_LINUX=0` oyunda kapatır. Oyun kapanınca container'lar silinir.
+- Test: `test_linux_backend.gd` (Docker yoksa container kısmını atlar).

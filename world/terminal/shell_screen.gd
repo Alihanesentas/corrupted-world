@@ -4,6 +4,9 @@ extends Label
 ## through a Shell, the output scrolls up and the newest lines stay in view. Every key goes
 ## out through key_typed, so the drawn keyboard lights the same key and the click plays.
 ## Works while the game is paused (the panel pauses it while a shell is open).
+## With Docker running, a scenario that a container can show runs on real Linux instead
+## (DockerLinux, LinuxSession): typed lines go to a real shell, `hint`, `man`, `commit`,
+## `circuit`, `clear` and `exit` stay the game's, and `commit` checks the real machine.
 
 ## One typed key: a character, " " for space, "\n" for Enter.
 signal key_typed(key: String)
@@ -23,6 +26,14 @@ signal circuit_requested(puzzles: Array[CircuitPuzzle])
 ## The last UiSfx role a command played (TerminalSounds), for tests; &"" for none.
 var last_sound: StringName = &""
 var shell: Shell
+## The real Linux on the other end, or null for the built-in shell.
+var linux: LinuxSession
+## A real command is running: no prompt until its end marker comes back.
+var _busy: bool = false
+## The real shell's working folder, from the end marker.
+var _cwd: String = ""
+## "__GOAL__" lines of a real commit check, until its "__COMMIT__" line.
+var _goals_left: PackedStringArray = []
 var _scenario: TerminalScenario
 var _lines: PackedStringArray = []
 var _input_text: String = ""
@@ -49,6 +60,10 @@ func start(scenario: TerminalScenario) -> void:
 		_refresh()
 		return
 	_scenario = scenario
+	if linux:
+		linux.stop()
+		linux = null
+	_busy = false
 	shell = Shell.new(scenario)
 	shell.cleared.connect(func() -> void: _lines.clear())
 	shell.exited.connect(exited.emit)
@@ -59,6 +74,7 @@ func start(scenario: TerminalScenario) -> void:
 	if scenario.motd != "":
 		_lines.append_array(scenario.motd.split("\n"))
 	_lines.append("Type 'help' for commands, 'hint' if stuck.")
+	_connect_linux(scenario)
 	set_process(true)
 	set_process_input(true)
 	_refresh()
@@ -83,7 +99,25 @@ func is_active() -> bool:
 	return is_processing_input()
 
 
+## Real Linux when Docker runs and the scenario fits a container; else the built-in shell.
+func _connect_linux(scenario: TerminalScenario) -> void:
+	if not DockerLinux.can_run(scenario) or not DockerLinux.available():
+		return
+	var error := DockerLinux.up(scenario)
+	var session := LinuxSession.new()
+	var cmd := DockerLinux.shell_command(scenario)
+	if error == "" and session.start(String(cmd[0]), cmd[1]):
+		linux = session
+		_cwd = scenario.home
+		_lines.append("[connected: real Linux, %s in Docker]" % DockerLinux.IMAGE)
+	else:
+		_lines.append("[real Linux unavailable (%s): built-in shell]"
+			% (error if error != "" else "docker exec failed"))
+
+
 func _process(delta: float) -> void:
+	if linux:
+		_read_linux()
 	_clock += delta
 	if _clock >= cursor_blink:
 		_clock = 0.0
@@ -129,14 +163,113 @@ func submit() -> void:
 	key_typed.emit("\n")
 	var line := _input_text
 	_input_text = ""
-	_lines.append(shell.prompt() + line)
+	_lines.append(prompt() + line)
+	if linux:
+		_submit_linux(line)
+		_trim()
+		_wake_cursor()
+		return
 	var output := shell.run(line)
 	last_sound = TerminalSounds.play(TerminalSounds.for_shell(line, output))
 	if output != "":
 		_lines.append_array(output.split("\n"))
+	_trim()
+	_wake_cursor()
+
+
+func _trim() -> void:
 	if _lines.size() > scrollback:
 		_lines = _lines.slice(_lines.size() - scrollback)
-	_wake_cursor()
+
+
+## The prompt: the built-in shell's, or user@host:folder$ from the real shell's folder.
+func prompt() -> String:
+	if linux == null:
+		return shell.prompt()
+	var where := _cwd
+	var home := _scenario.home
+	if where == home or where.begins_with(home + "/"):
+		where = "~" + where.substr(home.length())
+	return "%s@%s:%s$ " % [_scenario.user, _scenario.hostname, where]
+
+
+## The game's own commands stay local; everything else runs on the real machine.
+func _submit_linux(line: String) -> void:
+	if line.strip_edges() == "":
+		return
+	if _busy:
+		linux.send_raw(line + "\n")
+		return
+	shell.history.append(line)
+	var name := line.strip_edges().get_slice(" ", 0)
+	match name:
+		"hint":
+			_lines.append_array(_real_pids(shell.run(line)).split("\n"))
+		"man":
+			_lines.append_array(shell.run(line).split("\n"))
+		"exit", "logout", "clear", "circuit":
+			shell.run(line)
+		"commit":
+			_goals_left.clear()
+			_busy = true
+			linux.send_line(DockerLinux.check_line(_scenario, shell.sys.circuit_solved))
+		_:
+			_busy = true
+			linux.send_line(line)
+
+
+## The scenario's fake PIDs in a hint become the container's real ones.
+func _real_pids(text: String) -> String:
+	var pids := DockerLinux.pids_for(_scenario)
+	for fake: String in pids:
+		text = text.replace(fake, String(pids[fake]))
+	return text
+
+
+## What the real shell printed since the last frame; its end marker gives the prompt back.
+func _read_linux() -> void:
+	if not linux.is_running():
+		_lines.append("[connection to real Linux closed: built-in shell]")
+		linux = null
+		_busy = false
+		_refresh()
+		return
+	var got := linux.read()
+	if got.is_empty():
+		return
+	for line in got:
+		var mark := LinuxSession.parse_mark(line)
+		if not mark.is_empty():
+			_busy = false
+			_cwd = mark.cwd
+			last_sound = TerminalSounds.play(&"error" if int(mark.status) != 0 else &"")
+		elif line.begins_with("__GOAL__ "):
+			_goals_left.append(line.substr(9))
+		elif line.begins_with("__COMMIT__"):
+			_finish_commit()
+		else:
+			_lines.append(line)
+	_trim()
+	_refresh()
+
+
+func _finish_commit() -> void:
+	if not _goals_left.is_empty():
+		_lines.append("commit: rejected")
+		for g in _goals_left:
+			_lines.append("  " + g)
+		last_sound = TerminalSounds.play(&"error")
+		return
+	if shell.committed_once:
+		_lines.append("commit: nothing to commit, working tree clean")
+		return
+	shell.committed_once = true
+	LearnedLog.add(_scenario.chapter, _scenario.learned)
+	_lines.append("[%s %s] repair verified" % [_scenario.hostname,
+		String(_scenario.hostname).sha256_text().substr(0, 7)])
+	_lines.append(" commit: system restored")
+	last_sound = TerminalSounds.play(&"ok")
+	committed.emit()
 
 
 ## Tab: completes the last word; with several matches they are listed above the prompt.
@@ -144,7 +277,7 @@ func complete() -> void:
 	var result := ShellCompletion.complete(shell, _input_text)
 	var matches: PackedStringArray = result.matches
 	if result.line == _input_text and matches.size() > 1:
-		_lines.append(shell.prompt() + _input_text)
+		_lines.append(prompt() + _input_text)
 		_lines.append("  ".join(matches))
 	_input_text = result.line
 	_wake_cursor()
@@ -169,7 +302,8 @@ func _refresh() -> void:
 	if shell == null:
 		return
 	var all := _lines.duplicate()
-	all.append(shell.prompt() + _input_text + (cursor if _cursor_on else " "))
+	var shown := "" if _busy else prompt()
+	all.append(shown + _input_text + (cursor if _cursor_on else " "))
 	text = "\n".join(all)
 	var fit := maxi(int(_room() / maxf(get_line_height(), 1.0)), 1)
 	max_lines_visible = fit
