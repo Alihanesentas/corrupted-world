@@ -974,3 +974,8 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   PLAYING); Continue intro'suz başlar. `GameState._on_boss_defeated` önce outro'yu oynatır (faz INTRO), sonra VICTORY.
 - 9.2 y'nindi; x'in isteğiyle x yaptı. `INTRO_SCENE` (`res://intro/intro.tscn`) hâlâ öncelikli: o dosya eklenirse
   menü önce onu açar.
+
+## Terminalde geçmişe kaydırma (x, 19 Ara 2026)
+- `ShellScreen.scroll_back`: en yeni satırdan geriye kaç görsel satır. Fare tekerleği (`factor` × 3), touchpad iki
+  parmak kaydırma (`InputEventPanGesture`, macOS) ve PageUp/PageDown değiştirir; yazmak ya da yeni çıktı en alta
+  döner. `_refresh` `lines_skipped = alt - scroll_back`. Test: `test_shell_panel` 13.
