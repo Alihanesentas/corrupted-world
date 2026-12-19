@@ -9,6 +9,7 @@ extends SceneTree
 
 const Synth := preload("res://tools/music/synth.gd")
 const Voices := preload("res://tools/music/sfx_voices.gd")
+const Master := preload("res://tools/music/sfx_master.gd")
 const RATE := 44100
 const OUT_DIR := "res://audio/sfx/"
 ## Vorbis quality: one-shots a bit better than the quiet ambience beds.
@@ -26,8 +27,16 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var sounds := _shots()
 	var beds := _beds()
+	var before := 0.0
+	var after := 0.0
 	for name: String in sounds:
-		_write(name, sounds[name], 0.9, SHOT_QUALITY, wav_dir, ffmpeg)
+		var raw: PackedFloat32Array = sounds[name]
+		var done := Master.process(raw, RATE, profile_for(name))
+		before += Master.brightness(raw)
+		after += Master.brightness(done)
+		_write(name, done, 0.9, SHOT_QUALITY, wav_dir, ffmpeg)
+	print("brightness, mean over %d one-shots: %.3f -> %.3f" % [sounds.size(),
+		before / sounds.size(), after / sounds.size()])
 	for name: String in beds:
 		_write(name, beds[name], 0.8, BED_QUALITY, wav_dir, ffmpeg)
 	quit()
@@ -63,6 +72,26 @@ func _shots() -> Dictionary:
 	s["skill_wall"] = v.skill_wall(163)
 	s["skill_kill"] = v.skill_kill(164)
 	return s
+
+
+## The finishing pass for a one-shot (x 19 Dec 2026): lower, darker, impacts with a body,
+## everything in a small dark room. Loops and region beds keep their sound.
+static func profile_for(name: String) -> Dictionary:
+	if name.begins_with("hit") or name.begins_with("slash") or name.begins_with("kill") \
+			or name.begins_with("boom") or name.begins_with("lash"):
+		return {"pitch": 0.8, "body": [70.0, 0.45], "lowpass": 4000.0, "drive": 1.6,
+			"room": [0.16, 0.4]}
+	if name.begins_with("swing") or name.begins_with("dodge"):
+		return {"pitch": 0.85, "lowpass": 3500.0, "room": [0.12, 0.3]}
+	if name.begins_with("step"):
+		return {"pitch": 0.85, "body": [60.0, 0.25], "lowpass": 2500.0}
+	if name.begins_with("worm"):
+		return {"pitch": 0.9, "body": [55.0, 0.3], "lowpass": 3000.0, "room": [0.14, 0.5]}
+	if name.begins_with("bug"):
+		return {"pitch": 0.85, "lowpass": 5000.0, "room": [0.1, 0.3]}
+	if name.begins_with("hurt"):
+		return {"pitch": 0.9, "body": [80.0, 0.3], "lowpass": 4500.0, "drive": 1.3}
+	return {"pitch": 0.9, "lowpass": 5000.0, "room": [0.18, 0.5]}  # skills
 
 
 ## Loops: creature idles and one drone bed per region.
