@@ -908,3 +908,8 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   test eder (`DockerLinux.check_line`). İpuçlarındaki sahte PID'ler gerçekleriyle değişir.
 - Headless çalışmada (testler) kapalı; `CORRUPTED_LINUX=0` oyunda kapatır. Oyun kapanınca container'lar silinir.
 - Test: `test_linux_backend.gd` (Docker yoksa container kısmını atlar).
+- Docker kurulumu (karar a, 19 Ara): ana menüde `LinuxSetupPanel` Docker'ı arka planda kontrol eder. Yoksa
+  "install docker" ve "not now" çıkar (macOS: Homebrew ile Colima + docker CLI ve `colima start`; Windows: winget ile
+  Docker Desktop; Linux: sadece adımlar). Duruyorsa "start docker". "Not now" `user://linux.cfg`'de saklanır.
+  `DockerSetup.docker()` docker'ı PATH dışında da arar (Finder'dan açılan oyun Homebrew yolunu görmez).
+  Test: `test_docker_setup.gd`.

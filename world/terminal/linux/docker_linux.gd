@@ -27,9 +27,15 @@ static func available() -> bool:
 		return false
 	if _available < 0:
 		var out: Array = []
-		_available = 1 if OS.execute("docker", ["info", "--format", "{{.ServerVersion}}"],
+		_available = 1 if OS.execute(DockerSetup.docker(), ["info", "--format", "{{.ServerVersion}}"],
 			out, true) == 0 else 0
 	return _available == 1
+
+
+## Asks Docker again next time (after the menu installed or started it).
+static func forget() -> void:
+	_available = -1
+	DockerSetup._docker = ""
 
 
 ## Whether this scenario can run on a container: every goal is checkable and it needs no
@@ -55,18 +61,18 @@ static func container(scenario: TerminalScenario) -> String:
 static func up(scenario: TerminalScenario) -> String:
 	var name := container(scenario)
 	var out: Array = []
-	if _pids.has(name) and OS.execute("docker", ["inspect", "-f", "{{.State.Running}}", name],
+	if _pids.has(name) and OS.execute(DockerSetup.docker(), ["inspect", "-f", "{{.State.Running}}", name],
 			out, true) == 0 and str(out[0]).strip_edges() == "true":
 		return ""
-	OS.execute("docker", ["rm", "-f", name], [], true)
+	OS.execute(DockerSetup.docker(), ["rm", "-f", name], [], true)
 	out.clear()
-	if OS.execute("docker", ["run", "-d", "--rm", "--init", "--name", name, "--hostname",
+	if OS.execute(DockerSetup.docker(), ["run", "-d", "--rm", "--init", "--name", name, "--hostname",
 			scenario.hostname, IMAGE, "sleep", "infinity"], out, true) != 0:
 		return "docker run failed: %s" % str(out[0]).strip_edges()
 	out.clear()
 	# Base64: OS.execute mangles quotes inside an argument, so the script travels as letters.
 	var packed := Marshalls.utf8_to_base64(setup_script(scenario))
-	if OS.execute("docker", ["exec", name, "sh", "-c", "echo %s | base64 -d | sh" % packed], out,
+	if OS.execute(DockerSetup.docker(), ["exec", name, "sh", "-c", "echo %s | base64 -d | sh" % packed], out,
 			true) != 0:
 		return "setup failed: %s" % str(out[0]).strip_edges()
 	_pids[name] = parse_pids(str(out[0]))
@@ -78,7 +84,7 @@ static func up(scenario: TerminalScenario) -> String:
 
 ## The program and arguments for a shell inside the container as the scenario's user.
 static func shell_command(scenario: TerminalScenario) -> Array:
-	return ["docker", PackedStringArray(["exec", "-i", "-u", scenario.user, "-w", scenario.home,
+	return [DockerSetup.docker(), PackedStringArray(["exec", "-i", "-u", scenario.user, "-w", scenario.home,
 		"-e", "HOME=" + scenario.home, "-e", "USER=" + scenario.user, container(scenario),
 		"sh"])]
 
@@ -88,9 +94,9 @@ static func down_all() -> void:
 	if _pids.is_empty():
 		return
 	var out: Array = []
-	OS.execute("docker", ["ps", "-aq", "--filter", "name=" + PREFIX], out, true)
+	OS.execute(DockerSetup.docker(), ["ps", "-aq", "--filter", "name=" + PREFIX], out, true)
 	for id in str(out[0]).split("\n", false):
-		OS.execute("docker", ["rm", "-f", id], [], true)
+		OS.execute(DockerSetup.docker(), ["rm", "-f", id], [], true)
 	_pids.clear()
 
 
