@@ -2,12 +2,13 @@ extends SceneTree
 ## Headless test for the Hub base dressing (x 19 Dec 2026): HubBase builds its floor seams,
 ## glowing rings, channels, holo ring, camp core and console screens; the holo ring turns; the
 ## solid props (dais, column, racks, consoles, fire pit, junk) leave the spots that matter free:
-## player start, Guide, Helper, the Core gate, every exit and the Helper-Guide walk.
+## player start, Guide, Helper, the Core gate, every exit, the Helper-Guide walk and the open
+## middle that the test scenes use as their arena.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_hub_base.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
-const EXPECTED_CHECKS := 8
+const EXPECTED_CHECKS := 9
 
 var failures := 0
 var checks := 0
@@ -50,14 +51,19 @@ func _run() -> void:
 	for x in range(-5, 6):
 		walk.append(Vector3(x, 0.0, -5.0))
 	_check("the Helper-Guide line is free", _all_free(walk))
-	var props: Array[Vector3] = [Vector3.ZERO, Vector3(-10.0, 0.0, -6.0), HubBase.on_ring(13.95, 37.0),
-		HubBase.on_ring(13.75, 135.0)]
+	var arena: Array[Vector3] = []
+	for x in range(-5, 6):
+		for z in range(-5, 7):
+			arena.append(Vector3(x, 0.0, z))
+	_check("the middle stays open (test scenes fight there): 11 x 12 m free", _all_free(arena))
+	var props: Array[Vector3] = [dressing.shrine_position, Vector3(-10.0, 0.0, -6.0),
+		HubBase.on_ring(13.95, 37.0), HubBase.on_ring(13.75, 153.0)]
 	var tops: Array[float] = []
 	for p in props:
 		tops.append(_top(p))
 	_check("props stand solid: column, fire pit, rack, console (tops %s)" % [tops],
 		tops[0] > 3.5 and tops[1] > 0.3 and tops[2] > 2.0 and tops[3] > 0.9
-		and is_equal_approx(_top(Vector3(1.5, 0.0, 0.0)), 0.3))
+		and is_equal_approx(_top(dressing.shrine_position + Vector3(1.5, 0.0, 0.0)), 0.3))
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks + 1], checks + 1 == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures > 0 else 0)

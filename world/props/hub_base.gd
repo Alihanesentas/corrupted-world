@@ -13,23 +13,26 @@ extends Node3D
 ## Tile seam spacing in metres.
 @export var tile_size: float = 2.0
 ## Radii of the glowing rings on the floor.
-@export var ring_radii: PackedFloat32Array = [4.2, 9.0]
-## Where the cable channels start (just outside the dais) and their width.
-@export var channel_start: float = 3.4
+@export var ring_radii: PackedFloat32Array = [2.4, 4.2, 10.0]
+## Where the cable channels start (out from the centre emblem) and their width.
+@export var channel_start: float = 2.6
 @export var channel_width: float = 0.5
 ## Teal of the command post's lights (rings, channels, screens, holo ring).
 @export var tech_color: Color = Color(0.37, 0.75, 0.72)
 ## Amber of the scrap camp's core and the server slots.
 @export var camp_color: Color = Color(1.0, 0.62, 0.3)
+## Centre of the dais and server column (matches Geometry/Platforms/Dais in hub.tscn). Off the
+## Hub's centre on purpose: the test scenes use the open middle as their arena.
+@export var shrine_position: Vector3 = Vector3(8.66025, 0.0, 5.0)
 ## Fire pit centre (matches Geometry/Walls/FirePit in hub.tscn).
 @export var pit_position: Vector3 = Vector3(-10.0, 0.0, -6.0)
 ## Holo ring turn speed, degrees per second.
 @export var holo_speed: float = 18.0
 ## Console screens: angle from north (clockwise, degrees) and the text they show.
 @export var screens: Dictionary = {
-	115.0: "MEM  [####--] 64%\nNET  [###---] 51%\nDSK  [#####-] 88%",
-	135.0: "> ps aux | grep virus\n  1337 virusd  98.9%\n> kill -9 1337_",
-	155.0: "REGIONS\n MEMORY  ...\n NETWORK ...\n STORAGE ...",
+	140.0: "MEM  [####--] 64%\nNET  [###---] 51%\nDSK  [#####-] 88%",
+	153.0: "> ps aux | grep virus\n  1337 virusd  98.9%\n> kill -9 1337_",
+	166.0: "REGIONS\n MEMORY  ...\n NETWORK ...\n STORAGE ...",
 }
 ## Radius the consoles stand on (matches Geometry/Walls/Console* in hub.tscn).
 @export var console_radius: float = 13.6
@@ -140,11 +143,12 @@ func _add_shrine() -> void:
 		for row in 6:
 			for col in 2:
 				var local := Vector3(-0.25 + 0.5 * col, 0.9 + 0.42 * row, 0.66)
-				slots.append(Transform3D(basis.scaled(Vector3(0.3, 0.06, 0.02)), basis * local))
+				slots.append(Transform3D(basis.scaled(Vector3(0.3, 0.06, 0.02)),
+					shrine_position + basis * local))
 	_slots = _multi(BoxMesh.new(), _glow(camp_color, 2.0), slots)
 	_add(_slots)
 	_holo = Node3D.new()
-	_holo.position.y = 2.7
+	_holo.position = shrine_position + Vector3(0.0, 2.7, 0.0)
 	var torus := TorusMesh.new()
 	torus.inner_radius = 1.45
 	torus.outer_radius = 1.55
@@ -164,7 +168,7 @@ func _add_shrine() -> void:
 		_holo.add_child(label)
 	_add(_holo)
 	var top := OmniLight3D.new()
-	top.position.y = 4.3
+	top.position = shrine_position + Vector3(0.0, 4.3, 0.0)
 	top.light_color = tech_color
 	top.light_energy = 1.2
 	top.omni_range = 7.0
