@@ -115,6 +115,7 @@ func reset_run_stats() -> void:
 	play_seconds = 0.0
 	deaths = 0
 	LearnedLog.clear()
+	ClueBook.clear()
 
 
 ## "12:05" (or "1:02:05" past an hour), for the victory screen.

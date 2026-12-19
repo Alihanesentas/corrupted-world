@@ -18,7 +18,7 @@ text = "My panel models it: link A, link B. Traffic should flow while either lin
 
 [sub_resource type="Resource" id="line_4"]
 script = ExtResource("3_line")
-text = "Get it right and I'll show you what is wrong with this node's routes."
+text = "The virus shredded my route logs into three data shards, and Bugs sit on them. Bring them back, then my panel, then I'll show you what is wrong with this node's routes."
 
 [sub_resource type="Resource" id="branch"]
 script = ExtResource("2_branch")

@@ -75,6 +75,11 @@ signal objective_changed(objective_id: StringName, text: String, target: Node3D)
 ## Emitter: an ExpertNPC (12.20) once the player has finished its exercise. Listeners:
 ## ObjectiveTracker (the region's goal moves on from the expert to the repair).
 signal expert_finished(region_id: StringName)
+## Emitter: ShardQuest (x 19 Dec 2026) when the player picks up one of an expert's data shards.
+## Listeners: HUD toast (the shard's log line), ObjectiveTracker (points at the next shard).
+signal shard_collected(region_id: StringName, count: int, total: int, line: String)
+## Emitter: ExpertNPC when it hands over a clue card (ClueBook). Listeners: HUD toast.
+signal clue_found(clue_id: StringName, text: String)
 ## Emitter: SystemEvents (12.16) when the virus breaks a repaired region again. Listeners:
 ## ObjectiveTracker (the event becomes the goal), HUD toast.
 signal system_event_started(region_id: StringName, title: String)

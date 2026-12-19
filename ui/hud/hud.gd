@@ -35,6 +35,8 @@ func _ready() -> void:
 	Events.takedown_started.connect(_on_takedown_started)
 	Events.system_event_started.connect(_on_system_event_started)
 	Events.system_event_finished.connect(_on_system_event_finished)
+	Events.shard_collected.connect(_on_shard_collected)
+	Events.clue_found.connect(_on_clue_found)
 
 
 ## Shows one line in the middle of the screen, then fades it.
@@ -111,3 +113,13 @@ func _on_system_event_started(region_id: StringName, title: String) -> void:
 
 func _on_system_event_finished(region_id: StringName) -> void:
 	show_message("> %s stable again" % String(region_id).to_upper())
+
+
+func _on_shard_collected(_region: StringName, count: int, total: int, line: String) -> void:
+	if count == 0:
+		return
+	show_message("> shard %d/%d: %s" % [count, total, line])
+
+
+func _on_clue_found(_id: StringName, text: String) -> void:
+	show_message("> CLUE: %s" % text)

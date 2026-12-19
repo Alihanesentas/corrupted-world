@@ -68,6 +68,9 @@ func _test_docker(memory: TerminalScenario) -> void:
 	_check("it is the repair user on memory-node, virusd runs (%s)" % JSON.stringify(out),
 		out.contains("repair") and out.contains("memory-node") and out.contains("virusd"))
 	var real := String(DockerLinux.pids_for(memory).get("1337", ""))
+	# Hints are locked behind the expert's clue cards (1a): hand them over first.
+	for id in memory.clue_ids:
+		ClueBook.add(StringName(id))
 	_check("the hint names the real PID", real != ""
 		and (await _type(screen, "hint; hint; hint")).contains("kill -9 " + real))
 	await _type(screen, "kill " + real)
