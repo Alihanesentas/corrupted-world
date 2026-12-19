@@ -944,3 +944,18 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   çekmek yerine `open_lock()`. Panel `committed` → çözüldü, `closed` → `switch.pull()`.
 - Storage: `storage_interactions.tscn/VaultSwitch` altında `CircuitLock` + kendi `RepairPanel`'i; bulmacalar
   `circuits/storage_half_adder.tres` (2 kapı) ve `storage_full_adder.tres` (5 kapı, 3 giriş). `man adder`.
+
+## Hub üssü (x, 19 Ara 2026)
+- x'in isteği: base'e düzgün zemin, duvar ve prop; üç tarz karışık (komuta merkezi, sunucu tapınağı, hurdalık kampı).
+- Katı parçalar `world/regions/hub.tscn` `Geometry` altında CSG (yürüme haritası ve çarpışma görür): `Platforms/Dais`
+  (CSGPolygon3D spin, 3,4 m → 2,5 m, 0,3 m yüksek, ~20° eğim: kapsül ve düşman basamaksız çıkar), `Walls/ServerColumn`
+  + `ColumnCap` (dais üstünde, (8,7, 5); ortası boş kalır, test sahneleri orada dövüşüyor), `Rack1-4` (kuzeydoğu
+  duvarı), `Console1-3` (güneydoğu, 140°/153°/166°), `FirePit` (-10, -6, itilebilir
+  kasaların yanında), `Junk1-6` (güneybatı), `Rib1-8` (açıklıklardan uzak duvar kaburgaları), `Patch1-5` (pas yamalar).
+  Zemin `hub_floor.tres`, panel `hub_panel.tres` (cutout shader).
+- Sadece görüntü: `Dressing` (`HubBase`, `world/props/hub_base.gd`, @tool): zemin derzleri, iki kesik ışık halkası,
+  dört çıkışa kablo kanalı, sütun yuvaları (yanıp söner), dönen holo halka + yazılar, kamp çekirdeği (titreyen ışık),
+  konsol ekranlarında ASCII yazılar. Hepsi yükleme anında MultiMesh/Label3D olarak kurulur, sahneye kaydedilmez.
+- Boş kalması gerekenler: ortadaki 11 × 12 m (x -5..5, z -5..6, test sahneleri), PlayerStart (0, 4), GuideSpot, HelperSpot, CoreGate, dört çıkış, Helper-Guide hattı (z = -5).
+  Prop eklerken yürüme haritası yeniden hesaplanır (`world/navigation/bake_navmesh.gd`, y'nin dosyaları). Test:
+  `test_hub_base` 9.

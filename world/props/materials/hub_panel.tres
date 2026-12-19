@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://rendering/cutout/world_cutout.gdshader" id="1_cutout"]
+
+[resource]
+resource_name = "hub_panel"
+shader = ExtResource("1_cutout")
+shader_parameter/albedo_color = Color(0.22, 0.24, 0.26, 1)
+shader_parameter/roughness_value = 0.6
