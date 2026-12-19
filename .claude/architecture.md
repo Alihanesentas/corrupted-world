@@ -895,6 +895,25 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   sonra "Enter the CORE".
 
 
+## Gerçek Linux terminali (x, 19 Ara 2026, yol a)
+- Terminal ekranı iki arka uçla çalışır: yerleşik simüle shell (`Shell`, her makinede) ve gerçek Linux
+  (`world/terminal/linux/`). Docker çalışıyorsa ve senaryo bir container'a sığıyorsa (`DockerLinux.can_run`:
+  route, devre, sahte boyut, veritabanı yok; hedefler `killed/missing/exec/ran/solved`) gerçek Linux açılır.
+- `DockerLinux.up(scenario)`: düğüm başına bir `alpine:3.20` container (`corrupted-<hostname>`, `--init`),
+  root kurulum betiği (kullanıcı, dosyalar ve modları, `protected` root'un, sahte süreçler o kullanıcıyla,
+  inatçı olanlar SIGTERM'i yok sayar). Betik base64 ile gider (OS.execute tırnakları bozuyor).
+- `LinuxSession`: `OS.execute_with_pipe` ile `docker exec -i -u <user> ... sh`; her satırdan sonra
+  `__CW_END__<status>:<cwd>` işareti, ekran prompt'u buradan kurar.
+- `hint`, `man`, `commit`, `circuit`, `clear`, `exit` oyunun kalır; `commit` hedefleri gerçek makinede
+  test eder (`DockerLinux.check_line`). İpuçlarındaki sahte PID'ler gerçekleriyle değişir.
+- Headless çalışmada (testler) kapalı; `CORRUPTED_LINUX=0` oyunda kapatır. Oyun kapanınca container'lar silinir.
+- Test: `test_linux_backend.gd` (Docker yoksa container kısmını atlar).
+- Docker kurulumu (karar a, 19 Ara): ana menüde `LinuxSetupPanel` Docker'ı arka planda kontrol eder. Yoksa
+  "install docker" ve "not now" çıkar (macOS: Homebrew ile Colima + docker CLI ve `colima start`; Windows: winget ile
+  Docker Desktop; Linux: sadece adımlar). Duruyorsa "start docker". "Not now" `user://linux.cfg`'de saklanır.
+  `DockerSetup.docker()` docker'ı PATH dışında da arar (Finder'dan açılan oyun Homebrew yolunu görmez).
+  Test: `test_docker_setup.gd`.
+
 ## İpucu kartları ve bölge görevleri (x, 19 Ara 2026, 1a/2a/3a)
 - `ClueBook` (statik, `GameState` yeni oyunda temizler): bulunan kartlar. `TerminalScenario.clue_ids` her `hint`'i bir
   karta bağlar; kart yoksa `hint` "Ask the MEMORY EXPERT" der (`clue_source`). `help` ve `man` hep açık.

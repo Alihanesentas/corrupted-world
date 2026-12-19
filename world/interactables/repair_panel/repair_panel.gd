@@ -237,8 +237,11 @@ func _back_to_shell(note: String) -> void:
 
 
 ## The shell or the circuit takes the screen's place (null: the self-typing screen); the
-## hold's bar and timer have nothing to show then.
+## hold's bar and timer have nothing to show then. The drawn keyboard belongs to the hold's
+## self-typing look only: a shell or circuit shows the terminal screen alone (x, 19 Dec 2026),
+## and the monitor takes the freed room.
 func _show_screen(screen: Control) -> void:
+	_keyboard.visible = screen == null
 	_shell.visible = screen == _shell
 	_circuit.visible = screen == _circuit
 	_typing.visible = screen == null
