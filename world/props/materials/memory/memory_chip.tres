@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://rendering/cutout/world_cutout.gdshader" id="1_cutout"]
+
+[resource]
+resource_name = "memory_chip"
+shader = ExtResource("1_cutout")
+shader_parameter/albedo_color = Color(0.898, 0.795, 0.62, 1)
+shader_parameter/roughness_value = 0.46
+shader_parameter/emission_color = Color(0.799, 0.815, 0.836, 1)
+shader_parameter/emission_energy = 0.32
