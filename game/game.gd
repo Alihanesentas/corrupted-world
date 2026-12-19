@@ -4,7 +4,8 @@ extends Node3D
 ## (6.3) on GuideSpot, and tells GameState the game is running. ASCII is on from the start
 ## (design). Objectives (ObjectiveTracker) feeds the HUD's goal line. The Helper (12.19) starts
 ## beside the player and leads it to the current goal when the player stands still. Experts
-## (12.20) stand in Experts, just inside their region's door.
+## (12.20) stand in Experts, just inside their region's door. Cinematics plays the intro on a
+## new game and the outro after the boss (CinematicDirector).
 
 @onready var _world: Node3D = $World
 @onready var _player: Player = $Player
@@ -27,4 +28,18 @@ func _ready() -> void:
 	var reference := _world.get_node_or_null(^"GreyboxPreview/PlayerReference") as Node3D
 	if reference:
 		reference.visible = false
+	GameState.change_state(GameState.Phase.PLAYING)
+	_play_intro.call_deferred()
+
+
+## A new game from the menu opens on the intro cinematic (x, 19 Dec 2026); continue does not.
+func _play_intro() -> void:
+	if not GameState.pending_intro:
+		return
+	GameState.pending_intro = false
+	var director := get_node_or_null(^"Cinematics") as CinematicDirector
+	if director == null or not director.wants(director.intro):
+		return
+	GameState.change_state(GameState.Phase.INTRO)
+	await director.play_intro()
 	GameState.change_state(GameState.Phase.PLAYING)

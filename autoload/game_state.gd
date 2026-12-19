@@ -27,6 +27,9 @@ var checkpoint_id: StringName = &""
 ## Zeroed when a new run starts from the menu or by restart.
 var play_seconds: float = 0.0
 var deaths: int = 0
+## Set by a new game from the menu: game.gd plays the intro cinematic once, then clears it.
+## A continued save and scenes run with F6 start without it.
+var pending_intro: bool = false
 
 ## Starts in PLAYING so scenes run with F6 work before the menu exists.
 var current: Phase = Phase.PLAYING
@@ -89,6 +92,7 @@ func start_game() -> void:
 	if ResourceLoader.exists(INTRO_SCENE):
 		change_scene(INTRO_SCENE, Phase.INTRO)
 	else:
+		pending_intro = true
 		change_scene(GAME_SCENE, Phase.PLAYING)
 
 
@@ -157,5 +161,10 @@ func _on_player_died() -> void:
 
 
 func _on_boss_defeated() -> void:
-	# Decided 10 Dec 2026: killing the boss ends the game.
+	# Decided 10 Dec 2026: killing the boss ends the game. The outro cinematic (x, 19 Dec)
+	# plays first when the scene has a CinematicDirector that will play it.
+	var director := get_tree().get_first_node_in_group(&"cinematics") as CinematicDirector
+	if director and director.wants(director.outro):
+		change_state(Phase.INTRO)
+		await director.play_outro()
 	change_state(Phase.VICTORY)

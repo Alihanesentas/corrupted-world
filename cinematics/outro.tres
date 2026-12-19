@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="Cutscene" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://cinematics/cutscene.gd" id="s_cutscene"]
+[ext_resource type="Script" path="res://cinematics/cutscene_shot.gd" id="s_shot"]
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("s_shot")
+duration = 7
+cam_from = Vector3(0, 10, 74)
+cam_to = Vector3(9, 15, 50)
+look_from = Vector3(0, 0, 60)
+look_to = Vector3(0, 0, 60)
+flash = true
+light_pulse = true
+lines = PackedStringArray("virusd: Killed", "[ ok ] core integrity ... restored")
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("s_shot")
+duration = 4
+cam_from = Vector3(-8, 20, -30)
+cam_to = Vector3(6, 16, -40)
+look_from = Vector3(0, 0, -60)
+look_to = Vector3(0, 0, -60)
+light_pulse = true
+lines = PackedStringArray("MEMORY  ... online")
+
+[sub_resource type="Resource" id="shot_3"]
+script = ExtResource("s_shot")
+duration = 4
+cam_from = Vector3(30, 20, -8)
+cam_to = Vector3(40, 16, 6)
+look_from = Vector3(60, 0, 0)
+look_to = Vector3(60, 0, 0)
+light_pulse = true
+lines = PackedStringArray("NETWORK ... online")
+
+[sub_resource type="Resource" id="shot_4"]
+script = ExtResource("s_shot")
+duration = 4
+cam_from = Vector3(-30, 20, 8)
+cam_to = Vector3(-40, 16, -6)
+look_from = Vector3(-60, 0, 0)
+look_to = Vector3(-60, 0, 0)
+light_pulse = true
+lines = PackedStringArray("STORAGE ... online")
+
+[sub_resource type="Resource" id="shot_5"]
+script = ExtResource("s_shot")
+duration = 6
+cam_from = Vector3(0, 30, 36)
+cam_to = Vector3(0, 44, 48)
+look_from = Vector3(0, 0, 0)
+look_to = Vector3(0, 0, 0)
+lines = PackedStringArray("[ ok ] all regions online", "uptime restored. thank you, repair.exe")
+in_short = true
+
+[sub_resource type="Resource" id="shot_6"]
+script = ExtResource("s_shot")
+duration = 9
+black = true
+title = "WHAT YOU LEARNED"
+show_learned = true
+type_speed = 120
+cam_from = Vector3(0, 44, 48)
+cam_to = Vector3(0, 44, 48)
+in_short = true
+
+[sub_resource type="Resource" id="shot_7"]
+script = ExtResource("s_shot")
+duration = 5
+black = true
+title = "TO BE CONTINUED..."
+lines = PackedStringArray("> process suspended. it will resume.")
+cam_from = Vector3(0, 44, 48)
+cam_to = Vector3(0, 44, 48)
+in_short = true
+
+[resource]
+script = ExtResource("s_cutscene")
+id = &"outro"
+shots = Array[ExtResource("s_shot")]([SubResource("shot_1"), SubResource("shot_2"), SubResource("shot_3"), SubResource("shot_4"), SubResource("shot_5"), SubResource("shot_6"), SubResource("shot_7")])

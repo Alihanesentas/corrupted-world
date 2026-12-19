@@ -18,7 +18,7 @@ Teslim tarihi kesin değil (tahminen 1-2 hafta, başlangıç 9 Aralık 2026).
 | 6 | Bizim NPC'ler | aktif | 2/5 | `stages/06-npcler.md` |
 | 7 | İlerleme ve görevler | aktif | 5/7 | `stages/07-ilerleme.md` |
 | 8 | Oyun döngüsü ve UI | aktif | 0/5 | `stages/08-oyun-dongusu.md` |
-| 9 | Hikaye, intro ve boss | aktif | 4/6 | `stages/09-hikaye-boss.md` |
+| 9 | Hikaye, intro ve boss | aktif | 5/6 | `stages/09-hikaye-boss.md` |
 | 10 | Ses | bitti | 3/3 | `stages/10-ses.md` |
 | 11 | Cila, test ve teslim | bekliyor | 0/7 | `stages/11-teslim.md` |
 | 12 | Öğretici CS bölümleri | aktif | 12/22 | `stages/12-ogretici.md` |

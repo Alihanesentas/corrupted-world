@@ -959,3 +959,18 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - Boş kalması gerekenler: ortadaki 11 × 12 m (x -5..5, z -5..6, test sahneleri), PlayerStart (0, 4), GuideSpot, HelperSpot, CoreGate, dört çıkış, Helper-Guide hattı (z = -5).
   Prop eklerken yürüme haritası yeniden hesaplanır (`world/navigation/bake_navmesh.gd`, y'nin dosyaları). Test:
   `test_hub_base` 9.
+
+## Sinematikler (x, 19 Ara 2026, kararların hepsi a)
+- Veri: `Cutscene` (`cinematics/cutscene.gd`: `id`, `shots`) ve `CutsceneShot` (`duration`, `cam_from/to`,
+  `look_from/to`, `fov`, `lines`, `type_speed`, `title`, `black`, `glitch`, `flash`, `light_pulse`, `player`
+  keep/hide/spawn, `show_learned`, `in_short`, isteğe bağlı `call_group` + `call_method`). Yeni sinematik = yeni .tres,
+  kod gerekmez. `cinematics/intro.tres` (46 sn, kısa hali 14 sn) ve `outro.tres` (39 sn).
+- `CinematicDirector` (`cinematics/cinematic_director.gd`, `game.tscn/Cinematics`, grup `cinematics`): kendi
+  Camera3D'si, CanvasLayer 60'ta siyah bantlar, terminal logu, başlık, glitch ve flaş. Oynarken oyuncu
+  `PROCESS_MODE_DISABLED`, HUD gizli; bitince hepsi geri. Esc (`ui_cancel`/`pause`) `skip_hold` sn basılı = atla.
+  Görülenler `user://cinematics.cfg`; görülen sinematik `in_short` çekimlerle oynar. Headless'ta kapalı
+  (`run_headless` testte açar).
+- Bağlantı: menüden yeni oyun `GameState.pending_intro`'yu açar, `game.gd` intro'yu oynatır (faz INTRO, sonra
+  PLAYING); Continue intro'suz başlar. `GameState._on_boss_defeated` önce outro'yu oynatır (faz INTRO), sonra VICTORY.
+- 9.2 y'nindi; x'in isteğiyle x yaptı. `INTRO_SCENE` (`res://intro/intro.tscn`) hâlâ öncelikli: o dosya eklenirse
+  menü önce onu açar.
