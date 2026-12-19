@@ -12,7 +12,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 26
+const EXPECTED_CHECKS := 27
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
@@ -238,13 +238,23 @@ func _test_vault_door() -> void:
 		door.global_position.is_equal_approx(marker.global_position)
 		and _ray_hits(outside, inside) == door and not piece.enabled and not barrier.is_open())
 	_check("closed: no path from the hub to the terminal", not _reachable(Vector3.ZERO, _terminal_front()))
-	_check("switch on its marker says [E] Pull, opens the vault door, faces north (open corridor)",
-		lever.global_position.is_equal_approx(switch_marker.global_position) and area.action_text == "Pull"
+	_check("switch on its marker says [E] Wire the lock, opens the vault door, faces north",
+		lever.global_position.is_equal_approx(switch_marker.global_position)
+		and area.action_text == "Wire the lock"
 		and pull.barrier == barrier and lever.global_basis.z.dot(Vector3.FORWARD) > 0.99)
 	_check("players reach the switch from the hub",
 		_reachable(Vector3.ZERO, lever.global_position + lever.global_basis.z * 1.2))
 
-	_check("pulling works, prompt off", area.interact(actor) and not area.enabled and pull.is_pulled())
+	var lock: Node = lever.get_node(^"CircuitLock")
+	area.interact(actor)
+	await _frames(2)
+	_check("12.4: the press opens the adder circuit panel, the lever stays shut",
+		lock.panel.is_circuit_open() and not pull.is_pulled() and lock.puzzles.size() == 2)
+	lock.panel.close()
+	lock.is_solved = true
+	await _frames(2)
+	_check("once wired, pulling works, prompt off",
+		area.interact(actor) and not area.enabled and pull.is_pulled())
 	await _seconds(barrier.open_time + 0.3)
 	await _settle()
 	_check("open: the door sank, nothing in the cut, walk map door open",

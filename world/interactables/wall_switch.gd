@@ -25,6 +25,9 @@ signal denied
 @export_multiline var denied_text: String = "ACCESS DENIED. Repair this region's terminal first. Then this passage will open."
 ## Where denied_text shows. Empty: the press is only refused.
 @export var notice: AccessNotice
+## A CircuitLock that must be wired first (12.4): while it wants its circuit, a press opens the
+## circuit panel instead of pulling. Empty: the lever pulls as before.
+@export var circuit_lock: CircuitLock
 
 @export_group("Look")
 ## The lever arm that flips. Empty: no motion.
@@ -100,6 +103,9 @@ func _on_interacted(_actor: Node3D) -> void:
 		if notice:
 			notice.show_text(denied_text)
 		denied.emit()
+		return
+	if circuit_lock and circuit_lock.wants_circuit():
+		circuit_lock.open_lock()
 		return
 	pull()
 

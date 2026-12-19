@@ -12,6 +12,11 @@
 [ext_resource type="PackedScene" path="res://world/interactables/pushable_block.tscn" id="p_block"]
 [ext_resource type="Script" path="res://world/interactables/hidden_floor_switch.gd" id="s_floor_switch"]
 [ext_resource type="Material" path="res://world/props/materials/glow_interact.tres" id="m_interact"]
+[ext_resource type="Script" path="res://world/terminal/circuit_lock.gd" id="s_circuit_lock"]
+[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="s_circuit_puzzle"]
+[ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="p_repair_panel"]
+[ext_resource type="Resource" path="res://world/terminal/circuits/storage_half_adder.tres" id="c_half_adder"]
+[ext_resource type="Resource" path="res://world/terminal/circuits/storage_full_adder.tres" id="c_full_adder"]
 
 [sub_resource type="BoxMesh" id="vault_door_mesh"]
 size = Vector3(0.6, 2.6, 2)
@@ -76,8 +81,17 @@ nav_door = &"StorageVaultDoor"
 [node name="VaultSwitch" parent="." instance=ExtResource("p_wall_switch")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -17.48571, 0, 18.48571)
 
-[node name="Pull" parent="VaultSwitch" node_paths=PackedStringArray("barrier")]
+[node name="Pull" parent="VaultSwitch" node_paths=PackedStringArray("barrier", "circuit_lock")]
 barrier = NodePath("../../VaultDoorBarrier")
+circuit_lock = NodePath("../CircuitLock")
+
+[node name="CircuitLock" type="Node" parent="VaultSwitch" node_paths=PackedStringArray("switch", "panel")]
+script = ExtResource("s_circuit_lock")
+puzzles = Array[ExtResource("s_circuit_puzzle")]([ExtResource("c_half_adder"), ExtResource("c_full_adder")])
+switch = NodePath("../Pull")
+panel = NodePath("../RepairPanel")
+
+[node name="RepairPanel" parent="VaultSwitch" instance=ExtResource("p_repair_panel")]
 
 [node name="HiddenWall" type="AnimatableBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48571, 0, 20.25)

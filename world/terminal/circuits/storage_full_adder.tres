@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildPuzzle" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/build_puzzle.gd" id="s_build"]
+
+[resource]
+script = ExtResource("s_build")
+outputs = PackedStringArray("S", "Co")
+targets = {
+"Co": "00010111",
+"S": "01101001"
+}
+gate_count = 5
+allowed = PackedStringArray("AND", "OR", "XOR", "NAND", "NOR")
+chapter = "CHAPTER 03 // BINARY ADDITION"
+learned = "A full adder is two half adders plus an OR: it adds A, B and the carry in Ci, chained into multi-bit adders"
+brief = "The second tumbler adds three bits: A, B and the carry
+Ci from the bit before. Build S and the carry out Co."
+inputs = PackedStringArray("A", "B", "Ci")
+hints = PackedStringArray("Reuse the half adder: one half adder for A + B, a second for that sum + Ci.", "G1 = XOR(A, B), G2 = XOR(G1, Ci) is S. G3 = AND(A, B), G4 = AND(G1, Ci).", "There is a carry out if either half adder carried: Co = OR(G3, G4).")
