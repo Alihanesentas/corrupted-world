@@ -29,3 +29,10 @@ static func count() -> int:
 
 static func clear() -> void:
 	_ids = PackedStringArray()
+
+
+## For the save: the found cards come back in the same order.
+static func restore(ids_found: Array) -> void:
+	clear()
+	for id: Variant in ids_found:
+		add(StringName(str(id)))

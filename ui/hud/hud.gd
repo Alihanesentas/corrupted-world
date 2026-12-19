@@ -37,6 +37,9 @@ func _ready() -> void:
 	Events.system_event_finished.connect(_on_system_event_finished)
 	Events.shard_collected.connect(_on_shard_collected)
 	Events.clue_found.connect(_on_clue_found)
+	Events.save_committed.connect(func(text: String) -> void: show_message("> " + text))
+	Events.repair_pr_opened.connect(func(_r: StringName, text: String) -> void:
+		show_message("> " + text))
 
 
 ## Shows one line in the middle of the screen, then fades it.

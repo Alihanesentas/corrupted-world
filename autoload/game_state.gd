@@ -92,6 +92,13 @@ func start_game() -> void:
 		change_scene(GAME_SCENE, Phase.PLAYING)
 
 
+## Menu "continue": straight into the game scene, which restores the checked-out commit
+## (SaveRepo.restore_hash; SaveController puts it back).
+func continue_game() -> void:
+	reset_run_stats()
+	change_scene(GAME_SCENE, Phase.PLAYING)
+
+
 ## The intro calls this when it ends (or is skipped).
 func finish_intro() -> void:
 	change_scene(GAME_SCENE, Phase.PLAYING)

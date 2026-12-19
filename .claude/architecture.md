@@ -901,3 +901,14 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - `ExpertNPC` fazları: INTRO → QUEST (3 `QuestShard`, her birinin yanında bir Bug) → EXERCISE → DONE. Parçalar bitince
   `command_card`, devre çözülünce `target_card`. Sinyaller: `Events.shard_collected`, `Events.clue_found` (HUD toast).
 - `ObjectiveTracker`: parçalar dışarıdayken hedef "Collect data shards (n/3) for the X expert", ok en yakın parçaya.
+
+## Git gibi kayıt (x, 19 Ara 2026, kararlar hepsi a)
+- `SaveRepo` (statik, `save/save_repo.gd`): commit'ler (7 haneli hash, mesaj, zaman, parent, snapshot), HEAD,
+  `push()` `user://save/repo.json`'a yazar, `checkout(hash)` sonraki oyun sahnesine geri yüklemeyi söyler. Headless
+  çalışmada varsayılan dosyaya yazmaz (testler kendi yolunu verir).
+- `SaveController` (game.tscn): checkpoint'te "checkpoint: <id>", bölge tamirinde "merge: repair <region>" commit'i;
+  sahneden çıkarken commit + push; `restore_hash` varsa açılışta geri yükler. Snapshot: bölgeler, level/XP/puan/stat,
+  öğrenilenler, ipucu kartları, uzmanların durumu, olaylar, checkpoint. Düşmanlar ve boss yok, sıfırdan başlar.
+- Ana menüde "continue (HEAD xxxxxxx)", duraklat menüsünde "saves (git log)" (`SavesPanel`, seçilen commit'e checkout).
+- Tamir PR'ı: shell `commit`'i bölgenin uzmanı bitmemişse PR açar (`RepairTerminal.pr_open`), uzman bitince
+  (`Events.expert_finished`) merge olur ve bölge tamir edilir. Toast'lar: `Events.save_committed`, `repair_pr_opened`.
