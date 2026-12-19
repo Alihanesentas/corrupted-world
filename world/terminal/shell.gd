@@ -14,6 +14,19 @@ signal committed
 ## `circuit` was typed on a node with a circuit panel: the panel switches to its puzzles.
 signal circuit_requested(puzzles: Array[CircuitPuzzle])
 
+## Error wording that makes a command count as failed (bash and coreutils spellings).
+const FAIL_MARKS: PackedStringArray = ["command not found", "No such file or directory",
+	"Permission denied", "invalid option", "missing operand", "cannot ", "syntax error",
+	"Is a directory", "Not a directory", "commit: rejected", "Usage:", "usage:", "Error:",
+	"Unreachable", "100% packet loss", "No such process"]
+
+## Commands that live inside bash, so they have no file in /usr/bin (`which cd` finds nothing).
+const BUILTINS: PackedStringArray = ["cd", "exit", "history", "hint", "commit", "circuit",
+	"export", "unset", "help", "sh", "bash"]
+
+## A word like NAME=value is an assignment, not a command.
+static var _ASSIGN := RegEx.create_from_string("^[A-Za-z_][A-Za-z0-9_]*=")
+
 var sys: VirtualSystem
 var history: PackedStringArray = []
 var committed_once: bool = false
@@ -21,6 +34,10 @@ var _groups: Array[TerminalCommands] = []
 var _text: TerminalCommands
 var _history_at: int = 0
 var _hint_at: int = 0
+## `$?`: 0 when the last pipeline worked, 1 when it failed.
+var last_status: int = 0
+## Variables set with `export NAME=value` or `NAME=value`.
+var variables: Dictionary = {}
 
 
 func _init(scenario: TerminalScenario) -> void:
@@ -30,9 +47,15 @@ func _init(scenario: TerminalScenario) -> void:
 			preload("res://world/terminal/commands/process_commands.gd"),
 			preload("res://world/terminal/commands/network_commands.gd"),
 			preload("res://world/terminal/commands/disk_commands.gd"),
-			preload("res://world/terminal/commands/db_commands.gd")]:
+			preload("res://world/terminal/commands/db_commands.gd"),
+			preload("res://world/terminal/commands/coreutils_commands.gd")]:
 		_groups.append(script.new(sys))
 	_groups.append(_text)
+	var programs: PackedStringArray = []
+	for n in command_names():
+		if n not in BUILTINS:
+			programs.append(n)
+	sys.install_commands(programs)
 
 
 ## "repair@memory-node:~$ "
@@ -52,12 +75,86 @@ func run(line: String) -> String:
 	if history.is_empty() or history[-1] != line:
 		history.append(line)
 	_history_at = history.size()
+	var printed: PackedStringArray = []
+	var ok := true
+	for step in ShellParser.split_list(line):
+		if (step.op == "&&" and not ok) or (step.op == "||" and ok):
+			continue
+		if step.text == "":
+			if step.op != "" or printed.is_empty():
+				return "bash: syntax error near unexpected token `%s'" % (step.op if step.op != "" else ";")
+			continue
+		var result := _run_pipeline(step.text)
+		ok = result.ok
+		last_status = 0 if ok else 1
+		if result.text != "":
+			printed.append(result.text)
+	return "\n".join(printed)
+
+
+## One pipeline with its redirection: {"text": what it prints, "ok": its exit status}.
+func _run_pipeline(text: String) -> Dictionary:
+	var redirect := ShellParser.split_redirect(text)
 	var output := ""
-	for part in _pipeline(line):
-		_text.stdin = output
-		output = _run_one(_words(part))
-	_text.stdin = ""
-	return output
+	var words: PackedStringArray = []
+	sys.refresh_proc()
+	for part in _pipeline(redirect.text):
+		for g in _groups:
+			g.stdin = output
+		words = ShellParser.expand(part, sys, environment())
+		output = _run_one(words)
+	for g in _groups:
+		g.stdin = ""
+	var ok := not failed(output, words)
+	if redirect.target == "" and ">" not in text:
+		return {"text": output, "ok": ok}
+	if not ok:
+		return {"text": output, "ok": false}
+	var error := _write(redirect.target, output, redirect.append)
+	return {"text": error, "ok": error == ""}
+
+
+## `> file` / `>> file`: what the command printed goes into the file instead of the screen.
+func _write(target: String, output: String, append: bool) -> String:
+	if target == "":
+		return "bash: syntax error near unexpected token `newline'"
+	var path := sys.resolve(target)
+	if sys.is_dir(path):
+		return "bash: %s: Is a directory" % target
+	if not sys.is_dir(path.get_base_dir()):
+		return "bash: %s: No such file or directory" % target
+	if sys.is_root_owned(path):
+		return "bash: %s: Permission denied" % target
+	var text := output + "\n" if output != "" else ""
+	if append and sys.is_file(path):
+		sys.files[path].content = String(sys.files[path].content) + text
+	elif sys.is_file(path):
+		sys.files[path].content = text
+	else:
+		sys.files[path] = {"content": text, "mode": VirtualSystem.MODE_FILE}
+	return ""
+
+
+## The variables `$NAME` reads: the fixed login ones, `export`ed ones and `$?`.
+func environment() -> Dictionary:
+	var env := {"HOME": sys.scenario.home, "USER": sys.scenario.user,
+		"LOGNAME": sys.scenario.user, "HOSTNAME": sys.scenario.hostname, "PWD": sys.cwd,
+		"OLDPWD": sys.previous_dir, "SHELL": "/bin/bash", "TERM": "xterm-256color",
+		"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "?": str(last_status)}
+	env.merge(variables, true)
+	return env
+
+
+## Whether a command's output reads as an error (the fake commands return only text, so the
+## exit status for `&&`, `||` and `$?` comes from bash's own error wording). grep finding
+## nothing also fails, as the real one does.
+static func failed(output: String, words: PackedStringArray) -> bool:
+	if output == "" and not words.is_empty() and words[0] in ["grep", "which", "pgrep", "false"]:
+		return true
+	for mark in FAIL_MARKS:
+		if output.contains(mark):
+			return true
+	return false
 
 
 func _run_one(words: PackedStringArray) -> String:
@@ -75,6 +172,13 @@ func _run_one(words: PackedStringArray) -> String:
 			exited.emit()
 			return ""
 		"hint": return _hint()
+		"export": return _export(args)
+		"env", "printenv": return _env(args)
+		"unset":
+			for a in args:
+				variables.erase(a)
+			return ""
+		"true", "false", ":": return ""
 		"commit": return _commit()
 		"circuit":
 			if sys.scenario.circuit.is_empty():
@@ -86,6 +190,13 @@ func _run_one(words: PackedStringArray) -> String:
 			for i in history.size():
 				out.append("%5d  %s" % [i + 1, history[i]])
 			return "\n".join(out)
+	if _ASSIGN.search(name) != null:
+		return _export(words)
+	for dir in ["/usr/bin/", "/bin/"]:
+		if name.begins_with(dir) and sys.is_file(name) and name.get_file() in command_names():
+			var real := words.duplicate()
+			real[0] = "bash" if name.get_file() == "sh" else name.get_file()
+			return _run_one(real)
 	if name.begins_with("./") or name.begins_with("/") or name.begins_with("~/"):
 		return _group_for("./").run("./", PackedStringArray([name]))
 	var group := _group_for(name)
@@ -95,6 +206,40 @@ func _run_one(words: PackedStringArray) -> String:
 	if close != "":
 		return "%s: command not found. Did you mean '%s'?" % [name, close]
 	return "%s: command not found" % name
+
+
+## `export NAME=value ...` (and a bare `NAME=value`): later `$NAME` reads it. With no
+## arguments it lists the exported ones the way bash does.
+func _export(args: PackedStringArray) -> String:
+	if args.is_empty():
+		var out: PackedStringArray = []
+		var env := environment()
+		var names := env.keys()
+		names.sort()
+		for n in names:
+			if n != "?":
+				out.append("declare -x %s=\"%s\"" % [n, env[n]])
+		return "\n".join(out)
+	for a in args:
+		var eq := a.find("=")
+		if eq > 0:
+			variables[a.substr(0, eq)] = a.substr(eq + 1)
+		elif _ASSIGN.search(a + "=") == null:
+			return "bash: export: `%s': not a valid identifier" % a
+	return ""
+
+
+func _env(args: PackedStringArray) -> String:
+	var env := environment()
+	if not args.is_empty():
+		return str(env[args[0]]) if env.has(args[0]) else ""
+	var out: PackedStringArray = []
+	var names := env.keys()
+	names.sort()
+	for n in names:
+		if n != "?":
+			out.append("%s=%s" % [n, env[n]])
+	return "\n".join(out)
 
 
 func _group_for(name: String) -> TerminalCommands:
@@ -153,7 +298,8 @@ func history_newer() -> String:
 
 ## Every name a player can type first.
 func command_names() -> PackedStringArray:
-	var names: PackedStringArray = ["help", "man", "clear", "exit", "hint", "commit", "history"]
+	var names: PackedStringArray = ["help", "man", "clear", "exit", "hint", "commit", "history",
+		"export", "env", "printenv", "unset", "true", "false"]
 	if not sys.scenario.circuit.is_empty():
 		names.append("circuit")
 	for g in _groups:
