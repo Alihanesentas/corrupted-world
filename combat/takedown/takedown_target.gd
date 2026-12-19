@@ -86,6 +86,12 @@ func impact(strength: float, from: Vector3) -> void:
 	Events.takedown_impact.emit(global_position, strength, false)
 
 
+## The HP share under which the window opens: `threshold`, raised by the player's Power
+## points and the Kill Switch perk (x 19 Dec 2026, character growth 4a).
+func opens_below() -> float:
+	return PerkBook.takedown_threshold(threshold, Progression.stats.power if Progression.stats else 0)
+
+
 ## The killing blow: blood, the body breaks into chunks, the HP empties. The AI
 ## nodes run again first, so the enemy's own death logic (XP, removal) happens.
 func finish(strength: float, from: Vector3) -> void:
@@ -113,7 +119,7 @@ func _on_damaged(current_hp: int, max_hp: int) -> void:
 	if phase == Phase.OPEN and current_hp <= 0:
 		_close()  # killed past the i-frames during the window (health.kill())
 		return
-	if phase == Phase.READY and current_hp > 0 and current_hp <= max_hp * threshold:
+	if phase == Phase.READY and current_hp > 0 and current_hp <= max_hp * opens_below():
 		_open()
 
 

@@ -24,6 +24,8 @@ extends Node
 ## XP to go from level 1 to 2; every next level needs xp_step more.
 @export var xp_base: int = 50
 @export var xp_step: int = 25
+## Highest level (x 19 Dec 2026, character growth 2a): XP past it is not counted.
+@export var max_level: int = 10
 ## Starting stats of the player. Copied at start, the file on disk never changes.
 @export var base_stats: StatBlock = preload("res://progression/player_stats.tres")
 ## Shared by the player's combo tracker and the Tab screen.
@@ -84,13 +86,17 @@ func xp_to_next(at_level: int = -1) -> int:
 func add_xp(amount: int) -> void:
 	if amount <= 0:
 		return
+	if level >= max_level:
+		return
 	xp += amount
-	while xp >= xp_to_next():
+	while level < max_level and xp >= xp_to_next():
 		xp -= xp_to_next()
 		level += 1
 		unspent_points += 1
 		Events.level_up.emit(level)
 		_announce_level_skills(level)
+	if level >= max_level:
+		xp = 0
 	Events.xp_changed.emit(xp, xp_to_next(), level)
 
 
@@ -123,6 +129,7 @@ func reset() -> void:
 	stats.clock = base_stats.clock
 	stats.emit_changed()
 	_paid_regions.clear()
+	PerkBook.clear()
 	_run += 1
 	Events.xp_changed.emit(xp, xp_to_next(), level)
 
@@ -147,6 +154,15 @@ func _on_node_added(node: Node) -> void:
 		player_skills.player = node
 		player_skills.skills = skills
 		node.add_child.call_deferred(player_skills)
+		# Perks and the level glow (x, 19 Dec 2026), beside the stat link.
+		var perks := PerkLink.new()
+		perks.name = &"PerkLink"
+		perks.player = node
+		perks.stat_link = link
+		node.add_child.call_deferred(perks)
+		var glow := LevelGlow.new()
+		glow.name = &"LevelGlow"
+		node.add_child.call_deferred(glow)
 
 
 func _attach_combo_guard(combat: PlayerCombat) -> void:
