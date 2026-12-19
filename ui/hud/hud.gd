@@ -21,6 +21,9 @@ var _death_tween: Tween
 
 func _ready() -> void:
 	_xp.visible = false
+	var hint := StatsHint.new()
+	hint.name = "StatsHint"
+	_xp.get_parent().add_child(hint)
 	_toast.visible = false
 	_death.visible = false
 	Events.player_health_changed.connect(_health.set_value)
@@ -85,7 +88,7 @@ func _on_xp_changed(current: int, to_next: int, level: int) -> void:
 
 
 func _on_level_up(new_level: int) -> void:
-	show_message("> level up: v%d.0" % new_level)
+	show_message("> level up: v%d.0  [%s] spend the point" % [new_level, StatsHint.key_name()])
 
 
 func _on_region_repaired(region_id: StringName) -> void:
