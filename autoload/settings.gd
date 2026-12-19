@@ -1,6 +1,8 @@
 extends Node
-## Player settings (8.3): bus volumes and fullscreen, kept in a small config file
-## so they survive a restart. Decided 18 Dec 2026 (x): save volume + fullscreen.
+## Player settings (8.3): bus volumes, fullscreen and screen shake, kept in a small
+## config file so they survive a restart. Decided 18 Dec 2026 (x): save volume +
+## fullscreen; 19 Dec 2026 (x): a screen shake slider (0-100 %), because the shake
+## moves the ASCII glyphs and some players may want less of it.
 ## Applied once at startup; menus change them through set_volume / set_fullscreen.
 ## Only values the player changed are written, so the bus layout's defaults
 ## (the quieter Music bus) stay in charge until then.
@@ -57,6 +59,16 @@ func is_fullscreen() -> bool:
 		return bool(_config.get_value(SECTION_VIDEO, "fullscreen"))
 	var mode := DisplayServer.window_get_mode()
 	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+## Screen shake strength 0..1 (CameraRig scales its shake by this). 1 = full.
+func get_shake() -> float:
+	return clampf(float(_config.get_value(SECTION_VIDEO, "shake", 1.0)), 0.0, 1.0)
+
+
+func set_shake(strength: float) -> void:
+	_config.set_value(SECTION_VIDEO, "shake", clampf(strength, 0.0, 1.0))
+	_save()
 
 
 func set_fullscreen(on: bool) -> void:
