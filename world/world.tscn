@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://world/regions/dead_link.tscn" id="p_dead_link"]
 [ext_resource type="PackedScene" path="res://world/regions/recycle_bin.tscn" id="p_recycle_bin"]
 [ext_resource type="PackedScene" path="res://world/regions/storage_interactions.tscn" id="p_storage_interactions"]
+[ext_resource type="PackedScene" path="res://world/props/scrap_crates.tscn" id="p_scrap_crates"]
 [ext_resource type="Script" path="res://world/world.gd" id="s_world"]
 
 [sub_resource type="Environment" id="env"]
@@ -66,6 +67,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 34)
 
 [node name="StorageInteractions" parent="Navigation" instance=ExtResource("p_storage_interactions")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 0)
+
+[node name="ScrapCrates" parent="." instance=ExtResource("p_scrap_crates")]
 
 [node name="GreyboxPreview" type="Node3D" parent="."]
 
