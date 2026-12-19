@@ -3,7 +3,8 @@
 - [ ] **11.1** Playtest ve denge: zorluk artışı, hasar/can değerleri. **M** · Sahip: x+y
 - [ ] **11.2** Bug düzeltme turu. **M** · Sahip: x+y
 - [ ] **11.3** Profiler ile performans kontrolü, ekran görüntüsü. **S** · R: Build · Sahip: y
-- [ ] **11.4** macOS export, konsolda hata kontrolü. **S** · R: Build · Sahip: x
+- [x] **11.4** macOS export, konsolda hata kontrolü. **S** · R: Build · Sahip: x
+  > 19 Ara 2026 (x/delivery-build): `export_presets.cfg` macOS (universal, ad-hoc imza, test/pres/docs hariç) + Linux duman testi; `tools/release/build_macos.sh` build'i yapar ve paketlenmiş oyunu headless çalıştırıp konsolda hata arar. İlk denemede `AntivirusTerminal` export'ta boss bağlantısını kaybediyordu (SCRIPT ERROR), atalarda VirusBoss arayan yedekle düzeldi. Build 68 MB.
   > Build ad-hoc imzalı: başka bir Mac'te Gatekeeper engeller. README'ye yaz: sağ tık → Aç, ya da `xattr -cr "System of a Down.app"`.
 - [ ] **11.5** README: kontroller, 3D track, özellik → rubrik eşlemesi, credit'ler. **S** · Sahip: y
 - [ ] **11.6** 2-3 dk oynanış videosu: her rubrik kriteri görünsün. **M** · Sahip: x+y
