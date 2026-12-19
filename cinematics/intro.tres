@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="Cutscene" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://cinematics/cutscene.gd" id="s_cutscene"]
+[ext_resource type="Script" path="res://cinematics/cutscene_shot.gd" id="s_shot"]
+
+[sub_resource type="Resource" id="shot_1"]
+script = ExtResource("s_shot")
+duration = 5
+black = true
+player = "hide"
+cam_from = Vector3(0, 60, 90)
+cam_to = Vector3(0, 58, 86)
+lines = PackedStringArray("BIOS 0x2A ... POST ok", "loading kernel /boot/sys-of-a-down ...", "mounting /memory /network /storage /core")
+in_short = false
+
+[sub_resource type="Resource" id="shot_2"]
+script = ExtResource("s_shot")
+duration = 8
+cam_from = Vector3(0, 60, 90)
+cam_to = Vector3(0, 42, 38)
+look_from = Vector3(0, 0, 0)
+look_to = Vector3(0, 0, 0)
+fov = 45
+lines = PackedStringArray("[ ok ] hub online", "[ ok ] memory, network, storage online", "[ ok ] core integrity 100%")
+title = ""
+in_short = false
+
+[sub_resource type="Resource" id="shot_3"]
+script = ExtResource("s_shot")
+duration = 7
+cam_from = Vector3(0, 26, 82)
+cam_to = Vector3(12, 16, 66)
+look_from = Vector3(0, 0, 60)
+look_to = Vector3(0, 0, 60)
+glitch = 0.9
+flash = true
+lines = PackedStringArray("[!!] unknown process: virusd (pid 1337)", "[!!] core integrity 23% ... FAILING")
+title = ""
+in_short = false
+
+[sub_resource type="Resource" id="shot_4"]
+script = ExtResource("s_shot")
+duration = 4
+cam_from = Vector3(-8, 22, -30)
+cam_to = Vector3(6, 18, -40)
+look_from = Vector3(0, 0, -60)
+look_to = Vector3(0, 0, -60)
+glitch = 0.6
+lines = PackedStringArray("MEMORY  ... CORRUPTED (leak)")
+
+[sub_resource type="Resource" id="shot_5"]
+script = ExtResource("s_shot")
+duration = 4
+cam_from = Vector3(30, 22, -8)
+cam_to = Vector3(40, 18, 6)
+look_from = Vector3(60, 0, 0)
+look_to = Vector3(60, 0, 0)
+glitch = 0.6
+lines = PackedStringArray("NETWORK ... CORRUPTED (packet loss)")
+
+[sub_resource type="Resource" id="shot_6"]
+script = ExtResource("s_shot")
+duration = 4
+cam_from = Vector3(-30, 22, 8)
+cam_to = Vector3(-40, 18, -6)
+look_from = Vector3(-60, 0, 0)
+look_to = Vector3(-60, 0, 0)
+glitch = 0.6
+lines = PackedStringArray("STORAGE ... CORRUPTED (disk full)")
+
+[sub_resource type="Resource" id="shot_7"]
+script = ExtResource("s_shot")
+player = "hide"
+duration = 8
+cam_from = Vector3(0, 24, 34)
+cam_to = Vector3(0, 11, 16)
+look_from = Vector3(0, 0, 0)
+look_to = Vector3(0, 1, 4)
+lines = PackedStringArray("spawning repair.exe ...")
+in_short = true
+black = false
+
+[sub_resource type="Resource" id="shot_8"]
+script = ExtResource("s_shot")
+duration = 6
+cam_from = Vector3(0, 7, 13)
+cam_to = Vector3(0, 9.5, 14.5)
+look_from = Vector3(0, 1, 4)
+look_to = Vector3(0, 1, 4)
+player = "spawn"
+flash = true
+title = "SYSTEM OF A DOWN"
+lines = PackedStringArray("> repair.exe online. restore the system.")
+in_short = true
+
+[resource]
+script = ExtResource("s_cutscene")
+id = &"intro"
+shots = Array[ExtResource("s_shot")]([SubResource("shot_1"), SubResource("shot_2"), SubResource("shot_3"), SubResource("shot_4"), SubResource("shot_5"), SubResource("shot_6"), SubResource("shot_7"), SubResource("shot_8")])

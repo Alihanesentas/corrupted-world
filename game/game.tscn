@@ -28,6 +28,9 @@
 [ext_resource type="Resource" path="res://world/events/event_memory.tres" id="21_ev_memory"]
 [ext_resource type="Resource" path="res://world/events/event_network.tres" id="22_ev_network"]
 [ext_resource type="Resource" path="res://world/events/event_storage.tres" id="23_ev_storage"]
+[ext_resource type="Script" path="res://cinematics/cinematic_director.gd" id="40_cinematics"]
+[ext_resource type="Resource" path="res://cinematics/intro.tres" id="41_intro"]
+[ext_resource type="Resource" path="res://cinematics/outro.tres" id="42_outro"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -96,3 +99,10 @@ world = NodePath("../World")
 [node name="SaveController" type="Node" parent="." node_paths=PackedStringArray("system_events")]
 script = ExtResource("26_save")
 system_events = NodePath("../SystemEvents")
+
+[node name="Cinematics" type="Node" parent="." node_paths=PackedStringArray("player", "hud")]
+script = ExtResource("40_cinematics")
+intro = ExtResource("41_intro")
+outro = ExtResource("42_outro")
+player = NodePath("../Player")
+hud = NodePath("../Hud")
