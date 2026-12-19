@@ -189,6 +189,16 @@ func _play(clip: StringName) -> void:
 		_animations.play(clip, 0.25)
 
 
+## Back to a saved state (SaveController): done skips to the summary; otherwise the phase it
+## had (a quest in progress starts over, since shards are not saved).
+func restore(done: bool, saved_phase: int) -> void:
+	if done:
+		is_done = true
+		_set_phase(Phase.DONE)
+	elif saved_phase == Phase.EXERCISE:
+		_set_phase(Phase.EXERCISE)
+
+
 ## A one-line Dialogue in this expert's voice (quest reminders, made in code).
 func _one_line(text: String) -> Dialogue:
 	var line := DialogueLine.new()

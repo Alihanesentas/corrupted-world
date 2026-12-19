@@ -103,6 +103,7 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
 > (`QuestShard`, `ShardQuest`, bölgenin BugSpawn işaretlerinde). Parçalar komut kartını (`<bölge>_cmd`), devre
 > bulmacası hedef kartını (`<bölge>_target`) açar; tamir terminalinin `hint`'i bunlara bağlı. Kayıt: checkpoint
 > `git commit`, çıkış `git push`, Continue ve Saves ekranı; tamir PR açar, uzman onaylar; düşmanlar sıfırlanır.
+> **Kayıt yapıldı (19 Ara, x/git-save):** `SaveRepo`, `SaveController`, Continue, Saves, tamir PR'ı. Test: `test_git_save` 11.
 
 - [x] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
   türü, HUD oku ve M haritası. **M** · R: AI, UI · Sahip: x

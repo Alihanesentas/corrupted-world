@@ -80,6 +80,12 @@ signal expert_finished(region_id: StringName)
 signal shard_collected(region_id: StringName, count: int, total: int, line: String)
 ## Emitter: ExpertNPC when it hands over a clue card (ClueBook). Listeners: HUD toast.
 signal clue_found(clue_id: StringName, text: String)
+## Emitter: SaveController (x 19 Dec 2026) after a save commit or a checkout; text is the git-like
+## line ("[main 3f2a1c] checkpoint: hub"). Listeners: HUD toast.
+signal save_committed(text: String)
+## Emitter: RepairTerminal when its shell commit opens a repair PR that waits for the region's
+## expert to approve it. Listeners: HUD toast.
+signal repair_pr_opened(region_id: StringName, text: String)
 ## Emitter: SystemEvents (12.16) when the virus breaks a repaired region again. Listeners:
 ## ObjectiveTracker (the event becomes the goal), HUD toast.
 signal system_event_started(region_id: StringName, title: String)
