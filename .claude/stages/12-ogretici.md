@@ -93,6 +93,11 @@ gerekçeler: `docs/learning-design.md`. Oyuncuya görünen özet: `docs/design.m
   - 18 Ara (x/system-events): sistem olayları bitti (Memory leak, paket kaybı, disk dolu; en çok 2; `du`/`df`). Kalan: bilgi anahtarlı kilit.
 - [x] **12.17** Victory ekranında "öğrenilenler": çözülen bölümlerin listesi, her biri tek satır. **S** · R: UI · Sahip: x
   > **Durum (18 Ara, x/victory-learned):** `LearnedLog` (statik, autoload yok): `TerminalScenario` ve `CircuitPuzzle`'da `chapter` + `learned`; shell `commit` ve çözülen devre bölüm satırını ekler, aynı bölüm satırını yeniler. `VictoryScreen` listeyi gösterir, boşsa blok gizli; yeni koşu (`reset_run_stats`) listeyi siler. Test: `test_learned_log` 10.
+> **Karar (x, 19 Ara 2026): ipucunu NPC'ler verir.** 1a: shell'de `hint` boş başlar, her NPC görevi bir ipucu
+> kartı (`ClueBook`) açar; kart yoksa `hint` kimin bildiğini söyler. 2c: her bölgeye ayrı küçük görev. 3a: ipucu parça
+> parça (önce komut, sonra bayrak/hedef), oyuncu `man` ile birleştirir. 4a: `help` ve `man` açık kalır. Görevlerin
+> kapsamı ve git gibi kayıt (commit, push, PR, merge) için kararlar soruldu.
+
 - [x] **12.19** Helper rehber: Helper sıradaki uzmana ya da bölüm istasyonuna götürür; `ObjectiveTracker`'da "uzman" hedef
   türü, HUD oku ve M haritası. **M** · R: AI, UI · Sahip: x
   > **Durum (18 Ara, x/helper-guide, kararlar H1a, H2a):** `ObjectiveTracker` bitmemiş uzmanı (`expert` grubu) bölgenin ilk hedefi

@@ -116,12 +116,31 @@ func _man(args: PackedStringArray) -> String:
 
 
 func _hint() -> String:
-	var hints := sys.scenario.hints
-	if hints.is_empty():
+	var hints := open_hints()
+	var total := sys.scenario.hints.size()
+	if total == 0:
 		return "No hints here."
+	var source := sys.scenario.clue_source if sys.scenario.clue_source != "" else "someone nearby"
+	if hints.is_empty():
+		return "hint: no clues yet. Ask %s how this is fixed." % source
 	var text := hints[mini(_hint_at, hints.size() - 1)]
 	_hint_at += 1
-	return "hint %d/%d: %s" % [mini(_hint_at, hints.size()), hints.size(), text]
+	var out := "hint %d/%d: %s" % [mini(_hint_at, hints.size()), total, text]
+	if _hint_at >= hints.size() and hints.size() < total:
+		out += "\n(%d more clue(s) with %s)" % [total - hints.size(), source]
+	return out
+
+
+## The hints whose clue card was found (all of them when the scenario has no clue_ids).
+func open_hints() -> PackedStringArray:
+	var ids := sys.scenario.clue_ids
+	if ids.is_empty():
+		return sys.scenario.hints
+	var out: PackedStringArray = []
+	for i in sys.scenario.hints.size():
+		if i >= ids.size() or ids[i] == "" or ClueBook.has(StringName(ids[i])):
+			out.append(sys.scenario.hints[i])
+	return out
 
 
 func _commit() -> String:
