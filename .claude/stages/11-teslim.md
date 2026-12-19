@@ -6,5 +6,6 @@
 - [ ] **11.4** macOS export, konsolda hata kontrolü. **S** · R: Build · Sahip: x
   > Build ad-hoc imzalı: başka bir Mac'te Gatekeeper engeller. README'ye yaz: sağ tık → Aç, ya da `xattr -cr "System of a Down.app"`.
 - [ ] **11.5** README: kontroller, 3D track, özellik → rubrik eşlemesi, credit'ler. **S** · Sahip: y
+  > 19 Ara 2026 (x, x'in "ne iş varsa" gece talimatıyla): taslak `x/readme`'de: çalıştırma ve Gatekeeper notu, build, isteğe bağlı gerçek Linux, kontroller, 10 rubrik kriteri → sistem ve dosya, öğretici bölümler, testler, credit'ler. y'nin görevi: y bakıp onaylayınca işaretlenir.
 - [ ] **11.6** 2-3 dk oynanış videosu: her rubrik kriteri görünsün. **M** · Sahip: x+y
 - [ ] **11.7** `pres/` son gözden geçirme ve demo provası. Herkes diğerinin sistemini de anlatabilsin. **M** · Sahip: x+y
