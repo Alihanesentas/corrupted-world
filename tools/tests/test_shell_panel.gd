@@ -5,7 +5,7 @@ extends SceneTree
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_shell_panel.gd
 
-const EXPECTED_CHECKS := 11
+const EXPECTED_CHECKS := 13
 const TERMINAL := "res://world/interactables/repair_terminal.tscn"
 
 var checks := 0
@@ -91,9 +91,34 @@ func _check_scroll(screen: ShellScreen) -> void:
 	_check(screen.lines_skipped > 0 and bottom <= box.size.y + 1.0,
 		"old lines scroll away, the newest stay on the screen (%d skipped, bottom %d of %d)"
 		% [screen.lines_skipped, bottom, box.size.y])
+	var newest: int = screen.lines_skipped
+	screen._input(_wheel(MOUSE_BUTTON_WHEEL_UP))
+	var after_wheel: int = screen.lines_skipped
+	var pan := InputEventPanGesture.new()
+	pan.delta = Vector2(0.0, -4.0)
+	screen._input(pan)
+	var after_pan: int = screen.lines_skipped
+	_check(after_wheel < newest and after_pan < after_wheel,
+		"wheel up and a two-finger swipe show older lines (%d -> %d -> %d)"
+		% [newest, after_wheel, after_pan])
+	screen._input(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
+	var back: int = screen.lines_skipped
+	screen.type_text("x")
+	await process_frame
+	_check(back > after_pan and screen.scroll_back == 0 and screen.lines_skipped > back
+		and screen.current_line().ends_with("x"),
+		"wheel down goes forward again; typing jumps back to the newest line")
 	screen.stop()
 	screen.start(screen.shell.sys.scenario)
 	screen.type_text(typed)
+
+
+func _wheel(button: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = true
+	e.factor = 1.0
+	return e
 
 
 func _check(ok: bool, what: String) -> void:
