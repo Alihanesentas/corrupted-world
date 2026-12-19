@@ -35,12 +35,14 @@
 [ext_resource type="Script" path="res://player/kill_cam.gd" id="31_killcam"]
 [ext_resource type="Script" path="res://player/prop_pusher.gd" id="32_pusher"]
 [ext_resource type="Script" path="res://player/states/takedown.gd" id="33_takedown_state"]
+[ext_resource type="Script" path="res://player/states/hurt.gd" id="hurt_state"]
 [ext_resource type="Script" path="res://player/player_takedown.gd" id="34_takedown"]
 [ext_resource type="Resource" path="res://combat/takedown/shred.tres" id="35_shred"]
 [ext_resource type="Resource" path="res://combat/takedown/impale.tres" id="36_impale"]
 [ext_resource type="Resource" path="res://combat/takedown/execute.tres" id="37_execute"]
 [ext_resource type="Resource" path="res://combat/takedown/cleave.tres" id="38_cleave"]
 [ext_resource type="Script" path="res://player/attack_assist.gd" id="39_assist"]
+[ext_resource type="Script" path="res://player/repair_strike.gd" id="40_repair_strike"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.35
@@ -70,7 +72,7 @@ shape = SubResource("body_shape")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("3_health")
-invulnerable_time = 0.5
+invulnerable_time = 0.35
 
 [node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health")]
 collision_layer = 64
@@ -109,6 +111,9 @@ script = ExtResource("29_dead")
 
 [node name="Takedown" type="Node" parent="StateMachine"]
 script = ExtResource("33_takedown_state")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("hurt_state")
 
 [node name="PlayerTakedown" type="Node" parent="." node_paths=PackedStringArray("player", "state_machine")]
 script = ExtResource("34_takedown")
@@ -229,3 +234,9 @@ script = ExtResource("26_inventory")
 combat = NodePath("../PlayerCombat")
 catalogue = Array[ExtResource("2_weapon_data_script")]([ExtResource("17_cable"), ExtResource("16_blade"), ExtResource("27_hook"), ExtResource("28_hammer")])
 owned = Array[ExtResource("2_weapon_data_script")]([ExtResource("17_cable"), ExtResource("16_blade")])
+
+[node name="RepairStrike" type="Node3D" parent="." node_paths=PackedStringArray("player", "combat", "state_machine")]
+script = ExtResource("40_repair_strike")
+player = NodePath("..")
+combat = NodePath("../PlayerCombat")
+state_machine = NodePath("../StateMachine")

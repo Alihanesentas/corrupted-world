@@ -56,6 +56,12 @@ func _shots() -> Dictionary:
 	s["bug_death"] = v.crunch(151, 900.0)
 	s["worm_alert"] = v.call_voice(152, 0.6, 900.0, 300.0, 0.85)
 	s["worm_death"] = v.crunch(153, 260.0)
+	# Skill sounds (x, 18 Dec 2026, SkillFx).
+	s["skill_dash"] = v.skill_dash(160)
+	s["skill_ping"] = v.skill_ping(161)
+	s["skill_sweep"] = v.skill_sweep(162)
+	s["skill_wall"] = v.skill_wall(163)
+	s["skill_kill"] = v.skill_kill(164)
 	return s
 
 

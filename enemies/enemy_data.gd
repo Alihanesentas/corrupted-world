@@ -13,6 +13,15 @@ extends Resource
 @export var attack: AttackData
 @export var xp_reward: int = 10
 
+@export_group("Heavy attack")
+## The attack only a dodge escapes (x, 18 Dec 2026): longer orange "!!" tell, more damage and
+## a lunge. Empty = this enemy only has its main attack. AttackPlan picks between the two.
+@export var heavy_attack: AttackData
+## Every Nth attack is the heavy one (3 = two light bites, then a heavy one).
+@export var heavy_every: int = 3
+## m/s forward push when the heavy attack's active frames open (fades by knockback friction).
+@export var heavy_lunge_speed: float = 9.0
+
 @export_group("Movement")
 ## Base speeds in m/s, scaled by stats.clock. Keep chase below the player's
 ## 6 m/s top speed so the player can escape (docs/level-metrics.md).
@@ -35,7 +44,12 @@ func max_hp() -> int:
 func attack_damage() -> int:
 	if attack == null:
 		return 0
-	return stats.scale_damage(attack.damage) if stats else attack.damage
+	return scale_damage(attack.damage)
+
+
+## Any of this enemy's attacks' base damage, scaled by its Power.
+func scale_damage(base: int) -> int:
+	return stats.scale_damage(base) if stats else base
 
 
 func patrol_speed_scaled() -> float:

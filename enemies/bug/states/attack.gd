@@ -3,9 +3,12 @@ extends BugState
 ## hitbox only between active_start and active_end, then decide again. The wind-up is what
 ## lets the player see the bite coming; the cooldown starts with the bite.
 ## The wind-up shows the AttackTell (red glow and "!", x 17 Dec 2026) until the hitbox opens.
+## Every third attack is the heavy lunge (AttackPlan, x 18 Dec 2026): orange "!!", a long wind-up,
+## then the Bug throws itself forward when the hitbox opens. Only a dodge gets out of it.
 
 var _time: float = 0.0
 var _hitbox_on: bool = false
+var _attack: AttackData
 
 
 func enter(_previous: StringName, _data: Dictionary) -> void:
@@ -13,19 +16,21 @@ func enter(_previous: StringName, _data: Dictionary) -> void:
 	bug.attack_cooldown_left = bug.attack_cooldown
 	_time = 0.0
 	_set_hitbox(false)
-	var attack := bug.attack()
-	if attack != null:
-		bug.tell.start(attack.active_start)
+	_attack = bug.plan.begin() if bug.plan else null
+	if _attack != null:
+		bug.tell.start(_attack.active_start, bug.plan.is_heavy())
 
 
 func exit() -> void:
 	super()
 	_set_hitbox(false)
 	bug.tell.stop()
+	if bug.plan:
+		bug.plan.finish()
 
 
 func physics_update(delta: float) -> void:
-	var attack := bug.attack()
+	var attack := _attack
 	if attack == null:
 		request(&"Chase")
 		return
@@ -56,3 +61,4 @@ func _set_hitbox(on: bool) -> void:
 		bug.hitbox.set_active(on)
 		if on:
 			bug.tell.stop()
+			bug.navigation.apply_knockback(bug.plan.lunge_impulse(bug))

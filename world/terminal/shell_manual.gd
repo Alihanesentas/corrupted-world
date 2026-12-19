@@ -13,11 +13,32 @@ const HELP := """Commands:
   rm <file>, rm -r     delete files          hint              a nudge
   du -h <folder>       what takes the space  df -h             how full the disk is
   sqlite3 <db> "<SQL>" read a database       sqlite3 <db> .tables
+  head/tail -n N        first/last lines      wc -l             count lines
+  sort -rn, uniq -c    order, count repeats  find <dir> -name  look for files
+  mkdir, touch         new folder, new file  cp, mv            copy, move
+  which, uname -a      where, which system   env, export       variables
   commit               finish the repair     circuit           circuit panel (if any)
   clear, exit, man <command>
-Tab completes, Up/Down walk the history, `a | grep b` filters a command's output."""
+Tab completes, Up/Down walk the history. Like bash: `a | b` pipes, `a > f` and `a >> f`
+write a file, `a && b` runs b if a worked, `a || b` if it failed, `;` one after another,
+`*` matches names, `~` is home, `$HOME` and `$?` are variables."""
 
 const PAGES := {
+	"head": "head - the first lines\n  head file        first 10 lines\n  head -n 3 file   first 3\n  cmd | head -3    first 3 lines of a command's output",
+	"tail": "tail - the last lines\n  tail file        last 10 lines\n  tail -n 3 file   last 3",
+	"wc": "wc - count lines, words and bytes\n  wc file      all three\n  wc -l file   lines only\n  cmd | wc -l  how many lines a command printed",
+	"sort": "sort - put lines in order\n  sort file      A to Z\n  sort -r        reversed\n  sort -n        as numbers\n  sort -k 3 -n   by the 3rd column, as numbers\n  sort -u        drop repeats",
+	"uniq": "uniq - drop a line equal to the one above\n  sort file | uniq      each line once\n  sort file | uniq -c   with how many times",
+	"find": "find - look for files and folders\n  find dir                  everything under dir\n  find / -name '*.log'      by name (* and ? match)\n  find . -type d            folders only (f: files)",
+	"mkdir": "mkdir - make a folder\n  mkdir dir       one folder\n  mkdir -p a/b/c  with the folders above it",
+	"touch": "touch - make an empty file\n  touch file",
+	"cp": "cp - copy\n  cp file new        a copy named new\n  cp file dir/       a copy inside dir\n  cp -r dir new      a folder and all in it",
+	"mv": "mv - move or rename\n  mv file new    rename\n  mv file dir/   move into dir",
+	"which": "which - where a command's program is\n  which ls   /usr/bin/ls (builtins like cd have none)",
+	"uname": "uname - which system this is\n  uname      Linux\n  uname -a   kernel, host name, version, machine",
+	"env": "env - the variables\n  env           all of them\n  echo $HOME    one of them\n  export A=1    set one ($A reads it)",
+	"export": "export - set a variable\n  export NAME=value   later $NAME reads value\n  export              list them",
+	"tee": "tee - print and write a file at once\n  cmd | tee out.txt     shows the output and saves it\n  cmd | tee -a out.txt  adds to the end",
 	"circuit": "circuit - open this node's circuit panel\n  Left/Right pick a gate slot, Up/Down change its gate, Enter tests\n  every row of the truth table, H shows a hint, Esc goes back.\n  AND: 1 only if both are 1   OR: 1 if any is 1   NOT: flips its one input\n  NAND, NOR, XNOR: the opposite of AND, OR, XOR   XOR: 1 if they differ",
 	"ls": "ls - list folder contents\n  ls        names\n  ls -l     long form: permissions, owner, size, name\n  ls -a     include hidden files\n  -rwxr-xr-x: owner can read, write, execute; others read and execute.",
 	"cd": "cd - change the working folder\n  cd /path   absolute     cd name   relative\n  cd ..      one up       cd ~      home      cd -   back to the previous one",

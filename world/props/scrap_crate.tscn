@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Script" path="res://world/props/hit_impulse.gd" id="s_impulse"]
+[ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="m_body"]
+[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
+[ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
+
+[sub_resource type="BoxMesh" id="unit_box_mesh"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="reach_shape"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="PhysicsMaterial" id="crate_physics"]
+friction = 0.7
+bounce = 0.15
+
+[node name="ScrapCrate" type="RigidBody3D"]
+collision_layer = 256
+collision_mask = 263
+mass = 4.0
+physics_material_override = SubResource("crate_physics")
+linear_damp = 0.3
+angular_damp = 1.5
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.58, 0, 0, 0, 0.58, 0, 0, 0, 0.58, 0, 0, 0)
+mesh = SubResource("unit_box_mesh")
+surface_material_override/0 = ExtResource("m_body")
+
+[node name="Edges" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_trim")
+transforms = Array[Transform3D]([Transform3D(0.04, 0, 0, 0, 0.6, 0, 0, 0, 0.04, 0.28, 0, 0.28), Transform3D(0.04, 0, 0, 0, 0.6, 0, 0, 0, 0.04, -0.28, 0, 0.28), Transform3D(0.04, 0, 0, 0, 0.6, 0, 0, 0, 0.04, 0.28, 0, -0.28), Transform3D(0.04, 0, 0, 0, 0.6, 0, 0, 0, 0.04, -0.28, 0, -0.28), Transform3D(0.6, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, 0.28, 0.28), Transform3D(0.6, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, 0.28, -0.28), Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.6, 0.28, 0.28, 0), Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.6, -0.28, 0.28, 0)])
+
+[node name="Label" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box_mesh")
+material = ExtResource("m_chip")
+transforms = Array[Transform3D]([Transform3D(0.32, 0, 0, 0, 0.14, 0, 0, 0, 0.02, 0, 0.06, 0.3), Transform3D(0.32, 0, 0, 0, 0.14, 0, 0, 0, 0.02, 0, 0.06, -0.3)])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("body_shape")
+
+[node name="HitImpulse" type="Area3D" parent="."]
+script = ExtResource("s_impulse")
+
+[node name="Reach" type="CollisionShape3D" parent="HitImpulse"]
+shape = SubResource("reach_shape")
+
+[node name="NavObstacle" type="NavigationObstacle3D" parent="."]
+radius = 0.5
+height = 0.6
+avoidance_enabled = true

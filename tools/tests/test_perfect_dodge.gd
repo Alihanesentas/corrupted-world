@@ -9,7 +9,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 const PLAYER_PATH := "res://player/player.tscn"
-const EXPECTED_CHECKS := 9
+const EXPECTED_CHECKS := 10
 
 var failures := 0
 var checks := 0
@@ -93,6 +93,9 @@ func _run() -> void:
 	_check("a hit on the spot just left is a perfect dodge", perfects == 1)
 	_check("the perfect dodge took no damage", player.health.current_hp == player.health.max_hp)
 	_check("the counter is ready", perfect.counter_ready())
+	var game_time: Node = root.get_node("GameTime")
+	_check("a short slow motion follows (x, 18 Dec)", game_time.is_slowed())
+	game_time.clear()  # keep the frame counts below in game time
 	bite.set_active(false)
 	await _frames(14)  # the dodge ends
 	_tap(&"attack_light")

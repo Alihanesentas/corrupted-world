@@ -9,7 +9,7 @@ project.godot
 autoload/        events.gd, game_state.gd, region_state.gd, progression.gd, settings.gd
 components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd,
                  hold_interact.gd
-player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
+player/          player.tscn, player.gd, states/, repair_strike.gd (4.6, F)  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
 progression/     stat_block.gd, skill_data.gd, player_stats.tres, player_stat_link.gd, stat_reward.gd,
@@ -52,6 +52,8 @@ docs/            tasarım dokümanları
   açılışta uygulanır. API `get_volume(bus)`, `set_volume(bus, 0..1)`, `is_fullscreen()`, `set_fullscreen(on)`,
   sinyal `changed`. Sadece değiştirilen değer yazılır (yoksa bus düzeninin varsayılanı geçerli). Testler `path`'i
   geçici dosyaya çevirir. Menüdeki `VolumeSlider` ve `FullscreenToggle` bunun üstünden çalışır.
+  Ekran sarsıntısı (19 Ara, x): `get_shake()`/`set_shake(0..1)` (`video/shake`, varsayılan 1), menüde `ShakeSlider`;
+  `CameraRig._shake` sarsıntıyı bununla çarpar (0 = hiç).
 
 - `GameTime` (`autoload/game_time.gd`, 4.7): `Engine.time_scale`'i yavaşlatan tek yer. `request(scale, gerçek_sn) -> id`,
   `cancel(id)`, `clear()`, `is_slowed()`. En yavaş istek kazanır; ölçek ilk istekten önceki hıza göredir, biri arada
@@ -128,8 +130,9 @@ Yeni bir katman açarken bu tabloya satır eklenir.
 | 5 | HUD (`ui/hud/hud.tscn`, 8.2) |
 | 6 | Guide paneli (`GuidePanel`, 6.3) |
 | 10 | ASCII filtresi (eski `AsciiOverlay`, sadece `ascii_test.tscn`). Oyundaki `AsciiPost` CanvasLayer değil, tam ekran 3D kare: bütün 2D katmanlar onun üstünde kalır |
+| 13 | skill ekran flaşı (`SkillFlash`, x 18 Ara 2026; Firewall, Kill -9) |
 | 14 | Virus boss barı (`VirusBar`, 9.3) |
-| 15 | düşman can barı (`EnemyHealthBar`, 5.8) |
+| 15 | düşman can barı (`EnemyHealthBar`, 5.8); saldırı uyarısı "!" (`AttackTell`); Ping etiketi (`ScreenTag`) |
 | 16 | etkileşim prompt'u (`InteractPrompt`, 6.5) |
 | 17 | diyalog paneli (`DialoguePanel`, 6.1) |
 | 18 | tamir terminali paneli (`RepairPanel`, 7.1; her `repair_terminal.tscn` içinde) |
@@ -385,6 +388,12 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   (1 m) uzaklaşınca plaka, halka ve zemin ışığı görünür, kalıcı. Plakanın `Trigger`'ı (mask sadece player) oyuncu
   basınca bir kez: plaka çöker, ışık beyazdan ambere, `barrier.open()`. Sinyaller `revealed`, `pressed`. Kutu
   y'nin `pushable_block.tscn`'i, iten x'in `PropPusher`'ı (4.8); ikisine dokunulmadı.
+- Vuruş fiziği (4.7/4.8 eki, 19 Ara, x): `HitImpulse` (`world/props/hit_impulse.gd`, Area3D, layer yok, mask 5+6) bir
+  `RigidBody3D`'nin çocuğu olur; açılan `Hitbox` onu hitbox'tan uzağa iter (`knockback × 3` N·s, %45 yukarı, biraz dönme),
+  `Hitbox.reaches` ile tek taraflı vuruşu sayar, hasar/hitstop/XP yok. `Shockwave` (bitiriş halkası) ve `DataExplosion`
+  `physics_prop` (9) katmanındaki gövdeleri kendisi fırlatır. `scrap_crate.tscn` (4 kg, 0,6 m) + `scrap_crates.tscn`
+  (10 kutu: Hub, Memory, Network, Storage), `world.tscn` kökünde `ScrapCrates` (Navigation dışında; navmesh sadece
+  layer 1'i okur). Test: `test_hit_physics.gd`.
 - `TrojanTrigger`: sahte dosya (kilitsiz `DataShard`) + `sense` Area3D (2,5 m, mask player; E menzili 1,2 m'den büyük).
   Oyuncu yaklaşınca dosya ve etkileşim yazısı kaybolur. Sahte dosya görev ilerlemesine sayılmaz.
   `trojan_spawner.gd` yalnızca kendi `triggered(at)` sinyalini bir kez dinler ve Trojan'ı `TrojanSpawn` konumuna ekler.
@@ -515,6 +524,19 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
   `Music.duck(db, sn)`: büyük anlarda (Sfx: öldürme, patlama) karışımı kısa süre kısar.
 - Headless'ta (testler, check.sh) çalma başlatılmaz (dummy sürücü playback'leri bırakmıyor, çıkışta leak), mantık çalışır.
   Test: `tools/tests/test_music.gd`.
+
+## Skill efektleri (x, 18 Ara 2026, `x/skill-fx`)
+- `SkillFx` (`combat/vfx/skill_fx.gd`, `game.tscn`'de `CombatChaos`'un yanında, `camera_rig`): y'nin skill dosyalarına
+  dokunmaz, sadece dinler. `PlayerSkills.skill_used` (`node_added` ile bulur, Progression geç ekliyor) → skill'in sesi,
+  sarsıntısı, ekran efekti; `Events.hit_landed`'de hitbox bir `SkillEffect`'in altındaysa (`SkillFx.skill_of`) o skill'in
+  vuruş efekti. Skill id'sine göre: `cache_dash` hız çizgisi izi (`GlyphTrail`) + parça saçılması; `ping` iki sonar halkası,
+  bulduğu her düşmanda "!" (`ScreenTag`); `defrag_sweep` altın zemin dalgası, her vuruşta parça + ek 0,1 sn hitstop;
+  `firewall` / `kill_nine` (PR #85) ekran flaşı (`SkillFlash`, katman 13) + 0,25 sn %30 yavaşlama, Kill -9 hedefte büyük
+  kırmızı saçılma. Bilinmeyen id: ek efekt yok. Bütün değerler `SkillFx`'in export'larında.
+- Yardımcılar (`combat/vfx/`, kendini kurar ve siler): `GlyphBurst` (kan/leke yok, ASCII'de glif saçılması),
+  `GlyphTrail`, `SkillFlash`, `ScreenTag` (2D etiket, `AttackTell` gibi ASCII'nin üstünde).
+- Sesler `skill_dash`, `skill_ping`, `skill_sweep`, `skill_wall`, `skill_kill` (`sfx_voices.gd`, `make_sfx.gd`).
+- Test: `tools/tests/test_skill_fx.gd`.
 
 ## Ses efektleri (4.10, 5.9, 10.3; x, 17 Ara 2026)
 - Dosyalar kendi synth'imizle: `tools/make_sfx.gd` (+ `tools/music/sfx_voices.gd`), `audio/sfx/<ad>.ogg` ya da varyantlı
@@ -687,7 +709,28 @@ Sadece `playtest.tscn` dinler; asıl `game.tscn`'e girmez.
   kalır. O sürede bir düşman hitbox'ı oraya çıkarsa (kaçmasaydın vurulacaktın) kaçış kusursuzdur: oyuncu mavi parlar,
   `perfect_dodged(hitbox)` sinyali, `counter_window` (0,9 sn) içinde başlayan sonraki vuruş karşı saldırı
   (`PlayerCombat.attack_started`'a ertelenmiş bağlı, `PlayerStatLink`'in yazdığı son hasar × `counter_damage` 2, itme × 2, hit stop × 2, tek sefer;
-  `counter_started`). Ağır çekim yok (x kararı). Test: `tools/tests/test_perfect_dodge.gd` (9/9).
+  `counter_started`). Test: `tools/tests/test_perfect_dodge.gd` (10/10).
+  18 Ara 2026 (x, `x/combat-balance`): ödül büyüdü. Kusursuz kaçışta 0,2 sn ağır çekim (`GameTime.request(0.25, 0.2)`),
+  soğuyan her skill'den 1 sn düşülür (`refund_skills`, y'nin `PlayerSkills._cooldowns`'una dışarıdan yazar), karşı
+  vuruşun hitbox'ına `AttackPlan.BREAKS_ARMOR` meta'sı konur (sonraki saldırıda ya da Attack'tan çıkınca kalkar).
+
+## Dövüş dengesi (x, 18 Ara 2026, `x/combat-balance`)
+- **Ağır saldırı:** `EnemyData.heavy_attack` (+ `heavy_every` 3, `heavy_lunge_speed`). `AttackPlan` (RefCounted,
+  `ai/attack_plan.gd`) sıradaki saldırıyı seçer (iki hafif, bir ağır), düşmanın tek hitbox'ına o saldırının hasar,
+  itme ve kutu boyunu yazar. Attack state'leri `plan.begin()` / `plan.finish()` çağırır; ağırda `AttackTell.start(t, true)`
+  turuncu "!!" gösterir, hitbox açılınca `lunge_impulse` ile ileri atılır. Bug: ısırık 14, hamle 25 (0,6 sn tell, 2,6 m).
+  Worm: ısırık 8, sıçrama 14 (2,4 m). Sadece dodge kaçırır.
+- **Saldırı zırhı:** düşman Attack state'indeyken vuruş hasar/kan/flaş verir ama saldırıyı kesmez
+  (`AttackPlan.staggers(state, hitbox)`; Bug, Worm, Trojan `_on_hurt`). `breaks_armor` meta'lı vuruş (karşı saldırı) keser.
+- **Oyuncu:** i-frame 0,5 → 0,35 sn; Idle/Move/Attack'ta yerdeyken vurulunca `Hurt` state (`player/states/hurt.gd`, 0,2 sn,
+  girdi yok, saldırı kesilir; `Player.FLINCH_FROM`).
+- **Sayılar:** Bug `attack_cooldown` 1,2 → 0,9; `DataExplosion.damage` 12 → 8.
+- **Bölge eğrisi:** `RegionDifficulty.data_for(enemy, data)` (`ai/region_difficulty.gd`), Bug/Worm/Trojan `_ready`'de.
+  Atadaki bölge düğümünün adına göre StatBlock'a puan ekleyen kopya: Memory 0; Quarantine +1 Integrity; Network +2;
+  DeadLink +2 Integrity +1 Power; RecycleBin +3 Integrity +2 Power +1 Clock. `.tres` paylaşılan hâliyle kalır.
+- y'nin dosyalarına dokunuldu (x'in onayıyla, "hepsi a"): `bug.gd`, `bug/states/attack.gd`, `worm.gd`,
+  `worm/states/attack.gd`, `trojan.gd`, `bug_data.tres`, `worm_data.tres`, testleri `test_bug/worm/trojan`.
+  Test: `tools/tests/test_combat_balance.gd` (22/22).
 ## İlerleme: XP, level, stat (7.2, y, 17 Ara 2026, `y/xp-level`)
 - `Progression` (autoload): XP kaynakları `Events.enemy_killed` (düşmanın `xp_reward`), `Events.region_repaired`
   (`region_xp` = 100, her bölge bir kez, `region_xp_delay` 1,5 sn sonra: HUD tek satır, önce "repaired" sonra
