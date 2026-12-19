@@ -9,7 +9,7 @@ project.godot
 autoload/        events.gd, game_state.gd, region_state.gd, progression.gd, settings.gd
 components/      health_component.gd, hitbox.gd, hurtbox.gd, state_machine.gd, state.gd, interactable.gd, interact_prompt.gd,
                  hold_interact.gd
-player/          player.tscn, player.gd, states/  (oyuncu artık samuray değil, 9 Ara 2026)
+player/          player.tscn, player.gd, states/, repair_strike.gd (4.6, F)  (oyuncu artık samuray değil, 9 Ara 2026)
 camera/          camera_rig.tscn, camera_rig.gd
 combat/          attack_data.gd, attacks/*.tres
 progression/     stat_block.gd, skill_data.gd, player_stats.tres, player_stat_link.gd, stat_reward.gd,

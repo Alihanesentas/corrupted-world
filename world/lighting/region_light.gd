@@ -5,6 +5,9 @@ extends OmniLight3D
 ## fade_seconds to the region's own calm accent colour (docs/art-direction.md) and stops
 ## flickering. region_id is &"memory", &"network" or &"storage" (RegionState), or &"core",
 ## which calms when the Virus dies. WorldLighting places it over the region.
+## In GROUP, so other code can ask which region a point is in (RepairStrike's ring colour).
+
+const GROUP := &"region_light"
 
 @export var region_id: StringName
 ## Path from the world root to the region scene this light hangs over.
@@ -32,6 +35,7 @@ var _fade: Tween
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	shadow_enabled = false # decision 4: only the sun casts shadows
 	light_color = broken_color
 	base_energy = broken_energy
