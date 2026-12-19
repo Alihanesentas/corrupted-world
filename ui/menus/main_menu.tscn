@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/menus/controls_list.gd" id="ctl"]
 [ext_resource type="Script" path="res://ui/menus/volume_slider.gd" id="vol"]
 [ext_resource type="Script" path="res://ui/menus/fullscreen_toggle.gd" id="full"]
+[ext_resource type="Script" path="res://ui/menus/shake_slider.gd" id="shake"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -98,6 +99,19 @@ layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("vol")
 bus_name = &"Music"
+
+[node name="Shake" type="HBoxContainer" parent="Center/Box/Buttons"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Box/Buttons/Shake"]
+layout_mode = 2
+text = "shake   "
+
+[node name="Slider" type="HSlider" parent="Center/Box/Buttons/Shake"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("shake")
 
 [node name="Fullscreen" type="CheckButton" parent="Center/Box/Buttons"]
 layout_mode = 2
