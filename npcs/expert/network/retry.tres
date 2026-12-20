@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("3_line")
-text = "Traffic still stops. Arrows pick a gate, Enter tests every row, H gives a hint."
+text = "Look for the green <#> signs on the ground floor. Check the northwest, southeast and northeast corners. Bring all three parts back here."
 
 [sub_resource type="Resource" id="branch"]
 script = ExtResource("2_branch")

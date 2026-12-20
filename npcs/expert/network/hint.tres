@@ -6,15 +6,15 @@
 
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("3_line")
-text = "One link dead, traffic still flows. That's OR."
+text = "A fuse, a regulator and an adapter. That's everything for the power supply."
 
 [sub_resource type="Resource" id="line_2"]
 script = ExtResource("3_line")
-text = "Now the PC. When 'ping core' fails, 'traceroute core' shows the hop that goes nowhere."
+text = "Go up to the computer and press E. The maintenance terminal has its own power. Type 'ping gateway' and press Enter to test its connection."
 
 [sub_resource type="Resource" id="line_3"]
 script = ExtResource("3_line")
-text = "'ip route' lists the routes. Send the core's net through the live gateway with 'ip route replace', then 'commit'."
+text = "Once the gateway replies, the ATX cable will connect automatically. That takes care of the first repair."
 
 [sub_resource type="Resource" id="branch"]
 script = ExtResource("2_branch")

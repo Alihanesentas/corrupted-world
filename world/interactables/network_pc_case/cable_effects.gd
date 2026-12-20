@@ -231,6 +231,7 @@ func connect_plug() -> void:
 		particles.emitting = false
 		particles.visible = false
 	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_method(_draw_lead, 0.0, 1.0, insertion_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await tween.finished
 	faulty = false

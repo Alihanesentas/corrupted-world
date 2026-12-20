@@ -2,10 +2,14 @@ extends "res://world/interactables/network_pc_case/panel_diagrams.gd"
 ## Draw the active cable's repair monitor above the ASCII pass.
 
 signal dismissed
+signal automatic_ready(index: int)
 const TITLES := ["POWER SUPPLY", "DISK INTERFACE", "GRAPHICS CARD"]
 const SUCCESS := ["POWER CONNECTED", "DATA LINK OK", "GPU ONLINE"]
+const CONNECTING := ["Connecting ATX 24 pin power cable...", "Connecting data cable...", "Connecting GPU cable..."]
 const TINT := [Color("ffce68"), Color("67eaff"), Color("94ffa2")]
 @export var success_time: float = 1.0
+@export_range(0.5, 6.0, 0.1) var automatic_time: float = 3.0
+var automatic: bool = false
 const PanelSound := preload("res://world/interactables/network_pc_case/panel_sound.gd")
 @onready var sound: PanelSound = $Sound
 var active_hold: HoldInteract
@@ -20,6 +24,13 @@ func _ready() -> void:
 	set_process_input(false)
 
 
+func open_automatic(i: int) -> void:
+	automatic = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = true
+	open_panel(i, null, CONNECTING[i])
+
+
 func open_panel(i: int, timer: HoldInteract, prompt: String) -> void:
 	index = i
 	active_hold = timer
@@ -27,12 +38,12 @@ func open_panel(i: int, timer: HoldInteract, prompt: String) -> void:
 	finished = false
 	elapsed = 0.0
 	spin = 0.0
-	fill = timer.ratio
+	fill = 0.0 if automatic else timer.ratio
 	accent = TINT[i]
 	show()
 	set_process(true)
 	set_process_input(true)
-	sound.start_clip(i, fill, timer.hold_time)
+	sound.start_clip(i, fill, automatic_time if automatic else timer.hold_time)
 	queue_redraw()
 
 
@@ -53,10 +64,17 @@ func close_panel() -> void:
 	set_process_input(false)
 	sound.stop()
 	active_hold = null
+	if automatic:
+		automatic = false
+		process_mode = Node.PROCESS_MODE_INHERIT
+		get_tree().paused = false
 	dismissed.emit()
 
 
 func _input(event: InputEvent) -> void:
+	if automatic:
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		if not finished:
@@ -65,14 +83,18 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	elapsed += delta
 	if finished:
 		remaining -= delta
 		if remaining <= 0:
 			close_panel()
 			return
+	elif automatic:
+		fill = minf(1.0, elapsed / automatic_time)
+		if fill >= 1.0:
+			automatic_ready.emit(index)
 	else:
 		fill = active_hold.ratio
-	elapsed += delta
 	spin += delta * (0.45 + 12.0 * fill * fill)
 	queue_redraw()
 
