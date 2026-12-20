@@ -356,20 +356,38 @@ func _refresh() -> void:
 	var shown := "" if _busy else prompt()
 	all.append(shown + _input_text + (cursor if _cursor_on else " "))
 	text = "\n".join(all)
-	var fit := maxi(int(_room() / maxf(get_line_height(), 1.0)), 1)
-	max_lines_visible = fit
+	var fit := _fit_lines(_room())
+	if max_lines_visible != fit:  # set only on change: each change resizes the label again
+		max_lines_visible = fit
 	var bottom := maxi(get_line_count() - fit, 0)
 	scroll_back = mini(scroll_back, bottom)
 	lines_skipped = bottom - scroll_back
 
 
+## How many lines fit in `room`. A label of n lines is n font heights, plus line and
+## paragraph spacing between them (every line here is a paragraph), plus its style margins;
+## a label taller than its box would push the box past the monitor's bottom edge.
+func _fit_lines(room: float) -> int:
+	var font_height := get_theme_font(&"font").get_height(get_theme_font_size(&"font_size"))
+	var gap := float(get_theme_constant(&"line_spacing")) \
+			+ float(get_theme_constant(&"paragraph_spacing"))
+	var margins := get_theme_stylebox(&"normal").get_minimum_size().y
+	return maxi(int((room - margins + gap) / maxf(font_height + gap, 1.0)), 1)
+
+
 ## Height the screen really has: what the parent box leaves after its other rows. The label's
 ## own size would grow with the text (a Label asks for room for every line), so the newest
-## lines would slide below the monitor instead of the old ones scrolling away.
+## lines would slide below the monitor instead of the old ones scrolling away. The box's height
+## is read from the monitor glass it is anchored to, not from the box itself: a box that has
+## already grown would let the text grow with it, a little more on every new line.
 func _room() -> float:
 	var box := get_parent() as BoxContainer
 	if box == null:
 		return size.y
+	var height := box.size.y
+	var glass := box.get_parent() as Control
+	if glass and box.anchor_top == 0.0 and box.anchor_bottom == 1.0:
+		height = glass.size.y - box.offset_top + box.offset_bottom
 	var used := 0.0
 	var rows := 0
 	for child in box.get_children():
@@ -380,4 +398,4 @@ func _room() -> float:
 		if c != self:
 			used += c.size.y
 	var gap := float(box.get_theme_constant(&"separation")) * maxf(rows - 1, 0)
-	return maxf(box.size.y - used - gap, get_line_height())
+	return maxf(height - used - gap, get_line_height())
