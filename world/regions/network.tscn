@@ -21,9 +21,6 @@
 [ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_rust"]
 [ext_resource type="PackedScene" path="res://world/interactables/heal_pickup.tscn" id="p_heal_pickup"]
 [ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
-[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
-[ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
-[ext_resource type="Script" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
 [ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
 
 [sub_resource type="BoxMesh" id="unit_box_mesh"]
@@ -1729,81 +1726,51 @@ id = &"network_entry"
 
 [node name="Enemies" type="Node3D" parent="."]
 
-[node name="PatrolPoints" type="Node3D" parent="Enemies"]
+[node name="PowerFuse" type="Marker3D" parent="Markers"]
+position = Vector3(-15, 0, -10)
 
-[node name="NetworkBug1A" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -13)
+[node name="VoltageRegulator" type="Marker3D" parent="Markers"]
+position = Vector3(8.5, 0, 14)
 
-[node name="NetworkBug1B" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -2.5)
+[node name="PowerAdapter" type="Marker3D" parent="Markers"]
+position = Vector3(10, 0, -16)
 
-[node name="NetworkBug2A" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 13)
+[node name="GpuBugNW" type="Marker3D" parent="Markers"]
+position = Vector3(-11, 0, -7)
 
-[node name="NetworkBug2B" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3, 2.5)
+[node name="GpuWormsNE" type="Marker3D" parent="Markers"]
+position = Vector3(12, 0, -8)
 
-[node name="NetworkBug3A" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -15)
+[node name="GpuBugSW" type="Marker3D" parent="Markers"]
+position = Vector3(-11, 0, 10)
 
-[node name="NetworkBug3B" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -5)
+[node name="GpuWormsSE" type="Marker3D" parent="Markers"]
+position = Vector3(12, 0, 8)
 
-[node name="NetworkBug4A" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -10)
+[node name="TrojanNW" parent="." instance=ExtResource("p_trojan_trap")]
+visible = false
+process_mode = 4
+position = Vector3(-11, 0, -17.5)
+enemy_name = &"NetworkTrojanNW"
+guard_yaw_degrees = -135.0
 
-[node name="NetworkBug4B" type="Marker3D" parent="Enemies/PatrolPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 8)
+[node name="TrojanNE" parent="." instance=ExtResource("p_trojan_trap")]
+visible = false
+process_mode = 4
+position = Vector3(17, 0, -9)
+enemy_name = &"NetworkTrojanNE"
+guard_yaw_degrees = 135.0
 
-[node name="NetworkBug1" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -7)
-patrol_points = [NodePath("../PatrolPoints/NetworkBug1A"), NodePath("../PatrolPoints/NetworkBug1B")]
-
-[node name="NetworkBug2" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7)
-patrol_points = [NodePath("../PatrolPoints/NetworkBug2A"), NodePath("../PatrolPoints/NetworkBug2B")]
-
-[node name="NetworkBug3" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -10)
-patrol_points = [NodePath("../PatrolPoints/NetworkBug3A"), NodePath("../PatrolPoints/NetworkBug3B")]
-
-[node name="NetworkBug4" parent="Enemies" node_paths=PackedStringArray("patrol_points") instance=ExtResource("p_bug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -1)
-patrol_points = [NodePath("../PatrolPoints/NetworkBug4A"), NodePath("../PatrolPoints/NetworkBug4B")]
-
-[node name="WormSwarm1" type="Node3D" parent="Enemies"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 14)
-script = ExtResource("s_swarm")
-
-[node name="NetworkWorm1" parent="Enemies/WormSwarm1" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
-
-[node name="NetworkWorm2" parent="Enemies/WormSwarm1" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
-
-[node name="NetworkWorm3" parent="Enemies/WormSwarm1" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
-
-[node name="NetworkWorm4" parent="Enemies/WormSwarm1" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
-
-[node name="WormSwarm2" type="Node3D" parent="Enemies"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -14)
-script = ExtResource("s_swarm")
-
-[node name="NetworkWorm5" parent="Enemies/WormSwarm2" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
-
-[node name="NetworkWorm6" parent="Enemies/WormSwarm2" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
-
-[node name="NetworkWorm7" parent="Enemies/WormSwarm2" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
-
-[node name="NetworkWorm8" parent="Enemies/WormSwarm2" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+[node name="TrojanSE" parent="." instance=ExtResource("p_trojan_trap")]
+visible = false
+process_mode = 4
+position = Vector3(16.5, 0, 17)
+enemy_name = &"NetworkTrojanSE"
+guard_yaw_degrees = 45.0
 
 [node name="NetworkTrojanTrap" parent="." instance=ExtResource("p_trojan_trap")]
+visible = false
+process_mode = 4
 position = Vector3(-9, 0, 18.4)
 enemy_name = &"NetworkTrojan"
 guard_yaw_degrees = -25.0

@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="line_1"]
 script = ExtResource("3_line")
-text = "OR keeps a network alive. And 'traceroute' finds the hop that broke."
+text = "For power, type 'ping gateway' at the computer upstairs. Once all three cables are in, check the route to the core with 'traceroute core' and 'ip route'."
 
 [sub_resource type="Resource" id="branch"]
 script = ExtResource("2_branch")

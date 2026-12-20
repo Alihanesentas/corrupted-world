@@ -13,8 +13,11 @@ Every third-party or generated asset gets a row. Required by the rubric (README 
 | Animated Robot Pack: Robot | Quaternius (quaternius.com) | CC0 1.0 | https://quaternius.com/packs/animatedrobot.html | Helper process model |
 | Virus boss core (sphere + emissive material) | own/generated | CC0 | `enemies/virus_boss/virus_boss_model.tscn` | Bright core on the boss shell |
 | Environment props (terminal, memory slab, router pillar, shelf rack, cable, cable bridge, signal tower, floor strip, door, switch, pushable block, pickups) | own/generated | CC0 | `world/props/`, `world/interactables/` | Reusable level pieces built from Godot primitives |
+| Network power fuse, voltage regulator and adapter | own/generated | CC0 | `world/quest/network_power_part.gd` | Collectible components built from Godot primitives |
 | Prop materials | own/generated | CC0 | `world/props/materials/` | Shared body, trim, glow, cable, chip, beacon and pickup materials |
 | cable_mesh.gd, repeat_mesh.gd | own/generated | CC0 | `world/props/` | Curved cable meshes and repeated prop details built at load time |
+| Memory room wiring | own/generated | CC0 | `world/props/memory_cables.gd` | Floor runs, RAM connections and overhead cables built from the shared cable mesh |
+| Memory RAM faults | own/generated | CC0 | `world/props/materials/memory/memory_fault.gdshader` | Blinking chips and red LED modules on the ten RAM slabs |
 | Greybox level (hub, corridors, Memory, Network, Storage, Core) and greybox_floor material | own/generated | CC0 | `world/world.tscn`, `world/regions/` | CSG block-out of the whole map |
 | JetBrains Mono Regular | The JetBrains Mono Project Authors | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | https://github.com/JetBrains/JetBrainsMono | ASCII glyph atlas, UI text |
 | glyph_atlas.png | own/generated | CC0 | `tools/make_glyph_atlas.gd` | ASCII shader glyphs, one row per set, sorted by measured ink |

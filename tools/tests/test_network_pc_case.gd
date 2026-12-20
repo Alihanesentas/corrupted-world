@@ -1,10 +1,17 @@
 extends SceneTree
-## Run with --fixed-fps 60 for deterministic hold, drain and panel timing.
+## Needs --fixed-fps 60 for deterministic hold, drain and panel timing, so it runs itself
+## again with it (x 19 Dec 2026, same as test_boss_difficulty); a plain run works too:
+##   "$GODOT" --headless --path . --script tools/tests/test_network_pc_case.gd
+## Since 12.7 (C1) the third cable only boots the PC: the region is repaired by the shell's
+## commit, and the GPU point reopens as "[E] Open terminal".
+
+const SELF := "res://tools/tests/test_network_pc_case.gd"
+const CHILD_ARG := "--fixed-fps-child"
 
 const POINTS := ["Power", "Data", "GPU"]
 const TITLES := ["POWER SUPPLY", "DISK INTERFACE", "GRAPHICS CARD"]
 const SUCCESS := ["POWER CONNECTED", "DATA LINK OK", "GPU ONLINE"]
-const EXPECTED := 10 + 3 * 8 + 4 * 3
+const EXPECTED := 12 + 3 * 8 + 4 * 3
 var checks := 0
 var failures := 0
 var events: Node
@@ -15,7 +22,24 @@ var sent: Array[StringName] = []
 
 
 func _init() -> void:
-	_run.call_deferred()
+	if CHILD_ARG not in OS.get_cmdline_user_args():
+		_run_child.call_deferred()
+	else:
+		_run.call_deferred()
+
+
+## Runs this test again with --fixed-fps 60 and passes its output and exit code on.
+func _run_child() -> void:
+	var output: Array = []
+	var args := ["--headless", "--fixed-fps", "60", "--path",
+		ProjectSettings.globalize_path("res://"), "--script", SELF, "--", CHILD_ARG]
+	var code := OS.execute(OS.get_executable_path(), args, output, true)
+	for chunk: String in output:
+		for line in chunk.split("\n"):
+			if line.begins_with("PASS") or line.begins_with("FAIL") or line.contains("passed") \
+					or line.contains("SCRIPT ERROR"):
+				print(line)
+	quit(code)
 
 
 func _check(label: String, ok: bool) -> void:
@@ -74,9 +98,23 @@ func _run() -> void:
 		await _frames(2)
 		_check("blocked " + POINTS[i], not repair.holds[i].is_holding() and not display.visible)
 		Input.action_release(&"interact")
-	await _interruptions()
+	var expert = load("res://npcs/expert/network_expert.tscn").instantiate()
+	root.add_child(expert)
+	expert.restore(true, 0)
 	for i in 3:
+		if i == 1:
+			# The dedicated quest test covers earning this command.
+			expert.data_step = expert.DataStep.TERMINAL
+		if i == 2:
+			await _interruptions()
+			expert.gpu_step = expert.GpuStep.TERMINAL
 		await _connect_cable(i)
+	await _frames(60)
+	var routing: Node = repair.shell_panel.get_node(^"%Shell")
+	_check("only the routing shell can finish after 3/3", repair.shell_panel.is_shell_open()
+		and paused and sent.is_empty() and not repair.is_repaired())
+	routing.shell.run("ip route replace 10.0.2.0/24 via 10.0.0.1")
+	routing.shell.run("commit")
 	repair.repair()
 	_check("exactly one Network event even after retry", sent == [&"network"] and repair.is_repaired())
 	print("%d/%d passed, expected %d" % [checks - failures, checks, EXPECTED])
@@ -84,8 +122,10 @@ func _run() -> void:
 
 
 func _interruptions() -> void:
-	var timer: Node = repair.holds[0]
-	_press(0)
+	# Exercise the old timer's drain and cancellation in isolation. It cannot insert a plug.
+	var timer: Node = repair.holds[2]
+	timer.enabled = true
+	_press(2)
 	await _frames(171)
 	var partial: float = timer.ratio
 	Input.action_release(&"interact")
@@ -94,14 +134,22 @@ func _interruptions() -> void:
 		and is_equal_approx(timer.release_time, 0.3) and is_equal_approx(partial, 0.95)
 		and is_equal_approx(timer.ratio, partial - 0.5))
 	await _frames(9)
-	_check("empty within 0.3 seconds", is_zero_approx(timer.ratio) and repair.done == 0)
-	_press(0)
+	_check("empty within 0.3 seconds", is_zero_approx(timer.ratio) and repair.done == 2)
+	_press(2)
 	await _frames(20)
 	events.player_damaged.emit(70, 100)
 	_check("damage interrupts and closes", not timer.is_holding() and not display.visible
-		and repair.done == 0 and sent.is_empty())
+		and repair.done == 2 and sent.is_empty())
 	Input.action_release(&"interact")
 	await _frames(20)
+	_press(2)
+	await _frames(8)
+	events.player_died.emit()
+	Input.action_release(&"interact")
+	await _frames(20)
+	_check("death cancels the GPU hold and preserves 2/3", repair.done == 2 and timer.enabled
+		and not timer.is_holding() and not display.visible and sent.is_empty())
+	timer.enabled = false
 
 
 func _connect_cable(i: int) -> void:
@@ -109,14 +157,20 @@ func _connect_cable(i: int) -> void:
 	var timer: Node = repair.holds[i]
 	var label: String = POINTS[i] + " "
 	_check(label + "order and duration", point.name == StringName(POINTS[i]) and point.kind == i
-		and timer.enabled and is_equal_approx(timer.hold_time, 3.0) and repair.done == i)
+		and not timer.enabled and is_equal_approx(timer.hold_time, 3.0) and repair.done == i)
 	_press(i)
+	Input.action_release(&"interact")
+	var screen: Node = repair.shell_panel.get_node(^"%Shell")
+	screen.type_text(["ping gateway", "ip route", "cat /var/log/gpu.log"][i])
+	screen.submit()
 	await _frames(2)
 	var constants: Dictionary = display.get_script().get_script_constant_map()
-	_check(label + "dedicated panel", display.visible and display.index == i and display.active_hold == timer
+	_check(label + "dedicated panel", display.visible and display.index == i
+		and display.automatic and paused and display.active_hold == null
 		and constants["TITLES"][display.index] == TITLES[i] and not display.finished)
 	await _frames(176)
-	_check(label + "still holding before 3 s", timer.is_holding() and timer.ratio > 0.97 and sent.is_empty())
+	_check(label + "automatic before 3 s", paused and not timer.is_holding()
+		and display.fill > 0.97 and not display.finished and sent.is_empty())
 	await _frames(5)
 	Input.action_release(&"interact")
 	_check(label + "completion text", display.visible and display.finished
@@ -126,11 +180,15 @@ func _connect_cable(i: int) -> void:
 	_check(label + "fault cleared", not point.faulty and point.beacon.light_energy == 0.0
 		and not point.fault_sign.visible and not point.indicator.emission_enabled
 		and (point.particles == null or (not point.particles.emitting and not point.particles.visible)))
-	_check(label + "event timing", repair.done == i + 1
-		and (sent == [&"network"] if i == 2 else sent.is_empty()))
+	# The cables never repair the region themselves now: the shell's commit does (12.7).
+	_check(label + "event timing", repair.done == i + 1 and sent.is_empty())
 	_check(label + "success stays on screen", display.visible and is_equal_approx(display.success_time, 1.0))
 	await _frames(32)
-	_check(label + "panel closed and cable disabled", not display.visible and not repair.areas[i].enabled)
+	var last := i == POINTS.size() - 1
+	_check(label + ("panel closed, point reopens as the terminal" if last
+		else "panel closed and cable disabled"), not display.visible
+		and (repair.areas[i].enabled == last)
+		and (not last or repair.interactable.action_text == repair.shell_action_text))
 	if i == 0:
 		_press(2)
 		await _frames(2)
@@ -141,6 +199,6 @@ func _connect_cable(i: int) -> void:
 		events.player_died.emit()
 		Input.action_release(&"interact")
 		await _frames(20)
-		_check("death preserves power and cancels data", repair.done == 1 and not repair.points[0].faulty
-			and not repair.areas[0].enabled and repair.holds[1].enabled and not repair.holds[1].is_holding()
+		_check("death preserves power and data lock", repair.done == 1 and not repair.points[0].faulty
+			and not repair.areas[0].enabled and not repair.holds[1].enabled and not repair.holds[1].is_holding()
 			and not display.visible and sent.is_empty())

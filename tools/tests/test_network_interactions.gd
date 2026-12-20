@@ -142,17 +142,34 @@ func _test_pc_case() -> void:
 	var on_repaired := func(id: StringName) -> void: sent.append(id)
 	events.region_repaired.connect(on_repaired)
 	var ordered := true
-	for i in 3:
-		repair.holds[i].hold_time = 0.0
-		repair.areas[i].interact(actor)
-		await _seconds(0.65)
-		ordered = ordered and repair.done == i + 1
-		if i < 2:
-			ordered = ordered and sent.is_empty() and pull.is_locked()
+	var expert = load("res://npcs/expert/network_expert.tscn").instantiate()
+	root.add_child(expert)
+	expert.restore(true, 0)
+	repair.areas[2].interact(actor)
+	var prompt: ShellScreen = repair.shell_panel.get_node(^"%Shell")
+	prompt.type_text("ping gateway")
+	prompt.submit()
+	var duration: float = repair.display.automatic_time + repair.display.success_time + 0.2
+	await create_timer(duration, true).timeout
+	ordered = repair.done == 1 and sent.is_empty() and pull.is_locked() and not paused
+	# The hunt itself is exercised in test_network_trojan_quest.gd.
+	expert.data_step = expert.DataStep.TERMINAL
+	repair.areas[1].interact(actor)
+	prompt.type_text("ip route")
+	prompt.submit()
+	await create_timer(duration, true).timeout
+	ordered = ordered and repair.done == 2 and sent.is_empty() and pull.is_locked() and not paused
+	# The two waves and OR are covered in test_network_gpu_quest.gd.
+	expert.gpu_step = expert.GpuStep.TERMINAL
+	repair.areas[2].interact(actor)
+	prompt.type_text("cat /var/log/gpu.log")
+	prompt.submit()
+	await create_timer(duration, true).timeout
+	ordered = ordered and repair.done == 3 and not repair.display.visible
 	var panel: Node = pc.get_node("RepairPanel")
-	await _seconds(repair.boot_time + 0.1)
+	await create_timer(repair.boot_time + 0.1, true).timeout
 	_check("the third plug boots the PC and opens its shell; nothing repaired yet (12.7)",
-		ordered and panel.is_shell_open() and sent.is_empty() and pull.is_locked() and repair.speed > 0.0)
+		ordered and paused and panel.is_shell_open() and sent.is_empty() and pull.is_locked() and repair.speed > 0.0)
 	var shell: Shell = (panel.get_node(^"%Shell") as ShellScreen).shell
 	_check("ping core fails, traceroute stops after relay-a, commit is refused",
 		"100% packet loss" in shell.run("ping -c 1 core") and "relay-a" in shell.run("traceroute core")

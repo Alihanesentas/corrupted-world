@@ -60,6 +60,11 @@ func _count() -> int:
 
 func _trap(region: String, before: int) -> void:
 	var room := world.get_node("Navigation/" + region)
+	if region == "Network":
+		var expert = load("res://npcs/expert/network_expert.tscn").instantiate()
+		root.add_child(expert)
+		expert.restore(true, 0)
+		expert.hunt.start(room)
 	var recycle := region == "RecycleBin"
 	var holder := room.get_node("Interactions" if recycle else region + "TrojanTrap")
 	var spawner := holder.get_node("TrojanSpawner") if recycle else holder

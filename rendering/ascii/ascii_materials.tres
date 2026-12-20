@@ -5,6 +5,15 @@
 [ext_resource type="Material" path="res://world/props/materials/memory_floor.tres" id="3_5yfuj"]
 [ext_resource type="Material" path="res://world/regions/greybox/greybox_floor.tres" id="4_o8g5m"]
 [ext_resource type="Material" path="res://world/props/materials/prop_body.tres" id="5_y8yfs"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_slab_body.tres" id="m_memory_slab"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_pillar_body.tres" id="m_memory_pillar"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_chip.tres" id="m_memory_chip"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_fault_chip.tres" id="m_fault_chip"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_warning.tres" id="m_warning"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_contact.tres" id="m_memory_contact"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_cable_body.tres" id="m_memory_cable"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_cable_line.tres" id="m_memory_line"]
+[ext_resource type="Resource" path="res://rendering/ascii/styles/memory_cable.tres" id="st_memory_cable"]
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="6_yyp7l"]
 [ext_resource type="Material" path="res://world/props/materials/trim_olive.tres" id="7_ffyeg"]
 [ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="8_iv4vn"]
@@ -24,6 +33,16 @@
 [ext_resource type="Material" path="res://world/props/materials/pickup_data.tres" id="22_sgqrj"]
 [ext_resource type="Material" path="res://world/props/materials/pickup_heal.tres" id="23_j3hqt"]
 
+[ext_resource type="Material" path="res://world/props/materials/archive_case.tres" id="m_archive_case"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_file.tres" id="st_rack_file"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_tray.tres" id="st_rack_tray"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_recess.tres" id="st_rack_recess"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_body.tres" id="st_rack_body"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_edge.tres" id="st_rack_edge"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_cable.tres" id="st_rack_cable"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_line.tres" id="st_rack_line"]
+[ext_resource type="Material" path="res://world/props/materials/storage_fallen_body.tres" id="st_fallen_body"]
+[ext_resource type="Material" path="res://world/props/materials/storage_fallen_edge.tres" id="st_fallen_edge"]
 [ext_resource type="Material" path="res://world/props/materials/storage_shelf.tres" id="st_storage_shelf"]
 [ext_resource type="Material" path="res://world/props/materials/storage_wall.tres" id="st_storage_wall"]
 [ext_resource type="Material" path="res://world/props/materials/storage_box.tres" id="st_storage_box"]
@@ -150,6 +169,83 @@ glyph_set = 14
 brightness = 1.2
 depth_fade = 0.2
 
+[sub_resource type="Resource" id="Style_memory_contact"]
+script = ExtResource("2_mytt8")
+glyph_set = 10
+brightness = 0.1
+
+[sub_resource type="Resource" id="Style_memory_warning"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+brightness = 1.35
+depth_fade = 0.2
+colour = Color(1, 0.045, 0.025, 1)
+colour_mix = 0.65
+bold = 0.4
+
+[sub_resource type="Resource" id="Style_memory_chip"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+brightness = 1.15
+depth_fade = 0.35
+bold = 0.2
+
+[sub_resource type="Resource" id="Style_archive_case"]
+script = ExtResource("2_mytt8")
+glyph_set = 7
+brightness = 1.1
+depth_fade = 0.35
+bold = 0.2
+
+[sub_resource type="Resource" id="Style_rack_file"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+brightness = 1.2
+depth_fade = 0.25
+gap = true
+colour = Color(1, 0.84, 0.23, 1)
+colour_mix = 0.7
+bold = 0.25
+
+[sub_resource type="Resource" id="Style_rack_tray"]
+script = ExtResource("2_mytt8")
+glyph_set = 10
+brightness = 1.1
+depth_fade = 0.3
+colour = Color(1, 0.66, 0.12, 1)
+colour_mix = 0.6
+
+[sub_resource type="Resource" id="Style_rack_recess"]
+script = ExtResource("2_mytt8")
+glyph_set = 7
+brightness = 0.15
+
+[sub_resource type="Resource" id="Style_rack_body"]
+script = ExtResource("2_mytt8")
+glyph_set = 7
+brightness = 1.1
+depth_fade = 0.4
+bold = 0.15
+
+[sub_resource type="Resource" id="Style_rack_cable"]
+script = ExtResource("2_mytt8")
+glyph_set = 12
+brightness = 1.25
+depth_fade = 0.25
+outline = true
+colour = Color(0.25, 0.96, 1, 1)
+colour_mix = 0.5
+bold = 0.35
+
+[sub_resource type="Resource" id="Style_fallen_edge"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+brightness = 1.4
+depth_fade = 0.25
+colour = Color(1, 0.8, 0.27, 1)
+colour_mix = 0.85
+bold = 0.3
+
 [sub_resource type="Resource" id="Style_storage_shelf"]
 script = ExtResource("2_mytt8")
 glyph_set = 7
@@ -231,8 +327,26 @@ ExtResource("8_iv4vn"): SubResource("Resource_0tn05"),
 ExtResource("7_ffyeg"): SubResource("Resource_ec52m"),
 ExtResource("6_yyp7l"): SubResource("Resource_8ywmf"),
 ExtResource("5_y8yfs"): SubResource("Resource_pburh"),
+ExtResource("m_memory_slab"): SubResource("Resource_pburh"),
+ExtResource("m_memory_pillar"): SubResource("Resource_pburh"),
+ExtResource("m_memory_chip"): SubResource("Style_memory_chip"),
+ExtResource("m_fault_chip"): SubResource("Style_memory_chip"),
+ExtResource("m_warning"): SubResource("Style_memory_warning"),
+ExtResource("m_memory_contact"): SubResource("Style_memory_contact"),
+ExtResource("m_memory_cable"): ExtResource("st_memory_cable"),
+ExtResource("m_memory_line"): ExtResource("st_memory_cable"),
 ExtResource("4_o8g5m"): SubResource("Resource_qs5wa"),
 ExtResource("3_5yfuj"): SubResource("Resource_14xgn"),
+ExtResource("m_archive_case"): SubResource("Style_archive_case"),
+ExtResource("st_rack_file"): SubResource("Style_rack_file"),
+ExtResource("st_rack_tray"): SubResource("Style_rack_tray"),
+ExtResource("st_rack_recess"): SubResource("Style_rack_recess"),
+ExtResource("st_rack_body"): SubResource("Style_rack_body"),
+ExtResource("st_rack_edge"): SubResource("Style_trim_brown"),
+ExtResource("st_rack_cable"): SubResource("Style_rack_cable"),
+ExtResource("st_rack_line"): SubResource("Style_rack_cable"),
+ExtResource("st_fallen_body"): SubResource("Style_rack_body"),
+ExtResource("st_fallen_edge"): SubResource("Style_fallen_edge"),
 ExtResource("st_storage_shelf"): SubResource("Style_storage_shelf"),
 ExtResource("st_storage_wall"): SubResource("Style_storage_wall"),
 ExtResource("st_storage_box"): SubResource("Style_storage_box"),

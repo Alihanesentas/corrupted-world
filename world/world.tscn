@@ -90,6 +90,7 @@ mesh = SubResource("ref_mesh")
 
 [node name="Ruler" type="Node3D" parent="GreyboxPreview"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 4)
+visible = false
 
 [node name="MinorLines" type="Node3D" parent="GreyboxPreview/Ruler"]
 script = ExtResource("s_repeat")

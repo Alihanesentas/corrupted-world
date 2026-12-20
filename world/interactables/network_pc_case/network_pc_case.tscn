@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://components/hold_interact.gd" id="hold"]
 [ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="repair_panel"]
 [ext_resource type="Resource" path="res://world/terminal/scenarios/network.tres" id="network_task"]
+[ext_resource type="PackedScene" path="res://world/interactables/access_notice/access_notice.tscn" id="notice"]
+[ext_resource type="Script" path="res://world/interactables/network_pc_case/power_access.gd" id="power_access"]
 
 [sub_resource type="BoxShape3D" id="body"]
 size = Vector3(3.6, 2.6, 1.2)
@@ -174,6 +176,9 @@ theme_override_colors/font_color = Color(1, 0.75, 0.34, 1)
 theme_override_font_sizes/font_size = 15
 
 [node name="CablePanel" parent="." instance=ExtResource("cable_panel")]
+
+[node name="PowerAccess" parent="." instance=ExtResource("notice")]
+script = ExtResource("power_access")
 
 [node name="Repair" type="Node" parent="." node_paths=PackedStringArray("floor_light", "shell_panel")]
 script = ExtResource("case")

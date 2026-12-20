@@ -5,7 +5,7 @@ extends SceneTree
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_shell_panel.gd
 
-const EXPECTED_CHECKS := 11
+const EXPECTED_CHECKS := 14
 const TERMINAL := "res://world/interactables/repair_terminal.tscn"
 
 var checks := 0
@@ -91,9 +91,56 @@ func _check_scroll(screen: ShellScreen) -> void:
 	_check(screen.lines_skipped > 0 and bottom <= box.size.y + 1.0,
 		"old lines scroll away, the newest stay on the screen (%d skipped, bottom %d of %d)"
 		% [screen.lines_skipped, bottom, box.size.y])
+	_check(await _inside_monitor(screen),
+		"the text box stays inside the monitor glass at 800x600, 1152x648 and 1920x1080")
+	var newest: int = screen.lines_skipped
+	screen._input(_wheel(MOUSE_BUTTON_WHEEL_UP))
+	var after_wheel: int = screen.lines_skipped
+	var pan := InputEventPanGesture.new()
+	pan.delta = Vector2(0.0, -4.0)
+	screen._input(pan)
+	var after_pan: int = screen.lines_skipped
+	_check(after_wheel < newest and after_pan < after_wheel,
+		"wheel up and a two-finger swipe show older lines (%d -> %d -> %d)"
+		% [newest, after_wheel, after_pan])
+	screen._input(_wheel(MOUSE_BUTTON_WHEEL_DOWN))
+	var back: int = screen.lines_skipped
+	screen.type_text("x")
+	await process_frame
+	_check(back > after_pan and screen.scroll_back == 0 and screen.lines_skipped > back
+		and screen.current_line().ends_with("x"),
+		"wheel down goes forward again; typing jumps back to the newest line")
 	screen.stop()
 	screen.start(screen.shell.sys.scenario)
 	screen.type_text(typed)
+
+
+## Long wrapping lines at three window sizes: the box holding the text must never grow past
+## the monitor glass (x 20 Dec 2026: it used to grow a little with every line and slide down).
+func _inside_monitor(screen: ShellScreen) -> bool:
+	var ok := true
+	var glass := screen.get_parent().get_parent() as Control
+	for size in [Vector2i(800, 600), Vector2i(1920, 1080), Vector2i(1152, 648)]:
+		root.size = size
+		for i in 25:
+			screen.type_text("echo a long line %d with enough words to wrap past the edge" % i)
+			screen.submit()
+		await process_frame
+		await process_frame
+		var box := (screen.get_parent() as Control).get_global_rect()
+		var inside := glass.get_global_rect().grow(1.0).encloses(box)
+		if not inside:
+			print("  %s: box %s, glass %s" % [size, box, glass.get_global_rect()])
+		ok = ok and inside
+	return ok
+
+
+func _wheel(button: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = true
+	e.factor = 1.0
+	return e
 
 
 func _check(ok: bool, what: String) -> void:

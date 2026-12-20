@@ -44,6 +44,7 @@ var current_target: Node3D = null
 var _arena: BossArena = null
 var _fighting: bool = false
 var _won: bool = false
+var _network_expert: Node
 
 
 func _ready() -> void:
@@ -60,6 +61,11 @@ func _ready() -> void:
 
 
 func _start() -> void:
+	for expert in get_tree().get_nodes_in_group(&"expert"):
+		if expert.get(&"region_id") == &"network" and expert.has_signal(&"data_goal_changed"):
+			_network_expert = expert
+			expert.connect(&"data_goal_changed", refresh)
+			break
 	_arena = _find_first(func(n: Node) -> bool: return n is BossArena) as BossArena
 	if _arena:
 		_arena.fight_started.connect(_on_fight_started)
@@ -76,10 +82,17 @@ func refresh() -> void:
 	var text := ""
 	var target: Node3D = null
 	var event := _open_event() if id != &"" and id != &"virus" else null
+	var data_goal: Dictionary = {}
+	if id == &"network" and is_instance_valid(_network_expert):
+		data_goal = _network_expert.call(&"data_objective")
 	if event:
 		id = StringName(String(event.region_id) + "_event")
 		text = event_text % [event.title(), String(event.region_id).to_upper()]
 		target = event
+	elif not data_goal.is_empty():
+		id = data_goal.id
+		text = data_goal.text
+		target = data_goal.target
 	else:
 		match id:
 			&"":

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_strip"]
+[ext_resource type="Material" path="res://world/props/materials/glow_amber.tres" id="m_amber"]
+
+[node name="StorageFloorStrip" instance=ExtResource("p_strip")]
+
+[node name="Traces" parent="." index="0"]
+material = ExtResource("m_amber")
+
+[node name="Pads" parent="." index="1"]
+material = ExtResource("m_amber")
+
+[node name="Vias" parent="." index="2"]
+material = ExtResource("m_amber")

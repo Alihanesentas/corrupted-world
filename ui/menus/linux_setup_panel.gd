@@ -20,6 +20,8 @@ var _later: Button
 var _plan: Dictionary = {}
 var _session: LinuxSession
 var _output: PackedStringArray = []
+## The running Docker check in the WorkerThreadPool, or -1.
+var _task: int = -1
 
 
 func _ready() -> void:
@@ -48,14 +50,27 @@ func check() -> void:
 		_on_status(forced_status, DockerSetup.plan("macOS", forced_status,
 			{"brew": "/opt/homebrew/bin/brew", "colima": "/opt/homebrew/bin/colima"}))
 		return
-	WorkerThreadPool.add_task(func() -> void:
+	_finish_task()
+	_task = WorkerThreadPool.add_task(func() -> void:
 		var found := DockerSetup.status()
 		var plan := {} if found == &"ready" else DockerSetup.plan(OS.get_name(), found,
 			DockerSetup.tools())
 		_on_status.call_deferred(found, plan))
 
 
+## Every pool task must be waited for: one left behind crashes Godot when the game closes.
+func _finish_task() -> void:
+	if _task != -1:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func _exit_tree() -> void:
+	_finish_task()
+
+
 func _on_status(found: StringName, plan: Dictionary) -> void:
+	_finish_task()
 	state = found
 	_plan = plan
 	DockerLinux.forget()
