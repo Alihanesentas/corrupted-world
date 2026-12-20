@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Network görevi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+
+:root{color-scheme:dark;--bg:#0A0F14;--panel:#111922;--line:#22303d;--ink:#E6F1FF;--dim:#9FB3C8;--node:#33FF66;--bus:#2EC5FF;--hit:#FF2E63;--gold:#FFD166;--term:#B8EBBD}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font:600 17px ui-monospace,Menlo,monospace;margin:0 0 8px;color:var(--gold)}
+p{margin:0 0 12px;max-width:66ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;color:var(--gold);overflow-wrap:anywhere}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:var(--dim)}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(20px,3vw,44px);align-items:center;min-height:100%}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{color:var(--dim);font-size:18px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.flow{width:100%;height:auto;max-height:calc(100svh - 150px)}
+.flow text{font-family:ui-monospace,Menlo,monospace;font-size:13px;fill:var(--ink)}
+.flow .sub{font-size:11.5px;fill:var(--dim)}
+.flow .lab{font-size:11.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.glyphs{font-size:14px;fill:#2a4a33}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:20px}
+.fact{border:1px solid var(--line);padding:10px 12px}
+.fact b{display:block;font:700 26px/1.1 ui-monospace,Menlo,monospace;white-space:nowrap}
+.fact span{color:var(--dim);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td code{white-space:nowrap}
+ol,ul{margin:0 0 12px;padding-left:22px;max-width:66ch}
+li{margin-bottom:8px}
+.steps{display:grid;gap:8px;max-width:820px}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);background:var(--panel);padding:10px 14px}
+.step i{font:700 18px ui-monospace,Menlo,monospace;color:var(--hit);font-style:normal}
+.branches{display:grid;gap:10px;max-width:760px}
+.br{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;border:1px solid var(--line);padding:10px 14px}
+.br i{font:700 18px ui-monospace,Menlo,monospace;color:var(--dim);font-style:normal}
+.br.on{border-color:var(--node);background:#0f1f15}
+.br.on i{color:var(--node)}
+.br small{display:block;color:var(--dim);font-size:14px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}
+.qa div{border:1px solid var(--line);padding:14px 16px;background:var(--panel)}
+.qa b{display:block;margin-bottom:6px}
+.pass{color:var(--node)}
+.dim{color:var(--dim)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);border-top:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pos{color:var(--dim)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}.flow{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}pre{font-size:12.5px}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide">
+<div class="two"><div><h1>Network görevi</h1><p class="lede">Odaya girdiğimizde düşman yok. NET_EXPERT üst kattaki kasanın hasar gördüğünü söylüyor. Gücü, veri bağlantısını ve ekran kartını sırayla geri getirip son terminalde merkeze giden yolu düzeltiyoruz.</p><div class="facts"><div class="fact"><b>3</b><span>Kablo</span></div><div class="fact"><b>3 sn</b><span>Her bağlantı</span></div><div class="fact"><b>1</b><span>Son ağ terminali</span></div></div></div><figure><svg class="flow" role="img" aria-label="Network odasının üstten görünüşü. Batıda uzman, ortada kasa, köşelerde parçalar ve pusular. Saldırı önce kuzeyden sonra güneyden gelir." viewBox="0 0 600 400">
+<rect width="600" height="400" rx="14" fill="#111922"/><rect x="20" y="10" width="380" height="380" rx="6" fill="#0a0f14" stroke="#2ec5ff" stroke-width="2"/>
+<path d="M210 83V317 M210 200H327" stroke="#22303d" stroke-width="20"/><g fill="#111922" stroke="#365064" stroke-width="2"><rect x="183" y="56" width="54" height="54"/><rect x="183" y="290" width="54" height="54"/><rect x="300" y="173" width="54" height="54"/></g>
+<rect x="174" y="164" width="72" height="72" rx="5" fill="#111922" stroke="#ffd166" stroke-width="2"/>
+<text x="210" y="205" text-anchor="middle" style="font-size:16px">KASA</text><circle class="pulse" cx="75" cy="231" r="6" fill="#ffd166"/><text x="75" y="255" text-anchor="middle">UZMAN</text><text x="210" y="36" text-anchor="middle" class="sub">↑ KUZEY</text>
+<g transform="translate(75 110)"><circle r="13" fill="#0a0f14" stroke="#33ff66" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">1</text></g><g transform="translate(286.5 326)"><circle r="13" fill="#0a0f14" stroke="#33ff66" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">2</text></g><g transform="translate(300 56)"><circle r="13" fill="#0a0f14" stroke="#33ff66" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">3</text></g><g transform="translate(111 42.5)"><circle r="13" fill="#0a0f14" stroke="#ff2e63" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">T</text></g><g transform="translate(363 119)"><circle r="13" fill="#0a0f14" stroke="#ff2e63" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">T</text></g><g transform="translate(358.5 353)"><circle r="13" fill="#0a0f14" stroke="#ff2e63" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">T</text></g><g transform="translate(129 365.6)"><circle r="13" fill="#0a0f14" stroke="#ff2e63" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">T</text></g><g transform="translate(111 137)"><circle r="13" fill="#0a0f14" stroke="#2ec5ff" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">B</text></g><g transform="translate(318 128)"><circle r="13" fill="#0a0f14" stroke="#2ec5ff" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">W</text></g><g transform="translate(111 290)"><circle r="13" fill="#0a0f14" stroke="#2ec5ff" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">B</text></g><g transform="translate(318 272)"><circle r="13" fill="#0a0f14" stroke="#2ec5ff" stroke-width="2"/><text y="5" text-anchor="middle" style="font-size:15px">W</text></g>
+<g transform="translate(420 44)"><text style="fill:#33ff66;font-size:16px">&lt;#&gt; GÜÇ</text><text y="30">1  Sigorta</text><text y="53">2  Regülatör</text><text y="76">3  Adaptör</text>
+<text y="124" style="fill:#ff2e63;font-size:16px">T  VERİ</text><text y="152">Sahte dosya</text>
+<text y="201" style="fill:#2ec5ff;font-size:16px">GPU</text><text y="230">B  1 Bug</text><text y="253">W  3 Worm</text><text class="sub" y="297">1. parti · Kuzey</text><text class="sub" y="320">2. parti · Güney</text></g></svg><figcaption>Üç adımın yerleri aynı haritada. Her grup kendi konuşması bitince ortaya çıkar.</figcaption></figure></div>
+</section>
+<section class="slide">
+<h2>Problem</h2><p class="lede">Kasanın üç kablosu da çıkmış. Oyuncu hangi işe başlayacağını nasıl anlar? Fanlar döndüğü hâlde merkeze neden hâlâ paket gitmiyor?</p><div class="qa">
+<div><b>Önce uzman</b>Görevi almadan kasada E’ye basınca <code>ACCESS DENIED</code> uyarısı uzmanı gösterir. Görev sürerken ekranda eksik parça veya kalan düşman bilgisi çıkar.</div>
+<div><b>Komutla bağlantı</b>24 numaralı sunumdaki basılı tutma işlemi değişti. Artık E’ye bir kez basıp terminali açıyoruz. Doğru komutla kablo kendiliğinden takılıyor.</div>
+<div><b>Son kontrol</b><code>REPAIRED 3/3</code> üç fişin de oturduğunu gösterir. Kasa açılır ama paketler hâlâ bozuk yönlendiriciye gider. Bölgeyi son ağ terminalinde onarırız.</div>
+</div>
+</section>
+<section class="slide">
+<h2>Nasıl çalışıyor</h2><div class="half"><svg class="flow" role="img" aria-label="Her komut bir kabloyu bağlar. Son yönlendirme ve commit Network’ü onarır." viewBox="0 0 560 368"><rect width="560" height="368" rx="14" fill="#111922"/><g transform="translate(42 14)"><rect width="476" height="64" rx="6" stroke="#ffd166" stroke-width="2" fill="#0a0f14"/><text style="font-size:18px" text-anchor="middle" x="238" y="26">ping gateway</text><text style="fill:#ffd166;font-size:14px" text-anchor="middle" x="238" y="49">ATX 24 PIN  ·  REPAIRED 1/3</text><path d="M238 68v18m-6-6 6 6 6-6" fill="none" stroke="#9fb3c8" stroke-width="2"/></g><g transform="translate(42 106)"><rect width="476" height="64" rx="6" stroke="#2ec5ff" stroke-width="2" fill="#0a0f14"/><text style="font-size:18px" text-anchor="middle" x="238" y="26">ip route</text><text style="fill:#2ec5ff;font-size:14px" text-anchor="middle" x="238" y="49">DATA LINK OK  ·  REPAIRED 2/3</text><path d="M238 68v18m-6-6 6 6 6-6" fill="none" stroke="#9fb3c8" stroke-width="2"/></g><g transform="translate(42 198)"><rect width="476" height="64" rx="6" stroke="#33ff66" stroke-width="2" fill="#0a0f14"/><text style="font-size:18px" text-anchor="middle" x="238" y="26">cat /var/log/gpu.log</text><text style="fill:#33ff66;font-size:14px" text-anchor="middle" x="238" y="49">GPU ONLINE  ·  REPAIRED 3/3</text><path d="M238 68v18m-6-6 6 6 6-6" fill="none" stroke="#9fb3c8" stroke-width="2"/></g><g transform="translate(42 290)"><rect width="476" height="64" rx="6" stroke="#ff2e63" stroke-width="2" fill="#0a0f14"/><text style="font-size:18px" text-anchor="middle" x="238" y="26">Rota → ping core → commit</text><text style="fill:#ff2e63;font-size:14px" text-anchor="middle" x="238" y="49">NETWORK  ·  +100 XP</text></g></svg><div class="steps">
+<div class="step"><i>01</i><div><b>Güç.</b> Uzman yeşil <code>&lt;#&gt;</code> işaretli üç parçayı ister. Koruyucuları öldürmeden de parçaları alabiliriz. Üçünü teslim edince komutu öğreniriz. ATX fişi takılırken gerilim 0’dan 12 V’a çıkar.</div></div>
+<div class="step"><i>02</i><div><b>Veri.</b> Güç geldi ama dört Trojan veri akışını bozuyor. Uzmanla konuşunca kalan koruyucular çekilir. Sahte dosyalara yaklaşır, dördünü de temizleriz. Uzmandan aldığımız komutla SATA kablosu takılır.</div></div>
+<div class="step"><i>03</i><div><b>GPU.</b> Veri geri geldi. Uzman ekran kartını ısıtan saldırıyı haber verir. İki partiyi temizler, uzmana dönüp OR kapısını çözeriz. Komutla 8 pinli fiş oturur, sıcaklık 96 °C’den 42 °C’ye iner.</div></div>
+<div class="step"><i>04</i><div><b>Ağ.</b> Fanlar hızlanır. Son terminal açılır. Rotayı düzeltip bağlantıyı doğrularız.</div></div>
+</div></div>
+</section>
+<section class="slide">
+<h2>Odada neyi nerede buluyoruz?</h2><p class="lede">Network’e göre yerel (X, Y, Z) konumları. Eşyalar ve düşmanlar zemin katta. Worm sürülerinin merkezleri tabloda.</p>
+<div class="scroll"><table><thead><tr><th>Köşe</th><th>Güç parçası ve koruyucusu</th><th>Gizli Trojan</th><th>GPU saldırısı</th></tr></thead><tbody>
+<tr><td>Kuzeybatı</td><td>Sigorta · 1 Bug <code>(-15, 0, -10)</code></td><td><code>(-11, 0, -17.5)</code></td><td>1 Bug <code>(-11, 0, -7)</code></td></tr>
+<tr><td>Kuzeydoğu</td><td>Adaptör · 1 Bug <code>(10, 0, -16)</code></td><td><code>(17, 0, -9)</code></td><td>3 Worm <code>(12, 0, -8)</code></td></tr>
+<tr><td>Güneybatı</td><td>—</td><td><code>(-9, 0, 18.4)</code></td><td>1 Bug <code>(-11, 0, 10)</code></td></tr>
+<tr><td>Güneydoğu</td><td>Regülatör · 4 Worm <code>(8.5, 0, 14)</code></td><td><code>(16.5, 0, 17)</code></td><td>3 Worm <code>(12, 0, 8)</code></td></tr>
+</tbody></table></div><br><div class="half">
+<div><h3>Eliminate Trojans (0/4)</h3><p>Dosya açılınca Trojan görünür. Öldüğünde sayaç bir artar. Ok pusuları göstermez. Dördüncü ölümde uzmanı gösterir.</p></div>
+<div><h3>Eliminate remaining enemies (8/8)</h3><p>Kuzeyden 1 Bug ve 3 Worm saldırır. Sayaç 4/8’deyken 2 saniye bekleriz. Güneyden aynı sayıda düşman gelir. Sonuncusu ölünce ok uzmana döner.</p></div></div>
+</section>
+<section class="slide">
+<h2>Önemli kod</h2><div class="half">
+<div><h3>İki hattan biri açıksa paket geçsin</h3><p><code>world/terminal/circuits/network_or.tres</code></p><p>Uzman, merkeze giden iki hattı kontrol etmemizi ister. G1 boşken üç kez ↓ ile <code>OR</code> seçip Enter’a basarız. XOR seçersek iki hat da açıkken çıkış sıfır olur.</p>
+<table><thead><tr><th>A</th><th>B</th><th>G1 · OR</th><th>XOR</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td class="pass">1</td><td style="color:var(--hit)">0</td></tr></tbody></table></div>
+<div><h3>Doğrulama ve ödül</h3><p><code>npcs/expert/network_expert.gd · _on_gpu_verified()</code></p>
+<pre>var paid := ClueBook.has(command_card) and ClueBook.has(target_card)
+_give_card(command_card, command_text)
+_give_card(target_card, target_text)
+if not paid:
+    Progression.add_xp(xp_reward)</pre>
+<p>Doğru sonuç <code>0111</code>. Oyuncu hemen 50 XP ile <code>network_cmd</code> ve <code>network_target</code> kartlarını alır. İki kart da kayıtta varsa 50 XP tekrarlanmaz.</p>
+<p>Panel kapanınca uzman <code>cat /var/log/gpu.log</code> komutunu söyler. Ok GPU soketini gösterir.</p></div></div>
+</section>
+<section class="slide">
+<h2>Inspector'dan ayarlananlar</h2><table><thead><tr><th>Ayar</th><th>Değer</th><th>Oyunda ne değişir?</th></tr></thead><tbody>
+<tr><td><code>xp_reward</code></td><td>50 XP</td><td>Uzmanın OR bulmacası için verdiği ödül</td></tr>
+<tr><td><code>automatic_time</code></td><td>3 sn</td><td>Doğru komuttan sonra panelde kablonun takılma süresi</td></tr>
+<tr><td><code>insertion_time</code></td><td>0,4 sn</td><td>Kasadaki üç boyutlu fişin sokete kayması</td></tr>
+<tr><td><code>success_time</code></td><td>1 sn</td><td>Panelde başarı yazısının kalma süresi</td></tr>
+<tr><td><code>boot_time</code></td><td>0,8 sn</td><td>GPU paneli kapanınca son terminal açılana kadar fanların hızlanması</td></tr>
+</tbody></table><br><p><code>world/interactables/network_pc_case/network_pc_case.gd</code></p>
+<pre>power.verified.connect(_start_automatic)
+power.visibility_changed.connect(_refresh_display)
+display.automatic_ready.connect(_insert)</pre><p>Komut doğrulanınca oyun durur. Oyuncu hasar almaz. Panel süreyi doldurunca fiş hareket eder. Başarı yazısı kapanana kadar işlem kesilmez.</p>
+</section>
+<section class="slide">
+<h2>Görev hangi dosyalara dağılıyor?</h2><div class="half"><div>
+<h3>Yeni dosyalar</h3><ul>
+<li><code>npcs/expert/network_expert.gd</code> konuşma bitince sıradaki işi başlatır. <code>network/</code> altındaki yeni <code>data_*.tres</code> ve <code>gpu_*.tres</code> uzman repliklerini tutar.</li>
+<li><code>world/quest/</code> altında <code>network_power_part.gd</code> parçaları çizer. <code>network_power_quest.gd</code> parçaları ve koruyucuları yerleştirir.</li>
+<li><code>network_trojan_quest.gd</code> dört pusuyu açar. <code>network_gpu_quest.gd</code> iki partiyi yönetir ve kalan düşmanları sayar.</li>
+<li><code>power_access.gd</code> soketi ve görev adımını kontrol eder. <code>power_shell.gd</code> komutu doğrular. <code>world/terminal/scenarios/</code> altında <code>network_power.tres</code>, <code>network_data.tres</code> ve <code>network_gpu.tres</code> terminal metinlerini taşır.</li>
+</ul></div><div><h3>Değişen dosyalar</h3><ul>
+<li><code>world/regions/network.tscn</code> başlangıç düşmanlarını kaldırır, görev yerlerini tanımlar. <code>network_test.tscn</code> uzmanı ve hedef takibini aynı odada denemeyi sağlar.</li>
+<li><code>network_expert.tscn</code> konuşmaları ve OR devresini bağlar. Güç konuşmaları <code>intro</code>, <code>retry</code>, <code>hint</code> ve <code>summary</code> kaynaklarında. <code>game/objective_tracker.gd</code> sayacı ve oku günceller.</li>
+<li><code>world/interactables/network_pc_case/</code> içinde <code>network_pc_case.tscn</code> ve <code>network_pc_case.gd</code> terminal sırasını kurar. <code>cable_panel.gd</code> süreyi izler. <code>cable_effects.gd</code> oyun durmuşken fişi hareket ettirir.</li>
+</ul></div></div>
+</section>
+<section class="slide">
+<h2>Demoda nasıl gösterilir</h2><div class="half"><div class="steps">
+<div class="step"><i>01</i><div><code>world/regions/network_test.tscn</code> sahnesini aç. Boş odayı ve kasadaki uyarıyı göster. Uzmanla konuş. F2 ile üç parçanın yeşil işaretlerini göster.</div></div>
+<div class="step"><i>02</i><div>Parçaları teslim et. Kasada <code>hint</code> yazıp <code>ping gateway</code> komutunu gir. E’yi bırakınca panelin ilerlediğini göster.</div></div>
+<div class="step"><i>03</i><div>Uzmana dön. Dört sahte dosyaya yaklaş, Trojan’ları temizle ve cevabı al. Veri soketinde <code>ip route</code> yaz.</div></div>
+<div class="step"><i>04</i><div>Uzmanla konuşup iki partiyi temizle. Uzmana dön, G1’de OR seç. GPU noktasında önce yanlış komutu, sonra <code>cat /var/log/gpu.log</code> komutunu dene.</div></div>
+</div><div><h3>Son ağ terminali · network.tres</h3><p>3/3’te bilgisayar açılır. <code>traceroute core</code> ile trafiğin <code>relay-a</code> üzerinde kaldığını göster. Son terminaldeki üç ipucunu iki kart açar.</p>
+<pre>ip route replace 10.0.2.0/24 via 10.0.0.1
+ping core
+commit</pre>
+<p>İlk komut merkezin ağını çalışan geçide yönlendirir. İkinci komut yanıtı gösterir. <code>commit</code> erişimi doğrulayınca Network tamir olur ve ayrı 100 XP gelir.</p>
+<p><code>c7697cd</code> · 26-network-gorevi · y</p></div></div>
+</section>
+<section class="slide">
+<h2>Sorulabilecek sorular</h2><div class="qa">
+<div><b>Güç komutunu nerede gireriz?</b>İlk adımda üç noktadan biri yeter. Sonraki adımlarda yalnızca sıradaki soket terminali açar.</div>
+<div><b>Yanlış komutta ne olur?</b>Terminal hata verir ve açık kalır. Kablo hareket etmez. <code>hint</code> doğru komutu tekrar gösterir.</div>
+<div><b>Oyuncu ölünce ne korunur?</b>Aynı oyunda öldürülen düşmanlar geri gelmez. Trojan ve GPU sayaçları kaldığı yerden devam eder.</div>
+<div><b>OR ekranından Esc ile çıkarsak?</b>Ödül gelmez. Uzmanla tekrar konuşunca devre açılır. İki parti yeniden gelmez.</div>
+<div><b>XP hangi adımda gelir?</b>İlk iki teslimde uzman XP veya kart vermez. Normal öldürme ödülleri, OR ödülü ve son bölge ödülü ayrı hesaplanır.</div>
+</div><br><h3 class="pass">8 test dosyasının 8’i de geçti</h3>
+<p class="dim" style="max-width:none"><code>tools/tests/</code> · test_network_quest.gd (23/23) · test_network_trojan_quest.gd (48/48) · test_network_gpu_quest.gd (77/77) · test_network_pc_case.gd (48/48) · test_network_interactions.gd (47/47) · test_logic_expert.gd (17/17) · test_enemy_placement.gd (0 hata) · test_trojan.gd (35/35)</p>
+</section>
+</main>
+<nav>
+  <button id="prev" aria-label="Önceki slayt">←</button>
+  <span id="pos">1 / 9</span>
+  <button id="next" aria-label="Sonraki slayt">→</button>
+</nav>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const pos = document.getElementById('pos');
+  const current = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const t = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'});
+  };
+  document.getElementById('prev').addEventListener('click', () => go(current() - 1));
+  document.getElementById('next').addEventListener('click', () => go(current() + 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') go(current() + 1);
+    if (e.key === 'ArrowLeft') go(current() - 1);
+  });
+  deck.addEventListener('scroll', () => { pos.textContent = (current() + 1) + ' / ' + slides.length; }, {passive: true});
+}
+</script>
+</body>
+</html>
