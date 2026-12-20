@@ -39,6 +39,11 @@ var _lines: PackedStringArray = []
 var _input_text: String = ""
 var _clock: float = 0.0
 var _cursor_on: bool = true
+## Visual lines scrolled back from the newest (0: pinned to the bottom). The mouse wheel, a
+## two-finger touchpad swipe and PageUp/PageDown move it; typing or new output goes back down.
+var scroll_back: int = 0
+## Touchpad swipes come in small fractions of a line; they add up here.
+var _pan_rest: float = 0.0
 
 
 func _ready() -> void:
@@ -126,11 +131,20 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _scroll_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed:
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_page_up", true):
+		scroll(_page())
+		return
+	elif event.is_action_pressed("ui_page_down", true):
+		scroll(-_page())
+		return
+	elif event.is_action_pressed("ui_cancel"):
 		exited.emit()
 	elif event.is_action_pressed("ui_text_newline"):
 		submit()
@@ -150,8 +164,43 @@ func _input(event: InputEvent) -> void:
 	_wake_cursor()
 
 
+## Moves the view `lines` visual lines back (positive, older) or forward (negative, newer).
+func scroll(lines: int) -> void:
+	scroll_back = maxi(scroll_back + lines, 0)
+	_refresh()
+
+
+## Mouse wheel and touchpad swipe (macOS two-finger pan). True when the event scrolled.
+func _scroll_input(event: InputEvent) -> bool:
+	var wheel := event as InputEventMouseButton
+	if wheel and wheel.pressed:
+		var step := maxi(int(roundf(wheel.factor * 3.0)), 1) if wheel.factor > 0.0 else 3
+		if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+			scroll(step)
+			return true
+		if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			scroll(-step)
+			return true
+		return false
+	var pan := event as InputEventPanGesture
+	if pan:
+		# Same sign as Godot's ScrollContainer: positive y moves toward newer lines.
+		_pan_rest -= pan.delta.y * 1.5
+		var whole := int(_pan_rest)
+		if whole != 0:
+			_pan_rest -= whole
+			scroll(whole)
+		return true
+	return false
+
+
+func _page() -> int:
+	return maxi(int(_room() / maxf(get_line_height(), 1.0)) - 1, 1)
+
+
 ## Adds characters to the line being typed, one key each.
 func type_text(characters: String) -> void:
+	scroll_back = 0
 	for c in characters:
 		_input_text += c
 		key_typed.emit(c)
@@ -178,6 +227,7 @@ func submit() -> void:
 
 
 func _trim() -> void:
+	scroll_back = 0
 	if _lines.size() > scrollback:
 		_lines = _lines.slice(_lines.size() - scrollback)
 
@@ -297,7 +347,8 @@ func _wake_cursor() -> void:
 	_refresh()
 
 
-## Shows the newest lines: the label wraps long lines, so whole visual lines are skipped.
+## Shows the newest lines, or older ones while scrolled back: the label wraps long lines, so
+## whole visual lines are skipped.
 func _refresh() -> void:
 	if shell == null:
 		return
@@ -305,18 +356,38 @@ func _refresh() -> void:
 	var shown := "" if _busy else prompt()
 	all.append(shown + _input_text + (cursor if _cursor_on else " "))
 	text = "\n".join(all)
-	var fit := maxi(int(_room() / maxf(get_line_height(), 1.0)), 1)
-	max_lines_visible = fit
-	lines_skipped = maxi(get_line_count() - fit, 0)
+	var fit := _fit_lines(_room())
+	if max_lines_visible != fit:  # set only on change: each change resizes the label again
+		max_lines_visible = fit
+	var bottom := maxi(get_line_count() - fit, 0)
+	scroll_back = mini(scroll_back, bottom)
+	lines_skipped = bottom - scroll_back
+
+
+## How many lines fit in `room`. A label of n lines is n font heights, plus line and
+## paragraph spacing between them (every line here is a paragraph), plus its style margins;
+## a label taller than its box would push the box past the monitor's bottom edge.
+func _fit_lines(room: float) -> int:
+	var font_height := get_theme_font(&"font").get_height(get_theme_font_size(&"font_size"))
+	var gap := float(get_theme_constant(&"line_spacing")) \
+			+ float(get_theme_constant(&"paragraph_spacing"))
+	var margins := get_theme_stylebox(&"normal").get_minimum_size().y
+	return maxi(int((room - margins + gap) / maxf(font_height + gap, 1.0)), 1)
 
 
 ## Height the screen really has: what the parent box leaves after its other rows. The label's
 ## own size would grow with the text (a Label asks for room for every line), so the newest
-## lines would slide below the monitor instead of the old ones scrolling away.
+## lines would slide below the monitor instead of the old ones scrolling away. The box's height
+## is read from the monitor glass it is anchored to, not from the box itself: a box that has
+## already grown would let the text grow with it, a little more on every new line.
 func _room() -> float:
 	var box := get_parent() as BoxContainer
 	if box == null:
 		return size.y
+	var height := box.size.y
+	var glass := box.get_parent() as Control
+	if glass and box.anchor_top == 0.0 and box.anchor_bottom == 1.0:
+		height = glass.size.y - box.offset_top + box.offset_bottom
 	var used := 0.0
 	var rows := 0
 	for child in box.get_children():
@@ -327,4 +398,4 @@ func _room() -> float:
 		if c != self:
 			used += c.size.y
 	var gap := float(box.get_theme_constant(&"separation")) * maxf(rows - 1, 0)
-	return maxf(box.size.y - used - gap, get_line_height())
+	return maxf(height - used - gap, get_line_height())
