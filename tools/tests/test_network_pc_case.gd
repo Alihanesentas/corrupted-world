@@ -1,5 +1,12 @@
 extends SceneTree
-## Run with --fixed-fps 60 for deterministic hold, drain and panel timing.
+## Needs --fixed-fps 60 for deterministic hold, drain and panel timing, so it runs itself
+## again with it (x 19 Dec 2026, same as test_boss_difficulty); a plain run works too:
+##   "$GODOT" --headless --path . --script tools/tests/test_network_pc_case.gd
+## Since 12.7 (C1) the third cable only boots the PC: the region is repaired by the shell's
+## commit, and the GPU point reopens as "[E] Open terminal".
+
+const SELF := "res://tools/tests/test_network_pc_case.gd"
+const CHILD_ARG := "--fixed-fps-child"
 
 const POINTS := ["Power", "Data", "GPU"]
 const TITLES := ["POWER SUPPLY", "DISK INTERFACE", "GRAPHICS CARD"]
@@ -15,7 +22,24 @@ var sent: Array[StringName] = []
 
 
 func _init() -> void:
-	_run.call_deferred()
+	if CHILD_ARG not in OS.get_cmdline_user_args():
+		_run_child.call_deferred()
+	else:
+		_run.call_deferred()
+
+
+## Runs this test again with --fixed-fps 60 and passes its output and exit code on.
+func _run_child() -> void:
+	var output: Array = []
+	var args := ["--headless", "--fixed-fps", "60", "--path",
+		ProjectSettings.globalize_path("res://"), "--script", SELF, "--", CHILD_ARG]
+	var code := OS.execute(OS.get_executable_path(), args, output, true)
+	for chunk: String in output:
+		for line in chunk.split("\n"):
+			if line.begins_with("PASS") or line.begins_with("FAIL") or line.contains("passed") \
+					or line.contains("SCRIPT ERROR"):
+				print(line)
+	quit(code)
 
 
 func _check(label: String, ok: bool) -> void:
