@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/props/materials/memory/memory_fault.gdshader" id="1_fault"]
+
+[resource]
+resource_name = "memory_fault_chip"
+shader = ExtResource("1_fault")
+shader_parameter/albedo_color = Color(0.898, 0.795, 0.62, 1)
+shader_parameter/roughness_value = 0.46
+shader_parameter/emission_color = Color(0.799, 0.815, 0.836, 1)
+shader_parameter/emission_energy = 0.32
+shader_parameter/chip_period = Vector2(0.8, 1.3)
+shader_parameter/dark_fraction = 0.3
