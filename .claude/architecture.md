@@ -997,7 +997,8 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - y'nin dosyalarına eklenenler: `autoload/progression.gd` (max_level, PerkLink/LevelGlow eklemek, reset),
   `progression/player_stat_link.gd` (saldırı hızı, perk hasarı ve hızı), `progression/player_skills.gd` (bekleme çarpanı),
   `progression/screen/progression_screen.gd/.tscn` (PERKS bölümü, 1-2-3). Test: `test_perks` 17.
+
 ## Terminalde geçmişe kaydırma (x, 19 Ara 2026)
 - `ShellScreen.scroll_back`: en yeni satırdan geriye kaç görsel satır. Fare tekerleği (`factor` × 3), touchpad iki
   parmak kaydırma (`InputEventPanGesture`, macOS) ve PageUp/PageDown değiştirir; yazmak ya da yeni çıktı en alta
-  döner. `_refresh` `lines_skipped = alt - scroll_back`. Test: `test_shell_panel` 13.
+  döner. `_refresh` `lines_skipped = alt - scroll_back`. Test: `test_shell_panel` 14 (metin kutusu monitör camında kalır).
