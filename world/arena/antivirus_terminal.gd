@@ -30,10 +30,27 @@ func _ready() -> void:
 	interactable.action_text = action_text
 	interactable.enabled = false
 	interactable.interacted.connect(_on_interacted)
+	if boss == null:
+		boss = _find_boss()
+	if boss == null:
+		push_warning("AntivirusTerminal: no VirusBoss found, the terminal stays off")
+		return
 	if not boss.is_node_ready():
 		await boss.ready
 	boss.habits.counts_changed.connect(_refresh)
 	_refresh()
+
+
+## The boss when the exported scene lost the `boss` link (seen in the macOS/Linux export of
+## core.tscn, x 19 Dec 2026): the nearest VirusBoss among the ancestors' children.
+func _find_boss() -> VirusBoss:
+	var node: Node = get_parent()
+	while node:
+		for child in node.get_children():
+			if child is VirusBoss:
+				return child
+		node = node.get_parent()
+	return null
 
 
 ## The one place that reads the signature flag. 7.1 (y) is to give RegionState a
@@ -63,7 +80,7 @@ func is_spent() -> bool:
 
 ## Usable right now: fight on, not used this attempt, signature held, something learned.
 func can_use() -> bool:
-	if not _armed or _spent or not has_signature():
+	if boss == null or not _armed or _spent or not has_signature():
 		return false
 	var habits := boss.habits
 	return not habits.learned_weapon.is_empty() or not habits.learned_dodge.is_empty()
