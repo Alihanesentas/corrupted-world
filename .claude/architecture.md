@@ -975,7 +975,30 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - 9.2 y'nindi; x'in isteğiyle x yaptı. `INTRO_SCENE` (`res://intro/intro.tscn`) hâlâ öncelikli: o dosya eklenirse
   menü önce onu açar.
 
+## Karakter gelişimi: perkler, level tavanı, görünür güçlenme (x, 19 Ara 2026, kararların hepsi a)
+- `PerkBook` (statik, `progression/perks/perk_book.gd`): alınan perkler. Her 2 level'da bir seçim hakkı
+  (LV 2, 4, 6, 8, 10); teklif her stat dalının alınmamış en düşük tier'ı (3 seçenek). Liste
+  `progression/perks/perks.tres` (`PerkSet` → `PerkData`: id, ad, dal, tier, satır). Etkiler PerkBook'un getter'larında:
+  Integrity: Checksum (öldürme +4 can), Redundancy (hayat başına bir ölümcül vuruşta 1 can), Hardened Kernel (hasarın
+  %15'i geri). Power: Buffer Overflow (%15 x1,75 kritik), Escalation (kombo adımı başına +%8), Kill Switch (takedown
+  eşiği +0,08). Clock: Overclock (dodge sonrası 1,5 sn %25 hız), Cache Hit (skill bekleme %20 kısa), Pipelining
+  (vuruş %12 hızlı). Yeni perk = perks.tres satırı + PerkBook/PerkLink'te etkisi.
+- `PerkLink` (oyuncuya Progression ekler): öldürme, hasar ve `Player.dodged` ile çalışan perkler. Redundancy,
+  `HealthComponent.damaged` sinyalinde canı 1 yapar (take_damage ölümü sinyalden sonra kontrol ediyor).
+- Kancalar: `PlayerCombat.attack_speed` (time_scale çarpanı; Clock + Pipelining, `PlayerStatLink.apply` yazar),
+  `PlayerStatLink` vuruş hasarını `PerkBook.damage_scale` ile çarpar ve hıza `move_speed()` ekler, `PlayerSkills`
+  bekleme süresini `cooldown_scale()` ile çarpar, `TakedownTarget.opens_below()` Power (+%4/puan) ve Kill Switch.
+- `Progression.max_level` 10: tavanda XP sayılmaz. `reset()` ve `GameState.reset_run_stats` PerkBook'u temizler,
+  SaveController `perks` kaydeder.
+- Tab ekranı: `PerkList` (`%Perks`, COMBOS'un altında); seçim varsa 1-2-3 (skill tuşları) seçer
+  (`ProgressionScreen.pick_perk`). HUD `StatsHint` önce "[Tab] pick a perk" der.
+- Görünür: `LevelGlow` (oyuncuya Progression ekler) level başına +0,12 aura ışığı ve level atlamada kıvılcım halkası +
+  flaş; `BladeTrail.level_boost()` izi level'la uzatır ve parlatır (LV 10'da +%80).
+- y'nin dosyalarına eklenenler: `autoload/progression.gd` (max_level, PerkLink/LevelGlow eklemek, reset),
+  `progression/player_stat_link.gd` (saldırı hızı, perk hasarı ve hızı), `progression/player_skills.gd` (bekleme çarpanı),
+  `progression/screen/progression_screen.gd/.tscn` (PERKS bölümü, 1-2-3). Test: `test_perks` 17.
+
 ## Terminalde geçmişe kaydırma (x, 19 Ara 2026)
 - `ShellScreen.scroll_back`: en yeni satırdan geriye kaç görsel satır. Fare tekerleği (`factor` × 3), touchpad iki
   parmak kaydırma (`InputEventPanGesture`, macOS) ve PageUp/PageDown değiştirir; yazmak ya da yeni çıktı en alta
-  döner. `_refresh` `lines_skipped = alt - scroll_back`. Test: `test_shell_panel` 13.
+  döner. `_refresh` `lines_skipped = alt - scroll_back`. Test: `test_shell_panel` 14 (metin kutusu monitör camında kalır).

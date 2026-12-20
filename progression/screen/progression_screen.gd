@@ -23,6 +23,8 @@ signal applied(count: int)
 @onready var _rows: Array[StatRow] = [%IntegrityRow, %PowerRow, %ClockRow]
 @onready var _skills: SkillList = %Skills
 @onready var _combos: ComboList = %Combos
+## Perk offers and taken perks (x, 19 Dec 2026). Optional, so older copies of the scene work.
+@onready var _perks: PerkList = get_node_or_null(^"%Perks") as PerkList
 @onready var _warning: Label = %Warning
 @onready var _hint: Label = %Hint
 @onready var _apply: Button = %Apply
@@ -69,6 +71,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"pause"):
 		close()
+	elif _perk_key(event) >= 0:
+		pick_perk(_perk_key(event))
 	elif event.is_action_pressed(&"move_forward") or event.is_action_pressed(&"ui_up"):
 		select(_selected - 1)
 	elif event.is_action_pressed(&"move_back") or event.is_action_pressed(&"ui_down"):
@@ -118,6 +122,28 @@ func can_open() -> bool:
 		return false
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	return player != null and not player.health.is_dead()
+
+
+## Takes the perk at `slot` of the current offer (0-2). False when no pick is owed.
+func pick_perk(slot: int) -> bool:
+	var offers := PerkBook.offers()
+	if slot < 0 or slot >= offers.size() or not PerkBook.pick(offers[slot].id, Progression.level):
+		return false
+	Progression.stats.emit_changed()  # the player's speed and attack speed re-read the perks
+	UiSfx.play(&"ok")
+	_notice = "perk: %s" % offers[slot].display_name
+	_refresh()
+	return true
+
+
+## 0-2 when `event` is one of the skill keys 1-3 and a perk pick is owed; -1 otherwise.
+func _perk_key(event: InputEvent) -> int:
+	if PerkBook.picks_owed(Progression.level) <= 0:
+		return -1
+	for i in 3:
+		if event.is_action_pressed(StringName("skill_%d" % (i + 1))):
+			return i
+	return -1
 
 
 ## Moves the cursor to row `index` (wraps around).
@@ -170,6 +196,8 @@ func _refresh() -> void:
 	_apply.disabled = draft.is_empty()
 	_skills.show_skills(Progression.skills)
 	_combos.refresh()
+	if _perks:
+		_perks.refresh(Progression.level)
 	_warning.text = _warning_text()
 	_warning.visible = not _warning.text.is_empty()
 

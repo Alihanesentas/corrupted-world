@@ -45,7 +45,8 @@ func _on_attack_started(attack: AttackData) -> void:
 func _process(delta: float) -> void:
 	for sample: Array in _samples:
 		sample[2] += delta
-	_samples = _samples.filter(func(s: Array) -> bool: return s[2] < trail_time)
+	var life := trail_time * (1.0 + 0.5 * level_boost())
+	_samples = _samples.filter(func(s: Array) -> bool: return s[2] < life)
 	if _attack != null and combat.current == _attack:
 		_t += delta * combat.time_scale
 		if _t >= _attack.active_start - margin and _t <= _attack.active_end + margin:
@@ -53,13 +54,25 @@ func _process(delta: float) -> void:
 	_rebuild()
 
 
+## 0 at level 1, up to 0.8 at level 10: the trail lasts longer and glows stronger
+## (x 19 Dec 2026, character growth 3a).
+static func level_boost() -> float:
+	# Looked up, not named: scripts that compile before the autoloads load this class too.
+	var tree := Engine.get_main_loop() as SceneTree
+	var prog := tree.root.get_node_or_null(^"Progression") if tree else null
+	var level: int = prog.level if prog else 1
+	return clampf(0.09 * (level - 1), 0.0, 0.8)
+
+
 func _rebuild() -> void:
 	_mesh.clear_surfaces()
 	if _samples.size() < 2:
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, _material)
+	var life := trail_time * (1.0 + 0.5 * level_boost())
+	var glow := 1.0 + level_boost()
 	for sample: Array in _samples:
-		var fade: float = 1.0 - sample[2] / trail_time
+		var fade: float = clampf((1.0 - sample[2] / life) * glow, 0.0, 1.0)
 		# Base end is fainter than the tip, like a real swing's arc.
 		_mesh.surface_set_color(Color(color, color.a * fade * 0.2))
 		_mesh.surface_add_vertex(sample[0])
