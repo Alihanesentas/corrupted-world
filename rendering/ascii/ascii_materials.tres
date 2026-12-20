@@ -8,7 +8,12 @@
 [ext_resource type="Material" path="res://world/props/materials/memory/memory_slab_body.tres" id="m_memory_slab"]
 [ext_resource type="Material" path="res://world/props/materials/memory/memory_pillar_body.tres" id="m_memory_pillar"]
 [ext_resource type="Material" path="res://world/props/materials/memory/memory_chip.tres" id="m_memory_chip"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_fault_chip.tres" id="m_fault_chip"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_warning.tres" id="m_warning"]
 [ext_resource type="Material" path="res://world/props/materials/memory/memory_contact.tres" id="m_memory_contact"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_cable_body.tres" id="m_memory_cable"]
+[ext_resource type="Material" path="res://world/props/materials/memory/memory_cable_line.tres" id="m_memory_line"]
+[ext_resource type="Resource" path="res://rendering/ascii/styles/memory_cable.tres" id="st_memory_cable"]
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="6_yyp7l"]
 [ext_resource type="Material" path="res://world/props/materials/trim_olive.tres" id="7_ffyeg"]
 [ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="8_iv4vn"]
@@ -169,6 +174,15 @@ script = ExtResource("2_mytt8")
 glyph_set = 10
 brightness = 0.1
 
+[sub_resource type="Resource" id="Style_memory_warning"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+brightness = 1.35
+depth_fade = 0.2
+colour = Color(1, 0.045, 0.025, 1)
+colour_mix = 0.65
+bold = 0.4
+
 [sub_resource type="Resource" id="Style_memory_chip"]
 script = ExtResource("2_mytt8")
 glyph_set = 11
@@ -316,7 +330,11 @@ ExtResource("5_y8yfs"): SubResource("Resource_pburh"),
 ExtResource("m_memory_slab"): SubResource("Resource_pburh"),
 ExtResource("m_memory_pillar"): SubResource("Resource_pburh"),
 ExtResource("m_memory_chip"): SubResource("Style_memory_chip"),
+ExtResource("m_fault_chip"): SubResource("Style_memory_chip"),
+ExtResource("m_warning"): SubResource("Style_memory_warning"),
 ExtResource("m_memory_contact"): SubResource("Style_memory_contact"),
+ExtResource("m_memory_cable"): ExtResource("st_memory_cable"),
+ExtResource("m_memory_line"): ExtResource("st_memory_cable"),
 ExtResource("4_o8g5m"): SubResource("Resource_qs5wa"),
 ExtResource("3_5yfuj"): SubResource("Resource_14xgn"),
 ExtResource("m_archive_case"): SubResource("Style_archive_case"),

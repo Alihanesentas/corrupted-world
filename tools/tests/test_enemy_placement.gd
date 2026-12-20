@@ -18,7 +18,7 @@ const EXPECTED := {
 	"Hub": [0, 0, []],
 	"Corridors": [0, 0, []],
 	"Memory": [6, 0, []],
-	"Network": [4, 8, [4, 4]],
+	"Network": [0, 0, []],  # Guards arrive with the task (test_network_quest).
 	"Quarantine": [0, 4, [4]],
 	"DeadLink": [2, 3, [3]],
 	"RecycleBin": [2, 4, [4]],

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="p_rig"]
 [ext_resource type="PackedScene" path="res://rendering/ascii/ascii_post.tscn" id="p_ascii"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="p_hud"]
+[ext_resource type="PackedScene" path="res://npcs/expert/network_expert.tscn" id="p_expert"]
+[ext_resource type="Script" path="res://game/objective_tracker.gd" id="s_objectives"]
 
 [node name="NetworkTest" type="Node3D"]
 
@@ -23,3 +25,11 @@ target = NodePath("../Player")
 visible = false
 
 [node name="Hud" parent="." instance=ExtResource("p_hud")]
+
+[node name="NetworkExpert" parent="." instance=ExtResource("p_expert")]
+position = Vector3(45, 0, 3.5)
+
+[node name="Objectives" type="Node" parent="." node_paths=PackedStringArray("world")]
+script = ExtResource("s_objectives")
+region_order = Array[StringName]([&"network"])
+world = NodePath("../World")

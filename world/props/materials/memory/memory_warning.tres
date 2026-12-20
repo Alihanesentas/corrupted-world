@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/props/materials/memory/memory_fault.gdshader" id="1_fault"]
+
+[resource]
+resource_name = "memory_warning"
+shader = ExtResource("1_fault")
+shader_parameter/warning = true
+shader_parameter/albedo_color = Color(0.95, 0.035, 0.015, 1)
+shader_parameter/roughness_value = 0.55
+shader_parameter/emission_color = Color(1, 0.055, 0.025, 1)
+shader_parameter/emission_energy = 2.4
+shader_parameter/warning_period = 1.2

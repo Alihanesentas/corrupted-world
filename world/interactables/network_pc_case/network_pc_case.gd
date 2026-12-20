@@ -1,10 +1,14 @@
 extends RepairTerminal
-## Use the terminal's completion signal and objective type, with three separate holds.
+## Each plug needs its own maintenance command before the automatic animation.
 ## With a `scenario` (12.7, C1) the third cable only boots the PC: its shell opens on
 ## `shell_panel`, and the routing task's `commit` is what repairs the region.
 
+signal cable_connected(index: int)
+
 const CABLES := ["power", "data", "GPU"]
 const CableDisplay := preload("res://world/interactables/network_pc_case/cable_panel.gd")
+const PowerAccess := preload("res://world/interactables/network_pc_case/power_access.gd")
+@onready var power: PowerAccess = $"../PowerAccess"
 @onready var display: CableDisplay = $"../CablePanel/Display"
 @export var boot_time: float = 0.8
 @export var fan_speed: float = 9.0
@@ -36,11 +40,12 @@ func _ready() -> void:
 		holds.append(timer)
 		area.action_text = "Connect %s cable" % CABLES[i]
 		area.focus_changed.connect(_focus_changed.bind(i))
-		timer.started.connect(_show_panel.bind(i))
-		timer.cancelled.connect(display.close_panel)
-		timer.progress_changed.connect(_progress.bind(i))
-		timer.completed.connect(_insert.bind(i))
+		area.interacted.connect(_on_maintenance_key.bind(i))
+		timer.enabled = false
 	interactable = areas.back()
+	power.verified.connect(_start_automatic)
+	power.visibility_changed.connect(_refresh_display)
+	display.automatic_ready.connect(_insert)
 	display.dismissed.connect(_select_next)
 	Events.player_damaged.connect(_damaged)
 	Events.player_died.connect(_cancel_current)
@@ -50,16 +55,22 @@ func _ready() -> void:
 	_select_next()
 
 
-func _show_panel(i: int) -> void:
-	if i == done and not inserting:
-		panel.visible = false
-		display.open_panel(i, holds[i], "[E] Hold to connect %s cable   ·   3 s" % CABLES[i])
+func _on_maintenance_key(_actor: Node3D, index: int) -> void:
+	if not inserting and not display.visible and (done == 0 or index == done):
+		power.request(done)
+
+
+func _start_automatic() -> void:
+	panel.visible = false
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player:
+		player.health.make_invulnerable(display.automatic_time + display.success_time)
+	display.open_automatic(done)
 
 
 func _select_next() -> void:
 	for i in points.size():
 		var available := i == done and not inserting
-		holds[i].enabled = available and not display.visible
 		points[i].next = available
 	_refresh_display()
 
@@ -73,27 +84,25 @@ func _focus_changed(on: bool, i: int) -> void:
 
 func _refresh_display() -> void:
 	panel.visible = false
-	if display.visible or done >= points.size():
+	if display.visible or power.visible or done >= points.size():
 		return
 	for i in areas.size():
 		if not areas[i].is_focused():
 			continue
 		panel.visible = true
 		counter.text = "REPAIRED  %d/%d" % [done, points.size()]
-		bar.visible = i == done
-		bar.value = 1.0 if inserting else holds[i].ratio
-		if inserting:
+		bar.visible = false
+		if done == 0:
+			message.text = "[E] Open power terminal"
+		elif done == 1 and i == 1:
+			message.text = "[E] Open data terminal"
+		elif inserting:
 			message.text = "Connecting %s cable..." % CABLES[done]
 		elif i == done:
-			message.text = "[E] Hold to connect %s cable   ·   3 s" % CABLES[i]
+			message.text = "[E] Open GPU terminal"
 		else:
 			message.text = "Connect the %s cable first" % CABLES[done]
 		return
-
-
-func _progress(ratio: float, i: int) -> void:
-	if i == done and not inserting:
-		bar.value = ratio
 
 
 func _insert(i: int) -> void:
@@ -107,7 +116,11 @@ func _insert(i: int) -> void:
 	inserting = false
 	areas[i].enabled = false
 	_select_next()
+	cable_connected.emit(i)
 	if done == points.size():
+		# Dismissing the cable display unpauses the tree. Finish that before opening the shell.
+		if display.visible:
+			await display.dismissed
 		_cables_done()
 
 
@@ -161,6 +174,8 @@ func _phase_changed(_old: GameState.Phase, phase: GameState.Phase) -> void:
 
 
 func _cancel_current() -> void:
+	if display.automatic:
+		return
 	if done < holds.size() and not inserting:
 		holds[done].cancel()
 	display.close_panel()

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="scenario"]
+
+[resource]
+script = ExtResource("scenario")
+hostname = "network-maintenance"
+user = "repair"
+home = "/home/repair"
+files = {
+"/var/log/gpu.log": "GPU CONTROLLER: ONLINE\nGPU TEMPERATURE: 96 C\nGPU POWER CABLE: DISCONNECTED\nRECONNECTION REQUIRED\n"
+}
+routes = PackedStringArray("10.0.0.0/24 via 10.0.0.1", "10.0.2.0/24 via 10.0.0.254")
+hints = PackedStringArray("Type 'cat /var/log/gpu.log' and press Enter to read the fault log and reconnect the GPU cable.")
+motd = "NET / 03    GRAPHICS CARD   //   GPU OFFLINE\nThreats cleared. Enter the diagnostic command from the Network Expert."
