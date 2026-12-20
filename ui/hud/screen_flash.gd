@@ -66,8 +66,10 @@ func _on_health_changed(current_hp: int, max_hp: int) -> void:
 func _play_flash(peak: float, seconds: float) -> void:
 	if _tween:
 		_tween.kill()
+	var start := maxf(peak, _flash)
+	_set_flash(start)  # shown on the hit frame itself, not one frame later when the tween starts
 	_tween = create_tween().set_ignore_time_scale()
-	_tween.tween_method(_set_flash, maxf(peak, _flash), 0.0, seconds)
+	_tween.tween_method(_set_flash, start, 0.0, seconds)
 
 
 ## Starts, changes or stops the heartbeat loop.
