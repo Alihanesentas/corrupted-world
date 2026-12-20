@@ -5,24 +5,38 @@
 [ext_resource type="Resource" path="res://npcs/expert/network/retry.tres" id="3_retry"]
 [ext_resource type="Resource" path="res://npcs/expert/network/hint.tres" id="4_hint"]
 [ext_resource type="Resource" path="res://npcs/expert/network/summary.tres" id="5_summary"]
-[ext_resource type="Resource" path="res://world/terminal/circuits/network_or.tres" id="6_puzzle"]
-[ext_resource type="Script" path="res://world/terminal/circuit_puzzle.gd" id="7_script"]
-
-[ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="9_bug"]
+[ext_resource type="Script" path="res://npcs/expert/network_expert.gd" id="6_power"]
+[ext_resource type="Resource" path="res://npcs/expert/network/data_intro.tres" id="data_intro"]
+[ext_resource type="Resource" path="res://npcs/expert/network/data_retry.tres" id="data_retry"]
+[ext_resource type="Resource" path="res://npcs/expert/network/data_hint.tres" id="data_hint"]
+[ext_resource type="Resource" path="res://npcs/expert/network/data_summary.tres" id="data_summary"]
+[ext_resource type="Resource" path="res://npcs/expert/network/gpu_intro.tres" id="gpu_intro"]
+[ext_resource type="Resource" path="res://npcs/expert/network/gpu_retry.tres" id="gpu_retry"]
+[ext_resource type="Resource" path="res://npcs/expert/network/gpu_return.tres" id="gpu_return"]
+[ext_resource type="Resource" path="res://npcs/expert/network/gpu_hint.tres" id="gpu_hint"]
+[ext_resource type="Resource" path="res://npcs/expert/network/gpu_summary.tres" id="gpu_summary"]
+[ext_resource type="Resource" path="res://world/terminal/circuits/network_or.tres" id="gpu_circuit"]
 
 [node name="NetworkExpert" instance=ExtResource("1_base")]
+script = ExtResource("6_power")
 region_id = &"network"
 display_name = "NETWORK EXPERT"
 intro = ExtResource("2_intro")
 retry = ExtResource("3_retry")
 hint = ExtResource("4_hint")
 summary = ExtResource("5_summary")
-puzzles = Array[ExtResource("7_script")]([ExtResource("6_puzzle")])
-shard_lines = PackedStringArray("[net] 'ping core': 100% packet loss", "[net] 'traceroute core' stops after one hop: * * *", "[net] 'route -n' / 'ip route' list where each net is sent")
-quest_line = "Three shards of my route logs. The Bugs won't hand them over."
-quest_done_line = "That's my log. 'traceroute' and 'ip route' are your tools. Now the panel."
+data_intro = ExtResource("data_intro")
+data_retry = ExtResource("data_retry")
+data_hint = ExtResource("data_hint")
+data_summary = ExtResource("data_summary")
+gpu_intro = ExtResource("gpu_intro")
+gpu_retry = ExtResource("gpu_retry")
+gpu_return = ExtResource("gpu_return")
+gpu_hint = ExtResource("gpu_hint")
+gpu_summary = ExtResource("gpu_summary")
+gpu_circuit = ExtResource("gpu_circuit")
+shard_lines = PackedStringArray("[net] Power fuse recovered.", "[net] Voltage regulator recovered.", "[net] Power adapter recovered.")
 command_card = &"network_cmd"
 command_text = "'traceroute core' shows the dead hop; 'ip route' lists the routes"
 target_card = &"network_target"
 target_text = "'ip route replace <net> via <live gateway>' sends the net through a router that forwards"
-bug_scene = ExtResource("9_bug")

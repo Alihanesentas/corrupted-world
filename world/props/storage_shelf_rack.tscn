@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/shelf_rack.tscn" id="p_rack"]
+[ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_edge.tres" id="m_edge"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_file.tres" id="st_rack_file"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_tray.tres" id="st_rack_tray"]
+[ext_resource type="Material" path="res://world/props/materials/storage_rack_recess.tres" id="st_rack_recess"]
+
+[sub_resource type="BoxMesh" id="file_mesh"]
+size = Vector3(0.79, 0.88, 1)
+
+[sub_resource type="BoxMesh" id="tray_face"]
+size = Vector3(0.76, 0.039, 0.014)
+center_offset = Vector3(0.108, 0, 0)
+
+[sub_resource type="BoxMesh" id="unit_box"]
+size = Vector3(1, 1, 1)
+
+[node name="StorageShelfRack" instance=ExtResource("p_rack")]
+
+[node name="BackPanel" parent="." index="4"]
+surface_material_override/0 = ExtResource("st_rack_recess")
+
+[node name="EdgeTrims" parent="." index="8"]
+material = ExtResource("m_edge")
+
+[node name="Boxes" parent="." index="9"]
+mesh = SubResource("file_mesh")
+material = ExtResource("st_rack_file")
+
+[node name="LightsLit" parent="." index="10"]
+position = Vector3(-0.028, 0, 0)
+
+[node name="LightsDim" parent="." index="11"]
+position = Vector3(-0.028, 0, 0)
+
+[node name="DiskSleds" parent="." index="12"]
+material = ExtResource("st_rack_recess")
+
+[node name="DiskLinesLit" parent="." index="13"]
+mesh = SubResource("tray_face")
+material = ExtResource("st_rack_file")
+
+[node name="DiskLinesDim" parent="." index="14"]
+mesh = SubResource("tray_face")
+material = ExtResource("st_rack_tray")
+
+[node name="Recesses" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box")
+material = ExtResource("st_rack_recess")
+transforms = Array[Transform3D]([Transform3D(1.875, 0, 0, 0, 0.438, 0, 0, 0, 0.66, 0, 0.34, 0), Transform3D(1.875, 0, 0, 0, 0.418, 0, 0, 0, 0.66, 0, 0.81, 0), Transform3D(1.875, 0, 0, 0, 0.418, 0, 0, 0, 0.66, 0, 1.27, 0), Transform3D(1.875, 0, 0, 0, 0.418, 0, 0, 0, 0.66, 0, 1.73, 0)])
+
+[node name="Frame" type="Node3D" parent="."]
+script = ExtResource("s_repeat")
+mesh = SubResource("unit_box")
+material = ExtResource("m_edge")
+transforms = Array[Transform3D]([Transform3D(2, 0, 0, 0, 0.055, 0, 0, 0, 0.055, 0, 1.982, -0.38), Transform3D(0.052, 0, 0, 0, 0.055, 0, 0, 0, 0.7, -0.974, 1.982, 0), Transform3D(0.04, 0, 0, 0, 1.84, 0, 0, 0, 0.04, -0.97, 1.04, -0.383), Transform3D(0.04, 0, 0, 0, 1.84, 0, 0, 0, 0.04, -0.97, 1.04, 0.383), Transform3D(2, 0, 0, 0, 0.055, 0, 0, 0, 0.055, 0, 1.982, 0.38), Transform3D(0.052, 0, 0, 0, 0.055, 0, 0, 0, 0.7, 0.974, 1.982, 0), Transform3D(0.04, 0, 0, 0, 1.84, 0, 0, 0, 0.04, 0.97, 1.04, -0.383), Transform3D(0.04, 0, 0, 0, 1.84, 0, 0, 0, 0.04, 0.97, 1.04, 0.383)])

@@ -29,3 +29,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 23 | Trojan: sahte dosya, pusu ve takip (5.6) | y | `pres/23-trojan/index.html` | yok |
 | 24 | Network kasası: sıralı kablo tamiri ve üç panel (7.1) | y | `pres/24-network-kasasi/index.html` | yok |
 | 25 | Bölgeyle açılan yetenekler: Cache Dash, Ping ve Defrag Sweep (7.3) | y | `pres/25-skiller/index.html` | yok |
+| 27 | Memory görünümü, kablolar, RAM arızaları ve kule tamiri | y | `pres/27-memory-gorunum/index.html` | yok |

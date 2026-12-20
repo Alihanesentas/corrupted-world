@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless test for the Memory part of 7.1 on the real map: region repair flags (RegionState),
-## Memory's repair terminal, the hidden wall to the quarantine room with its switch (wall, walk
+## Memory's repair terminal and RAM faults, the hidden wall to the quarantine room (wall, walk
 ## map door, enemy path), the quarantine shortcut door with its shard lock and data shards, and
 ## that dying and respawning leave all of it as it was.
 ## Run from the repo root:
@@ -8,13 +8,14 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 48
+const EXPECTED_CHECKS := 72
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
 const TERMINAL_PATH := "res://world/interactables/repair_terminal.tscn"
 ## The interactions of each region, under the world's Navigation node.
 const MEMORY := "Navigation/Memory/Interactions/"
+const DRESS := "Navigation/Memory/Dress/"
 const QUARANTINE := "Navigation/Quarantine/Interactions/"
 const LOCK_PATH := "res://world/interactables/shard_lock.gd"
 const INTERACTABLE_PATH := "res://components/interactable.gd"
@@ -29,6 +30,11 @@ var nav: Node3D
 var map: RID
 ## Stands in for the player when a test calls Interactable.interact() directly.
 var actor: Node3D
+var _tower_card: Node3D
+var _tower_collider: CollisionShape3D
+var _tower_bounds: Transform3D
+var _tower_size: Vector3
+var _tower_clicks: Array = []
 
 var failures := 0
 var checks := 0
@@ -42,7 +48,11 @@ func _run() -> void:
 	events = root.get_node(^"Events")
 	game_state = root.get_node(^"GameState")
 	region_state = root.get_node(^"RegionState")
+	root.get_node(^"Sfx").played.connect(_on_sound)
 
+	# Exercise synthetic repair signals before adding the real terminal and its visuals.
+	await _test_region_flags()
+	await _test_saved_memory()
 	world = (load(WORLD_PATH) as PackedScene).instantiate() as Node3D
 	root.add_child(world)
 	nav = (load(NAV_PATH) as PackedScene).instantiate() as Node3D
@@ -52,7 +62,7 @@ func _run() -> void:
 	root.add_child(actor)
 	await _settle()
 
-	await _test_region_flags()
+	_test_broken_memory()
 	await _test_repair_terminal()
 	await _test_hidden_wall()
 	await _test_shortcut_door()
@@ -62,6 +72,11 @@ func _run() -> void:
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _on_sound(sound: StringName, position: Variant) -> void:
+	if sound == &"ui/gen/toggle_1":
+		_tower_clicks.append(position)
 
 
 func _check(label: String, ok: bool) -> void:
@@ -151,6 +166,114 @@ func _test_region_flags() -> void:
 	_check("new game clears every flag", region_state.repaired_regions().is_empty())
 
 
+## Simulate the gap between World's _ready and SaveController replaying the repairs.
+func _test_saved_memory() -> void:
+	var room := (load("res://world/regions/memory.tscn") as PackedScene).instantiate()
+	var dress := room.get_node(^"Dress")
+	room.remove_child(dress)
+	room.free()
+	SaveRepo.load_repo()
+	var previous := SaveRepo.restore_hash
+	SaveRepo.restore_hash = "test-memory-repaired"
+	SaveRepo.commits.append({"hash": SaveRepo.restore_hash, "state": {"regions": ["memory"]}})
+	root.add_child(dress)
+	SaveRepo.commits.pop_back()
+	SaveRepo.restore_hash = previous
+	var faults := dress.get_node(^"MemoryFaults")
+	var card := dress.get_node(^"Landmark/Card") as Node3D
+	_check("saved repair: tower starts upright without a click",
+		is_zero_approx(card.rotation.z) and _tower_clicks.is_empty())
+	_check("saved repair: no broken frame before the terminal is restored",
+		not faults.get_node(^"Warnings").visible and not dress.get_node(^"FallenChips").visible
+		and is_zero_approx(faults.fault_amount) and not region_state.is_repaired(&"memory"))
+	var light := OmniLight3D.new()
+	light.set_script(load("res://world/lighting/region_light.gd"))
+	light.set(&"region_id", &"memory")
+	root.add_child(light)
+	await process_frame
+	_check("saved repair: Memory light is calm without replaying the fade",
+		light.get(&"repaired") and light.light_color == light.get(&"calm_color"))
+	light.free()
+	dress.free()
+
+
+func _test_broken_memory() -> void:
+	var dress := world.get_node(DRESS + "MemoryFaults").get_parent()
+	var faults := dress.get_node(^"MemoryFaults")
+	var leds := faults.get_node(^"Warnings") as RepeatMesh
+	var fallen := dress.get_node(^"FallenChips") as RepeatMesh
+	var tower := dress.get_node(^"Landmark/Card/Chips") as RepeatMesh
+	_tower_card = dress.get_node(^"Landmark/Card")
+	_tower_collider = dress.get_node(^"Landmark/CollisionShape3D")
+	_tower_bounds = _tower_collider.global_transform
+	_tower_size = (_tower_collider.shape as BoxShape3D).size
+	_check("broken: tower leans four degrees above its fixed socket",
+		absf(_tower_card.rotation_degrees.z - 4.0) < 0.001
+		and _tower_card.position.is_equal_approx(Vector3(0, 0.8, 0)) and not _tower_collider.disabled)
+	var chip := load("res://world/props/materials/memory/memory_fault_chip.tres") as Material
+	var slabs := dress.get_node(^"Slabs").get_children()
+	var correct := slabs.size() == 10
+	for slab in slabs:
+		var chips := slab.get_node(^"Chips") as RepeatMesh
+		correct = correct and chips.transforms.size() == 16 and chips.material == chip
+	_check("broken: ten slabs of sixteen faulty chips, one LED each",
+		correct and leds.visible and leds.transforms.size() == 10 and is_equal_approx(faults.fault_amount, 1.0))
+	_check("LEDs have no light sources or collision bodies",
+		faults.find_children("*", "Light3D", true, false).is_empty()
+		and faults.find_children("*", "CollisionObject3D", true, false).is_empty())
+	_check("broken: fifteen fallen chips and tower keep the original material",
+		fallen.visible and fallen.transforms.size() == 15 and tower.material == fallen.material
+		and tower.material == load("res://world/props/materials/memory/memory_chip.tres"))
+	var styles := (load("res://rendering/ascii/ascii_materials.tres") as AsciiMaterialMap).styles
+	_check("ASCII: faulty chips keep the original chip glyphs",
+		styles.has(chip) and styles.get(chip) == styles.get(tower.material))
+	_check("ASCII: warning LEDs use red glow glyphs",
+		styles.has(leds.material) and styles[leds.material].glyph_set == 13
+		and styles[leds.material].colour.r > styles[leds.material].colour.g)
+
+
+func _tower_collision_unchanged() -> bool:
+	return not _tower_collider.disabled and _tower_collider.global_transform.is_equal_approx(_tower_bounds) \
+		and (_tower_collider.shape as BoxShape3D).size.is_equal_approx(_tower_size)
+
+
+func _test_fault_transitions() -> void:
+	var faults := world.get_node(DRESS + "MemoryFaults")
+	var leds := faults.get_node(^"Warnings") as RepeatMesh
+	var fallen := world.get_node(DRESS + "FallenChips") as RepeatMesh
+	_check("repair: faults and floor pieces fade with the room light",
+		is_equal_approx(faults.fade_seconds, 2.0) and faults.fault_amount > 0.0
+		and faults.fault_amount < 1.0 and fallen.visible and leds.visible)
+	# The linear fault amount gives the time remaining on the parallel sine transition.
+	var angle := _tower_card.rotation_degrees.z
+	var expected := 2.0 * (1.0 - cos(PI * faults.fault_amount))
+	_check("repair: tower eases upright over the same two seconds, still silent",
+		angle > 0.0 and angle < 4.0 and absf(angle - expected) < 0.01 and _tower_clicks.is_empty())
+	_check("repair: tower collision stays fixed during motion", _tower_collision_unchanged())
+	await create_timer(2.1, false).timeout
+	_check("repaired: tower fully upright, one click at the socket",
+		is_zero_approx(_tower_card.rotation.z) and _tower_clicks == [_tower_card.global_position])
+	var chips := _tower_card.get_node(^"Chips") as RepeatMesh
+	_check("repaired: tower collider and chip material unchanged",
+		_tower_collision_unchanged() and chips.material == load("res://world/props/materials/memory/memory_chip.tres"))
+	_check("repaired: LEDs and floor pieces gone, chips steady",
+		not leds.visible and not fallen.visible and is_zero_approx(faults.fault_amount))
+	events.system_event_started.emit(&"network", "NETWORK")
+	_check("another region's event leaves Memory calm", not leds.visible and is_zero_approx(faults.fault_amount))
+	events.system_event_started.emit(&"memory", "MEMORY LEAK")
+	_check("leak: tower stays upright and silent",
+		is_zero_approx(_tower_card.rotation.z) and _tower_clicks.size() == 1)
+	events.system_event_finished.emit(&"network")
+	_check("leak: LEDs and faults return without floor pieces",
+		leds.visible and not fallen.visible and is_equal_approx(faults.fault_amount, 1.0))
+	events.system_event_finished.emit(&"memory")
+	await create_timer(2.1, false).timeout
+	_check("leak fixed: Memory calms again",
+		not leds.visible and not fallen.visible and is_zero_approx(faults.fault_amount))
+	_check("leak fixed: no second tower alignment or click",
+		is_zero_approx(_tower_card.rotation.z) and _tower_clicks.size() == 1)
+
+
 ## Memory's repair terminal (12.6, C1): "[E] Open terminal" opens the teaching shell on the
 ## panel (no hold), commit is refused while virusd runs, a plain kill is ignored, kill -9 and
 ## commit send region_repaired(memory) once, then the prompt is off and the screen turns olive;
@@ -183,6 +306,10 @@ func _test_repair_terminal() -> void:
 	_check("ps aux shows virusd (pid 1337) eating the memory", "1337" in out and "virusd" in out)
 	out = shell.run("commit")
 	_check("commit is refused while virusd runs", "rejected" in out and sent.is_empty())
+	_check("a rejected commit leaves RAM broken",
+		is_equal_approx(world.get_node(DRESS + "MemoryFaults").fault_amount, 1.0))
+	_check("a rejected commit leaves the tower tilted and silent",
+		absf(_tower_card.rotation_degrees.z - 4.0) < 0.001 and _tower_clicks.is_empty())
 	shell.run("kill 1337")
 	_check("a plain kill (SIGTERM) is ignored", shell.sys.has_process("virusd"))
 	shell.run("kill -9 1337")
@@ -198,6 +325,7 @@ func _test_repair_terminal() -> void:
 	await create_timer(panel.complete_time + 0.3, true).timeout
 	_check("the panel closes by itself and the game runs again", not panel.visible and not paused)
 	_check("a second use does nothing", not area.interact(actor) and sent == [&"memory"])
+	await _test_fault_transitions()
 
 	var debug_terminal: Node3D = (load(TERMINAL_PATH) as PackedScene).instantiate()
 	var debug_repair: Node = debug_terminal.get_node(^"Repair")
@@ -334,6 +462,11 @@ func _test_respawn_keeps_everything() -> void:
 		and (nav.get_node(^"Doors/QuarantineShortcutDoor") as NavigationRegion3D).enabled)
 	_check("after respawn: shards taken, lock 3/3, memory flag set",
 		shards_gone and door.get_node(^"Lock").collected == 3 and region_state.is_repaired(&"memory"))
+	_check("after respawn: the repaired RAM stays clean",
+		not world.get_node(DRESS + "FallenChips").visible
+		and not world.get_node(DRESS + "MemoryFaults/Warnings").visible)
+	_check("after respawn: tower stays upright without another click",
+		is_zero_approx(_tower_card.rotation.z) and _tower_clicks.size() == 1)
 
 
 ## Debug: a lock with start_shards = required starts unlocked with [E] Open.

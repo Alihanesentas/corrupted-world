@@ -5,14 +5,14 @@ extends SceneTree
 ## clue card, and the next talk opens the circuit panel; closing the panel unsolved leaves
 ## a retry talk that opens it again; solving NOT and AND gives 50 XP and the target clue
 ## card, sends Events.expert_finished(memory), drops the "!", tells the hint once the panel
-## closes and from then on only the summary. The Network (OR, 12.21) and Storage (XOR,
-## 12.22) experts finish the same way with their own circuit.
+## closes and from then on only the summary. Storage uses XOR. Network now hands over
+## its maintenance command directly (test_network_quest.gd).
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_logic_expert.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check before the last one; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 16
+const EXPECTED_CHECKS := 17
 const EXPERT := "res://npcs/expert/memory_expert.tscn"
 
 ## Untyped: they name autoloads (Events, Progression, GameState), which do not exist yet when
@@ -45,7 +45,16 @@ func _run() -> void:
 	await _test_intro()
 	await _test_retry()
 	await _test_solve(progression)
-	await _test_other(&"network", "res://npcs/expert/network_expert.tscn", "OR")
+	var network = load("res://npcs/expert/network_expert.tscn").instantiate()
+	root.add_child(network)
+	network.restore(false, network.Phase.EXERCISE)
+	network.open_exercise()
+	_check("Network turn-in restores the command dialogue without OR",
+		network.talker.dialogue == network.hint and not network.panel.visible and network.puzzles.is_empty())
+	_check("Network reserves the original OR puzzle for the GPU",
+		network.gpu_circuit == load("res://world/terminal/circuits/network_or.tres")
+		and network.gpu_circuit.expected == "0111" and network.gpu_step == network.GpuStep.OFF)
+	network.queue_free()
 	await _test_other(&"storage", "res://npcs/expert/storage_expert.tscn", "XOR")
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
@@ -113,7 +122,7 @@ func _test_solve(progression) -> void:
 	_check("a later talk opens no panel", not expert.panel.visible and finished.size() == 1)
 
 
-## Another region's expert: its panel opens, the third gate (OR or XOR) solves it.
+## Storage still opens the parity gate.
 func _test_other(region: StringName, path: String, gate: String) -> void:
 	var other = load(path).instantiate()
 	root.add_child(other)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TerminalScenario" format=3]
+
+[ext_resource type="Script" path="res://world/terminal/terminal_scenario.gd" id="scenario"]
+
+[resource]
+script = ExtResource("scenario")
+hostname = "network-maintenance"
+user = "repair"
+home = "/home/repair"
+hosts = {"gateway": "10.0.0.1"}
+routes = PackedStringArray("10.0.0.0/24 via 10.0.0.1")
+live_gateways = {"10.0.0.1": ["10.0.0.0/24"]}
+hints = PackedStringArray("Type 'ping gateway' and press Enter to connect the ATX power cable.")
+motd = "NET / 01    POWER SUPPLY   //   MAINTENANCE LINK\nATX 24 PIN disconnected. Enter the command from the Network Expert."
