@@ -12,7 +12,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 27
+const EXPECTED_CHECKS := 31
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
@@ -55,6 +55,7 @@ func _run() -> void:
 	await _settle()
 
 	_test_placement()
+	await _test_checkpoint()
 	_test_hidden_wall_closed()
 	_test_floor_switch_hidden()
 	await _test_push_and_press()
@@ -126,6 +127,27 @@ func _test_placement() -> void:
 	var chest := Vector3(0.0, 1.0, 0.0)
 	_check("free floor in front of the screen",
 		_ray_hits(terminal.global_position + chest, _terminal_front() + chest) == null)
+
+
+func _test_checkpoint() -> void:
+	var cp: Area3D = world.get_node(INTERACTIONS + "CheckpointEntry")
+	_check("Storage checkpoint two metres inside the east entrance",
+		cp.id == &"storage_entry" and cp.global_position.is_equal_approx(Vector3(-42, 0, 0)))
+	var spawn: Transform3D = cp.spawn_transform()
+	_check("spawn faces west into Storage on reachable floor",
+		spawn.basis.z.is_equal_approx(Vector3.LEFT)
+		and _reachable(spawn.origin, Vector3(-39, 0, 0)))
+	var player: Node3D = (load(PLAYER_PATH) as PackedScene).instantiate()
+	player.position = spawn.origin
+	root.add_child(player)
+	player.health.take_damage(8)
+	await _frames(5)
+	var state := root.get_node(^"GameState")
+	_check("walking into Storage heals and records the respawn point",
+		cp.is_active and state.checkpoint_id == cp.id and state.respawn_transform.is_equal_approx(spawn)
+		and player.health.current_hp == player.health.max_hp)
+	player.queue_free()
+	await _frames(2)
 
 
 ## Where a player stands to use the terminal.
@@ -274,6 +296,9 @@ func _test_repair_terminal() -> void:
 	var area: Area3D = terminal.get_node(^"Interactable")
 	var panel: Node = terminal.get_node(^"RepairPanel")
 	var spire: Node = world.get_node(STORAGE + "Dress/ArchiveSpire")
+	var quake: Node = world.get_node(INTERACTIONS + "StorageQuake")
+	events.shard_collected.emit(&"storage", 0, 3, "")
+	var was_active: bool = quake.active and quake.contents.empty.size() == 3
 	_check("a repair terminal for storage, prompt [E] Open terminal, no hold, spire wobbling",
 		repair.region_id == &"storage" and area.action_text == "Open terminal" and area.enabled
 		and repair.scenario != null and not repair.hold.enabled and is_equal_approx(spire._wobble, 1.0))
@@ -291,6 +316,8 @@ func _test_repair_terminal() -> void:
 	shell.run("chmod +x repair.sh")
 	shell.run("./repair.sh")
 	out = shell.run("commit")
+	_check("the terminal repair stops the tremors and refills the three bare racks",
+		was_active and quake.repaired and not quake.active and quake.contents.empty.is_empty())
 	_check("chmod +x, ./repair.sh, commit: region_repaired(storage) once, RegionState has storage only; reuse does nothing",
 		"verified" in out and sent == [&"storage"] and region_state.is_repaired(&"storage")
 		and not region_state.is_repaired(&"memory") and not region_state.is_repaired(&"network")
