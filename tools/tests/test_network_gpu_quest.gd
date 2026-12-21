@@ -5,7 +5,7 @@ const GPU_COMMAND := "cat /var/log/gpu.log"
 
 
 func _power() -> void:
-	expected_checks += 29
+	expected_checks += 37
 	await super()
 	await _waves()
 	await _circuit()
@@ -21,6 +21,22 @@ func _total_xp() -> int:
 	return total
 
 
+func _smoke_tips() -> bool:
+	var layer := room.get_node("Dress/AntennaFX/Sparks")
+	var masts := room.get_node("Dress/Masts").get_children()
+	if layer.get_child_count() != 5 or layer._points.size() != 5:
+		return false
+	for i in masts.size():
+		var mast := masts[i] as SignalMast
+		var tip := mast.to_global(Vector3.UP * (mast.mast_height + 0.3))
+		var effect := layer.get_child(i)
+		if not tip.is_equal_approx(layer._points[i]) or effect.cloud_count != 12:
+			return false
+		if not is_equal_approx(effect.elapsed - layer.get_child(0).elapsed, i * 0.3):
+			return false
+	return true
+
+
 func _waves() -> void:
 	var enemies := room.get_node("Enemies")
 	var events := root.get_node("Events")
@@ -30,7 +46,11 @@ func _waves() -> void:
 	expert.talk.interact(actor)
 	_check("no attack during briefing", expert.talker.dialogue == expert.gpu_intro
 		and enemies.get_child_count() == 0)
+	_check("no smoke during GPU briefing", _antenna_state(AntennaMode.STEEL))
 	await _finish_talk()
+	_check("five staggered plumes on steel masts only", _antenna_state(AntennaMode.GPU) and _smoke_tips())
+	var layer := room.get_node("Dress/AntennaFX/Sparks")
+	var plumes := layer.get_children()
 	_check("all eight counted, no arrow", tracker.current_text == "Eliminate remaining enemies (8/8)"
 		and tracker.current_target == null)
 	_check("north group attacks", _group_ready(1, Vector3(-11, 0, -7), Vector3(12, 0, -8))
@@ -57,6 +77,8 @@ func _waves() -> void:
 		and tracker.current_target == null and is_equal_approx(expert.attack.wave_delay, 2.0))
 	await create_timer(0.4, false).timeout
 	_check("south group attacks", _group_ready(2, Vector3(-11, 0, 10), Vector3(12, 0, 8)))
+	_check("kills and reminders keep the original plumes",
+		_antenna_state(AntennaMode.GPU) and layer.get_children() == plumes)
 	bug = enemies.get_node("GpuBug2")
 	reward += bug.data.xp_reward
 	bug.health.kill()
@@ -91,6 +113,7 @@ func _circuit() -> void:
 	var screen: Node = expert.panel.get_node("%Circuit")
 	_check("OR exercise after clearing both groups", paused and expert.panel.is_circuit_open()
 		and screen.circuit.puzzle == load("res://world/terminal/circuits/network_or.tres"))
+	_check("smoke stays through the circuit", _antenna_state(AntennaMode.GPU))
 	screen.change(1)
 	screen.change(1)
 	screen.run_test()
@@ -109,6 +132,7 @@ func _circuit() -> void:
 	await create_timer(expert.panel.complete_time + 0.2, true).timeout
 	_check("answer and GPU target", expert.talker.is_talking() and expert.talker.dialogue == expert.gpu_hint
 		and tracker.current_target == repair.points[2] and not paused)
+	_check("solving the circuit leaves smoke active", _antenna_state(AntennaMode.GPU))
 	await _finish_talk()
 	expert.talk.interact(actor)
 	await _finish_talk()
@@ -141,6 +165,7 @@ func _gpu_terminal() -> void:
 		screen.submit()
 	_check("wrong commands stay in terminal", "ERROR" in screen.text and repair.shell_panel.is_shell_open()
 		and not repair.display.visible and repair.done == 2)
+	_check("wrong commands keep smoke active", _antenna_state(AntennaMode.GPU))
 	screen.type_text(GPU_COMMAND)
 	screen.submit()
 	_check("GPU animation starts", paused and not repair.shell_panel.visible and repair.display.index == 2
@@ -148,9 +173,11 @@ func _gpu_terminal() -> void:
 	await create_timer(1.5, true).timeout
 	root.get_node("Events").player_damaged.emit(70, 100)
 	_check("automatic and uninterrupted", paused and repair.display.visible and absf(repair.display.fill - 0.5) < 0.08)
+	_check("smoke stays until insertion finishes", _antenna_state(AntennaMode.GPU))
 	await create_timer(2.2, true).timeout
 	_check("3/3 before routing", repair.done == 3 and not repair.points[2].faulty and repair.display.finished
 		and paused and not repair.shell_panel.visible and not repair.is_repaired())
+	_check("GPU seated: no smoke before routing", _antenna_state(AntennaMode.STEEL))
 
 
 func _routing() -> void:

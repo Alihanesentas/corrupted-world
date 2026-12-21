@@ -1,8 +1,10 @@
 extends SceneTree
 ## Check the live Network scene from the first conversation through the automatic ATX plug.
 
+enum AntennaMode { STEEL, POWER, DATA, GPU }
+
 var checks: int = 0
-var expected_checks: int = 23
+var expected_checks: int = 27
 var failures: int = 0
 var room: Node3D
 var expert: Node3D
@@ -67,6 +69,54 @@ func _finish_talk() -> void:
 	await _frames(3)
 
 
+func _antenna_state(mode: AntennaMode) -> bool:
+	var fx := room.get_node("Dress/AntennaFX")
+	var sparks := fx.get_node("Sparks")
+	var waves := fx.get_node("WaveLayer/Waves")
+	var power := mode == AntennaMode.POWER
+	var data := mode == AntennaMode.DATA
+	var smoke := mode == AntennaMode.GPU
+	var pulsing := power or data
+	if fx.is_processing() != pulsing or sparks.is_physics_processing() != (power or smoke):
+		return false
+	if sparks.is_processing() != (power or smoke):
+		return false
+	if waves.is_processing() != data or waves.is_physics_processing() != data:
+		return false
+	var tint: Color = [fx.steel, fx.yellow, fx.red, fx.steel][mode]
+	var materials: Array[ShaderMaterial] = []
+	var energies: Array[float] = []
+	for mast in room.get_node("Dress/Masts").get_children():
+		var tip := mast.get_node("Glow").get_child(0, true) as MeshInstance3D
+		var mat := tip.material_override as ShaderMaterial
+		if not mat or mat.get_shader_parameter("albedo_color") != tint:
+			return false
+		for part in mast.get_node("Body").get_children(true):
+			if part is MeshInstance3D and part.material_override != mat:
+				return false
+		materials.append(mat)
+		energies.append(mat.get_shader_parameter("emission_energy"))
+	if materials.size() != 5 or (pulsing and energies.max() - energies.min() < 0.5):
+		return false
+	var points := 5
+	var cables := room.get_node("Dress/Cables").get_children()
+	for cable in cables:
+		var mesh := cable.get_child(0, true) as MeshInstance3D
+		if pulsing and "Mast" in String(cable.name):
+			if not materials.has(mesh.material_override):
+				return false
+			points += 2 if cable.curve.get_baked_length() >= sparks.long_lead_metres else 1
+		elif mesh.material_override != null or mesh.get_active_material(0) != cable.body_material \
+				or mesh.get_active_material(1) != cable.line_material:
+			return false
+	if cables.size() != 58 or sparks.get_child_count() != (points if power or smoke else 0):
+		return false
+	for effect in sparks.get_children():
+		if effect.kind != (2 if smoke else 0):
+			return false
+	return true
+
+
 func _start() -> void:
 	var trap: Node3D = room.get_node("NetworkTrojanTrap")
 	var enemies := room.get_node("Enemies")
@@ -77,7 +127,9 @@ func _start() -> void:
 		and "Talk to the Network Expert first." in repair.power.get_node("%Text").text)
 	expert.talk.interact(actor)
 	_check("no early spawn during intro", expert.talker.is_talking() and expert.quest == null)
+	_check("steel masts, original cables and no sparks during intro", _antenna_state(AntennaMode.STEEL))
 	await _finish_talk()
+	_check("staggered yellow masts, only 13 leads and their sparks", _antenna_state(AntennaMode.POWER))
 	_check("three parts and dormant trap", expert.quest.shards.size() == 3 and not trap.visible and not trap.can_process())
 	_check("two Bugs and four Worms", expert.quest.bugs.size() == 2
 		and enemies.get_node("WormSwarm1").members.size() == 4)
@@ -158,6 +210,7 @@ func _power() -> void:
 		screen.submit()
 	_check("wrong answers stay in the terminal", "ERROR" in screen.text and repair.shell_panel.visible
 		and not repair.display.visible and repair.done == 0)
+	_check("turn-in and wrong commands leave the fault active", _antenna_state(AntennaMode.POWER))
 	screen.type_text("ping gateway")
 	screen.submit()
 	_check("automatic panel replaces shell", not repair.shell_panel.visible and paused and repair.display.automatic)
@@ -167,3 +220,4 @@ func _power() -> void:
 	_check("only power connected, data needs the expert", not paused and repair.done == 1
 		and not repair.holds[1].enabled and not repair.holds[2].enabled and not repair.is_repaired()
 		and tracker.current_target == expert and ClueBook.count() == 0)
+	_check("ATX connected: steel masts, original cables and no sparks", _antenna_state(AntennaMode.STEEL))

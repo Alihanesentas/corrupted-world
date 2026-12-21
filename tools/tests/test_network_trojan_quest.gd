@@ -6,7 +6,7 @@ const SITES := [Vector3(-11, 0, -17.5), Vector3(17, 0, -9), Vector3(16.5, 0, 17)
 
 
 func _power() -> void:
-	expected_checks += 25
+	expected_checks += 34
 	await super()
 	await _briefing()
 	await _hunt()
@@ -23,7 +23,9 @@ func _briefing() -> void:
 		var trap: Node3D = room.get_node(path)
 		dormant = dormant and not trap.visible and not trap.can_process()
 	_check("no ambush during briefing", dormant and expert.talker.dialogue == expert.data_intro)
+	_check("masts stay steel until the briefing ends", _antenna_state(AntennaMode.STEEL))
 	await _finish_talk()
+	_check("red masts and leads with waves but no sparks", _antenna_state(AntennaMode.DATA))
 	var progression := root.get_node("Progression")
 	_check("guards despawn without XP", room.get_node("Enemies").get_child_count() == 0
 		and progression.level == 1 and progression.xp == 0)
@@ -60,6 +62,7 @@ func _hunt() -> void:
 	actor.add_child(shape)
 	var origin := actor.global_position
 	var events := root.get_node("Events")
+	var waves := room.get_node("Dress/AntennaFX/WaveLayer/Waves")
 	events.enemy_killed.emit(&"trojan", 0, Vector3.ZERO)
 	_check("unrelated deaths ignored", expert.hunt.count == 0)
 	for i in TRAPS.size():
@@ -70,10 +73,13 @@ func _hunt() -> void:
 		_check("reveal does not count " + TRAPS[i], enemy != null and expert.hunt.count == i)
 		if not enemy:
 			return
+		var before_kill: float = waves.elapsed
 		enemy.health.kill()
 		enemy.health.kill()
 		actor.global_position = origin
 		await _frames(4)
+		_check("waves continue through kill %d" % (i + 1),
+			waves.elapsed >= before_kill and _antenna_state(AntennaMode.DATA))
 		_check("one kill " + TRAPS[i], expert.hunt.count == i + 1
 			and (i == 3 or (tracker.current_target == null and tracker.current_text == "Eliminate Trojans (%d/4)" % (i + 1))))
 		if i == 1:
@@ -108,13 +114,16 @@ func _terminal() -> void:
 		screen.submit()
 	_check("old or invalid commands rejected", repair.shell_panel.visible and "ERROR" in screen.text
 		and not repair.display.visible and repair.done == 1)
+	_check("wrong commands leave waves active", _antenna_state(AntennaMode.DATA))
 	screen.type_text("ip route")
 	screen.submit()
 	_check("automatic data panel", paused and not repair.shell_panel.visible and repair.display.index == 1
 		and repair.display.automatic and not repair.holds[1].is_holding())
 	await create_timer(1.5, true).timeout
 	_check("half sync while paused", paused and absf(repair.display.fill - 0.5) < 0.08)
+	_check("waves remain active until the data plug seats", _antenna_state(AntennaMode.DATA))
 	await create_timer(2.8, true).timeout
 	_check("2/3 sends the player to the expert before GPU access", not paused and repair.done == 2
 		and not repair.is_repaired() and not repair.points[1].faulty and not repair.holds[2].enabled
 		and tracker.current_target == expert and expert.talker.dialogue == expert.gpu_intro)
+	_check("data connected: steel masts, original cables and no waves", _antenna_state(AntennaMode.STEEL))

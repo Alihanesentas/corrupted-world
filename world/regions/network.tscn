@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="s_tag"]
 [ext_resource type="Resource" path="res://world/props/styles/network_structure.tres" id="st_net"]
 [ext_resource type="PackedScene" path="res://world/props/signal_mast.tscn" id="p_mast"]
+[ext_resource type="Script" path="res://world/props/network_antenna_fx.gd" id="s_antenna_fx"]
+[ext_resource type="Script" path="res://world/props/network_antenna_sparks.gd" id="s_antenna_sparks"]
+[ext_resource type="Script" path="res://world/props/network_antenna_waves.gd" id="s_antenna_waves"]
 [ext_resource type="PackedScene" path="res://world/props/landmark_tower.tscn" id="p_landmark"]
 [ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_strip"]
 [ext_resource type="PackedScene" path="res://world/props/cable.tscn" id="p_cable"]
@@ -1656,6 +1659,24 @@ sides = 6
 step = 0.06
 body_material = ExtResource("m_net_cable")
 line_material = ExtResource("m_trim")
+
+[node name="AntennaFX" type="Node3D" parent="Dress" node_paths=PackedStringArray("pillar_1", "pillar_2", "pillar_3", "corner_ne", "corner_sw")]
+script = ExtResource("s_antenna_fx")
+pillar_1 = [NodePath("../Cables/TowerToMast1"), NodePath("../Cables/SpanMast1Router"), NodePath("../Cables/SpanMast1MastNE")]
+pillar_2 = [NodePath("../Cables/TowerToMast2"), NodePath("../Cables/SpanMast2Router")]
+pillar_3 = [NodePath("../Cables/TowerToMast3"), NodePath("../Cables/LedgeToMast3"), NodePath("../Cables/SpanMast3Tower")]
+corner_ne = [NodePath("../Cables/RouterNorthToMastNE"), NodePath("../Cables/MastNEToLandmark"), NodePath("../Cables/SpanMastNERouter")]
+corner_sw = [NodePath("../Cables/MastSWToWall"), NodePath("../Cables/SpanMastSWWall")]
+
+[node name="Sparks" type="CanvasLayer" parent="Dress/AntennaFX"]
+layer = 12
+script = ExtResource("s_antenna_sparks")
+
+[node name="WaveLayer" type="CanvasLayer" parent="Dress/AntennaFX"]
+layer = 12
+
+[node name="Waves" type="Node2D" parent="Dress/AntennaFX/WaveLayer"]
+script = ExtResource("s_antenna_waves")
 
 [node name="Interactions" type="Node3D" parent="."]
 
