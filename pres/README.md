@@ -30,3 +30,4 @@ Her önemli sistem için bir klasör (`NN-konu/index.html`). Kurallar: `.claude/
 | 24 | Network kasası: sıralı kablo tamiri ve üç panel (7.1) | y | `pres/24-network-kasasi/index.html` | yok |
 | 25 | Bölgeyle açılan yetenekler: Cache Dash, Ping ve Defrag Sweep (7.3) | y | `pres/25-skiller/index.html` | yok |
 | 27 | Memory görünümü, kablolar, RAM arızaları ve kule tamiri | y | `pres/27-memory-gorunum/index.html` | yok |
+| 28 | Network antenleri, güç kıvılcımları, veri dalgaları ve GPU dumanı | y | `pres/28-network-antenler/index.html` | yok |
