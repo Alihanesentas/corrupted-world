@@ -11,7 +11,16 @@
 [ext_resource type="PackedScene" path="res://world/props/bit_grid.tscn" id="p_bits"]
 [ext_resource type="Script" path="res://world/props/repeat_mesh.gd" id="s_repeat"]
 [ext_resource type="PackedScene" path="res://world/interactables/door.tscn" id="p_door"]
-[ext_resource type="PackedScene" path="res://world/interactables/data_shard.tscn" id="p_shard"]
+[ext_resource type="Script" path="res://world/regions/quarantine/quarantine_puzzle.gd" id="quarantine_puzzle"]
+[ext_resource type="PackedScene" path="res://world/regions/quarantine/suspicious_file.tscn" id="suspicious_file"]
+[ext_resource type="PackedScene" path="res://world/regions/quarantine/scan_platform.tscn" id="scan_platform"]
+[ext_resource type="PackedScene" path="res://world/regions/quarantine/restore_rack.tscn" id="restore_rack"]
+[ext_resource type="PackedScene" path="res://world/regions/quarantine/delete_bin.tscn" id="delete_bin"]
+[ext_resource type="PackedScene" path="res://world/regions/quarantine/quarantine_hud.tscn" id="quarantine_hud"]
+[ext_resource type="PackedScene" path="res://world/regions/quarantine/containment_cell.tscn" id="containment_cell"]
+[ext_resource type="Script" path="res://world/regions/quarantine/quarantine_worms.gd" id="quarantine_worms"]
+[ext_resource type="Script" path="res://world/regions/quarantine/quarantine_dress.gd" id="quarantine_dress"]
+[ext_resource type="Script" path="res://world/regions/quarantine/quarantine_ascii.gd" id="quarantine_ascii"]
 [ext_resource type="Script" path="res://components/interactable.gd" id="s_interactable"]
 [ext_resource type="Script" path="res://world/interactables/sliding_barrier.gd" id="s_barrier"]
 [ext_resource type="Script" path="res://world/interactables/shard_lock.gd" id="s_lock"]
@@ -19,9 +28,6 @@
 [ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
 [ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
 [ext_resource type="Script" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
-
-[sub_resource type="BoxMesh" id="dash_mesh"]
-size = Vector3(0.6, 0.012, 0.15)
 
 [sub_resource type="BoxMesh" id="chip_mesh"]
 size = Vector3(0.7, 0.6, 0.08)
@@ -41,6 +47,7 @@ height = 2.6
 radius = 1.6
 
 [node name="Quarantine" type="Node3D"]
+script = ExtResource("quarantine_puzzle")
 
 [node name="Geometry" type="CSGCombiner3D" parent="."]
 use_collision = true
@@ -248,15 +255,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 19.55)
 size = Vector3(3, 3, 4.1)
 material = ExtResource("m_body")
 
-[node name="DataShard1" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -6.5)
-
-[node name="DataShard2" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 6.5)
-
-[node name="DataShard3" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 6.5)
-
 [node name="WormSwarmSpawn" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
 
@@ -284,12 +282,6 @@ size = Vector2(30, 3)
 on_ratio = 0.1
 corrupt_ratio = 0.3
 random_seed = 21
-
-[node name="WarnFrame" type="Node3D" parent="Dress"]
-script = ExtResource("s_repeat")
-mesh = SubResource("dash_mesh")
-material = ExtResource("m_rust")
-transforms = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -6.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -6.6), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -5.4), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -5.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -4.2), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -4.2), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -3.0), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -3.0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -1.8), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -1.8), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, -0.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, -0.6), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 0.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 0.6), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 1.8), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 1.8), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 3.0), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 3.0), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 4.2), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 4.2), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 5.4), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 5.4), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.006, -7), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.006, 7), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0.006, 6.6), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0.006, 6.6)])
 
 [node name="CoverChips" type="Node3D" parent="Dress"]
 script = ExtResource("s_repeat")
@@ -335,17 +327,36 @@ script = ExtResource("s_lock")
 interactable = NodePath("../Interactable")
 barrier = NodePath("../Barrier")
 
-[node name="DataShard1" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -6.5)
-lock = NodePath("../ShortcutDoor/Lock")
+[node name="File1" parent="Interactions" instance=ExtResource("suspicious_file")]
+position = Vector3(-3.6, 0, -4.15)
+kind = 0
 
-[node name="DataShard2" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 6.5)
-lock = NodePath("../ShortcutDoor/Lock")
+[node name="File2" parent="Interactions" instance=ExtResource("suspicious_file")]
+position = Vector3(5.9, 0, -3.75)
+kind = 1
 
-[node name="DataShard3" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 6.5)
-lock = NodePath("../ShortcutDoor/Lock")
+[node name="File3" parent="Interactions" instance=ExtResource("suspicious_file")]
+position = Vector3(-3.2, 0, 1.45)
+kind = 2
+
+[node name="File4" parent="Interactions" instance=ExtResource("suspicious_file")]
+position = Vector3(-4.95, 0, 6.4)
+kind = 3
+
+[node name="File5" parent="Interactions" instance=ExtResource("suspicious_file")]
+position = Vector3(6.1, 0, 5.9)
+kind = 4
+
+[node name="Scanner" parent="Interactions" instance=ExtResource("scan_platform")]
+position = Vector3(0.55, 0, 0.45)
+
+[node name="RestoreRack" parent="Interactions" instance=ExtResource("restore_rack")]
+position = Vector3(-7.07, 0, 4.4)
+rotation = Vector3(0, 1.06, 0)
+
+[node name="DeleteBin" parent="Interactions" instance=ExtResource("delete_bin")]
+position = Vector3(7.07, 0, 1.6)
+rotation = Vector3(0, -1.06, 0)
 
 [node name="Pickups" type="Node3D" parent="."]
 
@@ -356,24 +367,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 6.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 6.5)
 
 [node name="Enemies" type="Node3D" parent="."]
+script = ExtResource("quarantine_worms")
+
+[node name="Cell1" parent="Enemies" instance=ExtResource("containment_cell")]
+position = Vector3(-5.4, 0, -6.93)
+number = 1
+
+[node name="Cell2" parent="Enemies" instance=ExtResource("containment_cell")]
+position = Vector3(-1.8, 0, -6.93)
+number = 2
+
+[node name="Cell3" parent="Enemies" instance=ExtResource("containment_cell")]
+position = Vector3(1.8, 0, -6.93)
+number = 3
+
+[node name="Cell4" parent="Enemies" instance=ExtResource("containment_cell")]
+position = Vector3(5.4, 0, -6.93)
+number = 4
 
 [node name="WormSwarm" type="Node3D" parent="Enemies"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
 script = ExtResource("s_swarm")
 
 [node name="QuarantineWorm1" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.2)
+position = Vector3(-5.4, 0.12, -3.93)
+rotation = Vector3(0, 3.141593, 0)
 
 [node name="QuarantineWorm2" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+position = Vector3(-1.8, 0.12, -3.93)
+rotation = Vector3(0, 3.141593, 0)
 
 [node name="QuarantineWorm3" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+position = Vector3(1.8, 0.12, -3.93)
+rotation = Vector3(0, 3.141593, 0)
 
 [node name="QuarantineWorm4" parent="Enemies/WormSwarm" instance=ExtResource("p_worm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0)
+position = Vector3(5.4, 0.12, -3.93)
+rotation = Vector3(0, 3.141593, 0)
 
 [node name="QuarantineTrojanTrap" parent="." instance=ExtResource("p_trojan_trap")]
-position = Vector3(-6.6, 0, 1.6)
+position = Vector3(-6.85, 0, 0.78)
 enemy_name = &"QuarantineTrojan"
 guard_yaw_degrees = -90.0
+
+[node name="Safety" type="Node3D" parent="."]
+script = ExtResource("quarantine_dress")
+
+[node name="AsciiEdges" type="Node3D" parent="."]
+script = ExtResource("quarantine_ascii")
+
+[node name="Legends" type="CanvasLayer" parent="AsciiEdges"]
+layer = 1
+
+[node name="CarryHud" parent="." instance=ExtResource("quarantine_hud")]
