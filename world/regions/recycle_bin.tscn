@@ -1,5 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/regions/recycle_bin/recycle_puzzle.gd" id="s_puzzle"]
+[ext_resource type="Script" path="res://world/regions/recycle_bin/document_badge.gd" id="s_badge"]
+[ext_resource type="Script" path="res://world/regions/recycle_bin/recycle_ascii.gd" id="s_ascii"]
+[ext_resource type="PackedScene" path="res://world/regions/recycle_bin/waste_document.tscn" id="p_document"]
+[ext_resource type="PackedScene" path="res://world/regions/recycle_bin/archive_keeper.tscn" id="p_keeper"]
+[ext_resource type="PackedScene" path="res://world/regions/recycle_bin/disposal_bin.tscn" id="p_disposal"]
 [ext_resource type="PackedScene" path="res://world/props/bit_grid.tscn" id="p_bit_grid"]
 [ext_resource type="PackedScene" path="res://world/props/signal_mast.tscn" id="p_signal_mast"]
 [ext_resource type="PackedScene" path="res://world/props/floor_strip.tscn" id="p_floor_strip"]
@@ -18,6 +24,20 @@
 [ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
 [ext_resource type="Script" path="res://enemies/worm/worm_swarm.gd" id="s_swarm"]
 [ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
+
+[sub_resource type="StandardMaterial3D" id="m_antenna"]
+albedo_color = Color(0.48, 0.48, 0.48, 1)
+roughness = 0.68
+emission_enabled = true
+emission = Color(0.48, 0.48, 0.48, 1)
+emission_energy_multiplier = 0.38
+
+[sub_resource type="StandardMaterial3D" id="m_antenna_tip"]
+albedo_color = Color(0.78, 0.78, 0.78, 1)
+roughness = 0.65
+emission_enabled = true
+emission = Color(0.78, 0.78, 0.78, 1)
+emission_energy_multiplier = 0.6
 
 [sub_resource type="StandardMaterial3D" id="m_floor"]
 albedo_color = Color(0.0667, 0.0745, 0.0627, 1)
@@ -543,18 +563,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 0, 4)
 
 [node name="Interactions" type="Node3D" parent="."]
+script = ExtResource("s_puzzle")
 
-[node name="DeletedFile1" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_file")]
+[node name="DeletedFile1" parent="Interactions" instance=ExtResource("p_document")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.5)
-lock = NodePath("../CorridorExitDoor/Lock")
 
-[node name="DeletedFile2" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_file")]
+[node name="DeletedFile2" parent="Interactions" instance=ExtResource("p_document")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -1)
-lock = NodePath("../CorridorExitDoor/Lock")
+kind = 1
 
-[node name="DeletedFile3" parent="Interactions" node_paths=PackedStringArray("lock") instance=ExtResource("p_file")]
+[node name="DeletedFile3" parent="Interactions" instance=ExtResource("p_document")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3, -8.3)
-lock = NodePath("../CorridorExitDoor/Lock")
+kind = 2
+
+[node name="ArchiveKeeper" parent="Interactions" instance=ExtResource("p_keeper")]
+position = Vector3(-8, 0, -1.5)
+
+[node name="DisposalBin" parent="Interactions" instance=ExtResource("p_disposal")]
+position = Vector3(-7, 3, -7.5)
+
+[node name="CarryHud" type="CanvasLayer" parent="Interactions"]
+layer = 4
+
+[node name="Badge" type="Control" parent="Interactions/CarryHud"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 66.0
+offset_bottom = 106.0
+mouse_filter = 2
+script = ExtResource("s_badge")
 
 [node name="FakeFile" parent="Interactions" instance=ExtResource("p_file")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 8.5)
@@ -606,6 +644,9 @@ nav_door = &"RecycleBinCorridorExitDoor"
 script = ExtResource("s_lock")
 interactable = NodePath("../Interactable")
 barrier = NodePath("../Barrier")
+required_shards = 1
+locked_text = "Exit key %d/%d"
+open_text = "Unlock"
 
 [node name="SignatureReward" type="Node" parent="Interactions" node_paths=PackedStringArray("door")]
 script = ExtResource("s_reward")
@@ -884,8 +925,8 @@ lit = false
 ring_count = 1
 mast_height = 2.3
 base_radius = 0.35
-dead_body_material = SubResource("m_iron")
-dead_glow_material = SubResource("m_trim")
+dead_body_material = SubResource("m_antenna")
+dead_glow_material = SubResource("m_antenna_tip")
 
 [node name="Stub53" parent="Dress/Relays" instance=ExtResource("p_signal_mast")]
 position = Vector3(-4.55, 1.52, 7)
@@ -893,8 +934,8 @@ lit = false
 ring_count = 1
 mast_height = 2
 base_radius = 0.35
-dead_body_material = SubResource("m_iron")
-dead_glow_material = SubResource("m_trim")
+dead_body_material = SubResource("m_antenna")
+dead_glow_material = SubResource("m_antenna_tip")
 
 [node name="Cables" type="Node3D" parent="Dress"]
 
@@ -1015,3 +1056,7 @@ position = Vector3(1.5, 2.55, -1.95)
 light_color = Color(1, 0.49, 0.16, 1)
 light_energy = 0.65
 omni_range = 3.2
+
+[node name="AsciiDetails" type="Node3D" parent="."]
+visible = false
+script = ExtResource("s_ascii")

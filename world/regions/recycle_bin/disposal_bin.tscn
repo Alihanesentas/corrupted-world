@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/regions/recycle_bin/disposal_bin.gd" id="s_bin"]
+[ext_resource type="Script" path="res://components/interactable.gd" id="s_use"]
+
+[sub_resource type="CylinderShape3D" id="reach"]
+radius = 1.9
+height = 2.0
+
+[node name="DisposalBin" type="Node3D"]
+script = ExtResource("s_bin")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("s_use")
+enabled = false
+action_text = "Discard document"
+prompt_height = 2.05
+
+[node name="Reach" type="CollisionShape3D" parent="Interactable"]
+position = Vector3(0, 1, 0)
+shape = SubResource("reach")
+
+[node name="Lid" type="Node3D" parent="."]
+position = Vector3(0, 1.36, -0.56)

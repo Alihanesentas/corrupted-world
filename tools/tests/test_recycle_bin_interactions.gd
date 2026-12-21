@@ -1,17 +1,12 @@
 extends SceneTree
-## Headless test for the recycle bin room's part of 7.1 on the real map: three deleted files
-## (DataShards counted on the room door's ShardLock, one upstairs) and a fake file in a corner that opens by
-## itself when the player comes close and wakes the Trojan (TrojanTrigger: only a signal until the
-## Trojan enemy exists, 5.6). Files sit on the room's markers and players reach them; taking counts
-## on the door's "[E] Locked n/3" prompt; at 3/3 the door waits for "[E] Open", which opens both exits
-## (recycle_bin_exit group: the room door and the corridor-side wall piece) and their walk map doors
-## and gives signature_acquired once (SignatureReward).
+## Check the keeper, one-document limit, bin, two rewards and linked exit on the real map.
+## The fourth file remains a separate Trojan trap.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_recycle_bin_interactions.gd
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 19
+const EXPECTED_CHECKS := 44
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
@@ -50,9 +45,11 @@ func _run() -> void:
 	await _settle()
 
 	_test_placement()
+	_test_details()
 	await _test_fake_file()
 	_test_exits_closed()
 	await _test_collect()
+	await _test_restored_rewards()
 
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
 	print("%d checks, %d failed" % [checks, failures])
@@ -205,22 +202,133 @@ func _test_exits_closed() -> void:
 		and not _reachable(_room_middle(), CORRIDOR_POINT))
 
 
-## The room door works like the quarantine door (ShardLock): its prompt shows only near it and
-## reads "[E] Locked n/3" as files are taken; at 3/3 it reads "[E] Open" but stays shut until
-## [E]; then it opens with the corridor-side wall piece (recycle_bin_exit) and the signature
-## comes once.
+func _talk(keeper: Node3D) -> void:
+	actor.global_position = keeper.global_position + Vector3.RIGHT
+	keeper.talk.interact(actor)
+	_finish_talk(keeper)
+
+
+func _finish_talk(keeper: Node3D) -> void:
+	var panel: Node = keeper.talker.get_panel()
+	for i in 10:
+		if not panel or not panel.is_open():
+			break
+		panel.advance()
+
+
+func _guards_match(group: Node3D, shown: bool, active: bool) -> bool:
+	var bugs := 0
+	var worms := 0
+	for body in group.find_children("*", "CharacterBody3D", true, false):
+		# Standalone tests compile before Events exists. Inspect the loaded scripts at runtime.
+		var script := body.get_script() as Script
+		if script == null:
+			continue
+		var kind := script.get_global_name()
+		if kind == &"Bug":
+			bugs += 1
+		elif kind == &"Worm":
+			worms += 1
+		else:
+			continue
+		if body.is_visible_in_tree() != shown or body.can_process() != active:
+			return false
+		if body.navigation.movement_enabled != active or body.alarm.enabled != active \
+				or body.hurtbox.monitoring != active or (not active and body.hitbox.is_active()):
+			return false
+		for shape in body.find_children("*", "CollisionShape3D", true, false):
+			if shape.disabled == active:
+				return false
+	return bugs == 2 and worms == 4
+
+
+func _test_documents(puzzle: Node3D) -> void:
+	var first: Node3D = puzzle.documents[0]
+	var second: Node3D = puzzle.documents[1]
+	var bin: Node3D = puzzle.bin
+	_check("talk first; no discarding empty-handed",
+		not first.reach.interact(actor) and not bin.reach.interact(actor))
+	var guards: Node3D = world.get_node(ROOM + "Enemies")
+	var starts: Array[Vector3] = []
+	var bodies := guards.find_children("*", "CharacterBody3D", true, false)
+	for body in bodies:
+		starts.append(body.global_position)
+	actor.global_position = puzzle.keeper.global_position + Vector3.RIGHT
+	puzzle.keeper.talk.interact(actor)
+	_check("the trap and opening dialogue leave all six guards hidden and inert",
+		puzzle.keeper.talker.get_panel().is_open() and _guards_match(guards, false, false))
+	_finish_talk(puzzle.keeper)
+	_check("briefing enables the three document pickups", puzzle.started and first.reach.enabled
+		and second.reach.enabled and puzzle.documents[2].reach.enabled)
+	root.get_node("Events").noise_emitted.emit(first.global_position, 30.0, actor)
+	await _frames(12)
+	var waiting := true
+	for i in bodies.size():
+		waiting = waiting and bodies[i].global_position.is_equal_approx(starts[i]) \
+			and not bodies[i].perception.has_heard
+	_check("visible after closing, still at spawn despite noise", waiting and _guards_match(guards, true, false))
+	root.get_node("Events").player_died.emit()
+	root.get_node("Events").player_respawned.emit(actor.global_position)
+	_check("respawn before pickup preserves the wait", _guards_match(guards, true, false))
+	actor.global_position = first.global_position
+	first.reach.interact(actor)
+	_check("first pickup starts both patrol chases and the swarm fight",
+		_guards_match(guards, true, true) and guards.get_node("WormSwarm").is_fighting
+		and guards.get_node("RecycleBinBug1/StateMachine").get_current_name() == &"Chase"
+		and guards.get_node("RecycleBinBug2/StateMachine").get_current_name() == &"Chase")
+	_check("one document and only a HUD badge", not first.visible and puzzle.badge.visible
+		and puzzle.carried == first and not second.reach.interact(actor) and second.visible)
+	actor.global_position = _room_middle() + Vector3(-11, 0, -3.5)
+	await _frames(2)
+	_check("leaving returns the paper", first.visible and puzzle.carried == null
+		and not puzzle.badge.visible and puzzle.delivered == 0)
+	for i in 3:
+		var paper: Node3D = puzzle.documents[i]
+		actor.global_position = paper.global_position
+		paper.reach.interact(actor)
+		if i == 1:
+			root.get_node("Events").player_died.emit()
+			root.get_node("Events").player_respawned.emit(actor.global_position)
+			_check("respawn after pickup keeps combat enabled", _guards_match(guards, true, true))
+			_check("death returns only the carried document", second.visible and not first.visible
+				and puzzle.delivered == 1 and puzzle.carried == null)
+			paper.reach.interact(actor)
+		actor.global_position = bin.global_position + Vector3.RIGHT
+		_check("one drop for document %d" % i, bin.reach.interact(actor)
+			and not bin.reach.interact(actor) and not puzzle.badge.visible and bin._drop.position.y > 2.0)
+		await _seconds(bin.duration + 0.1)
+		_check("lid closes; lamp and counter advance once for %d" % i,
+			puzzle.delivered == i + 1 and puzzle.keeper.count == i + 1 and is_zero_approx(bin.lid.rotation.x)
+			and bin.indicators[i].material_override == bin._on and not paper.visible
+			and not paper.reach.enabled and puzzle.carried == null)
+	_check("no progress stored for a partial quest", puzzle.progress.milestone == 0)
+
+
+func _test_details() -> void:
+	var marks := world.get_node(ROOM + "AsciiDetails")
+	_check("normal view hides ASCII-only marks; both ramp edges and five crossbars exist",
+		not marks.visible and marks.get_node("Ramp").multimesh.instance_count == 7)
+	_check("rails, obstacles, thresholds and borders are visual only",
+		marks.has_node("Walkways") and marks.has_node("Obstacles") and marks.has_node("FloorEdges")
+		and marks.has_node("ExitFrame") and marks.find_children("*", "CollisionObject3D").is_empty()
+		and marks.find_children("*", "Light3D").is_empty())
+	for mast in world.get_node(ROOM + "Dress/Relays").get_children():
+		var gray: Color = mast.dead_body_material.albedo_color
+		_check("%s is grey" % mast.name, is_equal_approx(gray.r, gray.g) and is_equal_approx(gray.g, gray.b))
+
+
 func _test_collect() -> void:
 	var lock: Node = world.get_node(INTERACTIONS + "CorridorExitDoor/Lock")
 	var door_area: Area3D = world.get_node(INTERACTIONS + "CorridorExitDoor/Interactable")
 	var room_barrier: Node = world.get_node(INTERACTIONS + "CorridorExitDoor/Barrier")
 	var corridor_barrier: Node = world.get_node(^"Navigation/Corridors/Interactions/HiddenExitBarrier")
 	var reward: Node = world.get_node(INTERACTIONS + "SignatureReward")
-	var counts: Array = []
 	var signature: Array = []
-	lock.shards_changed.connect(func(n: int, of: int) -> void: counts.append("%d/%d" % [n, of]))
 	reward.signature_acquired.connect(func() -> void: signature.append(true))
-	var area := func(n: String) -> Area3D:
-		return _file(n).get_node(^"Interactable")
+	var puzzle: Node3D = world.get_node(INTERACTIONS)
+	var progression := root.get_node("Progression")
+	var xp: int = progression.xp
+	var integrity: int = progression.stats.integrity
 	var door_at: Vector3 = (world.get_node(INTERACTIONS + "CorridorExitDoor") as Node3D).global_position
 	var body := _player_body()
 	body.global_position = _room_middle()
@@ -228,25 +336,25 @@ func _test_collect() -> void:
 	_check("far from the door: its prompt is not shown", not door_area.is_focused())
 	body.global_position = door_at + Vector3(-1.0, 0.0, 0.0)
 	await _frames(10)
-	_check("near the door: [E] Locked 0/3, every real file says [E] Take, no signature",
-		door_area.is_focused() and door_area.action_text == "Locked 0/3" and lock.required_shards == 3
-		and area.call("DeletedFile1").action_text == "Take" and not reward.has_signature())
+	_check("door requires the keeper's key", door_area.is_focused()
+		and door_area.action_text == "Exit key 0/1" and lock.required_shards == 1 and not reward.has_signature())
 	door_area.interact(actor)
-	await _frames(5)
-	_check("[E] on the locked door does nothing", not room_barrier.is_open() and signature.is_empty())
-
-	_check("taking file 1: Locked 1/3, it vanishes, a second take does nothing",
-		area.call("DeletedFile1").interact(actor) and counts == ["1/3"] and door_area.action_text == "Locked 1/3"
-		and not _file("DeletedFile1").visible and not area.call("DeletedFile1").interact(actor) and counts == ["1/3"])
-	area.call("DeletedFile2").interact(actor)
-	area.call("DeletedFile3").interact(actor)
-	await _seconds(room_barrier.open_time + 0.3)
-	_check("file 3 (upstairs): 2/3 then 3/3, [E] Open, but the doors stay shut and no signature yet",
-		counts == ["1/3", "2/3", "3/3"] and door_area.action_text == "Open" and door_area.enabled
-		and not room_barrier.is_open() and not corridor_barrier.is_open() and signature.is_empty())
-
-	_check("[E] Open opens it: signature_acquired once", door_area.interact(actor) and signature.size() == 1
-		and reward.has_signature() and not door_area.enabled)
+	_check("the exit is locked", not room_barrier.is_open() and signature.is_empty())
+	body.global_position = _room_middle()
+	await _test_documents(puzzle)
+	door_area.interact(actor)
+	_check("three disposals alone do not pay or open either exit", not lock.is_unlocked()
+		and not room_barrier.is_open() and not corridor_barrier.is_open() and signature.is_empty()
+		and progression.xp == xp)
+	_talk(puzzle.keeper)
+	_check("the keeper hands over the key and 30 XP before Integrity", lock.is_unlocked()
+		and door_area.action_text == "Unlock" and progression.xp == xp + 30
+		and progression.stats.integrity == integrity and puzzle.progress.milestone == 1)
+	_talk(puzzle.keeper)
+	_check("no second XP reward", progression.xp == xp + 30 and not room_barrier.is_open())
+	_check("unlock issues one signature and one Integrity point", door_area.interact(actor)
+		and signature.size() == 1 and reward.has_signature() and not door_area.enabled
+		and progression.stats.integrity == integrity + 1 and puzzle.progress.milestone == 2)
 	await _seconds(maxf(room_barrier.open_time, corridor_barrier.open_time) + 0.3)
 	await _settle()
 	# Rays through the cuts from the fixed door spots (the bodies themselves have moved).
@@ -263,3 +371,23 @@ func _test_collect() -> void:
 		and not door_area.interact(actor) and signature.size() == 1)
 	body.queue_free()
 	await _frames(2)
+
+
+func _test_restored_rewards() -> void:
+	var progression := root.get_node("Progression")
+	var xp: int = progression.xp
+	var integrity: int = progression.stats.integrity
+	for stage in [0, 1, 2]:
+		var room := (load("res://world/regions/recycle_bin.tscn") as PackedScene).instantiate()
+		root.add_child(room)
+		var puzzle: Node = room.get_node("Interactions")
+		puzzle.progress.milestone = stage
+		puzzle._restore_rewards()
+		await _frames(3)
+		_check("restore stage %d without repeating rewards" % stage,
+			puzzle.documents[0].visible == (stage == 0) and puzzle.lock.is_unlocked() == (stage >= 1)
+			and puzzle.signature.has_signature() == (stage == 2)
+			and _guards_match(room.get_node("Enemies"), stage >= 1, stage >= 1)
+			and progression.xp == xp and progression.stats.integrity == integrity)
+		room.queue_free()
+		await _frames(2)
