@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
+[ext_resource type="Script" path="res://world/props/storage_quake.gd" id="s_quake"]
 [ext_resource type="PackedScene" path="res://world/props/storage_floor_strip.tscn" id="p_storage_strip"]
 [ext_resource type="PackedScene" path="res://world/interactables/repair_terminal.tscn" id="p_repair_terminal"]
 [ext_resource type="Resource" path="res://world/terminal/scenarios/storage.tres" id="t_storage_task"]
@@ -48,6 +50,13 @@ size = Vector3(0.8, 0.4, 0.8)
 
 [node name="StorageInteractions" type="Node3D"]
 editor_description = "Storage's 7.1 interactions (y), laid over storage.tscn (x) with the same transform. Positions come from storage.tscn's Markers; storage.tscn itself is not changed."
+
+[node name="CheckpointEntry" parent="." instance=ExtResource("p_checkpoint")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18, 0, 0)
+id = &"storage_entry"
+
+[node name="StorageQuake" type="Node3D" parent="."]
+script = ExtResource("s_quake")
 
 [node name="RepairTerminal" parent="." instance=ExtResource("p_repair_terminal")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.5, 0, -11.65714)

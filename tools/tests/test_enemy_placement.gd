@@ -36,6 +36,7 @@ const CHECKPOINTS := {
 	"Core": [&"core_entry"],
 	"Quarantine": [],
 	"Storage": [],
+	"StorageInteractions": [&"storage_entry"],
 	"Hub": [],
 	"Corridors": [],
 }
