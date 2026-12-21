@@ -11,7 +11,7 @@ extends SceneTree
 ## Prints PASS/FAIL per check and exits with 1 if anything failed.
 
 ## Every _check below; fewer means a script error skipped some.
-const EXPECTED_CHECKS := 47
+const EXPECTED_CHECKS := 54
 
 const WORLD_PATH := "res://world/world.tscn"
 const NAV_PATH := "res://world/navigation/world_navigation.tscn"
@@ -53,6 +53,7 @@ func _run() -> void:
 	root.add_child(actor)
 	await _settle()
 
+	_test_path_visuals()
 	await _test_hold_to_repair()
 	await _test_pc_case()
 	await _test_hidden_wall()
@@ -66,6 +67,37 @@ func _run() -> void:
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks], checks == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _test_path_visuals() -> void:
+	var paths := world.get_node(^"Navigation/Network/Dress/PathVisuals") as Node3D
+	var slopes := paths.get_node(^"Slopes") as MeshInstance3D
+	var decks := paths.get_node(^"Decks") as MeshInstance3D
+	var marks := paths.get_node(^"Markings") as MeshInstance3D
+	_check("normal view has no Network path overlay", not paths.visible)
+	_check("one face per ramp", slopes.mesh.get_faces().size() == 3 * 6)
+	_check("four bridges, ledge, tower and three router tops", decks.mesh.get_faces().size() == 9 * 6)
+	# Each ramp has two sides, two thresholds, then three pairs of uphill arms.
+	var vertices: PackedVector3Array = marks.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var uphill := vertices.size() == 3 * 10 * 6
+	if uphill:
+		for ramp in 3:
+			for arrow in 3:
+				var start := (ramp * 10 + 4 + arrow * 2) * 6
+				uphill = uphill and vertices[start + 1].y > vertices[start].y \
+						and vertices[start + 6].y > vertices[start + 7].y
+	_check("both edges, both ends and three uphill chevrons per ramp", uphill)
+	_check("path visuals add no lights or collision", paths.find_children("*", "Light3D", true, false).is_empty()
+			and paths.find_children("*", "CollisionObject3D", true, false).is_empty())
+	# The standalone world has no game camera. Use the same visibility signal as AsciiPost.
+	var post := Node3D.new()
+	root.add_child(post)
+	paths.bind_view(post)
+	_check("starting in ASCII shows all three layers", slopes.is_visible_in_tree()
+			and decks.is_visible_in_tree() and marks.is_visible_in_tree())
+	post.hide()
+	_check("leaving ASCII hides the path visuals", not paths.is_visible_in_tree())
+	post.free()
 
 
 func _check(label: String, ok: bool) -> void:

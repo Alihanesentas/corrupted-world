@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://rendering/ascii/ascii_tag.gd" id="s_tag"]
 [ext_resource type="Resource" path="res://world/props/styles/network_structure.tres" id="st_net"]
 [ext_resource type="PackedScene" path="res://world/props/signal_mast.tscn" id="p_mast"]
+[ext_resource type="Script" path="res://world/props/network_path_visuals.gd" id="s_path_visuals"]
 [ext_resource type="Script" path="res://world/props/network_antenna_fx.gd" id="s_antenna_fx"]
 [ext_resource type="Script" path="res://world/props/network_antenna_sparks.gd" id="s_antenna_sparks"]
 [ext_resource type="Script" path="res://world/props/network_antenna_waves.gd" id="s_antenna_waves"]
@@ -892,6 +893,10 @@ operation = 2
 size = Vector3(2, 0.4, 4)
 
 [node name="Dress" type="Node3D" parent="."]
+
+[node name="PathVisuals" type="Node3D" parent="Dress"]
+visible = false
+script = ExtResource("s_path_visuals")
 
 [node name="StructureColliders" type="StaticBody3D" parent="Dress"]
 collision_mask = 0
