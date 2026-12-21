@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/regions/quarantine/containment_cell.gd" id="script"]
+
+[sub_resource type="BoxShape3D" id="case"]
+size = Vector3(2.22, 2.1, 1.76)
+
+[node name="Cell" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Pane" type="Node3D" parent="."]
+
+[node name="Glass" type="Node3D" parent="Pane"]
+
+[node name="Glass" type="Node3D" parent="."]
+
+[node name="Shell" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Shell"]
+position = Vector3(0, 1.05, 0)
+shape = SubResource("case")

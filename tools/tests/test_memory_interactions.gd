@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test for the Memory part of 7.1 on the real map: region repair flags (RegionState),
 ## Memory's repair terminal and RAM faults, the hidden wall to the quarantine room (wall, walk
-## map door, enemy path), the quarantine shortcut door with its shard lock and data shards, and
+## map door, enemy path), the quarantine shortcut door with its shard lock and restored files, and
 ## that dying and respawning leave all of it as it was.
 ## Run from the repo root:
 ##   "$GODOT" --headless --path . --script tools/tests/test_memory_interactions.gd
@@ -392,9 +392,7 @@ func _test_hidden_wall() -> void:
 	_check("a second pull does nothing", not area.interact(actor) and opened[0] == 1)
 
 
-## The quarantine shortcut door: locked 0/3 and E does nothing; each shard vanishes, counts once
-## and updates the prompt; at 3/3 the prompt says Open and E lifts the panel: the doorway is
-## free, the walk map door is open and the way through is short. It stays open.
+## Each scanned clean file counts once after delivery. The third opens the shortcut automatically.
 func _test_shortcut_door() -> void:
 	var door: Node3D = world.get_node(QUARANTINE + "ShortcutDoor")
 	var panel: AnimatableBody3D = door.get_node(^"Panel")
@@ -402,9 +400,11 @@ func _test_shortcut_door() -> void:
 	var barrier: Node = door.get_node(^"Barrier")
 	var area: Area3D = door.get_node(^"Interactable")
 	var piece: NavigationRegion3D = nav.get_node(^"Doors/QuarantineShortcutDoor")
-	var shards: Array[Node3D] = []
-	for i in 3:
-		shards.append(world.get_node(QUARANTINE + "DataShard%d" % (i + 1)))
+	var room: Node3D = door.get_parent().get_parent()
+	var clean: Array[Node3D] = []
+	for file: Node3D in room.files:
+		if not file.infected:
+			clean.append(file)
 	var inside := door.global_position + Vector3(0.0, 0.0, -2.0)
 	var outside := door.global_position + Vector3(0.0, 0.0, 2.0)
 	var from := inside + Vector3(0.0, 1.0, 0.0)
@@ -422,19 +422,25 @@ func _test_shortcut_door() -> void:
 	await _seconds(0.3)
 	_check("locked: E does nothing", not barrier.is_open() and panel.position.y == 0.0 and area.enabled)
 
-	var first: Area3D = shards[0].get_node(^"Interactable")
-	_check("shard prompt is [E] Take", first.action_text == "Take")
-	first.interact(actor)
-	_check("shard 1 taken: it vanishes, the door reads Locked 1/3",
-		shards[0].is_taken() and not shards[0].visible and not first.enabled and area.action_text == "Locked 1/3")
-	_check("a taken shard does not count twice", not first.interact(actor) and lock.collected == 1)
-	(shards[1].get_node(^"Interactable") as Area3D).interact(actor)
-	_check("two shards: still locked at 2/3", area.action_text == "Locked 2/3" and not lock.is_unlocked() and unlocked[0] == 0)
-	(shards[2].get_node(^"Interactable") as Area3D).interact(actor)
-	_check("three shards: [E] Open, unlocked once, counts 1-2-3",
+	var first: Area3D = clean[0].reach
+	_check("file prompt includes the name", first.action_text.begins_with("Take "))
+	actor.global_position = room.scanner.global_position
+	for i in 3:
+		clean[i].reach.interact(actor)
+		await _seconds(room.scanner.duration + 0.1)
+		room.rack.reach.interact(actor)
+		await _seconds(room.rack.duration + 0.1)
+		if i == 0:
+			_check("first restore updates the lock", clean[0].delivered and not clean[0].visible
+				and not first.enabled and area.action_text == "Locked 1/3")
+			_check("no double credit", not first.interact(actor) and lock.collected == 1)
+		elif i == 1:
+			_check("two restores: still locked", area.action_text == "Locked 2/3"
+				and not lock.is_unlocked() and unlocked[0] == 0)
+	_check("third restore unlocks once, counts 1-2-3",
 		area.action_text == "Open" and lock.is_unlocked() and unlocked[0] == 1 and counts == [1, 2, 3])
 
-	_check("opening works", area.interact(actor) and not area.enabled)
+	_check("opening is automatic", not area.enabled and not area.interact(actor))
 	await _seconds(barrier.open_time + 0.3)
 	await _settle()
 	_check("open: panel rose %.2f m, doorway free" % panel.position.y,
@@ -444,8 +450,7 @@ func _test_shortcut_door() -> void:
 	_check("open: both ways", _path_length(outside, inside) < 6.0)
 
 
-## Dying reloads nothing: after the respawn signals the wall and the door stay open, the shards
-## stay taken, the count and the region flag stay.
+## Respawn keeps restored files, the wall, the door and the region flag.
 func _test_respawn_keeps_everything() -> void:
 	var door: Node3D = world.get_node(QUARANTINE + "ShortcutDoor")
 	events.region_repaired.emit(&"memory")
@@ -453,15 +458,17 @@ func _test_respawn_keeps_everything() -> void:
 	events.player_respawned.emit(Vector3.ZERO)
 	await _frames(5)
 	await _settle()
-	var shards_gone := true
-	for i in 3:
-		shards_gone = shards_gone and world.get_node(QUARANTINE + "DataShard%d" % (i + 1)).is_taken()
+	var restored := 0
+	var room: Node3D = door.get_parent().get_parent()
+	for file: Node3D in room.files:
+		if not file.infected and file.delivered and not file.visible:
+			restored += 1
 	_check("after respawn: wall and door open, walk map doors open",
 		world.get_node(MEMORY + "HiddenWallBarrier").is_open() and door.get_node(^"Barrier").is_open()
 		and (nav.get_node(^"Doors/MemoryHiddenWall") as NavigationRegion3D).enabled
 		and (nav.get_node(^"Doors/QuarantineShortcutDoor") as NavigationRegion3D).enabled)
-	_check("after respawn: shards taken, lock 3/3, memory flag set",
-		shards_gone and door.get_node(^"Lock").collected == 3 and region_state.is_repaired(&"memory"))
+	_check("after respawn: files restored, lock 3/3, memory flag set",
+		restored == 3 and door.get_node(^"Lock").collected == 3 and region_state.is_repaired(&"memory"))
 	_check("after respawn: the repaired RAM stays clean",
 		not world.get_node(DRESS + "FallenChips").visible
 		and not world.get_node(DRESS + "MemoryFaults/Warnings").visible)

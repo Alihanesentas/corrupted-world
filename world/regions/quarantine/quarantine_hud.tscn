@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/regions/quarantine/quarantine_hud.gd" id="script"]
+
+[node name="CarryHud" type="CanvasLayer"]
+layer = 6
+script = ExtResource("script")
+
+[node name="Badge" type="Label" parent="."]
+visible = false
+anchor_left = 1
+anchor_right = 1
+offset_left = -202
+offset_top = 77
+offset_right = -24
+offset_bottom = 113
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+
+[node name="Notice" type="Label" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300
+offset_top = 166
+offset_right = 300
+offset_bottom = 202
+mouse_filter = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
+
+[node name="Breach" type="Label" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250
+offset_top = 205
+offset_right = 250
+offset_bottom = 240
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.23, 0.28, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "CONTAINMENT BREACH"
+
+[node name="Meter" type="Label" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180
+offset_top = 248
+offset_right = 180
+offset_bottom = 282
+mouse_filter = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.38, 0.87, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+text = ""
