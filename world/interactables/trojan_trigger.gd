@@ -8,8 +8,9 @@ extends Node
 ## The player came close: the Trojan should appear at `at`.
 signal triggered(at: Vector3)
 
-## The fake file (a DataShard with no lock: it never counts on the door).
-@export var fake_file: DataShard
+## The bait: a DataShard with no lock (it never counts on the door), or any look-alike
+## such as Storage's fake XP crystal.
+@export var fake_file: Node3D
 ## Area3D around the fake file that feels the player (mask: player layer only). Its radius is
 ## larger than the file's [E] reach, so it opens before the prompt could be used.
 @export var sense: Area3D
@@ -33,7 +34,8 @@ func trigger() -> void:
 		return
 	_triggered = true
 	fake_file.visible = false
-	fake_file.interactable.enabled = false
+	if fake_file is DataShard:
+		(fake_file as DataShard).interactable.enabled = false
 	sense.set_deferred(&"monitoring", false)
 	triggered.emit(spawn_point.global_position)
 

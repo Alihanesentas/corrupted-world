@@ -426,6 +426,17 @@ Hepsi `world/interactables/` altında, tek işli Node script'leri; prop sahnesin
 - Şalter, terminal ve kapılar için yürüme haritası yeniden bake edildi. Kutu (layer 9) bake'e girmez.
 - Test: `test_storage_interactions.gd` (gerçek oyuncu kutuyu `PropPusher` ile iter), `test_recycle_bin_interactions.gd`.
   Bu iki test `Events` kullanan sınıflara tip vermez (`Node`), derleme sırası yüzünden.
+- Görev düşmanları (y, 23 Ara 2026, `y/storage-enemies`): `storage_interactions.tscn/QuestEnemies` altında
+  `SwarmSpotA` (11.66, 11.66; `WormSwarmSpawn1` ile aynı) ve `SwarmSpotB` (5.83, -5.83), `XpTrap1-5` ve
+  `StorageEnemyWaves` (`world/regions/storage/storage_enemy_waves.gd`). Uzman parça görevini başlatınca
+  (`Events.shard_collected(&"storage", 0, ...)`) iki noktada 3'er Worm'luk sürü, bulmaca çözülünce
+  (`Events.expert_finished(&"storage")`) aynı yerlerde 4'er Worm'luk yeni sürü (eskiler yaşıyorsa kalır) ve 5 tuzak
+  kurulur. Worm'lar çalışma anında üretilir, sahnede yok (`test_enemy_placement` sayıları değişmez).
+  `xp_trojan_trap.tscn`: `trojan_trap.tscn` gibi, sahte dosya yerine `pickup.tscn` görseli (`FakeXp`, alanı kapalı,
+  XP vermez); 2,5 m'de `StorageTrojanN` doğar. `TrojanTrigger.fake_file` artık `Node3D` (DataShard ise [E]'si
+  kapanır). Tuzaklar: PickupXP1, PickupXP2, PickupHeal1 marker'ları, (-11.66, 0), (0, 17.49). Yükleme:
+  `Events.save_committed` gelince uzman `is_done` ise ikinci dalga ve tuzaklar gelir; bulmaca aşamasında hiçbiri,
+  görev aşamasında uzman başa döner ve tekrar konuşunca ilk dalga gelir. Test: `test_storage_enemy_waves.gd`.
 - **Tamir terminali paneli** (`world/interactables/repair_panel/`, 18 Ara 2026): `repair_terminal.tscn` içinde `RepairPanel`
   (CanvasLayer 18, %85 ekran). `HoldInteract.started` açar; `cancelled`, `Events.player_died` ve PLAYING dışına çıkış
   (Esc) kapatır, Esc/ölümde `HoldInteract.cancel()` tamiri yarıda bırakır. `completed` → "REPAIR COMPLETE", 1 sn sonra

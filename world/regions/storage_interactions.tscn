@@ -20,6 +20,9 @@
 [ext_resource type="PackedScene" path="res://world/interactables/repair_panel/repair_panel.tscn" id="p_repair_panel"]
 [ext_resource type="Resource" path="res://world/terminal/circuits/storage_half_adder.tres" id="c_half_adder"]
 [ext_resource type="Resource" path="res://world/terminal/circuits/storage_full_adder.tres" id="c_full_adder"]
+[ext_resource type="Script" path="res://world/regions/storage/storage_enemy_waves.gd" id="s_enemy_waves"]
+[ext_resource type="PackedScene" path="res://world/regions/storage/xp_trojan_trap.tscn" id="p_xp_trap"]
+[ext_resource type="PackedScene" path="res://enemies/worm/worm.tscn" id="p_worm"]
 
 [sub_resource type="BoxMesh" id="vault_door_mesh"]
 size = Vector3(0.6, 2.6, 2)
@@ -197,3 +200,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 0, -8.75)
 
 [node name="InsideVault1" parent="DataPaths" instance=ExtResource("p_storage_strip")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.65, 0, -11.657)
+
+[node name="QuestEnemies" type="Node3D" parent="."]
+editor_description = "Storage quest enemies (y, 23 Dec 2026): Worm swarms on the two spots when the shard quest starts and again after the exercise; fake XP Trojan traps armed after the exercise."
+
+[node name="SwarmSpotA" type="Marker3D" parent="QuestEnemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.65714, 0, 11.65714)
+
+[node name="SwarmSpotB" type="Marker3D" parent="QuestEnemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.82857, 0, -5.82857)
+
+[node name="XpTrap1" parent="QuestEnemies" instance=ExtResource("p_xp_trap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82857, 0, 5.82857)
+enemy_name = &"StorageTrojan1"
+
+[node name="XpTrap2" parent="QuestEnemies" instance=ExtResource("p_xp_trap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48571, 0, -5.82857)
+enemy_name = &"StorageTrojan2"
+
+[node name="XpTrap3" parent="QuestEnemies" instance=ExtResource("p_xp_trap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.82857, 0, -17.48571)
+enemy_name = &"StorageTrojan3"
+
+[node name="XpTrap4" parent="QuestEnemies" instance=ExtResource("p_xp_trap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.65714, 0, 0)
+enemy_name = &"StorageTrojan4"
+
+[node name="XpTrap5" parent="QuestEnemies" instance=ExtResource("p_xp_trap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17.48571)
+enemy_name = &"StorageTrojan5"
+
+[node name="StorageEnemyWaves" type="Node" parent="QuestEnemies" node_paths=PackedStringArray("swarm_spots", "traps")]
+script = ExtResource("s_enemy_waves")
+swarm_spots = [NodePath("../SwarmSpotA"), NodePath("../SwarmSpotB")]
+traps = [NodePath("../XpTrap1"), NodePath("../XpTrap2"), NodePath("../XpTrap3"), NodePath("../XpTrap4"), NodePath("../XpTrap5")]
+worm_scene = ExtResource("p_worm")
