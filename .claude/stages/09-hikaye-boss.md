@@ -2,6 +2,7 @@
 
 - [ ] **9.1** Senaryo ve diyalog metinleri. **M** · Sahip: y
 - [x] **9.2** Intro sahnesi: sistem çöküşü → kontrolün oyuncuya geçmesi. **M** · Sahip: y → x (19 Ara, x'in isteği)
+  > 23 Ara (x, hepsi a): intro ve outro hikayeyi anlatan 2D ASCII panellerle yeniden yapıldı (`cinematics/story/`).
   - 19 Ara (x/cinematics, kararların hepsi a): oyun motorunda ASCII sinematik, veri dosyasıyla (`cinematics/`). Intro 46 sn (açılış logu, virüs Core'a bulaşıyor, üç bölge bozuluyor, repair.exe Hub'da doğuyor), outro 39 sn (Core onarılıyor, bölgeler ışıkla geri geliyor, öğrenilenler, "TO BE CONTINUED..."). Esc basılı tutunca atlanır; izlenen sinematik sonra kısa haliyle oynar (intro 14 sn). Test: `test_cinematics` 11.
 - [x] **9.3** Virus boss: fazlar + oyuncu alışkanlığına adaptasyon. **L** · [P] · R: AI · Sahip: x
   > Karar (x, 16 Ara 2026), önerilen seçeneklerin hepsi:

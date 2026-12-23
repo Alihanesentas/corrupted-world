@@ -1002,3 +1002,21 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - `ShellScreen.scroll_back`: en yeni satırdan geriye kaç görsel satır. Fare tekerleği (`factor` × 3), touchpad iki
   parmak kaydırma (`InputEventPanGesture`, macOS) ve PageUp/PageDown değiştirir; yazmak ya da yeni çıktı en alta
   döner. `_refresh` `lines_skipped = alt - scroll_back`. Test: `test_shell_panel` 14 (metin kutusu monitör camında kalır).
+
+## Hikaye animasyonu: 2D ASCII intro ve outro (x, 23 Ara 2026, kararların hepsi a)
+- İntro ve outro artık oyunun hikayesini anlatan 2D hareketli ASCII paneller: sağlıklı makine,
+  e-postayla gelen virüs, Core'dan dışarı yayılma, Memory/Network/Storage'ın tek tek çöküşü,
+  son temiz sektörde repair.exe'nin derlenmesi, başlık. Outro: virüsün dağılması, bölgelerin
+  iyileşmesi, ekranın öbür yanında tuşa basılması, öğrenilenler, "TO BE CONTINUED".
+- Veri: `StoryReel` (id, panels) → `StoryPanel` (duration, scene, lines, type_speed, colour, sfx,
+  glitch, in_short). `cinematics/story/intro_story.tres` (76 sn, kısa 24 sn) ve
+  `outro_story.tres` (38 sn, kısa 20 sn). Yeni hikaye = yeni .tres.
+- Çizim: `StoryArt.render(scene, t)` 72x22 karakterlik bir kare çizer, t panel boyunca 0→1.
+  Rastgele yok: aynı t aynı kare. Yeni çizim = `SCENES`'e ad + bir `_<ad>` fonksiyonu.
+- Oynatma: `StoryPlayer` (siyah ekran, ortada çizim, altta yazılan anlatıcı satırları, panel
+  başında `UiSfx` sesi, panel geçişinde kısa solma, Esc basılı tut = atla). Font boyu pencereye
+  göre ayarlanır. `CinematicDirector.intro_story/outro_story` doluysa `play_intro/play_outro`
+  3D cutscene yerine onu oynatır (`play_story`): oyuncu donar, HUD gizlenir, bitince geri gelir;
+  görülen hikaye kısa kesimle oynar. Boşsa eski 3D cutscene'ler oynar.
+- Test: `test_story` 13.
+
