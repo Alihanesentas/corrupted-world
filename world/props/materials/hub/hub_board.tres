@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "hub_board"
+albedo_color = Color(0.03, 0.28, 0.1, 1)
+metallic = 0.0
+roughness = 0.6
+emission_enabled = true
+emission = Color(0.08, 0.45, 0.18, 1)
+emission_energy_multiplier = 0.2

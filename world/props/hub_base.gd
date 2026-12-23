@@ -2,11 +2,12 @@
 class_name HubBase
 extends Node3D
 ## The Hub dressed as the player's base (x 19 Dec 2026: "a proper floor, walls and props", three
-## styles mixed): a command post (floor tiles, cable channels to every exit, console screens),
-## a server shrine (the column on its dais with a turning holo ring and blinking slots) and a
-## scrap camp (a glowing core over the fire pit). Everything here only draws: the solid parts
-## (dais, column, racks, consoles, pit, junk) are CSG in hub.tscn's Geometry, so the walk map
-## and collision see them. Built at load time from the numbers below; MultiMeshes, no files.
+## styles mixed): a command post (floor tiles, cable channels to every exit, console screens)
+## and a server shrine (the column on its dais with a turning holo ring and blinking slots).
+## Everything here only draws: the solid parts (dais, column, racks, consoles, junk) are CSG in
+## hub.tscn's Geometry, so the walk map and collision see them. Built at load time from the
+## numbers below; MultiMeshes, no files. (y 23 Dec 2026: the scrap camp's fire pit is gone; the
+## wall props are dressed as computer parts by HubTechProps.)
 
 ## Floor radius the tiles and channels stay inside (the ring wall's inner face).
 @export var floor_radius: float = 15.0
@@ -19,13 +20,11 @@ extends Node3D
 @export var channel_width: float = 0.5
 ## Teal of the command post's lights (rings, channels, screens, holo ring).
 @export var tech_color: Color = Color(0.37, 0.75, 0.72)
-## Amber of the scrap camp's core and the server slots.
+## Amber of the server slots.
 @export var camp_color: Color = Color(1.0, 0.62, 0.3)
 ## Centre of the dais and server column (matches Geometry/Platforms/Dais in hub.tscn). Off the
 ## Hub's centre on purpose: the test scenes use the open middle as their arena.
 @export var shrine_position: Vector3 = Vector3(8.66025, 0.0, 5.0)
-## Fire pit centre (matches Geometry/Walls/FirePit in hub.tscn).
-@export var pit_position: Vector3 = Vector3(-10.0, 0.0, -6.0)
 ## Holo ring turn speed, degrees per second.
 @export var holo_speed: float = 18.0
 ## Console screens: angle from north (clockwise, degrees) and the text they show.
@@ -39,8 +38,6 @@ extends Node3D
 
 var _time: float = 0.0
 var _holo: Node3D
-var _core: MeshInstance3D
-var _fire: OmniLight3D
 var _slots: MultiMeshInstance3D
 
 
@@ -52,7 +49,6 @@ func _ready() -> void:
 	_add(_rings())
 	_add(_channels())
 	_add_shrine()
-	_add_camp()
 	_add_screens()
 
 
@@ -60,11 +56,6 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _holo:
 		_holo.rotation.y += deg_to_rad(holo_speed) * delta
-	var flicker := 0.85 + 0.15 * sin(_time * 7.3) * sin(_time * 2.9 + 1.0)
-	if _fire:
-		_fire.light_energy = 2.2 * flicker
-	if _core:
-		_core.scale = Vector3.ONE * (0.92 + 0.08 * flicker)
 	if _slots:
 		_slots.visible = fmod(_time, 1.6) > 0.25
 
@@ -173,26 +164,6 @@ func _add_shrine() -> void:
 	top.light_energy = 1.2
 	top.omni_range = 7.0
 	_add(top)
-
-
-## The scrap camp's core: a glowing lump hovering over the fire pit, and its light.
-func _add_camp() -> void:
-	_core = MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.32
-	sphere.height = 0.64
-	sphere.radial_segments = 8
-	sphere.rings = 4
-	_core.mesh = sphere
-	_core.material_override = _glow(camp_color, 3.0)
-	_core.position = pit_position + Vector3(0.0, 0.85, 0.0)
-	_add(_core)
-	_fire = OmniLight3D.new()
-	_fire.position = pit_position + Vector3(0.0, 1.2, 0.0)
-	_fire.light_color = camp_color
-	_fire.omni_range = 5.0
-	_fire.light_energy = 2.2
-	_add(_fire)
 
 
 ## A lit screen with ASCII readouts on each console.

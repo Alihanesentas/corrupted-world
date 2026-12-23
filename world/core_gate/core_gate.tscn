@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://world/terminal/circuits/core_chain.tres" id="5_puzzle"]
 [ext_resource type="Material" path="res://world/props/materials/core_wall.tres" id="6_body"]
 [ext_resource type="Material" path="res://world/props/materials/core_trace.tres" id="7_trace"]
+[ext_resource type="Script" path="res://world/core_gate/core_gate_ascii.gd" id="8_ascii"]
+[ext_resource type="Resource" path="res://rendering/ascii/styles/core_gate_wall.tres" id="9_wall_style"]
+[ext_resource type="Resource" path="res://rendering/ascii/styles/core_gate_stripe.tres" id="10_stripe_style"]
 
 [sub_resource type="BoxShape3D" id="gate_shape"]
 size = Vector3(6, 4, 0.5)
@@ -96,3 +99,8 @@ outline_size = 8
 text = "GATE LOGIC: NOT WIRED"
 
 [node name="RepairPanel" parent="." instance=ExtResource("4_panel")]
+
+[node name="AsciiView" type="Node" parent="."]
+script = ExtResource("8_ascii")
+wall_style = ExtResource("9_wall_style")
+stripe_style = ExtResource("10_stripe_style")

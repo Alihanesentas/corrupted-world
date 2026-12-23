@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test for the Hub base dressing (x 19 Dec 2026): HubBase builds its floor seams,
-## glowing rings, channels, holo ring, camp core and console screens; the holo ring turns; the
-## solid props (dais, column, racks, consoles, fire pit, junk) leave the spots that matter free:
+## glowing rings, channels, holo ring and console screens; the holo ring turns; the solid props
+## (dais, column, racks, consoles, junk; y 23 Dec 2026: the fire pit is gone) leave the spots that matter free:
 ## player start, Guide, Helper, the Core gate, every exit, the Helper-Guide walk and the open
 ## middle that the test scenes use as their arena.
 ## Run from the repo root:
@@ -26,8 +26,8 @@ func _run() -> void:
 		await physics_frame
 	var dressing = hub.get_node(^"Dressing")
 	var built: Array = dressing.get_children(true)
-	_check("dressing built: seams, rings, channels, slots, holo, lights, 3 screens (%d parts)"
-		% built.size(), built.size() >= 11 and dressing.seam_count() > 20)
+	_check("dressing built: seams, rings, channels, slots, holo, light, 3 screens (%d parts)"
+		% built.size(), built.size() >= 9 and dressing.seam_count() > 20)
 	var angle: float = dressing._holo.rotation.y
 	for i in 10:
 		await process_frame
@@ -56,13 +56,13 @@ func _run() -> void:
 		for z in range(-5, 7):
 			arena.append(Vector3(x, 0.0, z))
 	_check("the middle stays open (test scenes fight there): 11 x 12 m free", _all_free(arena))
-	var props: Array[Vector3] = [dressing.shrine_position, Vector3(-10.0, 0.0, -6.0),
+	var props: Array[Vector3] = [dressing.shrine_position,
 		HubBase.on_ring(13.95, 37.0), HubBase.on_ring(13.75, 153.0)]
 	var tops: Array[float] = []
 	for p in props:
 		tops.append(_top(p))
-	_check("props stand solid: column, fire pit, rack, console (tops %s)" % [tops],
-		tops[0] > 3.5 and tops[1] > 0.3 and tops[2] > 2.0 and tops[3] > 0.9
+	_check("props stand solid: column, rack, console (tops %s)" % [tops],
+		tops[0] > 3.5 and tops[1] > 2.0 and tops[2] > 0.9
 		and is_equal_approx(_top(dressing.shrine_position + Vector3(1.5, 0.0, 0.0)), 0.3))
 	_check("all %d checks ran (got %d)" % [EXPECTED_CHECKS, checks + 1], checks + 1 == EXPECTED_CHECKS)
 	print("RESULT: ", "OK" if failures == 0 else "%d FAILED" % failures)

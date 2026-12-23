@@ -4,10 +4,16 @@
 [ext_resource type="Material" path="res://world/props/materials/trim_dim.tres" id="m_trim"]
 [ext_resource type="Material" path="res://world/props/materials/hub_floor.tres" id="m_hub_floor"]
 [ext_resource type="Material" path="res://world/props/materials/hub_panel.tres" id="m_panel"]
-[ext_resource type="Material" path="res://world/props/materials/chip_body.tres" id="m_chip"]
-[ext_resource type="Material" path="res://world/props/materials/trim_rust.tres" id="m_rust"]
-[ext_resource type="Material" path="res://world/props/materials/storage_box.tres" id="m_box"]
 [ext_resource type="Script" path="res://world/props/hub_base.gd" id="s_hub_base"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_tower.tres" id="m_tower"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_tower_cap.tres" id="m_tower_cap"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_rack.tres" id="m_rack"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_heatsink_base.tres" id="m_heatsink_base"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_board.tres" id="m_board"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_ic.tres" id="m_ic"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_capacitor.tres" id="m_capacitor"]
+[ext_resource type="Script" path="res://world/props/hub_tech_props.gd" id="s_hub_tech"]
+[ext_resource type="Script" path="res://world/props/hub_led_posts.gd" id="s_hub_posts"]
 
 [node name="Hub" type="Node3D"]
 
@@ -101,32 +107,32 @@ material = ExtResource("m_panel")
 [node name="ServerColumn" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 8.66025, 2, 5)
 size = Vector3(1.3, 3.4, 1.3)
-material = ExtResource("m_chip")
+material = ExtResource("m_tower")
 
 [node name="ColumnCap" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 8.66025, 3.8, 5)
 size = Vector3(1.6, 0.2, 1.6)
-material = ExtResource("m_panel")
+material = ExtResource("m_tower_cap")
 
 [node name="Rack1" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 5.89552, 1.2, -12.643)
 size = Vector3(0.95, 2.4, 0.7)
-material = ExtResource("m_chip")
+material = ExtResource("m_rack")
 
 [node name="Rack2" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.79864, 0, -0.60182, 0, 1, 0, 0.60182, 0, 0.79864, 8.39532, 1.2, -11.141)
 size = Vector3(0.95, 2.4, 0.7)
-material = ExtResource("m_chip")
+material = ExtResource("m_rack")
 
 [node name="Rack3" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.65606, 0, -0.75471, 0, 1, 0, 0.75471, 0, 0.65606, 10.5282, 1.2, -9.15202)
 size = Vector3(0.95, 2.4, 0.7)
-material = ExtResource("m_chip")
+material = ExtResource("m_rack")
 
 [node name="Rack4" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.48481, 0, -0.87462, 0, 1, 0, 0.87462, 0, 0.48481, 12.2009, 1.2, -6.76309)
 size = Vector3(0.95, 2.4, 0.7)
-material = ExtResource("m_chip")
+material = ExtResource("m_rack")
 
 [node name="Console1" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, -0.76604, 8.83833, 0.5, 10.5331)
@@ -143,107 +149,101 @@ transform = Transform3D(-0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, -0.9703, 3.32
 size = Vector3(1.5, 1, 0.6)
 material = ExtResource("m_panel")
 
-[node name="FirePit" type="CSGCylinder3D" parent="Geometry/Walls"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.175, -6)
-radius = 0.7
-height = 0.35
-sides = 12
-material = ExtResource("m_rust")
-
 [node name="Junk1" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, -0.99619, -5.74761, 0.4, 12.3258)
 size = Vector3(1.2, 0.8, 1)
-material = ExtResource("m_box")
+material = ExtResource("m_ic")
 
 [node name="Junk2" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.71934, 0, 0.69466, 0, 1, 0, -0.69466, 0, -0.71934, -7.77278, 0.7, 11.5236)
 size = Vector3(0.8, 1.4, 0.8)
-material = ExtResource("m_rust")
+material = ExtResource("m_capacitor")
 
 [node name="Junk3" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.99255, 0, 0.12187, 0, 1, 0, -0.12187, 0, -0.99255, -8.89944, 0.3, 9.88383)
 size = Vector3(1.4, 0.6, 0.9)
-material = ExtResource("m_box")
+material = ExtResource("m_ic")
 
 [node name="Junk4" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.69466, 0, 0.71934, 0, 1, 0, -0.71934, 0, -0.69466, -10.7246, 0.5, 8.68462)
 size = Vector3(0.9, 1, 0.9)
-material = ExtResource("m_rust")
+material = ExtResource("m_capacitor")
 
 [node name="Junk5" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, -11.6913, 0.35, 6.75)
 size = Vector3(1.1, 0.7, 1.2)
-material = ExtResource("m_box")
+material = ExtResource("m_ic")
 
 [node name="Junk6" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.60182, 0, 0.79864, 0, 1, 0, -0.79864, 0, -0.60182, -12.8879, 0.8, 5.20703)
 size = Vector3(0.7, 1.6, 0.7)
-material = ExtResource("m_rust")
+material = ExtResource("m_capacitor")
 
 [node name="Rib1" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.83147, 0, -0.55557, 0, 1, 0, 0.55557, 0, 0.83147, 8.25022, 1.5, -12.3473)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Rib2" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.55557, 0, -0.83147, 0, 1, 0, 0.83147, 0, 0.55557, 12.3473, 1.5, -8.25022)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Rib3" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.55557, 0, -0.83147, 0, 1, 0, 0.83147, 0, -0.55557, 12.3473, 1.5, 8.25022)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Rib4" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.83147, 0, -0.55557, 0, 1, 0, 0.55557, 0, -0.83147, 8.25022, 1.5, 12.3473)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Rib5" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.83147, 0, 0.55557, 0, 1, 0, -0.55557, 0, -0.83147, -8.25022, 1.5, 12.3473)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Rib6" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.55557, 0, 0.83147, 0, 1, 0, -0.83147, 0, -0.55557, -12.3473, 1.5, 8.25022)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Rib7" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.55557, 0, 0.83147, 0, 1, 0, -0.83147, 0, 0.55557, -12.3473, 1.5, -8.25022)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Rib8" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.83147, 0, 0.55557, 0, 1, 0, -0.55557, 0, 0.83147, -8.25022, 1.5, -12.3473)
 size = Vector3(0.4, 3, 0.35)
-material = ExtResource("m_panel")
+material = ExtResource("m_heatsink_base")
 
 [node name="Patch1" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -13.8707, 0.9, -5.60411)
 size = Vector3(1.3, 0.9, 0.1)
-material = ExtResource("m_rust")
+material = ExtResource("m_board")
 
 [node name="Patch2" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.51504, 0, 0.85717, 0, 1, 0, -0.85717, 0, 0.51504, -12.2545, 1.3, -8.5807)
 size = Vector3(1.3, 0.9, 0.1)
-material = ExtResource("m_rust")
+material = ExtResource("m_board")
 
 [node name="Patch3" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(0.80902, 0, 0.58779, 0, 1, 0, -0.58779, 0, 0.80902, -10.0102, 1.7, -11.1174)
 size = Vector3(1.3, 0.9, 0.1)
-material = ExtResource("m_rust")
+material = ExtResource("m_board")
 
 [node name="Patch4" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(-0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, -0.9703, -4.62289, 0.9, 14.2278)
 size = Vector3(1.3, 0.9, 0.1)
-material = ExtResource("m_rust")
-
-[node name="Patch5" type="CSGBox3D" parent="Geometry/Walls"]
-transform = Transform3D(-0.0349, 0, 0.99939, 0, 1, 0, -0.99939, 0, -0.0349, -14.8144, 1.3, 2.08203)
-size = Vector3(1.3, 0.9, 0.1)
-material = ExtResource("m_rust")
+material = ExtResource("m_board")
 
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("s_hub_base")
+
+[node name="TechProps" type="Node3D" parent="."]
+script = ExtResource("s_hub_tech")
+
+[node name="LedPosts" type="Node3D" parent="."]
+script = ExtResource("s_hub_posts")
