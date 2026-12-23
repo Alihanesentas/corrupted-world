@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://cinematics/cinematic_director.gd" id="40_cinematics"]
 [ext_resource type="Resource" path="res://cinematics/intro.tres" id="41_intro"]
 [ext_resource type="Resource" path="res://cinematics/outro.tres" id="42_outro"]
+[ext_resource type="Resource" path="res://cinematics/story/intro_story.tres" id="43_intro_story"]
+[ext_resource type="Resource" path="res://cinematics/story/outro_story.tres" id="44_outro_story"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -104,5 +106,7 @@ system_events = NodePath("../SystemEvents")
 script = ExtResource("40_cinematics")
 intro = ExtResource("41_intro")
 outro = ExtResource("42_outro")
+intro_story = ExtResource("43_intro_story")
+outro_story = ExtResource("44_outro_story")
 player = NodePath("../Player")
 hud = NodePath("../Hud")

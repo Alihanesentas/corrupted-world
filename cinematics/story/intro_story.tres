@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="StoryReel" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://cinematics/story/story_reel.gd" id="1_reel"]
+[ext_resource type="Script" path="res://cinematics/story/story_panel.gd" id="2_panel"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("2_panel")
+duration = 7
+scene = &"monitor"
+lines = PackedStringArray("Once, there was a machine that ran clean.", "Four thousand small programs kept it alive.")
+sfx = &"ok"
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("2_panel")
+duration = 9
+scene = &"system"
+lines = PackedStringArray("Memory remembered. Network talked. Storage kept everything safe.", "And the Core held it all together.")
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("2_panel")
+duration = 8
+scene = &"mail"
+lines = PackedStringArray("Then, one night, a message arrived.")
+sfx = &"ping"
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("2_panel")
+duration = 7
+scene = &"open"
+lines = PackedStringArray("Someone opened it.", "Something climbed out.")
+colour = Color(1.0, 0.75, 0.3, 1)
+sfx = &"glitch"
+glitch = 0.1
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("2_panel")
+duration = 9
+scene = &"spread"
+lines = PackedStringArray("virusd crawled into the Core...", "...and ate its way outward.")
+colour = Color(1.0, 0.4, 0.35, 1)
+sfx = &"error"
+glitch = 0.15
+in_short = true
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("2_panel")
+duration = 5
+scene = &"leak"
+lines = PackedStringArray("Memory began to forget.")
+colour = Color(1.0, 0.75, 0.3, 1)
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("2_panel")
+duration = 5
+scene = &"cut"
+lines = PackedStringArray("Network fell silent.")
+colour = Color(1.0, 0.75, 0.3, 1)
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("2_panel")
+duration = 5
+scene = &"full"
+lines = PackedStringArray("Storage drowned in copies of the virus.")
+colour = Color(1.0, 0.75, 0.3, 1)
+
+[sub_resource type="Resource" id="p9"]
+script = ExtResource("2_panel")
+duration = 6
+scene = &"dark"
+lines = PackedStringArray("The system was going down.")
+colour = Color(1.0, 0.4, 0.35, 1)
+sfx = &"error"
+
+[sub_resource type="Resource" id="p10"]
+script = ExtResource("2_panel")
+duration = 9
+scene = &"birth"
+lines = PackedStringArray("In the last clean sector, a tiny routine compiled itself.", "A repair program. With a blade, and a data cable.")
+sfx = &"ok"
+in_short = true
+
+[sub_resource type="Resource" id="p11"]
+script = ExtResource("2_panel")
+duration = 6
+scene = &"title"
+lines = PackedStringArray("Repair the regions. Find the virus in the Core.")
+colour = Color(0.85, 1.0, 0.9, 1)
+sfx = &"ok"
+in_short = true
+
+[resource]
+script = ExtResource("1_reel")
+id = &"intro_story"
+panels = Array[ExtResource("2_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8"), SubResource("p9"), SubResource("p10"), SubResource("p11")])

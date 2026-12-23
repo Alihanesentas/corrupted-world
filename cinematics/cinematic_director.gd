@@ -15,6 +15,10 @@ const GLYPHS := "#%&@$*+=<>/\\|01"
 
 @export var intro: Cutscene
 @export var outro: Cutscene
+## The story animations (x 23 Dec 2026, decisions all a): 2D ASCII reels that play in place of
+## the intro and outro cutscenes when set. Empty: the 3D cutscenes above play as before.
+@export var intro_story: StoryReel
+@export var outro_story: StoryReel
 ## Frozen and hidden by the shots' `player` field; restored at the end.
 @export var player: Node3D
 ## Hidden while a cutscene plays (a CanvasLayer or a CanvasItem: anything with `visible`).
@@ -28,6 +32,10 @@ var is_playing: bool = false
 ## Seconds into the current shot; the current shot (tests read both).
 var shot_time: float = 0.0
 var shot: CutsceneShot
+## Plays the story reels (a child made in _ready).
+var story: StoryPlayer
+## Tests: the story moves only by story.step().
+var story_manual: bool = false
 var _camera: Camera3D
 var _previous_camera: Camera3D
 var _skip: bool = false
@@ -49,6 +57,9 @@ func _ready() -> void:
 	add_to_group(&"cinematics")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_overlay()
+	story = StoryPlayer.new()
+	story.name = "Story"
+	add_child(story)
 
 
 ## True when `cutscene` would really play here (it exists and the director is on).
@@ -58,11 +69,44 @@ func wants(cutscene: Cutscene) -> bool:
 
 
 func play_intro() -> void:
-	await play(intro)
+	if intro_story:
+		await play_story(intro_story)
+	else:
+		await play(intro)
 
 
 func play_outro() -> void:
-	await play(outro)
+	if outro_story:
+		await play_story(outro_story)
+	else:
+		await play(outro)
+
+
+## Plays a story reel over the game (hidden and frozen meanwhile); the short cut once seen.
+func play_story(reel: StoryReel, full: bool = false) -> void:
+	if reel == null or reel.panels.is_empty() or is_playing \
+			or not (run_headless or DisplayServer.get_name() != "headless"):
+		return
+	is_playing = true
+	_freeze(true)
+	story.skip_hold = skip_hold
+	story.extra_lines = LearnedLog.lines()
+	var skipped: bool = await story.play(reel, not full and is_seen(reel.id), story_manual)
+	_freeze(false)
+	mark_seen(reel.id)
+	is_playing = false
+	finished.emit(reel.id, skipped)
+
+
+func _freeze(on: bool) -> void:
+	if player:
+		if on:
+			_player_mode = player.process_mode
+		player.process_mode = Node.PROCESS_MODE_DISABLED if on else _player_mode
+	if hud:
+		if on:
+			_hud_visible = bool(hud.get(&"visible"))
+		hud.set(&"visible", false if on else _hud_visible)
 
 
 ## Plays `cutscene` to its end or until skipped; returns when the game camera is back.
@@ -88,6 +132,7 @@ func play(cutscene: Cutscene, full: bool = false) -> void:
 ## Skips the cutscene now (what holding Esc does).
 func skip() -> void:
 	_skip = true
+	story.skip()
 
 
 static func is_seen(id: StringName) -> bool:

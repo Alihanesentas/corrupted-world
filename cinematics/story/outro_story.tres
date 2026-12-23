@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="StoryReel" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://cinematics/story/story_reel.gd" id="1_reel"]
+[ext_resource type="Script" path="res://cinematics/story/story_panel.gd" id="2_panel"]
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("2_panel")
+duration = 6
+scene = &"shatter"
+lines = PackedStringArray("The virus came apart, byte by byte.")
+colour = Color(1.0, 0.4, 0.35, 1)
+sfx = &"glitch"
+glitch = 0.1
+in_short = true
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("2_panel")
+duration = 9
+scene = &"heal"
+lines = PackedStringArray("Memory remembered again. Network talked again.", "Storage let go of the copies. The Core held.")
+sfx = &"ok"
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("2_panel")
+duration = 7
+scene = &"wake"
+lines = PackedStringArray("On the other side of the screen, someone pressed a key.")
+in_short = true
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("2_panel")
+duration = 9
+scene = &"learned"
+lines = PackedStringArray("repair.exe had learned a few things on the way.")
+colour = Color(0.85, 1.0, 0.9, 1)
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("2_panel")
+duration = 7
+scene = &"continued"
+lines = PackedStringArray("The machine ran clean again. For now.")
+colour = Color(0.85, 1.0, 0.9, 1)
+sfx = &"ping"
+glitch = 0.05
+in_short = true
+
+[resource]
+script = ExtResource("1_reel")
+id = &"outro_story"
+panels = Array[ExtResource("2_panel")]([SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5")])
