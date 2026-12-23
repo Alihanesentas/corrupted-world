@@ -37,3 +37,6 @@ AI kriteri 25 puan: en kritik aşama. Tasarım kararlarını insan verir.
   > 23 Ara 2026 (y, `y/memory-spawn-order`, kararlar 1a-5a): Memory boş başlar; parça görevi alınınca her parçanın
   > yanında bir Bug, terminal ipucu konuşması bitince 6 devriye Bug'ı yerlerinde çıkar (`MemoryBugGate`). Kayıt ve
   > ölüm sırayı korur. Test: `tools/tests/test_memory_spawn_order.gd`.
+  > 23 Ara 2026 (y, `y/storage-enemies`, kararlar 1a-7): Storage görevi başlayınca iki yolda 3'er Worm, bulmaca
+  > çözülünce aynı yerlerde 4'er Worm ve 5 XP görünümlü Trojan tuzağı (`StorageEnemyWaves`, `xp_trojan_trap.tscn`).
+  > Kayıt ve ölüm sırayı korur. Test: `tools/tests/test_storage_enemy_waves.gd`.

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/trojan/trojan_spawner.gd" id="spawner"]
+[ext_resource type="Script" path="res://world/interactables/trojan_trigger.gd" id="trigger"]
+[ext_resource type="PackedScene" path="res://world/interactables/pickup.tscn" id="xp_look"]
+
+[sub_resource type="CylinderShape3D" id="sense"]
+height = 2.0
+radius = 2.5
+
+[node name="XpTrojanTrap" type="Node3D" node_paths=PackedStringArray("trigger")]
+editor_description = "Storage bait (y): looks like an XP pickup, gives nothing; the Trojan appears when the player comes within 2.5 m."
+script = ExtResource("spawner")
+trigger = NodePath("TrojanTrigger")
+enemy_name = &"StorageTrojan"
+
+[node name="FakeXp" parent="." instance=ExtResource("xp_look")]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="TrojanSpawn" type="Marker3D" parent="."]
+
+[node name="TrojanSense" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="TrojanSense"]
+position = Vector3(0, 1, 0)
+shape = SubResource("sense")
+
+[node name="TrojanTrigger" type="Node" parent="." node_paths=PackedStringArray("fake_file", "sense", "spawn_point")]
+script = ExtResource("trigger")
+fake_file = NodePath("../FakeXp")
+sense = NodePath("../TrojanSense")
+spawn_point = NodePath("../TrojanSpawn")
