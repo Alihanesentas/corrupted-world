@@ -54,6 +54,18 @@
 [ext_resource type="Material" path="res://world/props/materials/storage_platter.tres" id="st_storage_platter"]
 [ext_resource type="Material" path="res://world/props/materials/core_floor.tres" id="st_core_floor"]
 [ext_resource type="Material" path="res://world/props/materials/core_wall.tres" id="st_core_wall"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_tower.tres" id="hm_tower"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_tower_cap.tres" id="hm_tower_cap"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_rack.tres" id="hm_rack"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_rack_blade.tres" id="hm_blade"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_heatsink.tres" id="hm_metal"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_heatsink_base.tres" id="hm_metal_base"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_copper.tres" id="hm_copper"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_board.tres" id="hm_board"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_ic.tres" id="hm_ic"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_capacitor.tres" id="hm_capacitor"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_led_cyan.tres" id="hm_led_cyan"]
+[ext_resource type="Material" path="res://world/props/materials/hub/hub_led_green.tres" id="hm_led_green"]
 
 [sub_resource type="Resource" id="Resource_14xgn"]
 script = ExtResource("2_mytt8")
@@ -305,6 +317,113 @@ glyph_set = 8
 brightness = 0.8
 depth_fade = 0.5
 
+[sub_resource type="Resource" id="Style_hub_tower"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+brightness = 1.9
+depth_fade = 0.1
+outline = true
+colour = Color(0.37, 0.75, 0.72, 1)
+colour_mix = 0.45
+bold = 0.35
+
+[sub_resource type="Resource" id="Style_hub_rack"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+brightness = 1.6
+depth_fade = 0.15
+outline = true
+colour = Color(0.55, 0.75, 0.85, 1)
+colour_mix = 0.85
+bold = 0.5
+
+[sub_resource type="Resource" id="Style_hub_metal"]
+script = ExtResource("2_mytt8")
+glyph_set = 9
+brightness = 2.2
+depth_fade = 0.1
+outline = true
+colour = Color(0.95, 0.97, 1, 1)
+colour_mix = 0.9
+bold = 0.4
+
+[sub_resource type="Resource" id="Style_hub_copper"]
+script = ExtResource("2_mytt8")
+glyph_set = 16
+brightness = 2.5
+depth_fade = 0.1
+outline = true
+colour = Color(1, 0.7, 0.2, 1)
+colour_mix = 0.95
+bold = 0.5
+
+[sub_resource type="Resource" id="Style_hub_board"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+brightness = 1.4
+depth_fade = 0.15
+outline = true
+colour = Color(0.2, 0.8, 0.35, 1)
+colour_mix = 0.9
+bold = 0.3
+
+[sub_resource type="Resource" id="Style_hub_ic"]
+script = ExtResource("2_mytt8")
+glyph_set = 11
+brightness = 1.2
+depth_fade = 0.15
+outline = true
+colour = Color(0.82, 0.84, 0.9, 1)
+colour_mix = 0.85
+bold = 0.5
+
+[sub_resource type="Resource" id="Style_hub_capacitor"]
+script = ExtResource("2_mytt8")
+glyph_set = 9
+brightness = 1.4
+depth_fade = 0.15
+outline = true
+colour = Color(0.3, 0.85, 1, 1)
+colour_mix = 0.9
+bold = 0.4
+
+[sub_resource type="Resource" id="Style_hub_led_cyan"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+brightness = 2.0
+depth_fade = 0.05
+colour = Color(0.4, 1, 1, 1)
+colour_mix = 0.95
+bold = 0.5
+
+[sub_resource type="Resource" id="Style_hub_led_green"]
+script = ExtResource("2_mytt8")
+glyph_set = 13
+brightness = 2.0
+depth_fade = 0.05
+colour = Color(0.4, 1, 0.5, 1)
+colour_mix = 0.95
+bold = 0.5
+
+[sub_resource type="Resource" id="Style_hub_blade"]
+script = ExtResource("2_mytt8")
+glyph_set = 9
+brightness = 1.5
+depth_fade = 0.15
+colour = Color(0.7, 0.8, 0.86, 1)
+colour_mix = 0.85
+bold = 0.2
+
+[sub_resource type="Resource" id="Style_hub_dark_metal"]
+script = ExtResource("2_mytt8")
+glyph_set = 9
+brightness = 1.2
+depth_fade = 0.15
+outline = true
+colour = Color(0.42, 0.47, 0.55, 1)
+colour_mix = 0.85
+bold = 0.3
+
 [resource]
 script = ExtResource("1_g5msc")
 styles = Dictionary[Material, ExtResource("2_mytt8")]({
@@ -357,5 +476,17 @@ ExtResource("st_sector_off"): SubResource("Style_sector_off"),
 ExtResource("st_sector_on"): SubResource("Style_sector_on"),
 ExtResource("st_storage_platter"): SubResource("Style_storage_platter"),
 ExtResource("st_core_floor"): SubResource("Style_core_floor"),
-ExtResource("st_core_wall"): SubResource("Style_core_wall")
+ExtResource("st_core_wall"): SubResource("Style_core_wall"),
+ExtResource("hm_tower"): SubResource("Style_hub_tower"),
+ExtResource("hm_tower_cap"): SubResource("Style_hub_tower"),
+ExtResource("hm_rack"): SubResource("Style_hub_rack"),
+ExtResource("hm_blade"): SubResource("Style_hub_blade"),
+ExtResource("hm_metal"): SubResource("Style_hub_metal"),
+ExtResource("hm_metal_base"): SubResource("Style_hub_dark_metal"),
+ExtResource("hm_copper"): SubResource("Style_hub_copper"),
+ExtResource("hm_board"): SubResource("Style_hub_board"),
+ExtResource("hm_ic"): SubResource("Style_hub_ic"),
+ExtResource("hm_capacitor"): SubResource("Style_hub_capacitor"),
+ExtResource("hm_led_cyan"): SubResource("Style_hub_led_cyan"),
+ExtResource("hm_led_green"): SubResource("Style_hub_led_green")
 })

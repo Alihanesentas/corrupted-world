@@ -969,15 +969,31 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
 - Katı parçalar `world/regions/hub.tscn` `Geometry` altında CSG (yürüme haritası ve çarpışma görür): `Platforms/Dais`
   (CSGPolygon3D spin, 3,4 m → 2,5 m, 0,3 m yüksek, ~20° eğim: kapsül ve düşman basamaksız çıkar), `Walls/ServerColumn`
   + `ColumnCap` (dais üstünde, (8,7, 5); ortası boş kalır, test sahneleri orada dövüşüyor), `Rack1-4` (kuzeydoğu
-  duvarı), `Console1-3` (güneydoğu, 140°/153°/166°), `FirePit` (-10, -6, itilebilir
-  kasaların yanında), `Junk1-6` (güneybatı), `Rib1-8` (açıklıklardan uzak duvar kaburgaları), `Patch1-5` (pas yamalar).
-  Zemin `hub_floor.tres`, panel `hub_panel.tres` (cutout shader).
+  duvarı), `Console1-3` (güneydoğu, 140°/153°/166°), `Junk1-6` (güneybatı), `Rib1-8` (açıklıklardan uzak duvar
+  kaburgaları), `Patch1-4` (duvar yamaları). Zemin `hub_floor.tres`, panel `hub_panel.tres` (cutout shader).
+  23 Ara'da kaldırıldı (y, `y/hub-visuals`): `FirePit` (Storage yolunu kapatıyordu) ve `Patch5` (batı çıkışının
+  ağzında duruyordu). Çıkış ağızları tüm genişlikte boş kalır.
 - Sadece görüntü: `Dressing` (`HubBase`, `world/props/hub_base.gd`, @tool): zemin derzleri, iki kesik ışık halkası,
-  dört çıkışa kablo kanalı, sütun yuvaları (yanıp söner), dönen holo halka + yazılar, kamp çekirdeği (titreyen ışık),
-  konsol ekranlarında ASCII yazılar. Hepsi yükleme anında MultiMesh/Label3D olarak kurulur, sahneye kaydedilmez.
+  dört çıkışa kablo kanalı, sütun yuvaları (yanıp söner), dönen holo halka + yazılar, konsol ekranlarında ASCII
+  yazılar. Hepsi yükleme anında MultiMesh/Label3D olarak kurulur, sahneye kaydedilmez.
 - Boş kalması gerekenler: ortadaki 11 × 12 m (x -5..5, z -5..6, test sahneleri), PlayerStart (0, 4), GuideSpot, HelperSpot, CoreGate, dört çıkış, Helper-Guide hattı (z = -5).
   Prop eklerken yürüme haritası yeniden hesaplanır (`world/navigation/bake_navmesh.gd`, y'nin dosyaları). Test:
   `test_hub_base` 9.
+- Bilgisayar parçaları (y, 23 Ara 2026, `y/hub-visuals`): CSG kutuları yerinde kalır (çarpışma ve yürüme haritası
+  aynı), malzemeleri `world/props/materials/hub/` altında. `TechProps` (`HubTechProps`, `world/props/hub_tech_props.gd`,
+  @tool) üstlerine sadece görüntü ekler: `Rack1-4` sunucu rafı (6 slot, aralarında koyu boşluk, solda havalandırma
+  yarıkları, sağda 3 grup halinde sırayla yanan camgöbeği/yeşil LED), `Rib1-8` soğutucu (koyu gövde
+  `hub_heatsink_base`, 4 dikey parlak kanat, kanatları kesen 3 yatay bakır boru), `Patch1-4` devre kartı (yeşil kart, bakır yollar, çip,
+  LED), `Junk1/3/5` bacaklı entegre (IC), `Junk2/4/6` kapasitör (kutuyu saran silindir, havalandırma çarpılı kapak,
+  kutup şeridi). `LedPosts` (`HubLedPosts`, `hub_led_posts.gd`): duvar dibinde 2 LED sinyal direği (114° ve 336°,
+  14,3 m; her çıkış kenarından 3 m'den uzak, yolda değil), her biri ince StaticBody (layer 1, yürüme haritasında
+  kesik), camgöbeği nabız ışığı.
+- F2 kuralı "koyu gövde + parlak detay": gövdeler (raf, soğutucu tabanı, çip, kart, kapasitör kılıfı) düşük emission,
+  orta parlaklık (1,2-1,6), kendi renginde ve kenar çizgili; detaylar (slot, LED, kanat, bakır, bacak, kapak, şerit)
+  parlak (2-2,5). Hub'da rampa yok; duvar dibinden yukarı bakan beyaz şerit halka duvarın üstü (`RingWall/TopTrim`).
+- Kule F2: `ServerColumn`/`ColumnCap` kendi malzeme kopyalarını kullanır (`hub_tower.tres` = `chip_body`,
+  `hub_tower_cap.tres` = `hub_panel`, görünüş aynı); `ascii_materials.tres`'te `Style_hub_tower` (chip, parlak,
+  outline, camgöbeği). Yeni malzemelerin hepsinin ASCII stili var. Test: `test_hub_visuals` 11.
 
 ## Sinematikler (x, 19 Ara 2026, kararların hepsi a)
 - Veri: `Cutscene` (`cinematics/cutscene.gd`: `id`, `shots`) ve `CutsceneShot` (`duration`, `cam_from/to`,
