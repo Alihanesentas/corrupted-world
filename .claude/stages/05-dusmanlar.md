@@ -34,3 +34,6 @@ AI kriteri 25 puan: en kritik aşama. Tasarım kararlarını insan verir.
   > Network +2 Integrity; ölü bağlantı +2 Integrity +1 Power; geri dönüşüm kutusu +3 Integrity +2 Power +1 Clock
   > (`ai/region_difficulty.gd`). Bug ve Worm'a ağır saldırı (her üçüncü, turuncu "!!", sadece dodge kaçırır), saldırı
   > zırhı (saldırırken vuruş saldırıyı kesmez, karşı saldırı keser). Ayrıntı `architecture.md` "Dövüş dengesi".
+  > 23 Ara 2026 (y, `y/memory-spawn-order`, kararlar 1a-5a): Memory boş başlar; parça görevi alınınca her parçanın
+  > yanında bir Bug, terminal ipucu konuşması bitince 6 devriye Bug'ı yerlerinde çıkar (`MemoryBugGate`). Kayıt ve
+  > ölüm sırayı korur. Test: `tools/tests/test_memory_spawn_order.gd`.

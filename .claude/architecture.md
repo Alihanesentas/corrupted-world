@@ -308,6 +308,14 @@ uzmanı; `region_id` ve `is_done` taşır, bitmemişse bölgenin ilk hedefi).
   (batı girişi, zemin), `dead_link_entry` ve `recycle_bin_entry` (giriş koridorlarında). Karantinada yok.
 - Test: `tools/tests/test_enemy_placement.gd` (sayılar, isimler, her düşman ve devriye noktası haritada ve hub'dan
   ulaşılabilir, checkpoint id'leri tek).
+- Memory'de çıkış sırası (y, 23 Ara 2026, `y/memory-spawn-order`): `memory.tscn/MemoryBugGate`
+  (`world/regions/memory/memory_bug_gate.gd`) `Enemies`'i açılışta uyutur (gizli, işlem kapalı, gürültü/alarm
+  kopuk; `recycle_bin/recycle_enemies.gd` yardımcısı). Oda boş başlar; uzmanın parça görevi her parçanın yanına
+  kendi Bug'ını koyar (x'in `ShardQuest`'i, değişmedi). `Events.expert_finished(&"memory")` sonrası ilk
+  `Events.dialogue_finished(&"memory_expert")` (terminal ipucu konuşması) 6 Bug'ı yerlerinde uyandırır. Yükleme:
+  `Events.save_committed` gelince uzman `is_done` ise uyanır; bölge tamirliyse ya da sahnede Memory uzmanı yoksa
+  (bölge testleri) hemen uyanır. Ölüm sahneyi yeniden yüklemediği için durum değişmez.
+  Test: `tools/tests/test_memory_spawn_order.gd`.
 
 ## Etkileşim (3.6, 6.5)
 - `Interactable` (`components/interactable.gd`, Area3D): nesnenin **çocuğu**, kendi `CollisionShape3D`'si menzil.
