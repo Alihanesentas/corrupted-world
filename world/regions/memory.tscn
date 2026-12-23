@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://world/interactables/xp_pickup.tscn" id="p_xp_pickup"]
 [ext_resource type="PackedScene" path="res://enemies/bug/bug.tscn" id="p_bug"]
 [ext_resource type="PackedScene" path="res://world/interactables/checkpoint/checkpoint.tscn" id="p_checkpoint"]
+[ext_resource type="Script" path="res://world/regions/memory/memory_bug_gate.gd" id="s_bug_gate"]
 
 [sub_resource type="BoxMesh" id="contact_backing_mesh"]
 material = ExtResource("m_contact_backing")
@@ -897,6 +898,10 @@ patrol_points = [NodePath("../PatrolPoints/MemoryBug6A"), NodePath("../PatrolPoi
 position = Vector3(-18.4, 0, -12)
 enemy_name = &"MemoryTrojan"
 guard_yaw_degrees = -120.0
+
+[node name="MemoryBugGate" type="Node" parent="." node_paths=PackedStringArray("enemies")]
+script = ExtResource("s_bug_gate")
+enemies = NodePath("../Enemies")
 
 [editable path="Dress/Slabs/Slab11"]
 [editable path="Dress/Slabs/Slab12"]
