@@ -6,8 +6,8 @@ extends Node
 ## checked-out commit when the scene starts from Continue or the Saves screen.
 ##
 ## A snapshot: repaired regions, level, XP, unspent points and stats, the learned chapters,
-## the clue cards, the experts' progress, the system events already run and the last
-## checkpoint. Enemies and the boss are left out, so they start fresh.
+## the clue cards, the experts' progress, the system events already run, the last
+## checkpoint and the lives left. Enemies and the boss are left out, so they start fresh.
 
 ## SystemEvents, to keep finished events from coming back. Empty: none.
 @export var system_events: Node
@@ -68,6 +68,7 @@ func capture() -> Dictionary:
 		"events": (Array(system_events.get(&"started")) if system_events else []).map(
 			func(r: StringName) -> String: return String(r)),
 		"checkpoint": checkpoint,
+		"lives": GameState.lives,
 	}
 
 
@@ -97,6 +98,8 @@ func apply(state: Dictionary) -> void:
 			Events.region_repaired.emit(StringName(str(r)))
 	_apply_progression(state)
 	_apply_checkpoint(state.get("checkpoint", {}))
+	# Saves without the key are older; a save made on the game over screen comes back with one.
+	GameState.set_lives(maxi(int(state.get("lives", GameState.MAX_LIVES)), 1))
 	restoring = false
 
 

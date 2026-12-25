@@ -3,7 +3,7 @@ extends Node
 ## Death and respawn for the player (4.9). Reports HP changes and death on the
 ## Events bus, sends the body to the Dead state, and on respawn_requested puts
 ## it back at the last checkpoint (GameState) or, without one, where it started.
-## Falling below fall_death_height counts as a death. No game over (x, 11 Dec).
+## Falling below fall_death_height counts as a death. GameState counts the lives.
 
 @export var player: Player
 ## Seconds of i-frames after coming back, so a waiting enemy cannot kill at once.

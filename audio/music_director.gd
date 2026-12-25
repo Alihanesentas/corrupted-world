@@ -169,6 +169,8 @@ func _target_cutoff() -> float:
 
 func _on_state_changed(_previous: int, current: int) -> void:
 	_phase = current
+	if _previous == GameState.Phase.GAME_OVER:  # restart sends no player_respawned
+		dead = false
 	if current == GameState.Phase.MENU:  # a new run starts calm
 		heat_rules.reset()
 		engaged.reset()

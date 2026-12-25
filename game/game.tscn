@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/menus/inventory_screen.tscn" id="7_inv"]
 [ext_resource type="PackedScene" path="res://ui/menus/pause_menu.tscn" id="8_pause"]
 [ext_resource type="PackedScene" path="res://ui/menus/victory_screen.tscn" id="9_victory"]
+[ext_resource type="PackedScene" path="res://ui/menus/game_over_screen.tscn" id="45_game_over"]
 [ext_resource type="Script" path="res://combat/vfx/combat_chaos.gd" id="10_chaos"]
 [ext_resource type="PackedScene" path="res://npcs/guide/guide.tscn" id="11_guide"]
 [ext_resource type="Script" path="res://game/objective_tracker.gd" id="12_objectives"]
@@ -86,6 +87,8 @@ inventory = NodePath("../Player/WeaponInventory")
 [node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
 
 [node name="VictoryScreen" parent="." instance=ExtResource("9_victory")]
+
+[node name="GameOverScreen" parent="." instance=ExtResource("45_game_over")]
 
 [node name="CombatChaos" type="Node" parent="." node_paths=PackedStringArray("camera_rig")]
 script = ExtResource("10_chaos")

@@ -27,6 +27,8 @@
   > üstünden kaydeder, ana menü ve pause'a `fullscreen` (`FullscreenToggle`). Victory: `%Stats` ("uptime 12:34 / crashes 3",
   > `GameState.play_seconds`/`deaths`), `%Learned` bloğu gizli, 12.17 `VictoryScreen.set_learned(lines)` ile doldurur.
   > Test: `test_game_loop_polish.gd` (35 kontrol).
+  > **25 Ara 2026 (x onayladı, y yaptı, branch `y/lives-game-over`):** `GameOverScreen` (`ui/menus/`): son checkpoint'ten
+  > devam (3 hak geri gelir) / restart / main menu. HUD'da `LivesLabel`. Kalan hak kayda yazılır. Test: `test_lives.gd`.
 - [ ] **8.4** Kontroller ekranı. **S** · R: Kontrol · Sahip: x
   > **16 Ara gece (Claude, `x/menus`):** `ControlsList` menü ve pause'da: satırlar Input Map'ten okunur (tuş değişince ekran
   > kendiliğinden doğru). Gamepad tuşları henüz listelenmiyor (map'te gamepad yok).
