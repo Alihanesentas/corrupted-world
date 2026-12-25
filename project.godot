@@ -27,6 +27,10 @@ DebugAI="*res://ai/debug/debug_ai.tscn"
 Music="*res://audio/music.tscn"
 Sfx="*res://audio/sfx_director.gd"
 
+[editor]
+
+export/convert_text_resources_to_binary=false
+
 [input]
 
 move_forward={
