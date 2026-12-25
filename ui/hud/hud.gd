@@ -14,6 +14,8 @@ extends CanvasLayer
 @onready var _xp: AsciiBar = %Xp
 @onready var _toast: Label = %Toast
 @onready var _death: Control = %DeathScreen
+@onready var _death_sub: Label = $Root/DeathScreen/Sub
+@onready var _respawn_text: String = _death_sub.text
 
 var _toast_tween: Tween
 var _death_tween: Tween
@@ -24,6 +26,9 @@ func _ready() -> void:
 	var hint := StatsHint.new()
 	hint.name = "StatsHint"
 	_xp.get_parent().add_child(hint)
+	var lives := LivesLabel.new()
+	lives.name = "Lives"
+	_health.add_sibling(lives)
 	_toast.visible = false
 	_death.visible = false
 	Events.player_health_changed.connect(_health.set_value)
@@ -63,6 +68,8 @@ func _on_player_damaged(_current_hp: int, _max_hp: int) -> void:
 
 
 func _on_player_died() -> void:
+	# GameState heard player_died first (autoload), so lives is already counted down.
+	_death_sub.text = _respawn_text if GameState.lives > 0 else "core dumped. no lives left."
 	_fade_death(true)
 
 

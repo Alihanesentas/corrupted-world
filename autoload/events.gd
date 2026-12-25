@@ -46,6 +46,8 @@ signal hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool)
 signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)
 ## Emitter: GameState, respawn_delay after player_died. Listeners: PlayerLife.
 signal respawn_requested
+## Emitter: GameState when a life is lost, refilled or restored from a save. Listeners: HUD.
+signal lives_changed(current: int, max_lives: int)
 ## Emitter: PlayerLife after moving the player back. Listeners: CameraRig (snap), HUD, enemies.
 signal player_respawned(position: Vector3)
 ## Emitter: PlayerLife on start, damage, heal and respawn (8.2). Listeners: HUD health bar.

@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/game_over_screen.gd" id="main"]
+[ext_resource type="Theme" path="res://ui/theme/terminal_theme.tres" id="theme"]
+
+[node name="GameOverScreen" type="CanvasLayer"]
+layer = 30
+script = ExtResource("main")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0, 0.01, 0.96)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Root/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.4, 1)
+theme_override_font_sizes/font_size = 48
+text = "GAME OVER"
+
+[node name="Subtitle" type="Label" parent="Root/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.6, 0.65, 1)
+text = "repair.exe has no lives left."
+
+[node name="Buttons" type="VBoxContainer" parent="Root/Center/Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Continue" type="Button" parent="Root/Center/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "> continue from last checkpoint"
+alignment = 0
+
+[node name="Restart" type="Button" parent="Root/Center/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "> restart"
+alignment = 0
+
+[node name="Menu" type="Button" parent="Root/Center/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "> main menu"
+alignment = 0

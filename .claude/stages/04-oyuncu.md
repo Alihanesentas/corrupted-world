@@ -111,6 +111,8 @@
   > **Karar (x, 18 Ara 2026), hepsi a:** checkpoint'e her girişte can dolar (`heal_on_touch` varsayılan açık, aktif
   > checkpoint'e dönünce de); oyuncu ölünce sadece boss sıfırlanır (zaten `BossArena.reset_fight`), diğer düşmanlar
   > olduğu gibi kalır; game over yok. Test: `test_game_loop_polish.gd`.
+  > **Karar değişti (x onayladı, y yaptı, 25 Ara 2026):** 3 can hakkı var, 3. ölümde GAME OVER (8.3). Checkpoint sadece
+  > can barını doldurur, hak geri vermez. Test: `test_lives.gd`.
 - [x] **4.10** Oyuncu sesleri: adım, kablo, dodge, hasar. **S** · R: Ses · Sahip: x
   > 17 Ara 2026 (x, branch `x/adaptive-music`): kendi synth'imizle üretilmiş sesler (`tools/make_sfx.gd`), `Sfx` autoload
   > (`audio/sfx_director.gd`) + `PlayerSounds`: hafif/ağır vuruş savurması, kablo kırbacı, dodge, adımlar, vuruş/öldürme

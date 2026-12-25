@@ -48,6 +48,8 @@ docs/            tasarım dokümanları
   `state_changed(previous, current)`, `scene_change_started(path)`. Pause sadece PLAYING'den.
   Koşu istatistikleri (18 Ara, victory ekranı): `play_seconds` (sadece PLAYING, gerçek saniye), `deaths`
   (`player_died` sayar), `reset_run_stats()` (`start_game`/`restart_game` çağırır), `format_duration(sn)`.
+  Canlar (y, 25 Ara): `lives` / `MAX_LIVES` (3), `set_lives(n)`, `continue_from_checkpoint()`. Son can bitince GAME_OVER
+  (`GameOverScreen`, ağaç durur). Sadece `GameOverScreen` olan sahnede sayılır; checkpoint can hakkı vermez.
 - `Settings` (`autoload/settings.gd`, 8.3, 18 Ara): ses (bus başına) ve tam ekran, `user://settings.cfg`'ye kaydedilir,
   açılışta uygulanır. API `get_volume(bus)`, `set_volume(bus, 0..1)`, `is_fullscreen()`, `set_fullscreen(on)`,
   sinyal `changed`. Sadece değiştirilen değer yazılır (yoksa bus düzeninin varsayılanı geçerli). Testler `path`'i
@@ -86,6 +88,7 @@ signal boss_defeated
 signal hit_landed(hitbox: Hitbox, hurtbox: Hurtbox, killed: bool)  # 4.7: Hurtbox yayar; GameTime, CameraRig
 signal checkpoint_reached(checkpoint_id: StringName, spawn: Transform3D)  # 4.9: Checkpoint yayar; GameState, checkpoint'ler
 signal respawn_requested                          # 4.9: GameState yayar (ölümden RESPAWN_DELAY sonra); PlayerLife
+signal lives_changed(current: int, max_lives: int) # y 25 Ara: GameState yayar; HUD LivesLabel
 signal player_respawned(position: Vector3)        # 4.9: PlayerLife yayar; CameraRig (snap), HUD
 signal player_health_changed(current_hp: int, max_hp: int)  # 8.2: PlayerLife yayar (açılış, hasar, iyileşme); HUD
 signal explosion_happened(position: Vector3, size: float)  # x 17 Ara: DataExplosion yayar; ImpactFx, müzik
@@ -946,7 +949,7 @@ Hepsi `.tres` olarak kaydedilir, çalışırken salt okunur. Değişecekse önce
   çalışmada varsayılan dosyaya yazmaz (testler kendi yolunu verir).
 - `SaveController` (game.tscn): checkpoint'te "checkpoint: <id>", bölge tamirinde "merge: repair <region>" commit'i;
   sahneden çıkarken commit + push; `restore_hash` varsa açılışta geri yükler. Snapshot: bölgeler, level/XP/puan/stat,
-  öğrenilenler, ipucu kartları, uzmanların durumu, olaylar, checkpoint. Düşmanlar ve boss yok, sıfırdan başlar.
+  öğrenilenler, ipucu kartları, uzmanların durumu, olaylar, checkpoint, kalan can hakkı. Düşmanlar ve boss yok, sıfırdan başlar.
 - Ana menüde "continue (HEAD xxxxxxx)", duraklat menüsünde "saves (git log)" (`SavesPanel`, seçilen commit'e checkout).
 - Tamir PR'ı: shell `commit`'i bölgenin uzmanı bitmemişse PR açar (`RepairTerminal.pr_open`), uzman bitince
   (`Events.expert_finished`) merge olur ve bölge tamir edilir. Toast'lar: `Events.save_committed`, `repair_pr_opened`.

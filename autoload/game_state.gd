@@ -16,6 +16,8 @@ const INTRO_SCENE: String = "res://intro/intro.tscn"
 
 ## Real seconds between the player's death and the respawn (stops while paused).
 const RESPAWN_DELAY: float = 2.5
+## Deaths a run can take: the last one ends in GAME_OVER (x and y, 25 Dec 2026).
+const MAX_LIVES: int = 3
 
 ## Last checkpoint the player touched in this scene (4.9). Cleared on scene change.
 var respawn_transform: Transform3D
@@ -27,6 +29,8 @@ var checkpoint_id: StringName = &""
 ## Zeroed when a new run starts from the menu or by restart.
 var play_seconds: float = 0.0
 var deaths: int = 0
+## Lives left. Checkpoints heal HP but never give lives back.
+var lives: int = MAX_LIVES
 ## Set by a new game from the menu: game.gd plays the intro cinematic once, then clears it.
 ## A continued save and scenes run with F6 start without it.
 var pending_intro: bool = false
@@ -59,7 +63,7 @@ func change_state(next: Phase) -> void:
 		return
 	var previous := current
 	current = next
-	get_tree().paused = next == Phase.PAUSED
+	get_tree().paused = next == Phase.PAUSED or next == Phase.GAME_OVER
 	state_changed.emit(previous, current)
 
 
@@ -114,6 +118,14 @@ func restart_game() -> void:
 	change_scene(GAME_SCENE, Phase.PLAYING)
 
 
+## The game over screen's first button: all lives back, then the usual respawn. Regions,
+## level and the rest of the run stay as they are.
+func continue_from_checkpoint() -> void:
+	set_lives(MAX_LIVES)
+	change_state(Phase.PLAYING)
+	Events.respawn_requested.emit()
+
+
 func go_to_menu() -> void:
 	change_scene(MENU_SCENE, Phase.MENU)
 
@@ -125,6 +137,7 @@ func quit_game() -> void:
 func reset_run_stats() -> void:
 	play_seconds = 0.0
 	deaths = 0
+	set_lives(MAX_LIVES)
 	LearnedLog.clear()
 	ClueBook.clear()
 	PerkBook.clear()
@@ -152,12 +165,25 @@ func _on_checkpoint_reached(id: StringName, spawn: Transform3D) -> void:
 	has_respawn_point = true
 
 
-## Decided 11 Dec 2026 (x): no game over; the player comes back after a short wait.
+func set_lives(value: int) -> void:
+	lives = clampi(value, 0, MAX_LIVES)
+	Events.lives_changed.emit(lives, MAX_LIVES)
+
+
+## The player comes back after a short wait; the last life ends in GAME_OVER instead.
+## Lives only count in scenes with a GameOverScreen, so test scenes respawn forever.
 func _on_player_died() -> void:
 	deaths += 1
+	var lives_count := get_tree().get_first_node_in_group(&"game_over_screen") != null
+	if lives_count:
+		set_lives(lives - 1)
 	var scene := get_tree().current_scene
 	await get_tree().create_timer(RESPAWN_DELAY, false, false, true).timeout
-	if get_tree().current_scene == scene:  # not if the level changed meanwhile
+	if get_tree().current_scene != scene:  # the level changed meanwhile
+		return
+	if lives_count and lives == 0 and current == Phase.PLAYING:
+		change_state(Phase.GAME_OVER)
+	else:
 		Events.respawn_requested.emit()
 
 
